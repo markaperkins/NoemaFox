@@ -7,10 +7,10 @@
     }
   },
 
-  "name": "Firefox Alpenglow",
+  "name": "NoemaFox Alpenglow",
   "description": "Use a colorful appearance for buttons, menus, and windows.",
   "author": "Mozilla",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "icons": { "32": "icon.svg" },
 
   "theme": {

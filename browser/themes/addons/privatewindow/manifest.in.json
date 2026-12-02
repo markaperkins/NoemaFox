@@ -7,10 +7,10 @@
     }
   },
 
-  "name": "Firefox Nova Private Window",
-  "description": "Nova theme for Private Window",
+  "name": "NoemaFox Private Window",
+  "description": "Theme for private windows",
   "author": "Mozilla",
-  "version": "1.0.0",
+  "version": "1.0.1",
 
   "theme": {
     "colors": {}
