@@ -4,7 +4,6 @@
 
 import LockwiseCard from "./lockwise-card.mjs";
 import MonitorCard from "./monitor-card.mjs";
-import VPNCard from "./vpn-card.mjs";
 
 let cbCategory = RPMGetStringPref("browser.contentblocking.category");
 document.sendTelemetryEvent = (eventName, value = "") => {
@@ -471,13 +470,4 @@ document.addEventListener("DOMContentLoaded", () => {
   if (privacyMetricsEnabled) {
     document.querySelector("privacy-metrics-card").classList.remove("hidden");
   }
-
-  const VPNEnabled = RPMGetBoolPref("browser.vpn_promo.enabled", true);
-  if (VPNEnabled) {
-    const vpnCard = new VPNCard(document);
-    vpnCard.init();
-  }
-  // For tests
-  const vpnUI = document.querySelector(".vpn-card");
-  vpnUI.dataset.enabled = VPNEnabled;
 });

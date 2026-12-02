@@ -46,13 +46,6 @@ requestLongerTimeout(2);
 add_setup(async function () {
   await SpecialPowers.pushPrefEnv({
     set: [
-      ["browser.vpn_promo.enabled", true],
-      ["browser.contentblocking.report.vpn_regions", "us,ca,nz,sg,my,gb"],
-      [
-        "browser.vpn_promo.disallowed_regions",
-        "ae,by,cn,cu,iq,ir,kp,om,ru,sd,sy,tm,tr",
-      ],
-
       // Change the endpoints to prevent non-local network connections when landing on the page.
       ["browser.contentblocking.report.monitor.url", ""],
       ["browser.contentblocking.report.monitor.sign_in_url", ""],
@@ -65,10 +58,6 @@ add_setup(async function () {
       ["browser.contentblocking.report.mobile-android.url", ""],
       ["browser.contentblocking.report.monitor.home_page_url", ""],
       ["browser.contentblocking.report.monitor.preferences_url", ""],
-      ["browser.contentblocking.report.vpn.url", ""],
-      ["browser.contentblocking.report.vpn-promo.url", ""],
-      ["browser.contentblocking.report.vpn-android.url", ""],
-      ["browser.contentblocking.report.vpn-ios.url", ""],
     ],
   });
 
@@ -86,7 +75,6 @@ add_task(async function checkTelemetryLoadEvents() {
       ["browser.contentblocking.database.enabled", false],
       ["browser.contentblocking.report.monitor.enabled", false],
       ["browser.contentblocking.report.lockwise.enabled", false],
-      ["browser.vpn_promo.enabled", false],
     ],
   });
   await addArbitraryTimeout();
@@ -180,7 +168,6 @@ add_task(async function checkTelemetryClickEvents() {
       ["browser.contentblocking.database.enabled", true],
       ["browser.contentblocking.report.monitor.enabled", true],
       ["browser.contentblocking.report.lockwise.enabled", true],
-      ["browser.vpn_promo.enabled", false],
     ],
   });
   await addArbitraryTimeout();
@@ -782,7 +769,6 @@ add_task(async function checkTelemetryLoadEventForEntrypoint() {
       ["browser.contentblocking.database.enabled", false],
       ["browser.contentblocking.report.monitor.enabled", false],
       ["browser.contentblocking.report.lockwise.enabled", false],
-      ["browser.vpn_promo.enabled", false],
     ],
   });
   await addArbitraryTimeout();
@@ -863,247 +849,3 @@ add_task(async function checkTelemetryLoadEventForEntrypoint() {
 });
 
 // This test is skipping due to failures on try, it passes locally.
-// Test that telemetry is sent from the vpn card
-add_task(async function checkTelemetryClickEventsVPN() {
-  if (Services.sysinfo.getProperty("name") != "Windows_NT") {
-    ok(true, "User is on an unsupported platform, the vpn card will not show");
-    return;
-  }
-  await addArbitraryTimeout();
-  // Clear everything.
-  Services.telemetry.clearEvents();
-  await TestUtils.waitForCondition(() => {
-    let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
-      true
-    ).content;
-    return !events || !events.length;
-  });
-  // user is not subscribed to VPN, and is in the us
-  AboutProtectionsParent.setTestOverride(getVPNOverrides(false, "us"));
-  await SpecialPowers.pushPrefEnv({
-    set: [
-      ["browser.vpn_promo.enabled", true],
-      [
-        "browser.vpn_promo.disallowed_regions",
-        "ae,by,cn,cu,iq,ir,kp,om,ru,sd,sy,tm,tr",
-      ],
-      ["browser.contentblocking.report.vpn_regions", "us,ca,nz,sg,my,gb"],
-      ["browser.contentblocking.database.enabled", false],
-      ["browser.contentblocking.report.monitor.enabled", false],
-      ["browser.contentblocking.report.lockwise.enabled", false],
-      ["browser.contentblocking.report.hide_vpn_banner", true],
-      ["browser.contentblocking.report.vpn-android.url", ""],
-      ["browser.contentblocking.report.vpn-ios.url", ""],
-      ["browser.contentblocking.report.vpn.url", ""],
-    ],
-  });
-  Services.locale.availableLocales = ["en-US"];
-  Services.locale.requestedLocales = ["en-US"];
-  await promiseSetHomeRegion("US");
-
-  let tab = await BrowserTestUtils.openNewForegroundTab({
-    url: "about:protections",
-    gBrowser,
-  });
-
-  info("checking for vpn link");
-  await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const getVPNLink = await ContentTaskUtils.waitForCondition(() => {
-      return content.document.getElementById("get-vpn-link");
-    }, "get vpn link exists");
-    await ContentTaskUtils.waitForCondition(
-      () => ContentTaskUtils.isVisible(getVPNLink),
-      "get vpn link is visible"
-    );
-    EventUtils.sendMouseEvent(
-      { type: "click", button: 1 },
-      getVPNLink,
-      content
-    );
-  });
-
-  let events = await waitForTelemetryEventCount(2);
-  events = events.filter(
-    e =>
-      e[1] == "security.ui.protections" &&
-      e[2] == "click" &&
-      e[3] == "vpn_card_link"
-  );
-  is(
-    events.length,
-    1,
-    `recorded telemetry for vpn_card_link when user is not subscribed`
-  );
-
-  // User is subscribed to VPN
-  AboutProtectionsParent.setTestOverride(getVPNOverrides(true, "us"));
-  await BrowserTestUtils.reloadTab(tab);
-  await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const androidVPNLink = await ContentTaskUtils.waitForCondition(() => {
-      return content.document.getElementById("vpn-google-playstore-link");
-    }, "android vpn link exists");
-    await ContentTaskUtils.waitForCondition(
-      () => ContentTaskUtils.isVisible(androidVPNLink),
-      "android vpn link is visible"
-    );
-    await ContentTaskUtils.waitForCondition(() => {
-      return content.document
-        .querySelector(".vpn-card")
-        .classList.contains("subscribed");
-    }, "subscribed class is added to the vpn card");
-
-    EventUtils.sendMouseEvent(
-      { type: "click", button: 1 },
-      androidVPNLink,
-      content
-    );
-  });
-
-  events = await waitForTelemetryEventCount(5);
-  events = events.filter(
-    e =>
-      e[1] == "security.ui.protections" &&
-      e[2] == "click" &&
-      e[3] == "vpn_app_link_android"
-  );
-  is(events.length, 1, `recorded telemetry for vpn_app_link_android link`);
-
-  await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const iosVPNLink = await ContentTaskUtils.waitForCondition(() => {
-      return content.document.getElementById("vpn-app-store-link");
-    }, "ios vpn link exists");
-    await ContentTaskUtils.waitForCondition(
-      () => ContentTaskUtils.isVisible(iosVPNLink),
-      "ios vpn link is visible"
-    );
-    await ContentTaskUtils.waitForCondition(() => {
-      return content.document
-        .querySelector(".vpn-card")
-        .classList.contains("subscribed");
-    }, "subscribed class is added to the vpn card");
-
-    EventUtils.sendMouseEvent(
-      { type: "click", button: 1 },
-      iosVPNLink,
-      content
-    );
-  });
-
-  events = await waitForTelemetryEventCount(6);
-  events = events.filter(
-    e =>
-      e[1] == "security.ui.protections" &&
-      e[2] == "click" &&
-      e[3] == "vpn_app_link_ios"
-  );
-  is(events.length, 1, `recorded telemetry for vpn_app_link_ios link`);
-
-  // Clean up.
-  await BrowserTestUtils.removeTab(tab);
-}).skip();
-
-// This test is skipping due to failures on try, it passes locally.
-// Test that telemetry is sent from the vpn banner
-add_task(async function checkTelemetryEventsVPNBanner() {
-  if (Services.sysinfo.getProperty("name") != "Windows_NT") {
-    ok(true, "User is on an unsupported platform, the vpn card will not show");
-    return;
-  }
-  AboutProtectionsParent.setTestOverride(getVPNOverrides(false, "us"));
-  await SpecialPowers.pushPrefEnv({
-    set: [
-      ["browser.vpn_promo.enabled", true],
-      ["browser.contentblocking.report.vpn_regions", "us,ca,nz,sg,my,gb"],
-      [
-        "browser.vpn_promo.disallowed_regions",
-        "ae,by,cn,cu,iq,ir,kp,om,ru,sd,sy,tm,tr",
-      ],
-      ["browser.contentblocking.database.enabled", false],
-      ["browser.contentblocking.report.monitor.enabled", false],
-      ["browser.contentblocking.report.lockwise.enabled", false],
-      ["browser.contentblocking.report.hide_vpn_banner", false],
-      ["browser.contentblocking.report.vpn-promo.url", ""],
-    ],
-  });
-  await addArbitraryTimeout();
-
-  // The VPN banner only shows if the user is in en*
-  Services.locale.availableLocales = ["en-US"];
-  Services.locale.requestedLocales = ["en-US"];
-
-  // Clear everything.
-  Services.telemetry.clearEvents();
-  await TestUtils.waitForCondition(() => {
-    let events = Services.telemetry.snapshotEvents(
-      Ci.nsITelemetry.DATASET_PRERELEASE_CHANNELS,
-      true
-    ).content;
-    return !events || !events.length;
-  });
-
-  // User is not subscribed to VPN
-  AboutProtectionsParent.setTestOverride(getVPNOverrides(false, "us"));
-
-  let tab = await BrowserTestUtils.openNewForegroundTab({
-    url: "about:protections",
-    gBrowser,
-  });
-
-  await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const bannerVPNLink = await ContentTaskUtils.waitForCondition(() => {
-      return content.document.getElementById("vpn-banner-link");
-    }, "vpn banner link exists");
-    await ContentTaskUtils.waitForCondition(
-      () => ContentTaskUtils.isVisible(bannerVPNLink),
-      "vpn banner link is visible"
-    );
-    EventUtils.sendMouseEvent(
-      { type: "click", button: 1 },
-      bannerVPNLink,
-      content
-    );
-  });
-
-  let events = await waitForTelemetryEventCount(3);
-  events = events.filter(
-    e =>
-      e[1] == "security.ui.protections" &&
-      e[2] == "click" &&
-      e[3] == "vpn_banner_link"
-  );
-  is(events.length, 1, `recorded telemetry for vpn_banner_link`);
-
-  // VPN Banner flips this pref each time it shows, flip back between each instruction.
-  await SpecialPowers.pushPrefEnv({
-    set: [["browser.contentblocking.report.hide_vpn_banner", false]],
-  });
-
-  await BrowserTestUtils.reloadTab(tab);
-  await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const bannerExitLink = await ContentTaskUtils.waitForCondition(() => {
-      return content.document.querySelector(".vpn-banner .exit-icon");
-    }, "vpn banner exit link exists");
-    await ContentTaskUtils.waitForCondition(
-      () => ContentTaskUtils.isVisible(bannerExitLink),
-      "vpn banner exit link is visible"
-    );
-    EventUtils.sendMouseEvent(
-      { type: "click", button: 1 },
-      bannerExitLink,
-      content
-    );
-  });
-
-  events = await waitForTelemetryEventCount(7);
-  events = events.filter(
-    e =>
-      e[1] == "security.ui.protections" &&
-      e[2] == "click" &&
-      e[3] == "vpn_banner_close"
-  );
-  is(events.length, 1, `recorded telemetry for vpn_banner_close`);
-
-  // Clean up.
-  await BrowserTestUtils.removeTab(tab);
-}).skip();

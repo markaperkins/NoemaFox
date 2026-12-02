@@ -427,14 +427,6 @@
                 "state": "on",
                 "value": "on"
               },
-              "ipProtectionAutoStartCheckbox": {
-                "state": "on",
-                "value": "on"
-              },
-              "ipProtectionAutoStartPrivateCheckbox": {
-                "state": "on",
-                "value": "on"
-              },
               "deleteOnClose": {
                 "state": "on",
                 "value": "on"

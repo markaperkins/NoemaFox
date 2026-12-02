@@ -12,14 +12,6 @@ const nsLoginInfo = new Components.Constructor(
   "init"
 );
 
-ChromeUtils.defineESModuleGetters(this, {
-  Region: "resource://gre/modules/Region.sys.mjs",
-});
-
-const { SearchTestUtils } = ChromeUtils.importESModule(
-  "resource://testing-common/SearchTestUtils.sys.mjs"
-);
-
 const TEST_LOGIN1 = new nsLoginInfo(
   "https://example.com/",
   "https://example.com/",
@@ -79,18 +71,3 @@ const mockGetMonitorData = data => {
 registerCleanupFunction(async function head_cleanup() {
   await Services.logins.removeAllUserFacingLoginsAsync();
 });
-
-// Used to replace AboutProtectionsParent.VPNSubStatus
-const getVPNOverrides = (hasSubscription = false) => {
-  return {
-    vpnOverrides: () => {
-      return hasSubscription;
-    },
-  };
-};
-
-const promiseSetHomeRegion = async region => {
-  let promise = SearchTestUtils.promiseSearchNotification("engines-reloaded");
-  Region._setHomeRegion(region);
-  await promise;
-};

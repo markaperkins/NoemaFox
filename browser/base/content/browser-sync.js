@@ -6,7 +6,6 @@ const {
   FX_MONITOR_OAUTH_CLIENT_ID,
   FX_RELAY_OAUTH_CLIENT_ID,
   SCOPE_APP_SYNC,
-  VPN_OAUTH_CLIENT_ID,
 } = ChromeUtils.importESModule(
   "resource://gre/modules/FxAccountsCommon.sys.mjs"
 );
@@ -880,9 +879,6 @@ var gSync = {
       case "PanelUI-services-menu-relay-button":
       case "PanelUI-fxa-menu-relay-button":
         this.openRelayLink(button);
-        break;
-      case "PanelUI-fxa-menu-vpn-button":
-        this.openVPNLink(button);
         break;
       case "PanelUI-fxa-menu-sendtab-sign-in-button":
         this.signInToSync(button);
@@ -2983,22 +2979,9 @@ var gSync = {
       servicesContainerEl.hidden = true;
     }
 
-    // VPN checks
-    let VpnPanelEl = PanelMultiView.getViewNode(
-      document,
-      "PanelUI-fxa-menu-vpn-button"
-    );
-    let vpnEnabled =
-      BrowserUtils.shouldShowPromo(BrowserUtils.PromoType.VPN) &&
-      Services.prefs.getBoolPref(
-        "identity.fxaccounts.toolbar.pxiToolbarEnabled.vpnEnabled",
-        false
-      );
-    VpnPanelEl.hidden = !vpnEnabled;
-
     // We should only the show the separator if we have at least one CTA enabled
     PanelMultiView.getViewNode(document, "PanelUI-products-separator").hidden =
-      !monitorEnabled && !relayEnabled && !vpnEnabled;
+      !monitorEnabled && !relayEnabled;
     mainPanelEl.hidden = false;
   },
 
@@ -3017,15 +3000,6 @@ var gSync = {
       FX_RELAY_OAUTH_CLIENT_ID,
       new URL("https://relay.firefox.com"),
       new URL("https://relay.firefox.com/accounts/profile")
-    );
-  },
-
-  async openVPNLink(sourceElement) {
-    this.emitFxaToolbarTelemetry("vpn_cta", sourceElement);
-    await this.openCtaLink(
-      VPN_OAUTH_CLIENT_ID,
-      new URL("https://www.mozilla.org/en-US/products/vpn/"),
-      new URL("https://www.mozilla.org/en-US/products/vpn/")
     );
   },
 

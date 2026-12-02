@@ -10,8 +10,6 @@ describe("ASRouterTriggerListeners", () => {
   const triggerHandler = () => {};
   const openURLListener = ASRouterTriggerListeners.get("openURL");
   const frequentVisitsListener = ASRouterTriggerListeners.get("frequentVisits");
-  const captivePortalLoginListener =
-    ASRouterTriggerListeners.get("captivePortalLogin");
   const bookmarkedURLListener =
     ASRouterTriggerListeners.get("openBookmarkedURL");
   const openArticleURLListener = ASRouterTriggerListeners.get("openArticleURL");
@@ -114,43 +112,6 @@ describe("ASRouterTriggerListeners", () => {
         assert.calledWithExactly(newTriggerHandler, subject, {
           id: bookmarkedURLListener.id,
         });
-      });
-    });
-  });
-
-  describe("captivePortal", () => {
-    describe("observe", () => {
-      it("should not call the trigger handler if _shouldShowCaptivePortalVPNPromo returns false", () => {
-        sandbox
-          .stub(captivePortalLoginListener, "_shouldShowCaptivePortalVPNPromo")
-          .returns(false);
-        captivePortalLoginListener._triggerHandler = sandbox.spy();
-
-        captivePortalLoginListener.observe(
-          null,
-          "captive-portal-login-success"
-        );
-
-        assert.notCalled(captivePortalLoginListener._triggerHandler);
-      });
-
-      it("should call the trigger handler if _shouldShowCaptivePortalVPNPromo returns true", () => {
-        sandbox
-          .stub(captivePortalLoginListener, "_shouldShowCaptivePortalVPNPromo")
-          .returns(true);
-        sandbox.stub(Services.wm, "getMostRecentBrowserWindow").returns({
-          gBrowser: {
-            selectedBrowser: true,
-          },
-        });
-        captivePortalLoginListener._triggerHandler = sandbox.spy();
-
-        captivePortalLoginListener.observe(
-          null,
-          "captive-portal-login-success"
-        );
-
-        assert.calledOnce(captivePortalLoginListener._triggerHandler);
       });
     });
   });

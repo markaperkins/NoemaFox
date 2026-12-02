@@ -12,19 +12,20 @@ const TEST_PB_MESSAGE = {
   template: "pb_newtab",
   content: {
     promoEnabled: true,
-    promoType: "VPN",
+    promoType: "OTHER",
     promoLinkType: "button",
     promoLinkText: "Link",
     promoSectionStyle: "below-search",
     promoHeader: "This is a test PB message",
     promoTitle: "Test",
     promoTitleEnabled: true,
-    promoImageLarge: "chrome://browser/content/assets/moz-vpn.svg",
+    promoImageLarge:
+      "chrome://browser/content/assets/private-promo-asset.svg",
     promoButton: {
       action: {
         type: "OPEN_URL",
         data: {
-          args: "https://vpn.mozilla.org/",
+          args: "https://example.com/",
         },
       },
     },
@@ -73,7 +74,7 @@ add_task(async function test_show_private_browsing_message() {
         "div.promo-image-large", // main image
         "h1#promo-header", // main title
         "p#private-browsing-promo-text", // message body
-        "button.vpn-promo.primary", // primary button
+        "button.promo-description.primary", // primary button
       ],
     ],
     async function (experiment, selectors) {

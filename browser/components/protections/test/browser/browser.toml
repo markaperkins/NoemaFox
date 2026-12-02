@@ -19,5 +19,3 @@ support-files = [
 skip-if = [
   "verify-standalone",
 ]
-
-["browser_protections_vpn.js"]

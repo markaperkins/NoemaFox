@@ -321,65 +321,6 @@
   list-style-image: url("chrome://branding/content/about-logo.png");
 }
 
-#ipprotection-button {
-  list-style-image: url("chrome://browser/content/logos/ipprotection-states.svg#off");
-  -moz-context-properties: fill, stroke, fill-opacity;
-
-  &:is([overflowedItem="true"], [cui-areatype="panel"]) {
-    list-style-image: url("chrome://browser/content/ipprotection/assets/states/ipprotection-off.svg");
-  }
-
-  &.ipprotection-on {
-    list-style-image: url("chrome://browser/content/logos/ipprotection-states.svg#on");
-    stroke: var(--icon-color-success);
-
-    &:is([overflowedItem="true"], [cui-areatype="panel"]) {
-      list-style-image: url("chrome://browser/content/ipprotection/assets/states/ipprotection-on.svg");
-      fill: var(--icon-color-success);
-    }
-  }
-
-  &.ipprotection-network-error {
-    list-style-image: url("chrome://browser/content/logos/ipprotection-states.svg#info");
-    stroke: var(--icon-color-information);
-
-    &:is([overflowedItem="true"], [cui-areatype="panel"]) {
-      list-style-image: url("chrome://global/skin/icons/info-filled.svg");
-      fill: var(--icon-color-information);
-    }
-  }
-
-  &.ipprotection-error {
-    list-style-image: url("chrome://browser/content/logos/ipprotection-states.svg#error");
-    stroke: var(--icon-color-critical);
-
-    &:is([overflowedItem="true"], [cui-areatype="panel"]) {
-      list-style-image: url("chrome://browser/content/ipprotection/assets/states/ipprotection-error.svg");
-      fill: var(--icon-color-critical);
-    }
-  }
-
-  &.ipprotection-excluded {
-    list-style-image: url("chrome://browser/content/logos/ipprotection-states.svg#excluded");
-    stroke: var(--icon-color-success);
-
-    &:is([overflowedItem="true"], [cui-areatype="panel"]) {
-      list-style-image: url("chrome://browser/content/ipprotection/assets/states/ipprotection-excluded.svg");
-      fill: transparent;
-      stroke: var(--icon-color-success);
-    }
-  }
-
-  &.ipprotection-paused {
-    list-style-image: url("chrome://browser/content/logos/ipprotection-states.svg#paused");
-    fill: var(--icon-color);
-
-    &:is([overflowedItem="true"], [cui-areatype="panel"]) {
-      list-style-image: url("chrome://browser/content/ipprotection/assets/states/ipprotection-paused.svg");
-    }
-  }
-}
-
 #tab-groups-button {
   list-style-image: url("chrome://browser/skin/tabbrowser/tab-groups.svg");
 }

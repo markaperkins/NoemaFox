@@ -210,18 +210,6 @@
           "description": "Occurs when user indicates they want to set Firefox to the default browser and they need to interact with Windows Settings to do so."
         },
         {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "string",
-              "enum": ["captivePortalLogin"]
-            }
-          },
-          "additionalProperties": false,
-          "required": ["id"],
-          "description": "Happens when the user successfully goes through a captive portal authentication flow."
-        },
-        {
           "description": "Notify when a preference is added, removed or modified",
           "type": "object",
           "properties": {
@@ -541,42 +529,6 @@
           "additionalProperties": false,
           "required": ["id"],
           "description": "Happens when a browser chrome element is clicked"
-        },
-        {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "string",
-              "enum": ["ipProtectionReady"]
-            }
-          },
-          "additionalProperties": false,
-          "required": ["id"],
-          "description": "Happens when the IP protection widget is loaded and the toolbar item is available"
-        },
-        {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "string",
-              "enum": ["ipProtectionPanelClosed"]
-            }
-          },
-          "additionalProperties": false,
-          "required": ["id"],
-          "description": "Fires on close of the IP Protection Panel"
-        },
-        {
-          "type": "object",
-          "properties": {
-            "id": {
-              "type": "string",
-              "enum": ["ipProtectionBandwidthReset"]
-            }
-          },
-          "additionalProperties": false,
-          "required": ["id"],
-          "description": "Fires when the IP protection bandwidth quota resets at the start of a new month"
         },
         {
           "type": "object",

@@ -122,21 +122,6 @@ var gMoreFromMozillaPane = {
       },
     ];
 
-    if (BrowserUtils.shouldShowVPNPromo()) {
-      const vpn = {
-        id: "mozilla-vpn",
-        title_string_id: "more-from-moz-mozilla-vpn-title",
-        description_string_id: "more-from-moz-mozilla-vpn-description",
-        region: "global",
-        button: {
-          id: "mozillaVPN",
-          label_string_id: "more-from-moz-button-mozilla-vpn-2",
-          actionURL: "https://www.mozilla.org/products/vpn/",
-        },
-      };
-      products.push(vpn);
-    }
-
     if (BrowserUtils.shouldShowPromo(BrowserUtils.PromoType.RELAY)) {
       const relay = {
         id: "firefox-relay",

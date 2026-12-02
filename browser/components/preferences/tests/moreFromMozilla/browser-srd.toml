@@ -17,5 +17,3 @@ tags = "os_integration"
 ["browser_moreFromMozilla_monitor_srd.js"]
 
 ["browser_moreFromMozilla_relay.js"]
-
-["browser_moreFromMozilla_vpn.js"]

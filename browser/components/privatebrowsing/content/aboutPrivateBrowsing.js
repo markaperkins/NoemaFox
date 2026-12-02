@@ -27,7 +27,7 @@ function translateElements(items) {
 async function renderPromo({
   messageId = null,
   promoEnabled = false,
-  promoType = "VPN",
+  promoType = "OTHER",
   promoTitle,
   promoTitleEnabled,
   promoLinkText,
@@ -38,10 +38,12 @@ async function renderPromo({
   promoImageSmall,
   promoButton = null,
 } = {}) {
-  const shouldShow = await RPMSendQuery("ShouldShowPromo", { type: promoType });
   const container = document.querySelector(".promo");
 
-  if (!promoEnabled || !shouldShow) {
+  if (
+    !promoEnabled ||
+    !(await RPMSendQuery("ShouldShowPromo", { type: promoType }))
+  ) {
     container.remove();
     return false;
   }

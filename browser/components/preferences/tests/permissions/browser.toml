@@ -8,8 +8,6 @@ support-files = [
 ]
 tags = "os_integration"
 
-["browser_capability_filter.js"]
-
 ["browser_ignore_invalid_capability.js"]
 
 ["browser_notifications_do_not_disturb.js"]

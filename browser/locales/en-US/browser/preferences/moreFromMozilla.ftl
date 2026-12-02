@@ -20,15 +20,10 @@ more-from-moz-firefox-mobile =
     .label = { -brand-product-name } for Mobile
     .description = The mobile browser that puts your privacy first.
 
-more-from-moz-mozilla-vpn-title = { -mozilla-vpn-brand-name }
-more-from-moz-mozilla-vpn-description = Discover an added layer of anonymous browsing and protection.
-
 more-from-moz-qr-code-box-firefox-mobile-title = Download using your mobile device. Point your camera at the QR code. When a link appears, tap it.
 more-from-moz-qr-code-box-firefox-mobile-button = Send an email to your phone instead
 more-from-moz-qr-code-firefox-mobile-img =
   .alt = QR code to download { -brand-product-name } Mobile
-
-more-from-moz-button-mozilla-vpn-2 = Get VPN
 
 more-from-moz-learn-more-link = Learn more
 
@@ -83,10 +78,6 @@ more-from-moz-mozilla-monitor-card =
     .label = { -mozmonitor-brand-name }
     .description = Find out where your personal info has been exposed online with a free scan.
 
-more-from-moz-mozilla-vpn-card =
-    .label = { -mozilla-vpn-brand-name }
-    .description = Get extra protection for all apps — not just your browser. Keep your data safe on public Wi-Fi and insecure networks.
-
 more-from-moz-firefox-relay-card =
     .label = { -relay-brand-name }
     .description = Protect your inbox from spam with free email masking.
@@ -109,9 +100,6 @@ more-from-moz-new-products-card2 =
 
 more-from-moz-mozilla-monitor-box-link =
     .label = Get { -monitor-brand-short-name }
-
-more-from-moz-mozilla-vpn-box-link =
-    .label = Get { -mozilla-vpn-brand-name }
 
 more-from-moz-firefox-relay-box-link =
     .label = Get { -relay-brand-short-name }

@@ -36,9 +36,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   ExperimentAPI: "resource://nimbus/ExperimentAPI.sys.mjs",
   FxAccounts: "resource://gre/modules/FxAccounts.sys.mjs",
   GenAI: "resource:///modules/GenAI.sys.mjs",
-  IPProtection:
-    // eslint-disable-next-line mozilla/no-browser-refs-in-toolkit
-    "moz-src:///browser/components/ipprotection/IPProtection.sys.mjs",
   MigrationUtils: "resource:///modules/MigrationUtils.sys.mjs",
   ON_SERVICE_ENABLED_NOTIFICATION:
     "resource://gre/modules/FxAccountsCommon.sys.mjs",
@@ -343,10 +340,6 @@ export const SpecialMessageActions = {
       "browser.smartwindow.memories.generateFromHistory",
       "browser.crashReports.unsubmittedCheck.autoSubmit2",
       "browser.dataFeatureRecommendations.enabled",
-      "browser.ipProtection.bandwidth.enabled",
-      "browser.ipProtection.blockIPProtectionCallouts",
-      "browser.ipProtection.enabled",
-      "browser.ipProtection.optedOut",
       "browser.migrate.content-modal.about-welcome-behavior",
       "browser.migrate.content-modal.import-all.enabled",
       "browser.migrate.preferences-entrypoint.enabled",
@@ -1046,9 +1039,6 @@ export const SpecialMessageActions = {
         }
         break;
       }
-      case "IPPROTECTION_ENROLL":
-        await lazy.IPProtection.getPanel(window)?.enroll();
-        break;
       default:
         throw new Error(
           `Special message action with type ${action.type} is unsupported.`

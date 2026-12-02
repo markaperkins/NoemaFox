@@ -975,12 +975,6 @@ toolbarbutton[constrain-size="true"][cui-areatype="panel"] > .toolbarbutton-badg
   list-style-image: url(chrome://browser/content/logos/relay.svg);
 }
 
-#PanelUI-fxa-menu-vpn-button {
-  list-style-image: url("chrome://browser/skin/preferences/vpn-logo.svg");
-  -moz-context-properties: fill;
-  fill: currentColor;
-}
-
 :root:not([fxastatus="signedin"]) #PanelUI-fxa-menu-connect-device-button {
   color: var(--text-color-disabled);
 }
@@ -2491,38 +2485,4 @@ radiogroup:focus-visible > .subviewradio[focused="true"] {
 
 #content-analysis-panel-container {
   padding: 8px;
-}
-
-/* ----- IP Protection panel ----- */
-#PanelUI-ipprotection {
-  width: 400px;
-  padding: var(--space-small);
-
-  > .panel-header {
-    margin: 0;
-  }
-
-  > .panel-subview-body {
-    padding: 0;
-  }
-
-  > toolbarseparator {
-    display: none;
-  }
-}
-
-@media not -moz-pref("browser.nova.enabled") {
-  #ipprotection-header-content {
-    color: var(--text-color);
-  }
-}
-
-#ipprotection-experiment-badge {
-  margin-inline-start: var(--space-xsmall);
-  display: inline-block;
-  color: var(--text-color-deemphasized);
-}
-
-#PanelUI-ipprotection-locations {
-  max-height: 400px;
 }

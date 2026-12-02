@@ -30,19 +30,19 @@ You can test any `privatebrowsing` custom message UI by creating an experiment. 
   "template": "pb_newtab",
   "content": {
     "promoEnabled": true,
-    "promoType": "VPN",
+    "promoType": "OTHER",
     "promoLinkType": "button",
-    "promoLinkText": "fluent:about-private-browsing-prominent-cta",
+    "promoLinkText": "About private browsing",
     "promoSectionStyle": "below-search",
     "promoHeader": "Get privacy protections",
-    "promoTitle": "Hide browsing activity and location with Mozilla VPN. One click creates a secure connection",
+    "promoTitle": "Learn what private browsing does and when to use it",
     "promoTitleEnabled": true,
-    "promoImageLarge": "chrome://browser/content/assets/moz-vpn.svg",
+    "promoImageLarge": "chrome://browser/content/assets/private-promo-asset.svg",
     "promoButton": {
       "action": {
         "type": "OPEN_URL",
         "data": {
-          "args": "https://vpn.mozilla.org/"
+          "args": "https://example.com/"
         }
       }
     }

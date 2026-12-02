@@ -9,7 +9,6 @@ const { XPCOMUtils } = ChromeUtils.importESModule(
 
 const lazy = XPCOMUtils.declareLazy({
   AboutReaderParent: "resource:///actors/AboutReaderParent.sys.mjs",
-  BrowserUtils: "resource://gre/modules/BrowserUtils.sys.mjs",
   EveryWindow: "resource:///modules/EveryWindow.sys.mjs",
   FeatureCalloutBroker:
     "resource:///modules/asrouter/FeatureCalloutBroker.sys.mjs",
@@ -904,54 +903,6 @@ export const ASRouterTriggerListeners = new Map([
           !isSameDocument
         ) {
           this._sessionPageLoad += 1;
-        }
-      },
-    },
-  ],
-
-  [
-    "captivePortalLogin",
-    {
-      id: "captivePortalLogin",
-      _initialized: false,
-      _triggerHandler: null,
-
-      _shouldShowCaptivePortalVPNPromo() {
-        return lazy.BrowserUtils.shouldShowVPNPromo();
-      },
-
-      init(triggerHandler) {
-        if (!this._initialized) {
-          Services.obs.addObserver(this, "captive-portal-login-success");
-          this._initialized = true;
-        }
-        this._triggerHandler = triggerHandler;
-      },
-
-      observe(aSubject, aTopic) {
-        switch (aTopic) {
-          case "captive-portal-login-success": {
-            const browser = Services.wm.getMostRecentBrowserWindow();
-            // The check is here rather than in init because some
-            // folks leave their browsers running for a long time,
-            // eg from before leaving on a plane trip to after landing
-            // in the new destination, and the current region may have
-            // changed since init time.
-            if (browser && this._shouldShowCaptivePortalVPNPromo()) {
-              this._triggerHandler(browser.gBrowser.selectedBrowser, {
-                id: this.id,
-              });
-            }
-            break;
-          }
-        }
-      },
-
-      uninit() {
-        if (this._initialized) {
-          this._triggerHandler = null;
-          this._initialized = false;
-          Services.obs.removeObserver(this, "captive-portal-login-success");
         }
       },
     },

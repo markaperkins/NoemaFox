@@ -2458,7 +2458,6 @@ export class _ASRouter {
     let message = null;
     const PromoInfo = {
       FOCUS: { enabledPref: "browser.promo.focus.enabled" },
-      VPN: { enabledPref: "browser.vpn_promo.enabled" },
       PIN: { enabledPref: "browser.promo.pin.enabled" },
       COOKIE_BANNERS: { enabledPref: "browser.promo.cookiebanners.enabled" },
     };
@@ -2474,18 +2473,18 @@ export class _ASRouter {
       }));
     }
 
-    // Remove from state pb_newtab messages with PromoType disabled
+    // Remove private browsing messages for disabled or unsupported promotions.
     await this.setState(state => ({
-      messages: state.messages.filter(
-        m =>
-          !(
-            m.template === "pb_newtab" &&
-            !Services.prefs.getBoolPref(
-              PromoInfo[m.content?.promoType]?.enabledPref,
-              true
-            )
-          )
-      ),
+      messages: state.messages.filter(message => {
+        const type = message.content?.promoType;
+        if (message.template !== "pb_newtab" || !type || type === "OTHER") {
+          return true;
+        }
+        return (
+          Object.hasOwn(PromoInfo, type) &&
+          Services.prefs.getBoolPref(PromoInfo[type].enabledPref, true)
+        );
+      }),
     }));
 
     const timerId = Glean.messagingSystem.messageRequestTime.start();

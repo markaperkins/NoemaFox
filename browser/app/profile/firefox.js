@@ -2566,16 +2566,6 @@ pref("browser.contentblocking.report.show_mobile_app", true);
 // The most recent list of supported locales can be found at https://github.com/mozilla/bedrock/blob/6a08c876f65924651554decc57b849c00874b4e7/bedrock/settings/base.py#L963
 pref("browser.send_to_device_locales", "de,en-GB,en-US,es-AR,es-CL,es-ES,es-MX,fr,id,pl,pt-BR,ru,zh-TW");
 
-// Avoid advertising in certain regions. Comma separated string of two letter ISO 3166-1 country codes.
-pref("browser.vpn_promo.disallowed_regions", "ae,by,cn,cu,iq,ir,kp,om,ru,sd,sy,tm,tr");
-
-// Default to enabling VPN promo messages to be shown when specified and allowed
-pref("browser.vpn_promo.enabled", true);
-// Only show vpn card to certain regions. Comma separated string of two letter ISO 3166-1 country codes.
-// The most recent list of supported countries can be found at https://support.mozilla.org/en-US/kb/mozilla-vpn-countries-available-subscribe
-// The full lists of supported country codes can also be found at https://github.com/mozilla/bedrock/search?q=VPN_COUNTRY_CODES and https://github.com/mozilla/bedrock/search?q=VPN_MOBILE_SUB_COUNTRY_CODES
-pref("browser.contentblocking.report.vpn_regions", "as,at,au,bd,be,bg,br,ca,ch,cl,co,cy,cz,de,dk,ee,eg,es,fi,fr,gb,gg,gr,hr,hu,id,ie,im,in,io,it,je,ke,kr,lt,lu,lv,ma,mp,mt,mx,my,ng,nl,no,nz,pl,pr,pt,ro,sa,se,sg,si,sk,sn,th,tr,tw,ua,ug,uk,um,us,vg,vi,vn,za");
-
 // Avoid advertising Focus in certain regions.  Comma separated string of two letter
 // ISO 3166-1 country codes.
 pref("browser.promo.focus.disallowed_regions", "cn");
@@ -2590,8 +2580,6 @@ pref("browser.promo.pin.enabled", true);
 // Set to true for Fx113 (see bug 1808611)
 pref("browser.promo.cookiebanners.enabled", false);
 
-pref("browser.contentblocking.report.hide_vpn_banner", false);
-pref("browser.contentblocking.report.vpn_sub_id", "sub_HrfCZF7VPHzZkA");
 
 pref("browser.contentblocking.report.monitor.url", "https://monitor.firefox.com/?entrypoint=protection_report_monitor&utm_source=about-protections");
 pref("browser.contentblocking.report.monitor.how_it_works.url", "https://monitor.firefox.com/about");
@@ -2602,10 +2590,6 @@ pref("browser.contentblocking.report.manage_devices.url", "https://accounts.fire
 pref("browser.contentblocking.report.endpoint_url", "https://monitor.firefox.com/user/breach-stats?includeResolved=true");
 pref("browser.contentblocking.report.mobile-ios.url", "https://apps.apple.com/app/firefox-private-safe-browser/id989804926");
 pref("browser.contentblocking.report.mobile-android.url", "https://play.google.com/store/apps/details?id=org.mozilla.firefox&referrer=utm_source%3Dprotection_report%26utm_content%3Dmobile_promotion");
-pref("browser.contentblocking.report.vpn.url", "https://vpn.mozilla.org/?utm_source=firefox-browser&utm_medium=firefox-browser&utm_campaign=about-protections-card");
-pref("browser.contentblocking.report.vpn-promo.url", "https://vpn.mozilla.org/?utm_source=firefox-browser&utm_medium=firefox-browser&utm_campaign=about-protections-top-promo");
-pref("browser.contentblocking.report.vpn-android.url", "https://play.google.com/store/apps/details?id=org.mozilla.firefox.vpn&referrer=utm_source%3Dfirefox-browser%26utm_medium%3Dfirefox-browser%26utm_campaign%3Dabout-protections-mobile-vpn%26anid%3D--");
-pref("browser.contentblocking.report.vpn-ios.url", "https://apps.apple.com/us/app/firefox-private-network-vpn/id1489407738");
 
 // Protection Report's SUMO urls
 pref("browser.contentblocking.report.lockwise.how_it_works.url", "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/password-manager-report");
@@ -2958,7 +2942,6 @@ pref("identity.fxaccounts.toolbar.defaultVisible", true);
 pref("identity.fxaccounts.toolbar.pxiToolbarEnabled", true);
 pref("identity.fxaccounts.toolbar.pxiToolbarEnabled.monitorEnabled", true);
 pref("identity.fxaccounts.toolbar.pxiToolbarEnabled.relayEnabled", true);
-pref("identity.fxaccounts.toolbar.pxiToolbarEnabled.vpnEnabled", true);
 
 // Prefs to control Mozilla account panels that shows an updated flow
 // for users who don't have sync enabled
@@ -3550,53 +3533,6 @@ pref("toolkit.contentRelevancy.log", false);
 // rotation altogether.
 pref("browser.contextual-services.contextId.rotation-in-days", 3);
 pref("browser.contextual-services.contextId.rust-component.enabled", true);
-// Pref to block feature callout messages related to IP protection
-pref("browser.ipProtection.blockIPProtectionCallouts", false);
-// Pref to enable the IP protection feature
-pref("browser.ipProtection.enabled", false);
-// Pref to track whether the user has opted out of using IP Protection
-pref("browser.ipProtection.optedOut", false);
-// Pref to enable the autoStart feature
-pref("browser.ipProtection.features.autoStart", false);
-// Prefs to track the user turning on autostart preference
-pref("browser.ipProtection.autoStartEnabled", false);
-pref("browser.ipProtection.autoStartPrivateEnabled", false);
-pref("browser.ipProtection.autoRestoreEnabled", false);
-// Pref to track whether the user has turned IP protection on
-pref("browser.ipProtection.userEnabled", false);
-// Pref to track the number of times the user has enabled IP protection (max 3)
-pref("browser.ipProtection.userEnableCount", 0);
-// Pref to track if user has ever opened the VPN panel
-pref("browser.ipProtection.everOpenedPanel", false);
-// Pref to track if user has opened the VPN panel since location controls were introduced
-pref("browser.ipProtection.openedPanelWithLocation", false);
-// Pref to enable support for site exceptions
-pref("browser.ipProtection.features.siteExceptions", true);
-// Pref to show confirmation hints for site exceptions
-pref("browser.ipProtection.siteExceptionsHintsEnabled", true);
-pref("browser.ipProtection.log", false);
-pref("browser.ipProtection.guardian.endpoint", "https://vpn.mozilla.org/");
-pref("browser.ipProtection.added", false);
-// Pref to track whether the user has upgraded to Mozilla VPN
-pref("browser.ipProtection.hasUpgraded", false);
-// Pref to disable upgrade-related messaging when VPN upgrade is not available
-pref("browser.ipProtection.upgradeNotAvailable", false);
-// Pref that enables bandwidth usage feature
-pref("browser.ipProtection.bandwidth.enabled", true);
-// Pref for messaging the maximum bandwidth allowance in GB
-pref("browser.ipProtection.bandwidth.maxInGb", 50);
-// Pref that stores the current egress location for the VPN
-pref("browser.ipProtection.egressLocation", "");
-// Pref that flips at 50%, 75%, and 90% bandwidth usage thresholds
-pref("browser.ipProtection.bandwidthThreshold", 0);
-// Tracks the highest bandwidth warning threshold (75 or 90) dismissed per surface.
-// Stored as JSON: { infobar: <number>, panel: <number> }. Reset when bandwidth resets.
-pref("browser.ipProtection.bandwidthWarningDismissedThreshold", "");
-// Pref to track if the "NEW" badge on the location selection button should be visible.
-pref("browser.ipProtection.locationButtonBadgeDismissed", false);
-// Pref to use the FxA activate flow as the auth provider.
-pref("browser.ipProtection.fxa.useActivateFlow", true);
-
 // Pref to enable aboug:glean redesign.
 pref("about.glean.redesign.enabled", false);
 

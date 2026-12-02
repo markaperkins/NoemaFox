@@ -17,7 +17,6 @@ add_task(async function test_config_renders_with_expected_cards() {
     grid,
     mobilePromo,
     monitorPromoCard,
-    vpnPromoCard,
     relayPromoCard,
     mdnCard,
     soloCard,
@@ -44,43 +43,12 @@ add_task(async function test_config_renders_with_expected_cards() {
     "Monitor card contains a moz-box-link"
   );
 
-  ok(vpnPromoCard, "VPN card is present");
   ok(relayPromoCard, "Relay card is present");
   ok(mdnCard, "MDN card is present");
   ok(soloCard, "Solo card is present");
   ok(thunderbirdCard, "Thunderbird card is present");
   ok(newProductsCard, "Mozilla New Products card is present");
 
-  BrowserTestUtils.removeTab(gBrowser.selectedTab);
-});
-
-add_task(async function test_vpn_hidden_when_disabled() {
-  await clearPolicies();
-  await SpecialPowers.pushPrefEnv({
-    set: [["browser.vpn_promo.enabled", false]],
-  });
-
-  let { vpnPromoCard, monitorPromoCard } = await getPromoCards();
-  ok(!vpnPromoCard, "The VPN promo card is not visible");
-  ok(monitorPromoCard, "The Monitor card is visible");
-
-  Services.prefs.clearUserPref("browser.vpn_promo.enabled");
-  BrowserTestUtils.removeTab(gBrowser.selectedTab);
-});
-
-add_task(async function test_vpn_hidden_in_disallowed_region() {
-  await clearPolicies();
-  setupRegions("SY");
-
-  await SpecialPowers.pushPrefEnv({
-    set: [["browser.vpn_promo.enabled", true]],
-  });
-
-  let { vpnPromoCard, monitorPromoCard } = await getPromoCards();
-  ok(!vpnPromoCard, "VPN promo is hidden in disallowed region");
-  ok(monitorPromoCard, "The Monitor card is visible");
-
-  setupRegions(initialHomeRegion, initialCurrentRegion);
   BrowserTestUtils.removeTab(gBrowser.selectedTab);
 });
 

@@ -703,7 +703,6 @@ add_task(async function test_resolve_error_id_nss_fallthrough() {
       errorCodeString: "SSL_ERROR_RX_CERTIFICATE_REQUIRED_ALERT",
       gErrorCode: "nssFailure2",
       noConnectivity: false,
-      vpnActive: false,
     }),
     "nssFailure2",
     "Unrecognized errorCodeString with gErrorCode=nssFailure2 should fall through to nssFailure2"
@@ -714,7 +713,6 @@ add_task(async function test_resolve_error_id_nss_fallthrough() {
       errorCodeString: "SSL_ERROR_RX_CERTIFICATE_REQUIRED_ALERT",
       gErrorCode: "dnsNotFound",
       noConnectivity: false,
-      vpnActive: false,
     }),
     null,
     "Unrecognized errorCodeString with gErrorCode other than nssFailure2 should return null"

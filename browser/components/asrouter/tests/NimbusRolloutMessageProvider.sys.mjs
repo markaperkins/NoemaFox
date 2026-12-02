@@ -2882,45 +2882,6 @@ export const NimbusRolloutMessageProvider = {
           "source == 'startup' && previousSessionEnd && !willShowDefaultPrompt && !activeNotifications && !isFxASignedIn && (currentDate|date - profileAgeCreated|date) / 86400000 >= 7",
       },
       {
-        // Nimbus slug: mozilla-vpn-in-private-browsing-treatment-d-rollout-en-only:treatment-d
-        // Version range: 128+
-        // Recipe: https://experimenter.services.mozilla.com/nimbus/mozilla-vpn-in-private-browsing-treatment-d-rollout-en-only/summary#treatment-d
-        id: "mozilla-vpn-in-private-browsing:treatment-d",
-        groups: [],
-        content: {
-          promoTitle:
-            "VPNs aren’t all the same. Some simply aren’t secure. Some log your activity. But Mozilla VPN is different — it’s open source and backed by a company with a track record of putting people and their privacy first.",
-          promoButton: {
-            action: {
-              data: {
-                args: "https://www.mozilla.org/products/vpn/?utm_medium=product&utm_campaign=evergreen&utm_source=firefox-desktop&utm_content=why-mozilla-vpn&entrypoint_experiment=mozilla-vpn-in-private-browsing&entrypoint_variation=treatment-d",
-              },
-              type: "OPEN_URL",
-            },
-          },
-          promoHeader: "Why Mozilla VPN?",
-          promoEnabled: true,
-          promoLinkText: "Check out Mozilla VPN",
-          promoLinkType: "button",
-          promoImageLarge: "chrome://browser/content/assets/moz-vpn.svg",
-          promoSectionStyle: "below-search",
-          promoTitleEnabled: true,
-        },
-        priority: 5,
-        template: "pb_newtab",
-        frequency: {
-          custom: [
-            {
-              cap: 3,
-              period: 604800000,
-            },
-          ],
-          lifetime: 12,
-        },
-        targeting:
-          "!hasActiveEnterprisePolicies && (('e6eb0d1e856335fc' in attachedFxAOAuthClients|mapToProperty('id')) ? (attachedFxAOAuthClients[.id == 'e6eb0d1e856335fc'].lastAccessedDaysAgo > 29) : true)",
-      },
-      {
         // Nimbus slug: pdf-annotations-highlight-treatment-b-rollout:treatment-b (message 1 of 2)
         // Version range: 131+
         // Recipe: https://experimenter.services.mozilla.com/nimbus/pdf-annotations-highlight-treatment-b-rollout/summary#treatment-b

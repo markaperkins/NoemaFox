@@ -19,11 +19,6 @@ about-private-browsing-handoff-text = Search with { $engine } or enter address
 about-private-browsing-handoff-text-no-engine = Search or enter address
 about-private-browsing-not-private = You are currently not in a private window.
 
-about-private-browsing-hide-activity = Hide your activity and location, everywhere you browse
-about-private-browsing-get-privacy = Get privacy protections everywhere you browse
-about-private-browsing-hide-activity-1 = Hide browsing activity and location with { -mozilla-vpn-brand-name }. One click creates a secure connection, even on public Wi-Fi.
-about-private-browsing-prominent-cta = Stay private with { -mozilla-vpn-brand-name }
-
 about-private-browsing-focus-promo-cta = Download { -focus-brand-name }
 about-private-browsing-focus-promo-header = { -focus-brand-name }: Private browsing on-the-go
 about-private-browsing-focus-promo-text = Our dedicated private browsing mobile app clears your history and cookies every time.

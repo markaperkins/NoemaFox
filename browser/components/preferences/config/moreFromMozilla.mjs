@@ -83,19 +83,6 @@ function getProducts() {
     },
   ];
 
-  if (lazy.BrowserUtils.shouldShowVPNPromo()) {
-    products.push({
-      id: "mozilla-vpn",
-      l10nId: "more-from-moz-mozilla-vpn-card",
-      region: "global",
-      link: {
-        l10nId: "more-from-moz-mozilla-vpn-box-link",
-        iconSrc: "chrome://browser/skin/preferences/vpn-logo.svg",
-        actionURL: "https://www.mozilla.org/products/vpn/",
-      },
-    });
-  }
-
   if (lazy.BrowserUtils.shouldShowPromo(lazy.BrowserUtils.PromoType.RELAY)) {
     products.push({
       id: "firefox-relay",

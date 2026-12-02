@@ -7,7 +7,7 @@ let { TelemetryTestUtils } = ChromeUtils.importESModule(
   "resource://testing-common/TelemetryTestUtils.sys.mjs"
 );
 
-const TOTAL_PROMO_CARDS_COUNT = 6;
+const TOTAL_PROMO_CARDS_COUNT = 5;
 
 // The Relay promo is only shown if the default FxA instance is detected, and
 // tests override it to a dummy address, so we need to make the dummy address
@@ -202,71 +202,6 @@ add_task(async function test_aboutpreferences_simple_template() {
   BrowserTestUtils.removeTab(gBrowser.selectedTab);
 });
 
-add_task(async function test_aboutpreferences_clickBtnVPN() {
-  await clearPolicies();
-  await SpecialPowers.pushPrefEnv({
-    set: [
-      ["browser.preferences.moreFromMozilla", true],
-      ["browser.preferences.moreFromMozilla.template", "simple"],
-    ],
-  });
-  await openPreferencesViaOpenPreferencesAPI("paneMoreFromMozilla", {
-    leaveOpen: true,
-  });
-
-  let doc = gBrowser.contentDocument;
-  let tab = gBrowser.selectedTab;
-
-  let productCards = doc.querySelectorAll(".mozilla-product-item.simple");
-  Assert.ok(productCards, "Simple template loaded");
-
-  const expectedUrl = "https://www.mozilla.org/products/vpn/";
-  let tabOpened = BrowserTestUtils.waitForNewTab(gBrowser, url =>
-    url.startsWith(expectedUrl)
-  );
-
-  let vpnButton = doc.getElementById("simple-mozillaVPN");
-  vpnButton.click();
-
-  let openedTab = await tabOpened;
-  Assert.ok(gBrowser.selectedBrowser.documentURI.spec.startsWith(expectedUrl));
-
-  let searchParams = new URL(gBrowser.selectedBrowser.documentURI.spec)
-    .searchParams;
-  Assert.equal(
-    searchParams.get("utm_source"),
-    "about-prefs",
-    "expected utm_source sent"
-  );
-  Assert.equal(
-    searchParams.get("utm_campaign"),
-    "morefrommozilla",
-    "utm_campaign set"
-  );
-  Assert.equal(
-    searchParams.get("utm_medium"),
-    "firefox-desktop",
-    "utm_medium set"
-  );
-  Assert.equal(
-    searchParams.get("utm_content"),
-    "fxvt-113-a-global",
-    "utm_content set"
-  );
-  Assert.equal(
-    searchParams.get("entrypoint_experiment"),
-    "morefrommozilla-experiment-1846",
-    "entrypoint_experiment set"
-  );
-  Assert.equal(
-    searchParams.get("entrypoint_variation"),
-    "treatment-simple",
-    "entrypoint_variation set"
-  );
-  BrowserTestUtils.removeTab(openedTab);
-  BrowserTestUtils.removeTab(tab);
-});
-
 add_task(async function test_aboutpreferences_clickBtnMobile() {
   await SpecialPowers.pushPrefEnv({
     set: [
@@ -337,10 +272,9 @@ add_task(async function test_aboutpreferences_search() {
     TOTAL_PROMO_CARDS_COUNT,
     "All products in the group are found"
   );
-  let [mobile, monitor, vpn, relay] = productCards;
+  let [mobile, monitor, relay] = productCards;
   Assert.ok(BrowserTestUtils.isHidden(mobile), "Mobile hidden");
   Assert.ok(BrowserTestUtils.isHidden(monitor), "Monitor hidden");
-  Assert.ok(BrowserTestUtils.isHidden(vpn), "VPN hidden");
   Assert.ok(BrowserTestUtils.isVisible(relay), "Relay shown");
 
   BrowserTestUtils.removeTab(tab);

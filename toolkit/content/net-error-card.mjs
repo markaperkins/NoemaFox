@@ -19,7 +19,6 @@ import {
   gOffline,
   gNoConnectivity,
   retryThis,
-  VPN_ACTIVE,
   detectClockSkew,
 } from "chrome://global/content/aboutNetErrorHelpers.mjs";
 import { initializeRegistry } from "chrome://global/content/errors/error-registry.mjs";
@@ -99,7 +98,6 @@ export class NetErrorCard extends MozLitElement {
       errorCodeString: errorInfo.errorCodeString,
       gErrorCode,
       noConnectivity: gNoConnectivity,
-      vpnActive: VPN_ACTIVE,
     });
 
     // Bug 2038887: the felt privacy error page does not surface the DoH
@@ -189,7 +187,6 @@ export class NetErrorCard extends MozLitElement {
       errorCodeString: this.errorInfo.errorCodeString,
       gErrorCode,
       noConnectivity: gNoConnectivity,
-      vpnActive: VPN_ACTIVE,
     });
     this.errorConfig = this.getErrorConfig();
     this.hideExceptionButton = this.shouldHideExceptionButton();

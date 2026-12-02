@@ -153,8 +153,14 @@ export class AboutPrivateBrowsingParent extends JSWindowActorParent {
         break;
       }
       case "ShouldShowPromo": {
-        return BrowserUtils.shouldShowPromo(
-          BrowserUtils.PromoType[aMessage.data.type]
+        const { type } = aMessage.data;
+        if (type === "OTHER") {
+          return true;
+        }
+        return (
+          Object.hasOwn(BrowserUtils.PromoType, type) &&
+          type !== "DEFAULT" &&
+          BrowserUtils.shouldShowPromo(BrowserUtils.PromoType[type])
         );
       }
       case "SpecialMessageActionDispatch": {

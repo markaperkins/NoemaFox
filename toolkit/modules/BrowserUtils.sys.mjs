@@ -830,7 +830,6 @@ export var BrowserUtils = {
    */
   PromoType: {
     DEFAULT: 0, // invalid
-    VPN: 1,
     RELAY: 2,
     FOCUS: 3,
     PIN: 4,
@@ -854,7 +853,6 @@ export var BrowserUtils = {
    */
   shouldShowPromo(promoType) {
     switch (promoType) {
-      case this.PromoType.VPN:
       case this.PromoType.FOCUS:
       case this.PromoType.PIN:
       case this.PromoType.RELAY:
@@ -870,15 +868,6 @@ export var BrowserUtils = {
 
     const homeRegion = lazy.Region.home || "";
     const currentRegion = lazy.Region.current || "";
-
-    let inSupportedRegion = true;
-    if ("supportedRegions" in info.lazyStringSetPrefs) {
-      const supportedRegions =
-        info.lazyStringSetPrefs.supportedRegions.lazyValue;
-      inSupportedRegion =
-        supportedRegions.has(currentRegion.toLowerCase()) ||
-        supportedRegions.has(homeRegion.toLowerCase());
-    }
 
     const avoidAdsRegions =
       info.lazyStringSetPrefs.disallowedRegions?.lazyValue;
@@ -898,17 +887,9 @@ export var BrowserUtils = {
       !avoidAdsRegions?.has(currentRegion.toLowerCase()) &&
       !info.illegalRegions.includes(homeRegion.toLowerCase()) &&
       !info.illegalRegions.includes(currentRegion.toLowerCase()) &&
-      inSupportedRegion &&
       noActivePolicy &&
       passedExtraCheck
     );
-  },
-
-  /**
-   * @deprecated in favor of shouldShowPromo
-   */
-  shouldShowVPNPromo() {
-    return this.shouldShowPromo(this.PromoType.VPN);
   },
 
   // Return true if Send to Device emails are supported for user's locale
@@ -924,41 +905,9 @@ export var BrowserUtils = {
  * getters for specified string set preferences.
  */
 let PromoInfo = {
-  [BrowserUtils.PromoType.VPN]: {
-    enabledPref: "browser.vpn_promo.enabled",
-    lazyStringSetPrefs: {
-      supportedRegions: {
-        name: "browser.contentblocking.report.vpn_regions",
-        default:
-          "as,at,au,bd,be,bg,br,ca,ch,cl,co,cy,cz,de,dk,ee,eg,es,fi,fr,gb,gg,gr,hr,hu,id,ie,im,in,io,it,je,ke,kr,lt,lu,lv,ma,mp,mt,mx,my,ng,nl,no,nz,pl,pr,pt,ro,sa,se,sg,si,sk,sn,th,tr,tw,ua,ug,uk,um,us,vg,vi,vn,za",
-      },
-      disallowedRegions: {
-        name: "browser.vpn_promo.disallowed_regions",
-        default: "ae,by,cn,cu,iq,ir,kp,om,ru,sd,sy,tm,tr",
-      },
-    },
-    //See https://github.com/search?q=repo%3Amozilla%2Fbedrock+VPN_EXCLUDED_COUNTRY_CODES&type=code
-    illegalRegions: [
-      "ae",
-      "by",
-      "cn",
-      "cu",
-      "iq",
-      "ir",
-      "kp",
-      "om",
-      "ru",
-      "sd",
-      "sy",
-      "tm",
-      "tr",
-    ],
-  },
   [BrowserUtils.PromoType.FOCUS]: {
     enabledPref: "browser.promo.focus.enabled",
     lazyStringSetPrefs: {
-      // there are no particular limitions to where it is "supported",
-      // so we leave out the supported pref
       disallowedRegions: {
         name: "browser.promo.focus.disallowed_regions",
         default: "cn",

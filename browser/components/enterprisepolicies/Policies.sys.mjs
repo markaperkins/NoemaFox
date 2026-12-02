@@ -2218,14 +2218,6 @@ export var Policies = {
     },
   },
 
-  IPProtectionAvailable: {
-    onBeforeAddons(manager, param) {
-      if (!param) {
-        setAndLockPref("browser.ipProtection.enabled", false);
-      }
-    },
-  },
-
   LegacyProfiles: {
     // Handled in nsToolkitProfileService.cpp (Windows only)
   },
@@ -2641,7 +2633,6 @@ export var Policies = {
         "app.update.channel",
         "app.update.lastUpdateTime",
         "app.update.migrated",
-        "browser.vpn_promo.disallowed_regions",
       ];
 
       for (let preference in param) {

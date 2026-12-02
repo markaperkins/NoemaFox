@@ -18,7 +18,7 @@ add_task(async function test_experiment_messaging_system_dismiss() {
     content: {
       hideDefault: true,
       promoEnabled: true,
-      promoLinkText: "fluent:about-private-browsing-prominent-cta",
+      promoLinkText: "Learn more",
       promoLinkType: "link",
       promoButton: {
         action: {
@@ -68,7 +68,7 @@ add_task(async function test_experiment_messaging_show_default_on_dismiss() {
     content: {
       hideDefault: false,
       promoEnabled: true,
-      promoLinkText: "fluent:about-private-browsing-prominent-cta",
+      promoLinkText: "Learn more",
       promoLinkType: "link",
       promoButton: {
         action: {

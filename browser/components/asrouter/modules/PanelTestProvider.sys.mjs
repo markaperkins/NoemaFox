@@ -1883,7 +1883,7 @@ const MESSAGES = () => [
           content: {
             has_noodles: true,
             logo: {
-              imageURL: "chrome://browser/content/logos/vpn-promo-logo.svg",
+              imageURL: "chrome://branding/content/about-logo.svg",
               height: "100px",
             },
             title: {
@@ -2059,32 +2059,6 @@ const MESSAGES = () => [
       ],
     },
     trigger: { id: "defaultBrowserCheck" },
-  },
-  {
-    id: "PB_NEWTAB_VPN_PROMO",
-    template: "pb_newtab",
-    content: {
-      promoEnabled: true,
-      promoType: "VPN",
-      promoLinkType: "button",
-      promoLinkText: "fluent:about-private-browsing-prominent-cta",
-      promoSectionStyle: "below-search",
-      promoHeader: "fluent:about-private-browsing-get-privacy",
-      promoTitle: "fluent:about-private-browsing-hide-activity-1",
-      promoTitleEnabled: true,
-      promoImageLarge: "chrome://browser/content/assets/moz-vpn.svg",
-      promoButton: {
-        action: {
-          type: "OPEN_URL",
-          data: {
-            args: "https://vpn.mozilla.org/",
-          },
-        },
-      },
-    },
-    groups: ["panel-test-provider", "pbNewtab"],
-    targeting: "region != 'CN' && !hasActiveEnterprisePolicies",
-    frequency: { lifetime: 3 },
   },
   {
     id: "PB_PIN_PROMO",

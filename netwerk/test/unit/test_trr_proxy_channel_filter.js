@@ -5,8 +5,7 @@
 /* Proxy resolution for TRR happens against a channel synthesized by
    ProxyConfigLookup rather than the TRRServiceChannel itself. This test checks
    that the synthesized channel still reports isTRRServiceChannel, so that
-   proxy filters (notably IP Protection's, which must keep DoH out of the
-   tunnel to avoid a circular resolution dependency) can recognize DoH traffic.
+   proxy filters can recognize DoH traffic.
 */
 
 "use strict";

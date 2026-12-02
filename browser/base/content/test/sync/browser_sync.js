@@ -767,7 +767,6 @@ add_task(async function test_experiment_ui_state_unconfigured() {
       "PanelUI-fxa-cta-menu",
       "PanelUI-fxa-menu-monitor-button",
       "PanelUI-fxa-menu-relay-button",
-      "PanelUI-fxa-menu-vpn-button",
     ],
     disabledItems: [],
     hiddenItems: [
@@ -840,7 +839,6 @@ add_task(async function test_experiment_ui_state_signedin() {
       "PanelUI-fxa-cta-menu",
       "PanelUI-fxa-menu-monitor-button",
       "PanelUI-fxa-menu-relay-button",
-      "PanelUI-fxa-menu-vpn-button",
     ],
     disabledItems: [],
     hiddenItems: ["PanelUI-fxa-menu-setup-sync-container"],
@@ -964,7 +962,6 @@ add_task(async function test_ui_my_services_signedin() {
       "PanelUI-fxa-menu-account-signout-button",
       "PanelUI-fxa-cta-menu",
       "PanelUI-fxa-menu-monitor-button",
-      "PanelUI-fxa-menu-vpn-button",
     ],
     disabledItems: [],
     hiddenItems: [

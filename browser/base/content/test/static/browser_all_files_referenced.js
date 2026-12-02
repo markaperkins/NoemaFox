@@ -36,8 +36,6 @@ var gExceptionPaths = [
   "chrome://activity-stream/content/data/content/assets/nuo-taborientation.svg",
   "chrome://activity-stream/content/data/content/assets/euo-tab-orientation.svg",
   "chrome://activity-stream/content/data/content/assets/euo-chatbot.svg",
-  "chrome://browser/content/assets/moz-vpn.svg",
-  "chrome://browser/content/assets/vpn-logo.svg",
   "chrome://browser/content/assets/focus-promo.png",
   "chrome://browser/content/assets/klar-qr-code.svg",
   "chrome://browser/content/asrouter/assets/fox-with-box-on-cloud.svg",
@@ -238,9 +236,6 @@ var allowlist = [
   // Files from upstream library
   { file: "resource://pdf.js/web/debugger.mjs" },
   { file: "resource://pdf.js/web/debugger.css" },
-
-  // File from the ipp-activator add-on
-  { file: "resource://builtin-addons/ipp-activator/breakages/tab.json" },
 
   // Starting from here, files in the allowlist are bugs that need fixing.
   // Bug 2042933 - consumed by PermissionUI.sys.mjs in a follow-up patch.

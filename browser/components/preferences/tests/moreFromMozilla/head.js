@@ -32,7 +32,6 @@ async function getPromoCards() {
     return {
       grid: gridControl?.querySelector(".products-grid"),
       mobilePromo: promoControl?.querySelector("moz-promo"),
-      vpnPromoCard: doc.getElementById("mozilla-vpn"),
       monitorPromoCard: doc.getElementById("mozilla-monitor"),
       relayPromoCard: doc.getElementById("firefox-relay"),
       thunderbirdCard: doc.getElementById("thunderbird"),
@@ -43,7 +42,6 @@ async function getPromoCards() {
   }
 
   return {
-    vpnPromoCard: doc.getElementById("mozilla-vpn"),
     monitorPromoCard: doc.getElementById("mozilla-monitor"),
     relayPromoCard: doc.getElementById("firefox-relay"),
     mobilePromo: doc.getElementById("firefox-mobile"),

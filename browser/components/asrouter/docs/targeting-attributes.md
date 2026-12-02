@@ -786,7 +786,6 @@ This attribute fetches data from the Relay API, including both profile informati
 interface RelayProfileInfo {
   has_premium: boolean;  // true if user has premium subscription
   has_phone: boolean;    // true if user has phone masking
-  has_vpn: boolean;      // true if user has VPN bundled
   masksCount: number;    // total number of email masks created
 }
 

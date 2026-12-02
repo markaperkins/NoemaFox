@@ -25,10 +25,6 @@ function test() {
 }
 
 async function runTest(win) {
-  const ipProtectionEnabled = SpecialPowers.getBoolPref(
-    "browser.ipProtection.enabled",
-    false
-  );
   is(gBrowser.currentURI.spec, "about:preferences", "about:preferences loaded");
 
   let tab = win.document;
@@ -42,12 +38,6 @@ async function runTest(win) {
     // Ignore the cookie banner handling section, as it is currently preffed
     // off by default (bug 1800679).
     if (element.id === "cookieBannerHandlingGroup") {
-      continue;
-    }
-
-    // IP Protection section is gated by browser.ipProtection.enabled
-    if (element.id === "dataIPProtectionGroup" && !ipProtectionEnabled) {
-      is_element_hidden(element, "Disabled ipProtection should be hidden");
       continue;
     }
 

@@ -20,7 +20,7 @@ add_task(async function test_experiment_messaging_system_impressions() {
     content: {
       hideDefault: true,
       promoEnabled: true,
-      promoLinkText: "fluent:about-private-browsing-prominent-cta",
+      promoLinkText: "Learn more",
       promoButton: {
         action: {
           data: {

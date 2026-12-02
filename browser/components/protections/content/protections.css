@@ -33,7 +33,6 @@
 
   --block-background-color: var(--color-gray-70);
   --breaches-background-color: var(--color-orange-30);
-  --feature-banner-color: var(--color-black-alpha-10);
 }
 
 body {
@@ -88,8 +87,7 @@ h2 {
   margin-block: 40px 80px;
 }
 
-.card-header .wrapper,
-.new-banner .wrapper {
+.card-header .wrapper {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   align-items: center;
@@ -98,8 +96,6 @@ h2 {
 #manage-protections,
 .card-header > button,
 #save-passwords-button,
-#get-vpn-link,
-#vpn-banner-link,
 #manage-passwords-button,
 #sign-up-for-monitor-link {
   grid-area: 1 / 5 / 1 / -1;
@@ -109,15 +105,6 @@ h2 {
   padding: 10px;
   text-align: center;
   line-height: initial;
-}
-
-#vpn-banner-link {
-  grid-area: 1 / 6 / 1 / -1;
-}
-
-.new-banner .wrapper div:nth-child(1) {
-  grid-area: 1 / 1 / 1 / 6;
-  padding-inline-end: 15px;
 }
 
 .lockwise-card.has-logins .wrapper div:nth-child(1) {
@@ -136,11 +123,6 @@ h2 {
 
 .card.has-logins .wrapper div:nth-child(1) {
   grid-area: 1 / 1 / 1 / -1;
-}
-
-.vpn-card.subscribed .wrapper div:nth-child(1) {
-  padding-inline-end: 29px;
-  grid-area: 1 / 1 / 1 / 7;
 }
 
 /* We want to hide certain components depending on its state. */
@@ -171,7 +153,6 @@ a.hidden,
 .loading a,
 .loading button,
 .loading .wrapper,
-.vpn-card.hidden,
 .card-body.hidden,
 .hidden {
   display: none;
@@ -185,16 +166,6 @@ a.hidden,
   z-index: 1;
 }
 
-.vpn-card .icon {
-  width: var(--size-image-medium);
-  height: var(--size-image-medium);
-}
-
-.new-banner .icon {
-  width: 50px;
-  height: 50px;
-}
-
 @media (prefers-color-scheme: dark) {
   :root {
     --social-highlight-color: var(--color-violet-50);
@@ -205,7 +176,6 @@ a.hidden,
 
     --gear-icon-fill: oklch(from var(--color-gray-0) l c h / 60%);
     --hover-grey-link: var(--color-gray-30);
-    --feature-banner-color: var(--color-white-alpha-10);
   }
 
   .etp-card .icon.dark {
@@ -709,18 +679,6 @@ label[for="tab-cryptominer"]:hover ~ #highlight-hover {
   margin-inline-end: 15px;
 }
 
-.vpn-card.subscribed #get-vpn-link {
-  display: none;
-}
-
-.vpn-card:not(.subscribed) .content.subscribed {
-  display: none;
-}
-
-.vpn-card.subscribed .content:not(.subscribed) {
-  display: none;
-}
-
 /* Monitor card */
 .monitor-info-wrapper {
   display: grid;
@@ -991,8 +949,6 @@ label[for="tab-cryptominer"]:hover ~ #highlight-hover {
 
 #manage-protections,
 #sign-up-for-monitor-link,
-#get-vpn-link,
-#vpn-banner-link,
 .monitor-partial-breaches-link-wrapper,
 .monitor-breaches-link-wrapper {
   background-color: var(--button-background-color-primary);
@@ -1006,8 +962,6 @@ label[for="tab-cryptominer"]:hover ~ #highlight-hover {
 
 #manage-protections:hover,
 #sign-up-for-monitor-link:hover,
-#get-vpn-link:hover,
-#vpn-banner-link:hover,
 #monitor-partial-breaches-link:hover,
 #monitor-breaches-link:hover {
   background-color: var(--button-background-color-primary-hover);
@@ -1017,8 +971,6 @@ label[for="tab-cryptominer"]:hover ~ #highlight-hover {
 
 #manage-protections:hover:active,
 #sign-up-for-monitor-link:hover:active,
-#get-vpn-link:hover:active,
-#vpn-banner-link:hover:active,
 #monitor-partial-breaches-link:hover:active,
 #monitor-breaches-link:hover:active {
   background-color: var(--button-background-color-primary-active);
@@ -1028,8 +980,6 @@ label[for="tab-cryptominer"]:hover ~ #highlight-hover {
 
 #manage-protections:focus-visible,
 #sign-up-for-monitor-link:focus-visible,
-#get-vpn-link:focus-visible,
-#vpn-banner-link:focus-visible,
 #monitor-partial-breaches-link:focus-visible,
 .monitor-block > a:focus-visible,
 #monitor-breaches-link:focus-visible {
@@ -1091,56 +1041,4 @@ label[for="tab-cryptominer"]:hover ~ #highlight-hover {
     background-position-x: right 700px;
     opacity: 0.02;
   }
-}
-
-.new-banner {
-  width: 100%;
-  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
-  background: var(--feature-banner-color);
-}
-
-.banner-wrapper {
-  width: 763px;
-  display: grid;
-  grid-template-columns: 1fr 7fr;
-  grid-gap: var(--card-padding);
-  line-height: 1.3em;
-  margin: 0 auto;
-  padding: 12px var(--card-padding);
-}
-
-.new-banner .banner-title {
-  margin: 0;
-  line-height: 1.25;
-  cursor: default;
-  font-size: inherit;
-}
-
-.new-banner .content {
-  margin-block: 5px 0;
-  font-size: 0.88em;
-  cursor: default;
-  color: var(--text-color-deemphasized);
-}
-
-.new-banner .exit-icon {
-  top: auto;
-  inset-inline-end: 30px;
-}
-
-.vpn-card .title-wrapper {
-  display: grid;
-  grid-template-columns: 24px auto;
-}
-
-.vpn-card:not(.subscribed) .card-title {
-  grid-area: 1 / 1 / 1 / -1;
-}
-
-.vpn-card.subscribed .card-title {
-  margin-inline-start: 3px;
-}
-
-.vpn-card:not(.subscribed) #check-icon {
-  display: none;
 }

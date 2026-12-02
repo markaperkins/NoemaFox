@@ -49,7 +49,6 @@ export let RemotePageAccessManager = {
         "security.enterprise_roots.auto-enabled",
         "security.certerror.hideAddException",
         "security.certerrors.felt-privacy-v1",
-        "browser.ipProtection.userEnabled",
         "browser.netError.illustration.enabled",
       ],
       RPMGetIntPref: [
@@ -128,7 +127,6 @@ export let RemotePageAccessManager = {
         "security.enterprise_roots.auto-enabled",
         "security.certerror.hideAddException",
         "security.certerrors.felt-privacy-v1",
-        "browser.ipProtection.userEnabled",
         "browser.netError.illustration.enabled",
       ],
       RPMGetHostForDisplay: ["*"],
@@ -218,15 +216,12 @@ export let RemotePageAccessManager = {
         "FetchContentBlockingEvents",
         "FetchMobileDeviceConnected",
         "FetchEntryPoint",
-        "FetchVPNSubStatus",
-        "FetchShowVPNCard",
         "FetchPrivacyMetrics",
       ],
       RPMAddMessageListener: ["*"],
       RPMRemoveMessageListener: ["*"],
       RPMSetPref: [
         "browser.contentblocking.report.show_mobile_app",
-        "browser.contentblocking.report.hide_vpn_banner",
       ],
       RPMGetBoolPref: [
         "browser.contentblocking.report.lockwise.enabled",
@@ -240,8 +235,6 @@ export let RemotePageAccessManager = {
         "privacy.trackingprotection.enabled",
         "privacy.trackingprotection.socialtracking.enabled",
         "browser.contentblocking.report.show_mobile_app",
-        "browser.contentblocking.report.hide_vpn_banner",
-        "browser.vpn_promo.enabled",
       ],
       RPMGetStringPref: [
         "browser.contentblocking.category",
@@ -252,10 +245,6 @@ export let RemotePageAccessManager = {
         "browser.contentblocking.report.lockwise.mobile-ios.url",
         "browser.contentblocking.report.mobile-ios.url",
         "browser.contentblocking.report.mobile-android.url",
-        "browser.contentblocking.report.vpn.url",
-        "browser.contentblocking.report.vpn-promo.url",
-        "browser.contentblocking.report.vpn-android.url",
-        "browser.contentblocking.report.vpn-ios.url",
       ],
       RPMGetIntPref: ["network.cookie.cookieBehavior"],
       RPMGetFormatURLPref: [

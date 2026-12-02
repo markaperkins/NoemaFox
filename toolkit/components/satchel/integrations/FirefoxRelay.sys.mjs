@@ -592,8 +592,8 @@ async function getListCollection({
   | google.com.ar             | https://accounts.google.com.ar    | True   |
   | google.com.ar             | https://google.com                | False  |
   | google.com                | https://google.com.ar             | False  |
-  | mozilla.org               | https://vpn.mozilla.org           | True   |
-  | vpn.mozilla.org           | https://vpn.mozilla.org           | True   |
+  | mozilla.org               | https://support.mozilla.org           | True   |
+  | support.mozilla.org           | https://support.mozilla.org           | True   |
   | substack.com              | https://hunterharris.substack.com | True   |
   | hunterharris.substack.com | https://hunterharris.substack.com | True   |
   | hunterharris.substack.com | https://other.substack.com        | False  |

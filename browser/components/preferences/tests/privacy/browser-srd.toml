@@ -23,8 +23,6 @@ tags = "os_integration"
 
 ["browser_privacy_history_search_l10n_ids.js"]
 
-["browser_privacy_ipprotection.js"]
-
 ["browser_privacy_passwordGenerationAndAutofill_srd.js"]
 
 ["browser_privacy_status_card_srd.js"]

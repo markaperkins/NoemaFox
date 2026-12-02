@@ -731,15 +731,6 @@
             <label id="cta-menu-header-description" crop="end" data-l10n-id="appmenuitem-relay-description" />
           </vbox>
         </toolbarbutton>
-        <toolbarbutton id="PanelUI-fxa-menu-vpn-button" class="fxa-cta-button subviewbutton subviewbutton-iconic">
-          <vbox flex="1">
-            <hbox align="center">
-              <image class="PanelUI-fxa-menu-vpn-button ctaMenuLogo" role="presentation" />
-              <label id="fxa-menu-header-title" crop="end" data-l10n-id="appmenuitem-vpn-title" />
-            </hbox>
-            <label id="cta-menu-header-description" crop="end" data-l10n-id="appmenuitem-vpn-description-2" />
-          </vbox>
-        </toolbarbutton>
       </vbox>
       <deck id="PanelUI-fxa-remotetabs-deck">
         <!-- Sync is ready to Sync and the "tabs" engine is enabled -->
@@ -868,48 +859,6 @@
                 support-page="data-loss-prevention"/>
       </description>
     </vbox>
-  </panelview>
-
-  <panelview id="PanelUI-ipprotection"
-             class="PanelUI-subView"
-             mainview-with-header="true"
-             has-custom-header="true">
-    <hbox id="PanelUI-ipprotection-header"
-         class="panel-header panel-header-with-info-button">
-        <html:h1>
-          <html:span id="ipprotection-header-content"
-                     data-l10n-id="ipprotection-title"></html:span>
-          <html:moz-badge
-            id="ipprotection-experiment-badge"
-            data-l10n-id="ipprotection-experiment-badge"
-          ></html:moz-badge>
-        </html:h1>
-        <html:moz-button
-          id="ipprotection-header-button"
-          class="panel-info-button"
-          data-captures-focus="true"
-          type="ghost"
-          iconsrc="chrome://global/skin/icons/info.svg"
-          size="small"
-          data-l10n-id="ipprotection-help-button">
-        </html:moz-button>
-    </hbox>
-    <toolbarseparator/>
-    <vbox id="PanelUI-ipprotection-content" class="panel-subview-body"/>
-  </panelview>
-
-  <panelview id="PanelUI-ipprotection-locations"
-             class="PanelUI-subView"
-             data-l10n-id="ipprotection-locations-subview"
-             data-l10n-attrs="title">
-    <hbox id="PanelUI-ipprotection-locations-header"
-         class="panel-header">
-      <html:h1>
-        <html:span></html:span>
-      </html:h1>
-    </hbox>
-    <toolbarseparator/>
-    <vbox id="PanelUI-ipprotection-locations-content" class="panel-subview-body"/>
   </panelview>
 
   <panelview id="ai-window-toggle-view" class="PanelUI-subView">

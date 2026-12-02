@@ -8,10 +8,6 @@ const backupSectionDisabled = !(
   SpecialPowers.getBoolPref("browser.backup.archive.enabled") ||
   SpecialPowers.getBoolPref("browser.backup.restore.enabled")
 );
-const ipProtectionEnabled = SpecialPowers.getBoolPref(
-  "browser.ipProtection.enabled",
-  false
-);
 const profilesGroupDisabled = !SelectableProfileService.isEnabled;
 const updatePrefContainers = ["updatesCategory", "updateApp"];
 const updateContainersGroupDisabled =
@@ -66,12 +62,6 @@ function checkElements(expectedPane) {
     // Profiles is only enabled in Nightly by default (bug 1947633)
     if (element.id === "profilesGroup" && profilesGroupDisabled) {
       is_element_hidden(element, "Disabled profilesGroup should be hidden");
-      continue;
-    }
-
-    // IP Protection section is gated by browser.ipProtection.enabled
-    if (element.id === "dataIPProtectionGroup" && !ipProtectionEnabled) {
-      is_element_hidden(element, "Disabled ipProtection should be hidden");
       continue;
     }
 

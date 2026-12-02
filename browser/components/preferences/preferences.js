@@ -389,7 +389,6 @@ const CONFIG_PANES = Object.freeze({
       "securityPrivacyStatus",
       "securityPrivacyWarnings",
       "etpStatus",
-      "ipprotection",
       "cookiesAndSiteData2",
       "history2",
       "nonTechnicalPrivacy2",
