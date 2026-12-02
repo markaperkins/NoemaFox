@@ -715,16 +715,6 @@ Search Telemetry
 
   Some of `the search telemetry`_ is also relevant to the address bar.
 
-contextual.services.topsites.*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-  These keyed scalars instrument the impressions and clicks for sponsored top
-  sites in the urlbar.
-  The key is a combination of the source and the placement of the top sites link
-  (1-based) such as 'urlbar_1'. For each key, it records the counter of the
-  impression or click.
-  Note that these scalars are shared with the top sites on the newtab page.
-
 Telemetry Environment
 ~~~~~~~~~~~~~~~~~~~~~
 

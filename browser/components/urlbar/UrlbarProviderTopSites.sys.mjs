@@ -290,18 +290,6 @@ export class UrlbarProviderTopSites extends UrlbarProvider {
     }
   }
 
-  onImpression(state, queryContext, controller, providerVisibleResults) {
-    if (queryContext.isPrivate) {
-      return;
-    }
-
-    providerVisibleResults.forEach(({ index, result }) => {
-      if (result?.payload.isSponsored) {
-        Glean.contextualServicesTopsites.impression[`urlbar_${index}`].add(1);
-      }
-    });
-  }
-
   /**
    * Once initialized, contains an array of weak
    * references of top sites listener functions.
