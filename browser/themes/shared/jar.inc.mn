@@ -254,8 +254,7 @@
   skin/classic/browser/search-indicator-badge-add.svg          (../shared/search/search-indicator-badge-add.svg)
   skin/classic/browser/searchbar.css                           (../shared/search/searchbar.css)
 
-  skin/classic/browser/sidebar/firefox.svg                     (../shared/sidebar/firefox.svg)
-  skin/classic/browser/sidebar/foxy.svg                        (../shared/sidebar/foxy.svg)
+  skin/classic/browser/sidebar/browser-mark.svg                (../shared/sidebar/browser-mark.svg)
   skin/classic/browser/sidebar/gmail.svg                       (../shared/sidebar/gmail.svg)
   skin/classic/browser/sidebar/slack.svg                       (../shared/sidebar/slack.svg)
 

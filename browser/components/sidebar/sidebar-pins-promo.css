@@ -3,12 +3,12 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 :host {
-  --promo-light-background: var(--color-violet-10);
-  --promo-dark-background: var(--color-violet-60);
-  --promo-light-text: var(--color-violet-70);
-  --promo-dark-text: var(--color-violet-0);
-  --promo-light-icon-border: var(--color-violet-50);
-  --promo-dark-icon-border: var(--color-violet-0);
+  --promo-light-background: #e3edeb;
+  --promo-dark-background: #172a34;
+  --promo-light-text: #246460;
+  --promo-dark-text: #f8f7f2;
+  --promo-light-icon-border: #367e79;
+  --promo-dark-icon-border: #69d8cd;
   --icon-height: 52px;
 }
 
@@ -68,7 +68,7 @@
 
   > img {
     -moz-context-properties: fill;
-    fill: light-dark(#9059ff, #f4f0ff);
+    fill: light-dark(#246460, #69d8cd);
 
     @media (prefers-contrast) {
       fill: currentColor;
@@ -88,22 +88,10 @@
     }
   }
 
-  &.icon-firefox {
+  &.icon-browser {
     @container (max-width: 140px) {
       display: none;
     }
-  }
-}
-
-.icon-foxy {
-  > img {
-    -moz-context-properties: fill, stroke;
-    fill: light-dark(#c7b2ff, #623ac3);
-    stroke: light-dark(#9059ff, #7844f0);
-  }
-
-  @media not (prefers-contrast) {
-    background-color: light-dark(#c7b2ff, #623ac3);
   }
 }
 

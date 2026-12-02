@@ -56,9 +56,9 @@ export default class SidebarPinsPromo extends MozLitElement {
     this.launcherObserver = new MutationObserver(() => this.requestUpdate());
   }
   #icons = [
-    { name: "firefox", src: "chrome://browser/skin/sidebar/firefox.svg" },
+    { name: "browser", src: "chrome://browser/skin/sidebar/browser-mark.svg" },
     { name: "slack", src: "chrome://browser/skin/sidebar/slack.svg" },
-    { name: "foxy", src: "chrome://browser/skin/sidebar/foxy.svg" },
+    { name: "bookmark", src: "chrome://browser/skin/bookmark.svg" },
     { name: "gmail", src: "chrome://browser/skin/sidebar/gmail.svg" },
   ];
 

@@ -210,7 +210,7 @@ var scrollOffsets;
 const CONFIG_PANES = Object.freeze({
   about: {
     l10nId: "about-firefox-header",
-    iconSrc: "chrome://browser/skin/sidebar/firefox.svg",
+    iconSrc: "chrome://browser/skin/sidebar/browser-mark.svg",
     groupIds: ["updates", "support"],
     module: "chrome://browser/content/preferences/config/about-firefox.mjs",
     visible: () => srdSectionPrefs.all,

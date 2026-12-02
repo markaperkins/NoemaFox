@@ -117,6 +117,8 @@ The published r9 Windows archive upgraded an r8 installation through the browser
 
 The disposable Noema desktop guest upgraded from r8 to r9 through the public APT archive. NoemaFox remained the HTTP, HTTPS, and HTML handler, kept its GNOME favorite, and reached both the desktop-entry and default-handler test pages from the graphical session.
 
+The r10 builds link from the password manager, unsafe-site warnings, Picture-in-Picture, and media troubleshooting to the NoemaFox browser guide. The Windows updater installed r10 from GitHub. The signed Ubuntu archive served the exact r10 release package, and a Noema desktop guest upgraded from r9 and launched both test links. A workflow dispatch published the signed APT archive while the release event was delayed. [NoemaFox r10](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r10) [r10 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46928201339)
+
 ## Upstream references
 
 - [Firefox branding documentation](https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html)
