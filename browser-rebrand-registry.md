@@ -165,6 +165,10 @@ Windows applied the signed r20 update from the default GitHub URL. The Windows u
 
 The signed public APT archive offered r20 for an r19 installation and returned the exact Debian release package. A disposable Noema desktop guest applied the upgrade and opened test pages through the launcher and default browser handler. The public feed served r20 after redeploying the same signed package. [r20 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46972963719)
 
+The r21 build updates the bundled New Tab package description and support links to identify NoemaFox. Both native packages opened About, Private Browsing, Welcome, and New Tab with the NoemaFox identity. The archive checks verified the original onboarding illustrations and local wallpaper.
+
+Windows upgraded from r20 to r21 through the default GitHub update endpoint. The signed APT archive also offered r21 to the r20 installation and served the exact Debian release package. A disposable Noema desktop guest applied that upgrade through APT and opened pages from its launcher and default link handler. [NoemaFox r21](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r21) · [r21 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46981179917)
+
 ## Upstream references
 
 - [Firefox branding documentation](https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html)
