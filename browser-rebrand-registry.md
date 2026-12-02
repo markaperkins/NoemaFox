@@ -137,7 +137,11 @@ Windows upgraded from r12 to r13 through the default GitHub endpoint. The public
 
 Windows then upgraded from r13 to r14 through the default GitHub endpoint. The signed APT index returned the exact r14 package, and a Noema desktop guest upgraded from r13 and opened test pages through its desktop entry and default handler. [NoemaFox r14](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r14)
 
-The Windows update store still uses an upstream-named `ProgramData` parent with a distinct hash for each installation. Rebranding that parent requires the browser, installer, and updater to agree on the path and preserve upgrade and uninstall behavior on existing NoemaFox installations.
+The Windows browser, launcher, updater, and uninstaller now share a NoemaFox-specific `ProgramData` directory. The signed upgrade from r14 kept the installation hash, moved the update settings and lock, and left seeded retired telemetry in the legacy directory. The same migration passed through the browser's default GitHub update URL. The released offline installer registered the NoemaFox HTML, PDF, and URL handlers, opened the branded browser, and removed its registrations on uninstall while preserving the active Windows defaults. [NoemaFox r15](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r15)
+
+Publishing r15 triggered the APT deployment. The public APT index verified against the NoemaFox key, selected r15 for an r14 installation, and served the exact release package. A disposable Noema desktop guest applied the upgrade through APT and opened test pages using both the desktop entry and the default browser handler. [r15 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46950543513) · [Signed APT index](https://markaperkins.github.io/NoemaFox/dists/noema/InRelease)
+
+The packaged localization audit found no old product display names in active strings in either release. Upstream attribution, service URLs for Mozilla Add-ons and the Profiler, and compatibility identifiers still include references to the upstream browser. The elevated Windows installer preview at 150% and authenticated LastPass sign-in and autofill on both platforms remain open.
 
 ## Upstream references
 
