@@ -52,7 +52,6 @@
   --arrow-corner-inset: calc(var(--arrow-corner-distance) + (var(--extra-width-from-rotation) / 2));
   --arrow-overlap-magnitude: 5px;
   --button-min-height: 24px;
-  /* dark theme only */
 }
 @media (prefers-color-scheme: dark) {
   #feature-callout {
@@ -1125,8 +1124,6 @@ panel#feature-callout[arrow-position=inline-start-bottom]::part(content) {
 panel#feature-callout[arrow-position=inline-start-bottom] {
   margin-left: calc(-1 * (var(--panel-box-shadow-margin) + var(--arrow-overlap-magnitude)));
 }
-
-
 
 /* stylelint-disable max-nesting-depth */
 html {
@@ -4181,4 +4178,10 @@ html {
 }
 .onboardingContainer .main-content:has(> .animation-play-pause-button) {
   position: relative;
+}
+
+@media (prefers-color-scheme: dark) and (prefers-contrast: no-preference) and (forced-colors: none) {
+  :root {
+    --noema-welcome-backdrop: center / cover no-repeat url("chrome://branding/content/noema-wallpaper.webp") #10171d;
+  }
 }

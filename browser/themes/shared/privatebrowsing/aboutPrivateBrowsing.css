@@ -107,12 +107,15 @@ content-search-handoff-ui {
   --content-search-handoff-ui-fakefocus-box-shadow-outer: rgb(105 216 205 / 30%);
   --content-search-handoff-ui-engine-icon: url(chrome://global/skin/icons/search-glass.svg);
 
-  @media (forced-colors) {
+  @media (forced-colors) or (prefers-contrast) {
     --content-search-handoff-ui-background-color: ButtonFace;
     --content-search-handoff-ui-color: ButtonText;
     --content-search-handoff-ui-fill: ButtonText;
     --content-search-handoff-ui-caret-color: ButtonText;
-    --content-search-handoff-ui-fakefocus-border-color: ButtonText;
+    --content-search-handoff-ui-unfocused-border-color: ButtonText;
+    --content-search-handoff-ui-fakefocus-border-color: Highlight;
+    --content-search-handoff-ui-fakefocus-box-shadow-inner: transparent;
+    --content-search-handoff-ui-fakefocus-box-shadow-outer: transparent;
   }
 }
 

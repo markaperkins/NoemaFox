@@ -234,7 +234,7 @@ panel-item::part(button) {
 
 // stylelint-enable no-invalid-position-at-import-rule
 
-@media (forced-colors: none) {
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
   :root {
     --newtab-primary-action-background: light-dark(#246460, #69d8cd);
     --newtab-primary-element-text-color: light-dark(#f8f7f2, #10171d);
@@ -248,7 +248,7 @@ panel-item::part(button) {
   }
 }
 
-@media (prefers-color-scheme: dark) and (forced-colors: none) {
+@media (prefers-color-scheme: dark) and (prefers-contrast: no-preference) and (forced-colors: none) {
   :root {
     --noema-default-wallpaper: url("chrome://branding/content/noema-wallpaper.webp");
   }

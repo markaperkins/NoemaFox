@@ -233,70 +233,6 @@ urlbar:
       description: >-
         Feature gate that controls whether result deduplication in the urlbar
         is enabled.
-    # TODO Bug 1982966: Remove this after all experiments and rollouts using it
-    # finish.
-    keywordExposureResults:
-      type: string
-      setPref:
-        pref: browser.urlbar.keywordExposureResults
-        branch: user
-      description: >-
-        Comma-separated list of result types that should trigger
-        keyword-exposure telemetry. Keyword exposures can be recorded along with
-        result exposures. To enable keyword exposures for a result type, you
-        must add it both to this variable and to `exposureResults`. The only
-        keywords are recorded in the urlbar-keyword-exposure ping.
-    merinoClientVariants:
-      type: string
-      fallbackPref: browser.urlbar.merino.clientVariants
-      description: >-
-        Comma separated list of client variants to report to the Merino server.
-        May impact server behavior.
-    merinoEndpointURL:
-      type: string
-      fallbackPref: browser.urlbar.merino.endpointURL
-      description: >-
-        The Merino endpoint URL, not including parameters. An empty string will
-        cause Firefox not to fetch from Merino.
-    merinoOhttpConfigURL:
-      type: string
-      fallbackPref: browser.urlbar.merino.ohttpConfigURL
-      description: >-
-        OHTTP config URL for Merino requests.
-    merinoOhttpRelayURL:
-      type: string
-      fallbackPref: browser.urlbar.merino.ohttpRelayURL
-      description: >-
-        OHTTP relay URL for Merino requests.
-    merinoProviders:
-      type: string
-      fallbackPref: browser.urlbar.merino.providers
-      description: >-
-        Comma-separated list of providers to request from the Merino server.
-        Merino will return suggestions only for these providers.
-    merinoTimeoutMs:
-      type: int
-      fallbackPref: browser.urlbar.merino.timeoutMs
-      description: Timeout for Merino fetches (ms)
-    exposureResults:
-      type: string
-      setPref:
-        pref: browser.urlbar.exposureResults
-        branch: user
-      description: >-
-        Comma-separated list of result types that should trigger exposure
-        telemetry, which is recorded in the `exposure` event. By default
-        exposure results are visible like usual, but they can be hidden by
-        setting the `showExposureResults` variable to false. To also record
-        keyword exposures for a result type, include it in the
-        `keywordExposureResults` variable as well.
-    showExposureResults:
-      type: boolean
-      setPref:
-        pref: browser.urlbar.showExposureResults
-        branch: user
-      description: >-
-        Boolean used to determine if the results defined in `exposureResults` should be shown in search results. Should be false for Control branch of an experiment.
     resultExplanationsFeatureGate:
       type: boolean
       fallbackPref: browser.urlbar.resultExplanations.featureGate
@@ -599,73 +535,6 @@ newtab:
     prefsButtonIcon:
       type: string
       description: Icon url to use for the preferences button
-newtabAdSizingExperiment:
-  description: >-
-    Change the default ad size and UI for certain ad formats.
-  owner: achurchwell@mozilla.com, sdowne@mozilla.com, mcrawford@mozilla.com
-  hasExposure: false
-  variables:
-    leaderboard:
-      type: boolean
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.newtabAdSize.leaderboard
-      description: >-
-        Leaderboard ad size and UI.
-    leaderboard_position:
-      type: string
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.newtabAdSize.leaderboard.position
-      description: >-
-        Leaderboard row position.
-    billboard:
-      type: boolean
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.newtabAdSize.billboard
-      description: >-
-        Billboard ad size and UI.
-    billboard_position:
-      type: string
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.newtabAdSize.billboard.position
-      description: >-
-        Billboard row position.
-    medium_rectangle:
-      type: boolean
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.newtabAdSize.mediumRectangle
-      description: >-
-        Medium rectangle (MREC) ad size and UI.
-
-newtabPromoCard:
-  description: the promo card that appears next to the ad banner
-  owner: achurchwell@mozilla.com
-  hasExposure: false
-  variables:
-      enabled:
-        type: boolean
-        description: Turns on and off the promo card.
-        setPref:
-          branch: user
-          pref: browser.newtabpage.activity-stream.discoverystream.promoCard.enabled
-
-newtabAdsReporting:
-  description: about:newtab reporting ads feature
-  owner: rhamoui@mozilla.com
-  hasExposure: false
-  variables:
-    reportAdsEnabled:
-      type: boolean
-      setPref:
-        branch: user
-        pref:  browser.newtabpage.activity-stream.discoverystream.reportAds.enabled
-      description: >-
-        Enable reporting for ads
-
 newtabContextualContent:
   description: about:newtab contextual content feed
   owner: nbarrett@mozilla.com
@@ -756,19 +625,6 @@ newtabInlineTopicSelection:
       description: >-
         Enables inline topic selection
 
-newtabMarsOhttp:
-  description: Sending request to MARS over OHTTP in newtab
-  owner: nbarrett@mozilla.com
-  hasExposure: false
-  variables:
-    enabled:
-      type: boolean
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.unifiedAds.ohttp.enabled
-      description: >-
-        Enables using OHTTP for unified ads API requests
-
 newtabMerinoOhttp:
   description: Sending request to merino over OHTTP in newtab
   owner: nbarrett@mozilla.com
@@ -795,39 +651,6 @@ newtabOhttpImages:
       type: boolean
       description: >-
         Enables using OHTTP for top stories section if enabled for images
-
-newtabMobileDownloadPromotion:
-  description: Cross-sell promotion to download Firefox for mobile
-  owner: mcrawford@mozilla.com
-  hasExposure: false
-  variables:
-    showModal:
-      type: boolean
-      description: Display mobile download modal to users until dismissed
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.mobileDownloadModal.enabled
-    variantA:
-      type: boolean
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.mobileDownloadModal.variant-a
-      description: >-
-        Variant A modal message and QR code.
-    variantB:
-      type: boolean
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.mobileDownloadModal.variant-b
-      description: >-
-        Variant B modal message and QR code.
-    variantC:
-      type: boolean
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.mobileDownloadModal.variant-c
-      description: >-
-        Variant C modal message and QR code.
 
 newtabPrivatePing:
   description: The newtab-content ping, sent through OHTTP

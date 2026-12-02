@@ -1319,13 +1319,6 @@ restore-session-startup-suggestion-button = Show me how
 
 filepicker-blocked-infobar = Your organization has blocked access to local files on this computer
 
-## Mozilla data reporting notification (Telemetry, Firefox Health Report, etc)
-
-data-reporting-notification-message = { -brand-short-name } automatically sends some data to { -vendor-short-name } so that we can improve your experience.
-data-reporting-notification-button =
-    .label = Choose What I Share
-    .accesskey = C
-
 # Label for the indicator shown in the private browsing window titlebar.
 private-browsing-indicator-label = Private browsing
 

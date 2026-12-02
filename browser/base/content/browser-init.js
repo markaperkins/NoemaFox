@@ -556,10 +556,6 @@ var gBrowserInit = {
 
     FullScreen.init();
 
-    if (AppConstants.MOZ_DATA_REPORTING) {
-      gDataNotificationInfoBar.init();
-    }
-
     if (!AppConstants.MOZILLA_OFFICIAL) {
       DevelopmentHelpers.init();
     }

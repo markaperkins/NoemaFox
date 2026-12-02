@@ -13,12 +13,8 @@ browser.jar:
         content/browser/aboutRobots.xhtml             (content/aboutRobots.xhtml)
         content/browser/aboutRobots.js                (content/aboutRobots.js)
         content/browser/aboutRobots.css               (content/aboutRobots.css)
-        content/browser/logos/etp-mobile.svg          (content/logos/etp-mobile.svg)
-        content/browser/logos/fxa-logo.svg            (content/logos/fxa-logo.svg)
         content/browser/logos/lockwise.svg            (content/logos/lockwise.svg)
-        content/browser/logos/monitor.svg             (content/logos/monitor.svg)
         content/browser/logos/passkey.svg             (content/logos/passkey.svg)
-        content/browser/logos/send.svg                (content/logos/send.svg)
         content/browser/logos/tracking-protection-dark-theme.svg (content/logos/tracking-protection-dark-theme.svg)
         content/browser/logos/tracking-protection.svg (content/logos/tracking-protection.svg)
         content/browser/aboutRobots-icon.png          (content/aboutRobots-icon.png)
@@ -35,7 +31,6 @@ browser.jar:
         content/browser/browser-commands.js           (content/browser-commands.js)
         content/browser/browser-context.js            (content/browser-context.js)
         content/browser/browser-customization.js      (content/browser-customization.js)
-        content/browser/browser-data-submission-info-bar.js (content/browser-data-submission-info-bar.js)
 #ifndef MOZILLA_OFFICIAL
         content/browser/browser-development-helpers.js (content/browser-development-helpers.js)
 #endif

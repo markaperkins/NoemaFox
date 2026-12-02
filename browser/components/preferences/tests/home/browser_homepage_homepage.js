@@ -27,7 +27,7 @@ add_task(async function test_homepage_section_visible() {
   await fieldset.updateComplete;
 
   let icon = fieldset.shadowRoot.querySelector(
-    'img[src*="window-firefox.svg"]'
+    'img[src*="window.svg"]'
   );
   ok(icon, "Homepage icon is present in shadow DOM");
 

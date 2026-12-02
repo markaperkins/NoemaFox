@@ -143,7 +143,7 @@ about-debugging-setup-usb-step-enable-debug2 = Enable USB Debugging in the Andro
 about-debugging-setup-usb-step-enable-file-transfer = Enable file transfer and ensure that your device is not in charging-only mode.
 
 # USB section step by step guide
-about-debugging-setup-usb-step-enable-debug-firefox2 = Enable USB Debugging in Firefox on the Android device.
+about-debugging-setup-usb-step-enable-debug-firefox2 = Enable USB debugging in the browser on the Android device.
 
 # USB section step by step guide
 about-debugging-setup-usb-step-plug-device = Connect the Android device to your computer.
@@ -233,7 +233,7 @@ about-debugging-browser-version-too-old = The connected browser has an old versi
 
 # Dedicated message for a backward compatibility issue that occurs when connecting:
 # from Fx 70+ to the old Firefox for Android (aka Fennec) which uses Fx 68.
-about-debugging-browser-version-too-old-fennec = This version of { -brand-shorter-name } cannot debug Firefox for Android 68. Install Firefox for Android Nightly on your phone for testing. <a>More details</a>
+about-debugging-browser-version-too-old-fennec = This version of { -brand-shorter-name } cannot debug the browser on your Android device. Update the browser on the device, then try again. <a>More details</a>
 
 # This string is displayed in the runtime page if the remote browser version is too recent.
 # "Troubleshooting" link points to https://firefox-source-docs.mozilla.org/devtools-user/about_colon_debugging/

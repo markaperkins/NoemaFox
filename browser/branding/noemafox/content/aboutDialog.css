@@ -17,7 +17,7 @@
   font-family: "Noema DM Mono", monospace;
 }
 
-@media not (forced-colors: active) {
+@media not ((forced-colors) or (prefers-contrast)) {
   #aboutDialogContainer {
     background-color: light-dark(#f8f7f2, #10171d);
     color: light-dark(#10171d, #f8f7f2);

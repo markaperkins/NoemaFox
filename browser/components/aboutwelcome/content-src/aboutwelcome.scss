@@ -1,1 +1,7 @@
 @import '../../asrouter/content-src/styles/multistage';
+
+@media (prefers-color-scheme: dark) and (prefers-contrast: no-preference) and (forced-colors: none) {
+  :root {
+    --noema-welcome-backdrop: center / cover no-repeat url('chrome://branding/content/noema-wallpaper.webp') #10171d;
+  }
+}
