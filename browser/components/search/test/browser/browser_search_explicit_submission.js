@@ -68,7 +68,7 @@ add_task(async function explicitSearchWithoutSuggestions() {
       );
     }
 
-    await SimpleTest.promiseFocus(window);
+    await BrowserTestUtils.closeWindow(privateWindow);
     for (const url of ["about:home", "about:newtab"]) {
       await BrowserTestUtils.withNewTab({ gBrowser, url }, async browser => {
         gURLBar.blur();
@@ -89,7 +89,9 @@ add_task(async function explicitSearchWithoutSuggestions() {
     Assert.deepEqual(requests, [], "Typing never requested engine suggestions");
   } finally {
     Services.obs.removeObserver(observer, "http-on-modify-request");
-    await BrowserTestUtils.closeWindow(privateWindow);
+    if (!privateWindow.closed) {
+      await BrowserTestUtils.closeWindow(privateWindow);
+    }
     await extension.unload();
   }
 

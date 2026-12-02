@@ -24,16 +24,25 @@ add_task(async function test_manual_alt_text_survives_pdf_save() {
         ["annotationEditorLayer", "textLayer", "canvasWrapper"],
       ]);
 
-      await enableEditor(browser, "Stamp", 1);
-      await SpecialPowers.spawn(browser, [image], bytes => {
-        const { PDFViewerApplication } = content.wrappedJSObject;
+      await SpecialPowers.spawn(browser, [image], async bytes => {
+        const { PDFViewerApplication, pdfjsLib } = content.wrappedJSObject;
+        const { eventBus, pdfViewer } = PDFViewerApplication;
+        const editing = new Promise(resolve => {
+          eventBus.on("annotationeditormodechanged", resolve, { once: true });
+        });
+        pdfViewer.annotationEditorMode = Cu.cloneInto(
+          { mode: pdfjsLib.AnnotationEditorType.STAMP },
+          content
+        );
+        await editing;
         const layer =
-          PDFViewerApplication.pdfViewer.getPageView(0).annotationEditorLayer
-            .annotationEditorLayer;
+          pdfViewer.getPageView(0).annotationEditorLayer.annotationEditorLayer;
         const bitmapFile = new content.File([bytes], "moz.png", {
           type: "image/png",
         });
-        layer.addNewEditor({ bitmapFile });
+        layer.addNewEditor(
+          Cu.cloneInto({ bitmapFile }, content, { wrapReflectors: true })
+        );
       });
       await waitForSelector(browser, "#newAltTextDialog[open]");
       const description = "A manually described test image.";

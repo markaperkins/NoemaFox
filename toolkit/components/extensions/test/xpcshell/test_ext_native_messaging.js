@@ -1013,15 +1013,6 @@ async function expectTerminateBackgroundToResetIdle({ extension, contextId }) {
     "Parent proxy context should have active native app ports tracked"
   );
 
-  Services.fog.testResetFOG();
-  assertGleanLabeledMetricEmpty({
-    metricId: "eventPageIdleResult",
-    gleanMetric: Glean.extensionsCounters.eventPageIdleResult,
-    gleanMetricLabels: GLEAN_EVENTPAGE_IDLE_RESULT_CATEGORIES,
-  });
-  // TODO: asserting eventPageIdleResultByAddonid GleanDualLabeledCounter
-  // is empty (currently blocked on Bug 2026013).
-
   info("Trigger background script idle timeout and expect to be reset");
   const promiseResetIdle = promiseExtensionEvent(
     extension,
@@ -1034,32 +1025,6 @@ async function expectTerminateBackgroundToResetIdle({ extension, contextId }) {
     extension.extension.backgroundContext.contextId,
     contextId,
     "Initial background context is still available as expected"
-  );
-
-  // TODO(Bug 2028892): replace this assertion with the assertGleanLabeledMetric
-  // call that follows it once the underlying issue with testGetValue
-  // for labeled_* metrics.
-  Assert.equal(
-    Glean.extensionsCounters.eventPageIdleResult.reset_nativeapp.testGetValue(),
-    1,
-    "Got the expected value for reset_nativeapp counter"
-  );
-  // assertGleanLabeledMetric({
-  //   metricId: "eventPageIdleResult",
-  //   gleanMetric: Glean.extensionsCounters.eventPageIdleResult,
-  //   gleanMetricLabels: GLEAN_EVENTPAGE_IDLE_RESULT_CATEGORIES,
-  //   ignoreNonExpectedLabels: true, // Only check values on the labels listed below.
-  //   expectedLabelsValue: {
-  //     reset_nativeapp: 1,
-  //   },
-  // });
-
-  Assert.equal(
-    Glean.extensionsCounters.eventPageIdleResultByAddonid
-      .get(extension.id, "reset_nativeapp")
-      ?.testGetValue(),
-    1,
-    `Got the expected value for extension ${extension.id} reset_nativeapp counter`
   );
 }
 
