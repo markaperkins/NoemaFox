@@ -128,12 +128,6 @@ void FOG::Shutdown() {
   glean::impl::fog_shutdown();
 }
 
-// This allows us to know it's too late to submit a ping in Rust.
-extern "C" bool FOG_TooLateToSend(void) {
-  MOZ_ASSERT(XRE_IsParentProcess());
-  return AppShutdown::IsInOrBeyond(ShutdownPhase::AppShutdownNetTeardown);
-}
-
 // This allows us to pass the configurable maximum ping limit (in pings per
 // minute) to Rust. Default value is 15.
 extern "C" uint32_t FOG_MaxPingLimit(void) {

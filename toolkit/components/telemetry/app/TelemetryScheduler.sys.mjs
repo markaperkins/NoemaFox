@@ -48,7 +48,6 @@ const SCHEDULER_TICK_MAX_IDLE_DELAY_MS = 60 * 1000;
 
 // The frequency at which we persist session data to the disk to prevent data loss
 // in case of aborted sessions (currently 5 minutes).
-const ABORTED_SESSION_UPDATE_INTERVAL_MS = 5 * 60 * 1000;
 
 // The tolerance we have when checking if it's midnight (15 minutes).
 const SCHEDULER_MIDNIGHT_TOLERANCE_MS = 15 * 60 * 1000;
@@ -73,7 +72,6 @@ export var TelemetryScheduler = {
   // Tracks the main ping
   _lastDailyPingTime: 0,
   // Tracks the aborted session ping
-  _lastSessionCheckpointTime: 0,
   // Tracks all other pings at regular intervals
   _lastPeriodicPingTime: 0,
 
@@ -104,7 +102,6 @@ export var TelemetryScheduler = {
     let now = Policy.now();
     this._lastDailyPingTime = now.getTime();
     this._lastPeriodicPingTime = now.getTime();
-    this._lastSessionCheckpointTime = now.getTime();
     this._rescheduleTimeout();
 
     lazy.idleService.addIdleObserver(this, IDLE_TIMEOUT_SECONDS);
@@ -240,22 +237,6 @@ export var TelemetryScheduler = {
   },
 
   /**
-   * An helper function to save an aborted-session ping.
-   *
-   * @param {number} now The current time, in milliseconds.
-   * @param {object} [competingPayload=null] If we are coalescing the daily and the
-   *                 aborted-session pings, this is the payload for the former. Note
-   *                 that the reason field of this payload will be changed.
-   * @return {Promise} A promise resolved when the ping is saved.
-   */
-  _saveAbortedPing(now, competingPayload = null) {
-    this._lastSessionCheckpointTime = now;
-    return TelemetrySession.saveAbortedSessionPing(competingPayload).catch(e =>
-      this._log.error("_saveAbortedPing - Failed", e)
-    );
-  },
-
-  /**
    * The notifications handler.
    */
   observe(aSubject, aTopic) {
@@ -385,16 +366,6 @@ export var TelemetryScheduler = {
       return TelemetrySession.sendDailyPing();
     }
 
-    // Check if the aborted-session ping is due. If a daily ping was saved above, it was
-    // already duplicated as an aborted-session ping.
-    const isAbortedPingDue =
-      now - this._lastSessionCheckpointTime >=
-      ABORTED_SESSION_UPDATE_INTERVAL_MS;
-    if (isAbortedPingDue) {
-      this._log.trace("_schedulerTickLogic - Aborted session ping due.");
-      return this._saveAbortedPing(now);
-    }
-
     // No ping is due.
     this._log.trace("_schedulerTickLogic - No ping due.");
     return Promise.resolve();
@@ -409,7 +380,7 @@ export var TelemetryScheduler = {
    * @param {object} [payload] The payload of the ping that was sent,
    *                           to be stored as an aborted-session ping.
    */
-  rescheduleDailyPing(payload) {
+  rescheduleDailyPing() {
     if (this._shuttingDown) {
       this._log.error("rescheduleDailyPing - already shutdown");
       return;
@@ -417,10 +388,6 @@ export var TelemetryScheduler = {
 
     this._log.trace("rescheduleDailyPing");
     let now = Policy.now();
-
-    // We just generated an environment-changed ping, save it as an aborted session and
-    // update the schedules.
-    this._saveAbortedPing(now.getTime(), payload);
 
     // If we're close to midnight, skip today's daily ping and reschedule it for tomorrow.
     let nearestMidnight = TelemetryUtils.getNearestMidnight(

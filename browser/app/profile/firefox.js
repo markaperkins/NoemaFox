@@ -1436,44 +1436,8 @@ pref("browser.topsites.component.enabled", false);
 
 pref("browser.topsites.useRemoteSetting", true);
 
-// The base URL for the Quick Suggest anonymizing proxy. To make a request to
-// the proxy, include a campaign ID in the path.
-pref("browser.partnerlink.attributionURL", "https://topsites.services.mozilla.com/cid/");
-pref("browser.partnerlink.campaign.topsites", "amzn_2020_a1");
-
 // Activates preloading of the new tab url.
 pref("browser.newtab.preload", true);
-
-// Preonboarding is disabled by default on platforms other than Windows and
-// macOS. For official Mozilla distributions (only for Linux), enabled at
-// runtime in TelemetryReportingPolicy.
-#if !defined(XP_WIN) && !defined(XP_MACOSX)
-  pref("browser.preonboarding.enabled", false);
-#endif
-
-// For further detail on the TOU prefs below, see the `preonboarding` feature in
-// FeatureManifest.yaml
-// Version of the TOU that the user last accepted
-pref("termsofuse.acceptedVersion", 0);
-// Stringified timestamp of when the user last accepted the TOU
-pref("termsofuse.acceptedDate", "0");
-// Stringified timestamp of when the user first accepted the TOU, only set if
-// they have accepted more than one version.
-pref("termsofuse.firstAcceptedDate", "0");
-// The most up-to-date version of the TOU, we set the minimum and current
-// version as 4 to distinguish it from version numbers used in previous TOU
-// experiments and rollouts
-pref("termsofuse.currentVersion", 4);
-// The minimum version of the TOU that a user must have accepted to not be
-// presented with the TOU modal
-pref("termsofuse.minimumVersion", 4);
-// Should we bypass the TOU modal notification completely, currently only true
-// for local/non-official builds
-#ifdef MOZILLA_OFFICIAL
-  pref("termsofuse.bypassNotification", false);
-#else
-  pref("termsofuse.bypassNotification", true);
-#endif
 
 // Show "Download Firefox for mobile" QR code modal on newtab
 pref("browser.newtabpage.activity-stream.mobileDownloadModal.enabled", false);
@@ -1873,21 +1837,14 @@ pref("media.videocontrols.picture-in-picture.auto-close.timeoutMs", 1000);
 pref("media.contextmenu.video-overlay-detection", true);
 // Telemetry settings.
 // Determines if Telemetry pings can be archived locally.
-pref("toolkit.telemetry.archive.enabled", true);
+pref("toolkit.telemetry.archive.enabled", false);
 // Enables sending the shutdown ping when Firefox shuts down.
-pref("toolkit.telemetry.shutdownPingSender.enabled", true);
 // Enables using the `pingsender` background task.
-pref("toolkit.telemetry.shutdownPingSender.backgroundtask.enabled", false);
 // Enables sending the shutdown ping using the pingsender from the first session.
-pref("toolkit.telemetry.shutdownPingSender.enabledFirstSession", false);
 // Enables sending a duplicate of the first shutdown ping from the first session.
-pref("toolkit.telemetry.firstShutdownPing.enabled", true);
 // Enables sending the 'new-profile' ping on new profiles.
-pref("toolkit.telemetry.newProfilePing.enabled", true);
 // Enables sending 'update' pings on Firefox updates.
-pref("toolkit.telemetry.updatePing.enabled", true);
 // Enables sending 'bhr' pings when the browser hangs.
-pref("toolkit.telemetry.bhrPing.enabled", true);
 
 // Enable GMP support in the addon manager.
 pref("media.gmp-provider.enabled", true);
@@ -2265,22 +2222,6 @@ pref("doh-rollout.clearModeOnShutdown", false);
 // DoH UI: default the fallback checkbox to on.
 pref("network.trr_ui.fallback_was_checked", true);
 
-// Normandy client preferences
-pref("app.normandy.api_url", "https://normandy.cdn.mozilla.net/api/v1");
-pref("app.normandy.dev_mode", false);
-pref("app.normandy.enabled", true);
-pref("app.normandy.first_run", true);
-pref("app.normandy.logging.level", 50); // Warn
-pref("app.normandy.run_interval_seconds", 21600); // 6 hours
-pref("app.normandy.shieldLearnMoreUrl", "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/shield");
-pref("app.normandy.last_seen_buildid", "");
-pref("app.normandy.onsync_skew_sec", 600);
-#ifdef MOZ_DATA_REPORTING
-  pref("app.shield.optoutstudies.enabled", true);
-#else
-  pref("app.shield.optoutstudies.enabled", false);
-#endif
-
 // Multi-lingual preferences:
 //  *.enabled - Are langpacks available for the build of Firefox?
 //  *.downloadEnabled - Langpacks are allowed to be downloaded from AMO. AMO only serves
@@ -2306,10 +2247,6 @@ pref("app.normandy.onsync_skew_sec", 600);
   pref("intl.multilingual.liveReloadBidirectional", false);
   pref("intl.multilingual.aboutWelcome.languageMismatchEnabled", false);
 #endif
-
-// Coverage ping is disabled by default.
-pref("toolkit.coverage.enabled", false);
-pref("toolkit.coverage.endpoint.base", "https://coverage.mozilla.org");
 
 // Discovery prefs
 pref("browser.discovery.enabled", true);

@@ -1584,28 +1584,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "dap_ffi"
-version = "0.1.0"
-dependencies = [
- "log",
- "prio",
- "rand",
- "thin-vec",
-]
-
-[[package]]
-name = "dap_ffi-gtest"
-version = "0.1.0"
-dependencies = [
- "dap_ffi",
- "hex",
- "prio",
- "serde",
- "serde_json",
- "thin-vec",
-]
-
-[[package]]
 name = "darling"
 version = "0.20.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2427,7 +2405,6 @@ dependencies = [
 name = "fog_control"
 version = "0.1.0"
 dependencies = [
- "bhttp",
  "cstr",
  "firefox-on-glean",
  "glean",
@@ -2435,13 +2412,9 @@ dependencies = [
  "mozbuild",
  "nserror",
  "nsstring",
- "ohttp",
  "once_cell",
  "static_prefs",
  "thin-vec",
- "thiserror 1.999.999",
- "url",
- "viaduct",
  "xpcom",
 ]
 
@@ -2816,7 +2789,6 @@ name = "gkrust-gtest"
 version = "0.1.0"
 dependencies = [
  "bench-collections-gtest",
- "dap_ffi-gtest",
  "fog-gtest",
  "gecko-fuzz-targets",
  "gkrust-shared",
@@ -2857,7 +2829,6 @@ dependencies = [
  "cubeb-coreaudio",
  "cubeb-pulse",
  "cubeb-sys",
- "dap_ffi",
  "data-encoding-ffi",
  "data_storage",
  "detect_win32k_conflicts",
@@ -4012,15 +3983,6 @@ version = "0.4.3"
 source = "git+https://github.com/libjxl/jxl-rs?rev=c41cbfaf34c2c8ebc3fb6655c885fe427ab9542a#c41cbfaf34c2c8ebc3fb6655c885fe427ab9542a"
 dependencies = [
  "jxl_simd",
-]
-
-[[package]]
-name = "keccak"
-version = "0.1.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cb26cec98cce3a3d96cbb7bced3c4b16e3d13f27ec56dbd62cbc8f39cfb9d653"
-dependencies = [
- "cpufeatures",
 ]
 
 [[package]]
@@ -6259,21 +6221,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e8cf8e6a8aa66ce33f63993ffc4ea4271eb5b0530a9002db8455ea6050c77bfa"
 
 [[package]]
-name = "prio"
-version = "0.16.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5cec5eb0d28eee4ea74be34b28ed4c625e88c54ff83c21b412a5ea7cc48624ae"
-dependencies = [
- "byteorder",
- "getrandom 0.2.999",
- "rand_core",
- "serde",
- "sha3",
- "subtle",
- "thiserror 1.999.999",
-]
-
-[[package]]
 name = "proc-macro-error-attr2"
 version = "2.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7273,16 +7220,6 @@ dependencies = [
  "cfg-if",
  "cpufeatures",
  "digest",
-]
-
-[[package]]
-name = "sha3"
-version = "0.10.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "75872d278a8f37ef87fa0ddbda7802605cb18344497949862c0d4dcb291eba60"
-dependencies = [
- "digest",
- "keccak",
 ]
 
 [[package]]

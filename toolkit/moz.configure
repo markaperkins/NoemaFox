@@ -3497,11 +3497,9 @@ with only_when(compile_environment):
 @depends(
     "MOZ_TELEMETRY_REPORTING",
     "MOZ_SERVICES_HEALTHREPORT",
-    "--enable-crashreporter",
-    "MOZ_NORMANDY",
 )
-def data_reporting(telemetry, healthreport, crashreporter, normandy):
-    return telemetry or healthreport or crashreporter or normandy
+def data_reporting(telemetry, healthreport):
+    return telemetry or healthreport
 
 
 set_config("MOZ_DATA_REPORTING", True, when=data_reporting)

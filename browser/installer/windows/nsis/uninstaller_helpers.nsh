@@ -465,25 +465,6 @@
 
   ${WriteToastNotificationRegistration} $RegHive
 
-; Make sure the scheduled task registration for the default browser agent gets
-; updated, but only if we're not the instance of PostUpdate that was started
-; by the service, because this needs to run as the actual user. Also, don't do
-; that if the installer was told not to register the agent task at all.
-; XXXbytesized - This also needs to un-register any scheduled tasks for the WDBA
-;                that were registered using elevation, but currently it does
-;                not. See Bugs 1638509 and 1902719.
-!ifdef MOZ_DEFAULT_BROWSER_AGENT
-${If} $RegHive == "HKCU"
-  ClearErrors
-  ReadRegDWORD $0 HKCU "Software\Mozilla\${AppName}\Installer\$AppUserModelID" \
-                    "DidRegisterDefaultBrowserAgent"
-  ${If} $0 != 0
-  ${OrIf} ${Errors}
-    ExecWait '"$INSTDIR\default-browser-agent.exe" register-task $AppUserModelID'
-  ${EndIf}
-${EndIf}
-!endif
-
 ${RemoveDefaultBrowserAgentShortcut}
 !macroend
 !define PostUpdate "!insertmacro PostUpdate"

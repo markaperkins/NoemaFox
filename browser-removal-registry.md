@@ -71,3 +71,5 @@ New Tab and Home now resolve their code from the browser package. The profile up
 - [Firefox background connections](https://support.mozilla.org/en-US/kb/how-stop-firefox-making-automatic-connections), [Firefox Suggest](https://support.mozilla.org/en-US/kb/firefox-suggest), and [Remote Settings](https://firefox-source-docs.mozilla.org/services/settings/index.html)
 
 The desktop crash upload client, background crash requests, and crash ping queue have been removed. Local crash capture and tab restoration remain available. The local report page previews a summary before opening a draft GitHub issue. The draft uses only the application build, platform, and an allowlisted process type. Native controlled-crash and package checks are pending.
+
+NoemaFox removes the legacy telemetry sender, the Glean network uploader, standalone usage reporting, and DAP. Legacy telemetry snapshots remain available for local diagnostics, and the old upload queues are cleared on upgrade. The Windows full installer and uninstaller no longer send pings or register the daily Default Browser Agent task. Native package and traffic checks are pending.

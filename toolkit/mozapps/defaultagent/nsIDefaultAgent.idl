@@ -51,68 +51,6 @@ interface nsIDefaultAgent : nsISupports
   void uninstall(in AString aUniqueToken);
 
   /**
-  * Returns the number of seconds since the last time the app was launched. In
-  * case of not being able to determine the last time the app was launched,
-  * returns a negative value.
-  *
-  * @return long long} Number of seconds elapsed since the last time the app
-  *         was launched
-  */
-  long long secondsSinceLastAppRun();
-
-  /**
-  * Returns a string for the default browser if known, binned to known browsers.
-  *
-  * @return {AString}
-  *         The current default browser.
-  */
-  AString getDefaultBrowser();
-
-  /**
-  * Gets and replaces the previously found default browser from the registry.
-  *
-  * @param {AString} aCurrentBrowser
-  *        The current known browser to save to the registry.
-  * @return {AString}
-  *         The previous known browser from the registry.
-  */
-  AString getReplacePreviousDefaultBrowser(in AString aCurrentBrowser);
-
-  /**
-  * Returns a string for the default PDF handler if known, binned to known
-  * PDF handlers.
-  *
-  * @return {AString}
-  *         The previous default PDF handler.
-  */
-  AString getDefaultPdfHandler();
-
-  /**
-  * Sends a Default Agent telemetry ping.
-  *
-  * @param {AString} aCurrentBrowser
-  *        The current known browser.
-  * @param {AString} aPreviousBrowser
-  *        The previous known browser.
-  * @param {AString} aPdfHandler
-  *        The current known PDF handler.
-  * @param {AString} aNotificationShown
-  *        If the notification was or wasn't shown. See
-  *        `toolkit/mozapps/defaultagent/Notification.h` for valid values.
-  * @param {AString} aNotificationAction
-  *        The notification action taken by the user. See
-  *        `toolkit/mozapps/defaultagent/Notification.h` for valid values.
-  * @param {unsigned long} daysSinceLastAppLaunch
-  *         The number of days it has been since the Firefox app was last launched.
-  *         Currently, policy limits the default browser agent to reporting data
-  *         for at most 90 days.
-  * @param {AString} aIsTaskbarPinned
-  *        Whether Firefox is currently pinned to the Windows taskbar.
-  *        One of "IsPinned", "NotPinned", or "Error".
-  */
-  void sendPing(in AString aCurrentBrowser, in AString aPreviousBrowser, in AString aPdfHandler, in AString aNotificationShown, in AString aNotificationAction, in unsigned long daysSinceLastAppLaunch, in AString aIsTaskbarPinned);
-
-  /**
   * Set the default browser and optionally additional file extensions via the
   * UserChoice registry keys.
   *

@@ -6,10 +6,6 @@ include("/ipc/chromium/chromium-config.mozbuild")
 
 FINAL_LIBRARY = "xul"
 
-DIRS = [
-    "pingsender",
-]
-
 DEFINES["MOZ_APP_VERSION"] = '"%s"' % CONFIG["MOZ_APP_VERSION"]
 
 LOCAL_INCLUDES += [
@@ -98,14 +94,10 @@ EXTRA_JS_MODULES += [
     "app/TelemetryControllerContent.sys.mjs",
     "app/TelemetryControllerParent.sys.mjs",
     "app/TelemetryEnvironment.sys.mjs",
-    "app/TelemetryReportingPolicy.sys.mjs",
     "app/TelemetryScheduler.sys.mjs",
-    "app/TelemetrySend.sys.mjs",
     "app/TelemetryStorage.sys.mjs",
     "app/TelemetryTimestamps.sys.mjs",
     "app/TelemetryUtils.sys.mjs",
-    "app/UsageReporting.sys.mjs",
-    "pings/CoveragePing.sys.mjs",
     "pings/EventPing.sys.mjs",
     "pings/HealthPing.sys.mjs",
     "pings/TelemetrySession.sys.mjs",
@@ -113,15 +105,6 @@ EXTRA_JS_MODULES += [
     "pings/UpdatePing.sys.mjs",
     "TelemetryStartup.sys.mjs",
 ]
-
-EXTRA_JS_MODULES.backgroundtasks += [
-    "pings/BackgroundTask_pingsender.sys.mjs",
-]
-
-if CONFIG["OS_ARCH"] == "WINNT":
-    EXTRA_JS_MODULES += [
-        "pings/UninstallPing.sys.mjs",
-    ]
 
 TESTING_JS_MODULES += [
     "tests/unit/TelemetryArchiveTesting.sys.mjs",

@@ -10,9 +10,6 @@ const XPCOMUtils = ChromeUtils.importESModule(
 ).XPCOMUtils;
 
 const lazy = XPCOMUtils.declareLazy({
-  AppConstants: "resource://gre/modules/AppConstants.sys.mjs",
-  SelectableProfileService:
-    "resource:///modules/profiles/SelectableProfileService.sys.mjs",
   AlertsServiceDND: () => {
     try {
       let alertsService = Cc["@mozilla.org/alerts-service;1"]
@@ -27,13 +24,6 @@ const lazy = XPCOMUtils.declareLazy({
   },
 });
 
-export const PRIVACY_SEGMENTATION_PREF =
-  "browser.privacySegmentation.preferences.show";
-const BACKUP_ENABLED_ON_PROFILES_PREF_NAME =
-  "browser.backup.enabled_on.profiles";
-const PREF_UPLOAD_ENABLED = "datareporting.healthreport.uploadEnabled";
-const PREF_ADDON_RECOMMENDATIONS_ENABLED = "browser.discovery.enabled";
-
 Preferences.addAll([
   // Local Network Access
   { id: "network.lna.blocking", type: "bool" },
@@ -47,17 +37,6 @@ Preferences.addAll([
 
   // Add-ons, malware, phishing
   { id: "xpinstall.whitelist.required", type: "bool" },
-  { id: PRIVACY_SEGMENTATION_PREF, type: "bool" },
-  { id: BACKUP_ENABLED_ON_PROFILES_PREF_NAME, type: "string" },
-
-  // Data Choices tab
-  { id: "browser.crashReports.unsubmittedCheck.autoSubmit2", type: "bool" },
-
-
-  // Preference instances for prefs that we need to monitor while the page is open.
-  { id: PREF_ADDON_RECOMMENDATIONS_ENABLED, type: "bool" },
-  { id: PREF_UPLOAD_ENABLED, type: "bool" },
-  { id: "datareporting.usage.uploadEnabled", type: "bool" },
 ]);
 
 /**
@@ -279,150 +258,6 @@ Preferences.addSetting({
   },
 });
 
-Preferences.addSetting({
-  id: "privacySegmentation",
-  pref: PRIVACY_SEGMENTATION_PREF,
-});
-Preferences.addSetting({
-  id: "dataCollectionCategory",
-  deps: ["privacySegmentation"],
-  visible: ({ privacySegmentation }) =>
-    lazy.AppConstants.MOZ_DATA_REPORTING || privacySegmentation.value,
-});
-Preferences.addSetting({
-  id: "dataCollectionLink",
-  visible: () => {
-    const url = Services.urlFormatter.formatURLPref(
-      "toolkit.datacollection.infoURL"
-    );
-    if (url) {
-      return true;
-    }
-    return false;
-  },
-  getControlConfig(config) {
-    // Set up or hides the Privacy notice link with the correct URL for various data collection options
-    const url = Services.urlFormatter.formatURLPref(
-      "toolkit.datacollection.infoURL"
-    );
-    return {
-      ...config,
-      controlAttrs: {
-        ...config.controlAttrs,
-        href: url,
-      },
-    };
-  },
-});
-Preferences.addSetting({
-  id: "preferencesPrivacyProfiles",
-  visible: () => lazy.SelectableProfileService.isEnabled,
-});
-Preferences.addSetting({
-  id: "privacyProfilesLink",
-  onUserClick: () => window.gMainPane.manageProfiles(),
-});
-Preferences.addSetting({
-  id: "telemetryContainer",
-  deps: ["submitHealthReportBox"],
-  visible: deps => {
-    if (!lazy.AppConstants.MOZ_DATA_REPORTING) {
-      return false;
-    }
-    return !deps.submitHealthReportBox.value;
-  },
-});
-Preferences.addSetting({
-  id: "profilesBackupEnabled",
-  pref: BACKUP_ENABLED_ON_PROFILES_PREF_NAME,
-});
-Preferences.addSetting({
-  id: "submitHealthReportBox",
-  pref: PREF_UPLOAD_ENABLED,
-  getControlConfig(config, _, setting) {
-    if (!setting.value) {
-      return {
-        ...config,
-        l10nId: "data-collection-health-report-disabled",
-      };
-    }
-    return {
-      ...config,
-      l10nId: "data-collection-health-report",
-    };
-  },
-});
-Preferences.addSetting({
-  id: "addonRecommendationEnabled",
-  pref: PREF_ADDON_RECOMMENDATIONS_ENABLED,
-  deps: ["submitHealthReportBox"],
-  visible: () => lazy.AppConstants.MOZ_DATA_REPORTING,
-  get: (value, deps) => {
-    return value && deps.submitHealthReportBox.pref.value;
-  },
-});
-Preferences.addSetting({
-  id: "submitUsagePingBox",
-  pref: "datareporting.usage.uploadEnabled",
-  visible: () => lazy.AppConstants.MOZ_DATA_REPORTING,
-});
-Preferences.addSetting(
-  /** @type {{ _originalStateOfDataCollectionPrefs: Map<string, any>} & SettingConfig} */ ({
-    id: "backup-multi-profile-warning-message-bar",
-    _originalStateOfDataCollectionPrefs: new Map(),
-    deps: [
-      "addonRecommendationEnabled",
-      "submitHealthReportBox",
-      "submitUsagePingBox",
-      "profilesBackupEnabled",
-    ],
-    setup(emitChange, dataCollectionPrefDeps) {
-      for (let pref in dataCollectionPrefDeps) {
-        const value = dataCollectionPrefDeps[pref].value;
-        this._originalStateOfDataCollectionPrefs.set(pref, value);
-      }
-      emitChange();
-    },
-    visible(dataCollectionPrefDeps) {
-      const { currentProfile } = lazy.SelectableProfileService;
-      if (!currentProfile) {
-        return false;
-      }
-      let anyPrefChanged = false;
-      for (let pref in dataCollectionPrefDeps) {
-        if (pref === "profilesBackupEnabled") {
-          continue;
-        }
-        const originalValue =
-          this._originalStateOfDataCollectionPrefs.get(pref);
-        const updatedValue = dataCollectionPrefDeps[pref].value;
-        if (updatedValue !== originalValue) {
-          anyPrefChanged = true;
-          break;
-        }
-      }
-
-      const profilesBackupEnabledValue = /** @type {string} */ (
-        dataCollectionPrefDeps.profilesBackupEnabled.value
-      );
-      let profilesEnabledOn;
-      try {
-        let parsed = JSON.parse(profilesBackupEnabledValue || "[]");
-        // The pref may still be in the legacy object format
-        // ({profileId: true, ...}) that BackupService migrates on read.
-        profilesEnabledOn = Array.isArray(parsed)
-          ? parsed
-          : Object.keys(parsed);
-      } catch {
-        profilesEnabledOn = [];
-      }
-      let currentId = currentProfile.id;
-      let otherProfilesEnabled = profilesEnabledOn.some(id => id != currentId);
-      return otherProfilesEnabled && anyPrefChanged;
-    },
-  })
-);
-
 SettingGroupManager.registerGroups({
   permissions: {
     id: "permissions",
@@ -569,89 +404,6 @@ SettingGroupManager.registerGroups({
       {
         id: "notificationsDoNotDisturb",
         l10nId: "permissions-notification-pause",
-      },
-    ],
-  },
-  dataCollection: {
-    items: [
-      {
-        id: "dataCollectionCategory",
-        l10nId: "data-collection",
-        control: "moz-fieldset",
-        iconSrc: "chrome://global/skin/icons/trending.svg",
-        controlAttrs: {
-          headinglevel: 2,
-          "data-l10n-attrs": "searchkeywords",
-        },
-        items: [
-          {
-            id: "dataCollectionLink",
-            control: "a",
-            l10nId: "data-collection-link",
-            slot: "support-link",
-            controlAttrs: {
-              id: "dataCollectionPrivacyNoticeLink",
-              target: "_blank",
-            },
-          },
-          {
-            id: "preferencesPrivacyProfiles",
-            control: "moz-message-bar",
-            l10nId: "data-collection-preferences-across-profiles",
-            controlAttrs: {
-              role: "status",
-            },
-            items: [
-              {
-                id: "privacyProfilesLink",
-                control: "a",
-                l10nId: "data-collection-profiles-link",
-                slot: "support-link",
-                controlAttrs: {
-                  id: "dataCollectionViewProfiles",
-                  target: "_blank",
-                  href: "",
-                },
-              },
-            ],
-          },
-          {
-            id: "telemetryContainer",
-            control: "moz-message-bar",
-            l10nId: "data-collection-health-report-telemetry-disabled",
-            supportPage: "telemetry-clientid",
-            controlAttrs: {
-              role: "status",
-            },
-          },
-          {
-            id: "backup-multi-profile-warning-message-bar",
-            control: "moz-message-bar",
-            l10nId: "backup-multi-profile-warning-message",
-            controlAttrs: {
-              dismissable: true,
-            },
-          },
-          {
-            id: "submitHealthReportBox",
-            supportPage: "technical-and-interaction-data",
-            subcategory: "reports",
-            items: [
-              {
-                id: "addonRecommendationEnabled",
-                l10nId: "addon-recommendations3",
-                supportPage: "personalized-addons",
-              },
-            ],
-          },
-
-          {
-            id: "submitUsagePingBox",
-            l10nId: "data-collection-usage-ping",
-            subcategory: "reports",
-            supportPage: "usage-ping-settings",
-          },
-        ],
       },
     ],
   },

@@ -9,19 +9,15 @@ JAR_MANIFESTS += ["jar.mn"]
 DIRS += ["proxy"]
 
 UNIFIED_SOURCES += [
-    "Cache.cpp",
     "common.cpp",
     "DefaultAgent.cpp",
     "DefaultBrowser.cpp",
-    "DefaultPDF.cpp",
     "EventLog.cpp",
-    "Notification.cpp",
     "Policy.cpp",
     "Registry.cpp",
     "ScheduledTask.cpp",
     "ScheduledTaskRemove.cpp",
     "SetDefaultBrowser.cpp",
-    "Telemetry.cpp",
     "UtfConvert.cpp",
     "WindowsMutex.cpp",
 ]

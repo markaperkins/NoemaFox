@@ -35,7 +35,6 @@
 #include "mozilla/Telemetry.h"
 #include "mozilla/Try.h"
 #include "mozilla/intl/LocaleService.h"
-#include "mozilla/JSONWriter.h"
 #include "mozilla/gfx/gfxVars.h"
 #include "mozilla/glean/ToolkitMozappsUpdateSharedMetrics.h"
 #include "mozilla/glean/ToolkitXreMetrics.h"
@@ -82,7 +81,6 @@
 #include "nsIObserverService.h"
 #include "nsINativeAppSupport.h"
 #include "nsIPlatformInfo.h"
-#include "nsIProcess.h"
 #include "nsIProfileUnlocker.h"
 #include "nsIPromptService.h"
 #include "nsIPropertyBag2.h"
@@ -274,16 +272,8 @@ extern void InstallSignalHandlers(const char* ProgramName);
 #define FILE_INVALIDATE_CACHES ".purgecaches"_ns
 #define FILE_STARTUP_INCOMPLETE u".startup-incomplete"_ns
 
-#if defined(MOZ_BLOCK_PROFILE_DOWNGRADE) || defined(MOZ_LAUNCHER_PROCESS) || \
-    defined(MOZ_DEFAULT_BROWSER_AGENT)
-static const char kPrefHealthReportUploadEnabled[] =
-    "datareporting.healthreport.uploadEnabled";
-#endif  // defined(MOZ_BLOCK_PROFILE_DOWNGRADE) || defined(MOZ_LAUNCHER_PROCESS)
-        // || defined(MOZ_DEFAULT_BROWSER_AGENT)
 #if defined(MOZ_DEFAULT_BROWSER_AGENT)
-static const char kPrefDefaultAgentEnabled[] = "default-browser-agent.enabled";
 
-static const char kPrefServicesSettingsServer[] = "services.settings.server";
 static const char kPrefSetDefaultBrowserUserChoicePref[] =
     "browser.shell.setDefaultBrowserUserChoice";
 #endif  // defined(MOZ_DEFAULT_BROWSER_AGENT)
@@ -388,15 +378,6 @@ using mozilla::dom::ContentParent;
 using mozilla::dom::quota::QuotaManager;
 using mozilla::intl::LocaleService;
 using mozilla::scache::StartupCache;
-
-struct AppRunnerTelemFlags {
-  uint8_t isBackgroundTaskModeRequested : 1;
-  uint8_t isBackgroundTaskMode : 1;
-  uint8_t hasRestartPidParameter : 1;
-  uint8_t isRestartPidNotInteger : 1;
-  uint8_t isRestartPidWaitTimeout : 1;
-  uint8_t isRestartPidFailure : 1;
-};
 
 #ifndef XP_WIN
 // Save the given word to the specified environment variable.
@@ -2462,15 +2443,6 @@ static void OnLauncherPrefChanged(const char* aPref, void* aData) {
   MOZ_ASSERT(reflectResult.inspect().isOk());
 }
 
-static void OnLauncherTelemetryPrefChanged(const char* aPref, void* aData) {
-  bool prefVal = Preferences::GetBool(kPrefHealthReportUploadEnabled, true);
-
-  mozilla::LauncherRegistryInfo launcherRegInfo;
-  mozilla::DebugOnly<mozilla::LauncherVoidResult> reflectResult =
-      launcherRegInfo.ReflectTelemetryPrefToRegistry(prefVal);
-  MOZ_ASSERT(reflectResult.inspect().isOk());
-}
-
 static void SetupLauncherProcessPref() {
   if (gLauncherProcessState) {
     // We've already successfully run
@@ -2496,15 +2468,8 @@ static void SetupLauncherProcessPref() {
             mozilla::LauncherRegistryInfo::EnabledState::ForceDisabled);
   }
 
-  mozilla::DebugOnly<mozilla::LauncherVoidResult> reflectResult =
-      launcherRegInfo.ReflectTelemetryPrefToRegistry(
-          Preferences::GetBool(kPrefHealthReportUploadEnabled, true));
-  MOZ_ASSERT(reflectResult.inspect().isOk());
-
   Preferences::RegisterCallback(&OnLauncherPrefChanged,
                                 PREF_WIN_LAUNCHER_PROCESS_ENABLED);
-  Preferences::RegisterCallback(&OnLauncherTelemetryPrefChanged,
-                                kPrefHealthReportUploadEnabled);
 }
 
 #  endif  // defined(MOZ_LAUNCHER_PROCESS)
@@ -2535,35 +2500,6 @@ static nsresult PrependRegistryValueName(nsAutoString& aValueName) {
   return NS_OK;
 }
 
-static void OnDefaultAgentTelemetryPrefChanged(const char* aPref, void* aData) {
-  nsresult rv;
-  nsAutoString valueName;
-  if (strcmp(aPref, kPrefHealthReportUploadEnabled) == 0) {
-    valueName.AssignLiteral("DisableTelemetry");
-  } else if (strcmp(aPref, kPrefDefaultAgentEnabled) == 0) {
-    valueName.AssignLiteral("DisableDefaultBrowserAgent");
-  } else {
-    return;
-  }
-  rv = PrependRegistryValueName(valueName);
-  NS_ENSURE_SUCCESS_VOID(rv);
-
-  nsCOMPtr<nsIWindowsRegKey> regKey =
-      do_CreateInstance("@mozilla.org/windows-registry-key;1", &rv);
-  NS_ENSURE_SUCCESS_VOID(rv);
-
-  nsAutoString keyName;
-  keyName.AppendLiteral(DEFAULT_BROWSER_AGENT_KEY_NAME);
-  rv = regKey->Create(nsIWindowsRegKey::ROOT_KEY_CURRENT_USER, keyName,
-                      nsIWindowsRegKey::ACCESS_WRITE);
-
-  bool prefVal = Preferences::GetBool(aPref, true);
-
-  // We're recording whether the pref is *disabled*, so invert the value.
-  rv = regKey->WriteIntValue(valueName, prefVal ? 0 : 1);
-  NS_ENSURE_SUCCESS_VOID(rv);
-}
-
 static void OnSetDefaultBrowserUserChoicePrefChanged(const char* aPref,
                                                      void* aData) {
   nsresult rv;
@@ -2587,71 +2523,6 @@ static void OnSetDefaultBrowserUserChoicePrefChanged(const char* aPref,
   bool prefVal = Preferences::GetBool(aPref, true);
 
   rv = regKey->WriteIntValue(valueName, prefVal);
-  NS_ENSURE_SUCCESS_VOID(rv);
-}
-
-static void OnDefaultAgentRemoteSettingsPrefChanged(const char* aPref,
-                                                    void* aData) {
-  nsresult rv;
-  nsAutoString valueName;
-  if (strcmp(aPref, kPrefServicesSettingsServer) == 0) {
-    valueName.AssignLiteral("ServicesSettingsServer");
-  } else {
-    return;
-  }
-  rv = PrependRegistryValueName(valueName);
-  NS_ENSURE_SUCCESS_VOID(rv);
-
-  nsCOMPtr<nsIWindowsRegKey> regKey =
-      do_CreateInstance("@mozilla.org/windows-registry-key;1", &rv);
-  NS_ENSURE_SUCCESS_VOID(rv);
-
-  nsAutoString keyName;
-  keyName.AppendLiteral(DEFAULT_BROWSER_AGENT_KEY_NAME);
-  rv = regKey->Create(nsIWindowsRegKey::ROOT_KEY_CURRENT_USER, keyName,
-                      nsIWindowsRegKey::ACCESS_WRITE);
-
-  NS_ENSURE_SUCCESS_VOID(rv);
-
-  nsAutoString prefVal;
-  rv = Preferences::GetString(aPref, prefVal);
-  if (NS_FAILED(rv)) {
-    return;
-  }
-
-  if (prefVal.IsEmpty()) {
-    rv = regKey->RemoveValue(valueName);
-  } else {
-    rv = regKey->WriteStringValue(valueName, prefVal);
-  }
-  NS_ENSURE_SUCCESS_VOID(rv);
-}
-
-static void SetDefaultAgentLastRunTime() {
-  nsresult rv;
-  nsAutoString valueName;
-  valueName.AppendLiteral("AppLastRunTime");
-  rv = PrependRegistryValueName(valueName);
-  NS_ENSURE_SUCCESS_VOID(rv);
-
-  nsCOMPtr<nsIWindowsRegKey> regKey =
-      do_CreateInstance("@mozilla.org/windows-registry-key;1", &rv);
-  NS_ENSURE_SUCCESS_VOID(rv);
-
-  nsAutoString keyName;
-  keyName.AppendLiteral(DEFAULT_BROWSER_AGENT_KEY_NAME);
-  rv = regKey->Create(nsIWindowsRegKey::ROOT_KEY_CURRENT_USER, keyName,
-                      nsIWindowsRegKey::ACCESS_WRITE);
-  NS_ENSURE_SUCCESS_VOID(rv);
-
-  FILETIME fileTime;
-  GetSystemTimeAsFileTime(&fileTime);
-
-  ULARGE_INTEGER integerTime;
-  integerTime.u.LowPart = fileTime.dwLowDateTime;
-  integerTime.u.HighPart = fileTime.dwHighDateTime;
-
-  rv = regKey->WriteInt64Value(valueName, integerTime.QuadPart);
   NS_ENSURE_SUCCESS_VOID(rv);
 }
 
@@ -3295,219 +3166,11 @@ static nsresult SelectProfile(nsToolkitProfileService* aProfileSvc,
 }
 
 #ifdef MOZ_BLOCK_PROFILE_DOWNGRADE
-struct FileWriteFunc final : public JSONWriteFunc {
-  FILE* mFile;
-  explicit FileWriteFunc(FILE* aFile) : mFile(aFile) {}
-
-  void Write(const Span<const char>& aStr) final {
-    fprintf(mFile, "%.*s", int(aStr.size()), aStr.data());
-  }
-};
-
-static void SubmitDowngradeTelemetry(const nsCString& aLastVersion,
-                                     bool aHasSync, int32_t aButton,
-                                     AppRunnerTelemFlags appRunnerTelemFlags) {
-  nsCOMPtr<nsIPrefService> prefSvc =
-      do_GetService("@mozilla.org/preferences-service;1");
-  NS_ENSURE_TRUE_VOID(prefSvc);
-
-  nsCOMPtr<nsIPrefBranch> prefBranch = do_QueryInterface(prefSvc);
-  NS_ENSURE_TRUE_VOID(prefBranch);
-
-  bool enabled;
-  nsresult rv =
-      prefBranch->GetBoolPref(kPrefHealthReportUploadEnabled, &enabled);
-  NS_ENSURE_SUCCESS_VOID(rv);
-  if (!enabled) {
-    return;
-  }
-
-  nsCString server;
-  rv = prefBranch->GetCharPref("toolkit.telemetry.server", server);
-  NS_ENSURE_SUCCESS_VOID(rv);
-
-  nsCString clientId;
-  rv = prefBranch->GetCharPref("toolkit.telemetry.cachedClientID", clientId);
-  NS_ENSURE_SUCCESS_VOID(rv);
-
-  nsCString profileGroupId;
-  rv = prefBranch->GetCharPref("toolkit.telemetry.cachedProfileGroupID",
-                               profileGroupId);
-  NS_ENSURE_SUCCESS_VOID(rv);
-
-  rv = prefSvc->GetDefaultBranch(nullptr, getter_AddRefs(prefBranch));
-  NS_ENSURE_SUCCESS_VOID(rv);
-
-  nsCString channel("default");
-  rv = prefBranch->GetCharPref("app.update.channel", channel);
-  NS_ENSURE_SUCCESS_VOID(rv);
-
-  nsID uuid;
-  rv = nsID::GenerateUUIDInPlace(uuid);
-  NS_ENSURE_SUCCESS_VOID(rv);
-
-  nsCString arch("null");
-  nsCOMPtr<nsIPropertyBag2> sysInfo =
-      do_GetService("@mozilla.org/system-info;1");
-  NS_ENSURE_TRUE_VOID(sysInfo);
-  sysInfo->GetPropertyAsACString(u"arch"_ns, arch);
-
-  bool isMSIX = false;
-#  ifdef XP_WIN
-  rv = sysInfo->GetPropertyAsBool(u"hasWinPackageId"_ns, &isMSIX);
-  if (rv != NS_OK) {
-    // Don't early return.
-    NS_ERROR("Failed to get property: hasWinPackageId");
-  }
-#  endif
-
-  time_t now;
-  time(&now);
-  char date[sizeof "YYYY-MM-DDThh:mm:ss.000Z"];
-  strftime(date, sizeof date, "%FT%T.000Z", gmtime(&now));
-
-  NSID_TrimBracketsASCII pingId(uuid);
-  constexpr auto pingType = "downgrade"_ns;
-
-  int32_t pos = aLastVersion.Find("_");
-  if (pos == kNotFound) {
-    return;
-  }
-
-  const nsDependentCSubstring lastVersion = Substring(aLastVersion, 0, pos);
-  const nsDependentCSubstring lastBuildId =
-      Substring(aLastVersion, pos + 1, 14);
-
-  nsPrintfCString url("%s/submit/telemetry/%s/%s/%s/%s/%s/%s?v=%d",
-                      server.get(), PromiseFlatCString(pingId).get(),
-                      pingType.get(), (const char*)gAppData->name,
-                      (const char*)gAppData->version, channel.get(),
-                      (const char*)gAppData->buildID,
-                      TELEMETRY_PING_FORMAT_VERSION);
-
-  nsCOMPtr<nsIFile> pingFile;
-  rv = NS_GetSpecialDirectory(XRE_USER_APP_DATA_DIR, getter_AddRefs(pingFile));
-  NS_ENSURE_SUCCESS_VOID(rv);
-  rv = pingFile->Append(u"Pending Pings"_ns);
-  NS_ENSURE_SUCCESS_VOID(rv);
-  rv = pingFile->Create(nsIFile::DIRECTORY_TYPE, 0755);
-  if (NS_FAILED(rv) && rv != NS_ERROR_FILE_ALREADY_EXISTS) {
-    return;
-  }
-  rv = pingFile->Append(NS_ConvertUTF8toUTF16(pingId));
-  NS_ENSURE_SUCCESS_VOID(rv);
-
-  nsCOMPtr<nsIFile> pingSender;
-  rv = NS_GetSpecialDirectory(NS_GRE_BIN_DIR, getter_AddRefs(pingSender));
-  NS_ENSURE_SUCCESS_VOID(rv);
-#  ifdef XP_WIN
-  pingSender->Append(u"pingsender.exe"_ns);
-#  else
-  pingSender->Append(u"pingsender"_ns);
-#  endif
-
-  bool exists;
-  rv = pingSender->Exists(&exists);
-  NS_ENSURE_SUCCESS_VOID(rv);
-  if (!exists) {
-    return;
-  }
-
-  FILE* file;
-  rv = pingFile->OpenANSIFileDesc("w", &file);
-  NS_ENSURE_SUCCESS_VOID(rv);
-
-  JSONWriter w(MakeUnique<FileWriteFunc>(file));
-  w.Start();
-  {
-    w.StringProperty("type",
-                     Span<const char>(pingType.Data(), pingType.Length()));
-    w.StringProperty("id", PromiseFlatCString(pingId));
-    w.StringProperty("creationDate", MakeStringSpan(date));
-    w.IntProperty("version", TELEMETRY_PING_FORMAT_VERSION);
-    w.StringProperty("clientId", clientId);
-    w.StringProperty("profileGroupId", profileGroupId);
-    w.StartObjectProperty("application");
-    {
-      w.StringProperty("architecture", arch);
-      w.StringProperty(
-          "buildId",
-          MakeStringSpan(static_cast<const char*>(gAppData->buildID)));
-      w.StringProperty(
-          "name", MakeStringSpan(static_cast<const char*>(gAppData->name)));
-      w.StringProperty(
-          "version",
-          MakeStringSpan(static_cast<const char*>(gAppData->version)));
-      w.StringProperty("displayVersion",
-                       MOZ_STRINGIFY(MOZ_APP_VERSION_DISPLAY));
-      w.StringProperty(
-          "vendor", MakeStringSpan(static_cast<const char*>(gAppData->vendor)));
-      w.StringProperty("platformVersion", gToolkitVersion);
-#  ifdef TARGET_XPCOM_ABI
-      w.StringProperty("xpcomAbi", TARGET_XPCOM_ABI);
-#  else
-      w.StringProperty("xpcomAbi", "unknown");
-#  endif
-      w.StringProperty("channel", channel);
-    }
-    w.EndObject();
-    w.StartObjectProperty("payload");
-    {
-      w.StringProperty("lastVersion", PromiseFlatCString(lastVersion));
-      w.StringProperty("lastBuildId", PromiseFlatCString(lastBuildId));
-      w.BoolProperty("hasSync", aHasSync);
-      w.IntProperty("button", aButton);
-      w.BoolProperty("isMSIX", isMSIX);
-      w.BoolProperty("isBackgroundTaskModeRequested",
-                     appRunnerTelemFlags.isBackgroundTaskModeRequested);
-      w.BoolProperty("isBackgroundTaskMode",
-                     appRunnerTelemFlags.isBackgroundTaskMode);
-      w.BoolProperty("hasRestartPidParameter",
-                     appRunnerTelemFlags.hasRestartPidParameter);
-      w.BoolProperty("isRestartPidNotInteger",
-                     appRunnerTelemFlags.isRestartPidNotInteger);
-      w.BoolProperty("isRestartPidWaitTimeout",
-                     appRunnerTelemFlags.isRestartPidWaitTimeout);
-      w.BoolProperty("isRestartPidFailure",
-                     appRunnerTelemFlags.isRestartPidFailure);
-    }
-    w.EndObject();
-  }
-  w.End();
-
-  fclose(file);
-
-  PathString filePath = pingFile->NativePath();
-  const filesystem::Path::value_type* args[2];
-#  ifdef XP_WIN
-  nsString urlw = NS_ConvertUTF8toUTF16(url);
-  args[0] = urlw.get();
-#  else
-  args[0] = url.get();
-#  endif
-  args[1] = filePath.get();
-
-  nsCOMPtr<nsIProcess> process =
-      do_CreateInstance("@mozilla.org/process/util;1");
-  NS_ENSURE_TRUE_VOID(process);
-  process->Init(pingSender);
-  process->SetStartHidden(true);
-  process->SetNoShell(true);
-
-#  ifdef XP_WIN
-  process->Runw(false, args, 2);
-#  else
-  process->Run(false, args, 2);
-#  endif
-}
-
 static const char kProfileDowngradeURL[] =
     "chrome://mozapps/content/profile/profileDowngrade.xhtml";
 
 static ReturnAbortOnError HandleDetectedDowngrade(
-    nsIFile* aProfileDir, nsINativeAppSupport* aNative,
-    nsIToolkitProfileService* aProfileSvc, const nsCString& aLastVersion,
-    AppRunnerTelemFlags appRunnerTelemFlags) {
+    nsINativeAppSupport* aNative, nsIToolkitProfileService* aProfileSvc) {
   int32_t result = 0;
   nsresult rv;
 
@@ -3533,26 +3196,6 @@ static ReturnAbortOnError HandleDetectedDowngrade(
 
     {  // extra scoping is needed so we release these components before xpcom
        // shutdown
-      bool hasSync = false;
-      nsCOMPtr<nsIPrefService> prefSvc =
-          do_GetService("@mozilla.org/preferences-service;1");
-      NS_ENSURE_TRUE(prefSvc, rv);
-
-      nsCOMPtr<nsIFile> prefsFile;
-      rv = aProfileDir->Clone(getter_AddRefs(prefsFile));
-      NS_ENSURE_SUCCESS(rv, rv);
-
-      rv = prefsFile->Append(u"prefs.js"_ns);
-      NS_ENSURE_SUCCESS(rv, rv);
-
-      rv = prefSvc->ReadUserPrefsFromFile(prefsFile);
-      if (NS_SUCCEEDED(rv)) {
-        nsCOMPtr<nsIPrefBranch> prefBranch = do_QueryInterface(prefSvc);
-
-        rv = prefBranch->PrefHasUserValue("services.sync.username", &hasSync);
-        NS_ENSURE_SUCCESS(rv, rv);
-      }
-
       nsCOMPtr<nsIWindowWatcher> windowWatcher =
           do_GetService(NS_WINDOWWATCHER_CONTRACTID);
       NS_ENSURE_TRUE(windowWatcher, NS_ERROR_ABORT);
@@ -3563,13 +3206,6 @@ static ReturnAbortOnError HandleDetectedDowngrade(
       nsCOMPtr<nsIDialogParamBlock> paramBlock =
           do_CreateInstance(NS_DIALOGPARAMBLOCK_CONTRACTID);
       NS_ENSURE_TRUE(paramBlock, NS_ERROR_ABORT);
-
-      uint8_t flags = 0;
-      if (hasSync) {
-        flags |= nsIToolkitProfileService::hasSync;
-      }
-
-      paramBlock->SetInt(0, flags);
 
       nsAutoCString features("centerscreen,chrome,modal,titlebar");
       // If we're launching a private browsing window make sure to set that
@@ -3586,8 +3222,6 @@ static ReturnAbortOnError HandleDetectedDowngrade(
 
       paramBlock->GetInt(1, &result);
 
-      SubmitDowngradeTelemetry(aLastVersion, hasSync, result,
-                               appRunnerTelemFlags);
     }
   }
 
@@ -4084,9 +3718,8 @@ class XREMain {
   }
 
   int XRE_main(int argc, char* argv[], const BootstrapConfig& aConfig);
-  int XRE_mainInit(bool* aExitFlag, AppRunnerTelemFlags& appRunnerTelemFlags);
-  int XRE_mainStartup(bool* aExitFlag,
-                      AppRunnerTelemFlags& appRunnerTelemFlags);
+  int XRE_mainInit(bool* aExitFlag);
+  int XRE_mainStartup(bool* aExitFlag);
   nsresult XRE_mainRun();
 
   bool CheckLastStartupWasCrash();
@@ -4286,8 +3919,7 @@ static void SetupConsoleForBackgroundTask(
  * Main() will exit early if either return value != 0 or if aExitFlag is
  * true.
  */
-int XREMain::XRE_mainInit(bool* aExitFlag,
-                          AppRunnerTelemFlags& appRunnerTelemFlags) {
+int XREMain::XRE_mainInit(bool* aExitFlag) {
   if (!aExitFlag) return 1;
   *aExitFlag = false;
 
@@ -4332,7 +3964,6 @@ int XREMain::XRE_mainInit(bool* aExitFlag,
   if (ARG_FOUND ==
       CheckArg("backgroundtask", &backgroundTaskName, CheckArgFlag::None)) {
     backgroundTask = Some(backgroundTaskName);
-    appRunnerTelemFlags.isBackgroundTaskModeRequested = 1;
     SetupConsoleForBackgroundTask(backgroundTask.ref());
   }
 
@@ -4928,12 +4559,6 @@ Maybe<ShouldNotProcessUpdatesReason> ShouldNotProcessUpdates(
     // Only process updates for specific tasks: at this time, the
     // `backgroundupdate` task and the test-only `shouldprocessupdates` task.
     //
-    // Background tasks can be sparked by Firefox instances that are shutting
-    // down, which can cause races between the task startup trying to update and
-    // Firefox trying to invoke the updater.  This happened when converting
-    // `pingsender` to a background task, since it is launched to send pings at
-    // shutdown: Bug 1736373.
-    //
     // We'd prefer to have this be a property of the task definition sibling to
     // `backgroundTaskTimeoutSec`, but when we reach this code we're well before
     // we can load the task JSM.
@@ -5003,8 +4628,7 @@ bool XREMain::CheckLastStartupWasCrash() {
  * Main() will exit early if either return value != 0 or if aExitFlag is
  * true.
  */
-int XREMain::XRE_mainStartup(bool* aExitFlag,
-                             AppRunnerTelemFlags& appRunnerTelemFlags) {
+int XREMain::XRE_mainStartup(bool* aExitFlag) {
   nsresult rv;
 
   if (!aExitFlag) return 1;
@@ -5133,9 +4757,6 @@ int XREMain::XRE_mainStartup(bool* aExitFlag,
   bool isBackgroundTaskMode = false;
 #ifdef MOZ_BACKGROUNDTASKS
   isBackgroundTaskMode = BackgroundTasks::IsBackgroundTaskMode();
-  if (isBackgroundTaskMode) {
-    appRunnerTelemFlags.isBackgroundTaskMode = 1;
-  }
 #endif
 
 #ifdef MOZ_HAS_REMOTE
@@ -5409,7 +5030,6 @@ int XREMain::XRE_mainStartup(bool* aExitFlag,
     // Ensure we keep -restart-pid if we are running tests
     if (ARG_FOUND == CheckArgExists("restart-pid") &&
         !CheckArg("test-only-automatic-restart-no-wait")) {
-      appRunnerTelemFlags.hasRestartPidParameter = 1;
       // We're not testing and can safely remove it now and read the pid.
       const char* restartPidString = nullptr;
       CheckArg("restart-pid", &restartPidString, CheckArgFlag::RemoveArg);
@@ -5422,16 +5042,10 @@ int XREMain::XRE_mainStartup(bool* aExitFlag,
         rv = updater->WaitForProcessExit(pid, MAYBE_WAIT_TIMEOUT_MS);
         if (NS_FAILED(rv)) {
           NS_WARNING("Failure in nsUpdateProcessor::WaitForProcessExit.");
-          // Is this a timeout?
-          if (rv == NS_ERROR_ABORT) {
-            appRunnerTelemFlags.isRestartPidWaitTimeout = 1;
-          } else {
-            appRunnerTelemFlags.isRestartPidFailure = 1;
-          }
+
         }
       } else {
         NS_WARNING("Failed to parse pid from -restart-pid.");
-        appRunnerTelemFlags.isRestartPidNotInteger = 1;
       }
     }
   }
@@ -5661,8 +5275,7 @@ int XREMain::XRE_mainStartup(bool* aExitFlag,
 #  ifdef XP_MACOSX
     InitializeMacApp();
 #  endif
-    rv = HandleDetectedDowngrade(mProfD, mNativeApp, mProfileSvc, lastVersion,
-                                 appRunnerTelemFlags);
+    rv = HandleDetectedDowngrade(mNativeApp, mProfileSvc);
     if (rv == NS_ERROR_LAUNCHED_CHILD_PROCESS || rv == NS_ERROR_ABORT) {
       *aExitFlag = true;
       return 0;
@@ -6148,20 +5761,9 @@ nsresult XREMain::XRE_mainRun() {
       {
         SetupSkeletonUIPrefs();
         Preferences::RegisterCallbackAndCall(
-            &OnDefaultAgentTelemetryPrefChanged,
-            kPrefHealthReportUploadEnabled);
-        Preferences::RegisterCallbackAndCall(
-            &OnDefaultAgentTelemetryPrefChanged, kPrefDefaultAgentEnabled);
-
-        Preferences::RegisterCallbackAndCall(
-            &OnDefaultAgentRemoteSettingsPrefChanged,
-            kPrefServicesSettingsServer);
-
-        Preferences::RegisterCallbackAndCall(
             &OnSetDefaultBrowserUserChoicePrefChanged,
             kPrefSetDefaultBrowserUserChoicePref);
 
-        SetDefaultAgentLastRunTime();
       }
 #  endif  // defined(MOZ_DEFAULT_BROWSER_AGENT)
 #endif
@@ -6334,7 +5936,6 @@ static already_AddRefed<nsIFile> GreOmniPath(int argc, char** argv) {
 int XREMain::XRE_main(int argc, char* argv[], const BootstrapConfig& aConfig) {
   gArgc = argc;
   gArgv = argv;
-  AppRunnerTelemFlags appRunnerTelemFlags{};
 
   ScopedLogging log;
 
@@ -6512,7 +6113,7 @@ int XREMain::XRE_main(int argc, char* argv[], const BootstrapConfig& aConfig) {
 
   // init
   bool exit = false;
-  int result = XRE_mainInit(&exit, appRunnerTelemFlags);
+  int result = XRE_mainInit(&exit);
   if (result != 0 || exit) return result;
 
   // If we exit gracefully, remove the startup crash canary file.
@@ -6525,7 +6126,7 @@ int XREMain::XRE_main(int argc, char* argv[], const BootstrapConfig& aConfig) {
   });
 
   // startup
-  result = XRE_mainStartup(&exit, appRunnerTelemFlags);
+  result = XRE_mainStartup(&exit);
   if (result != 0 || exit) return result;
 
   // Start the real application. We use |aInitJSContext = false| because

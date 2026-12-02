@@ -16,10 +16,6 @@ const { TelemetryController } = ChromeUtils.importESModule(
 const { TelemetryArchive } = ChromeUtils.importESModule(
   "resource://gre/modules/TelemetryArchive.sys.mjs"
 );
-const { TelemetrySend } = ChromeUtils.importESModule(
-  "resource://gre/modules/TelemetrySend.sys.mjs"
-);
-
 const { AppConstants } = ChromeUtils.importESModule(
   "resource://gre/modules/AppConstants.sys.mjs"
 );
@@ -35,7 +31,6 @@ const MAX_BAR_CHARS = 25;
 const PREF_TELEMETRY_SERVER_OWNER = "toolkit.telemetry.server_owner";
 const PREF_TELEMETRY_ENABLED = "toolkit.telemetry.enabled";
 const PREF_DEBUG_SLOW_SQL = "toolkit.telemetry.debugSlowSql";
-const PREF_FHR_UPLOAD_ENABLED = "datareporting.healthreport.uploadEnabled";
 
 // ms idle before applying the filter (allow uninterrupted typing)
 const FILTER_IDLE_TIMEOUT = 500;
@@ -192,7 +187,7 @@ var Settings = {
     let extendedEnabled = Services.telemetry.canRecordExtended;
 
     let channel = extendedEnabled ? "prerelease" : "release";
-    let uploadcase = TelemetrySend.sendingEnabled() ? "enabled" : "disabled";
+    const uploadcase = "disabled";
 
     document.l10n.setAttributes(
       settingsExplanation,

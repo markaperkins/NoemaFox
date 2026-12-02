@@ -15,13 +15,11 @@
 #include "DefaultBrowser.h"
 #include "DefaultPDF.h"
 #include "EventLog.h"
-#include "Notification.h"
 #include "Policy.h"
 #include "Registry.h"
 #include "ScheduledTask.h"
 #include "ScheduledTaskRemove.h"
 #include "SetDefaultBrowser.h"
-#include "Telemetry.h"
 #include "xpcpublic.h"
 #include "mozilla/dom/Promise.h"
 #include "mozilla/ErrorResult.h"
@@ -293,69 +291,6 @@ nsresult getSecondsSinceLastAppRun(int64_t* secondsElapsed) {
   } else {
     return NS_ERROR_FAILURE;
   }
-}
-
-NS_IMETHODIMP
-DefaultAgent::SecondsSinceLastAppRun(int64_t* secondsElapsed) {
-  return getSecondsSinceLastAppRun(secondsElapsed);
-}
-
-NS_IMETHODIMP
-DefaultAgent::GetDefaultBrowser(nsAString& aDefaultBrowser) {
-  Browser browser = default_agent::GetDefaultBrowser();
-  aDefaultBrowser = NS_ConvertUTF8toUTF16(GetStringForBrowser(browser));
-  return NS_OK;
-}
-
-NS_IMETHODIMP
-DefaultAgent::GetReplacePreviousDefaultBrowser(
-    const nsAString& aDefaultBrowser, nsAString& aPreviousDefaultBrowser) {
-  Browser browser =
-      GetBrowserFromString(std::string(NS_ConvertUTF16toUTF8(aDefaultBrowser)));
-  Browser previousBrowser =
-      default_agent::GetReplacePreviousDefaultBrowser(browser);
-  aPreviousDefaultBrowser =
-      NS_ConvertUTF8toUTF16(GetStringForBrowser(previousBrowser));
-  return NS_OK;
-}
-
-NS_IMETHODIMP
-DefaultAgent::GetDefaultPdfHandler(nsAString& aDefaultPdfHandler) {
-  PDFHandler pdf = default_agent::GetDefaultPdfInfo()
-                       .unwrapOr({PDFHandler::Error})
-                       .currentDefaultPdf;
-  aDefaultPdfHandler = NS_ConvertUTF8toUTF16(GetStringForPDFHandler(pdf));
-  return NS_OK;
-}
-
-NS_IMETHODIMP
-DefaultAgent::SendPing(const nsAString& aDefaultBrowser,
-                       const nsAString& aPreviousDefaultBrowser,
-                       const nsAString& aDefaultPdfHandler,
-                       const nsAString& aNotificationShown,
-                       const nsAString& aNotificationAction,
-                       uint32_t daysSinceLastAppLaunch,
-                       const nsAString& aIsTaskbarPinned) {
-  DefaultBrowserInfo browserInfo = {
-      GetBrowserFromString(std::string(NS_ConvertUTF16toUTF8(aDefaultBrowser))),
-      GetBrowserFromString(
-          std::string(NS_ConvertUTF16toUTF8(aPreviousDefaultBrowser)))};
-
-  DefaultPdfInfo pdfInfo = {GetPDFHandlerFromString(
-      std::string(NS_ConvertUTF16toUTF8(aDefaultPdfHandler)))};
-
-  // The JS implementation has never supported the "two notification flow",
-  // i.e., displaying a followup notification.
-  NotificationShown shown = GetNotificationShownFromString(aNotificationShown);
-  NotificationAction action =
-      GetNotificationActionFromString(aNotificationAction);
-  NotificationActivities activitiesPerformed = {NotificationType::Initial,
-                                                shown, action};
-
-  std::string isTaskbarPinned{NS_ConvertUTF16toUTF8(aIsTaskbarPinned).get()};
-  HRESULT hr = SendDefaultAgentPing(browserInfo, pdfInfo, activitiesPerformed,
-                                    daysSinceLastAppLaunch, isTaskbarPinned);
-  return SUCCEEDED(hr) ? NS_OK : NS_ERROR_FAILURE;
 }
 
 NS_IMETHODIMP

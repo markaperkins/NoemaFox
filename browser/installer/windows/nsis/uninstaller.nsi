@@ -45,10 +45,6 @@ ManifestDPIAware true
 
 Var TmpVal
 Var MaintCertKey
-Var ShouldOpenSurvey
-Var ShouldSendPing
-Var InstalledVersion
-Var InstalledBuildID
 Var ShouldPromptForRefresh
 Var RefreshRequested
 ; AddTaskbarSC is defined here in order to silence warnings from inside
@@ -150,7 +146,6 @@ OutFile "helper.exe"
 !endif
 ShowUnInstDetails nevershow
 
-!define URLUninstallSurvey "https://qsurvey.mozilla.com/s3/FF-Desktop-Post-Uninstall?channel=${UpdateChannel}&version=${AppVersion}&osversion="
 
 ; Support for the profile refresh feature
 !define URLProfileRefreshHelp "https://support.mozilla.org/kb/refresh-firefox-reset-add-ons-and-settings"
@@ -199,10 +194,6 @@ UninstPage custom un.preConfirm
 !insertmacro MUI_UNPAGE_INSTFILES
 
 ; Finish Page
-!define MUI_FINISHPAGE_SHOWREADME
-!define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
-!define MUI_FINISHPAGE_SHOWREADME_TEXT $(UN_SURVEY_CHECKBOX_LABEL)
-!define MUI_FINISHPAGE_SHOWREADME_FUNCTION un.Survey
 !define MUI_PAGE_CUSTOMFUNCTION_PRE un.preFinish
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW un.showFinish
 !insertmacro MUI_UNPAGE_FINISH
@@ -212,15 +203,6 @@ ChangeUI IDD_VERIFY "${NSISDIR}\Contrib\UIs\default.exe"
 
 ################################################################################
 # Helper Functions
-
-Function un.Survey
-  ; We can't actually call ExecInExplorer here because it's going to have to
-  ; make some marshalled COM calls and those are not allowed from within a
-  ; synchronous message handler (where we currently are); we'll be thrown
-  ; RPC_E_CANTCALLOUT_ININPUTSYNCCALL if we try. So all we can do is record
-  ; that we need to make the call later, which we'll do from un.onGUIEnd.
-  StrCpy $ShouldOpenSurvey "1"
-FunctionEnd
 
 ; This function is used to uninstall the maintenance service if the
 ; application currently being uninstalled is the last application to use the
@@ -325,80 +307,6 @@ FunctionEnd
 
 Function un.OpenRefreshHelpURL
   ExecShell "open" "${URLProfileRefreshHelp}"
-FunctionEnd
-
-Function un.SendUninstallPing
-  ; Notably, we only check the non-private AUMID here. There's no good reason
-  ; to send the uninstall ping twice.
-  ${If} $AppUserModelID == ""
-    Return
-  ${EndIf}
-
-  Push $0   ; $0 = Find handle
-  Push $1   ; $1 = Found ping file name
-  Push $2   ; $2 = Directory containing the pings
-  Push $3   ; $3 = Ping file name filespec
-  Push $4   ; $4 = Offset of ID in file name
-  Push $5   ; $5 = URL, POST result
-  Push $6   ; $6 = Full path to the ping file
-
-  Call un.GetCommonDirectory
-  Pop $2
-
-  ; The ping ID is in the file name, so that we can get it for the submission URL
-  ; without having to parse the ping. Since we don't know the exact name, use FindFirst
-  ; to locate the file.
-  ; Format is uninstall_ping_$AppUserModelID_$PingUUID.json
-
-  ; File name base
-  StrCpy $3 "uninstall_ping_$AppUserModelID_"
-  ; Get length of the fixed prefix, this is the offset of ping ID in the file name
-  StrLen $4 $3
-  ; Finish building filespec
-  StrCpy $3 "$2\$3*.json"
-
-  ClearErrors
-  FindFirst $0 $1 $3
-  ; Build the full path
-  StrCpy $6 "$2\$1"
-
-  ${IfNot} ${Errors}
-    ; Copy the ping ID, starting after $AppUserModelID_, ending 5 from the end to remove .json
-    StrCpy $5 $1 -5 $4
-
-    ; Build the full submission URL from the ID
-    ; https://docs.telemetry.mozilla.org/concepts/pipeline/http_edge_spec.html#special-handling-for-firefox-desktop-telemetry
-    ; It's possible for the path components to disagree with the contents of the ping,
-    ; but this should be rare, and shouldn't affect the collection.
-    StrCpy $5 "${TELEMETRY_BASE_URL}/${TELEMETRY_UNINSTALL_PING_NAMESPACE}/$5/${TELEMETRY_UNINSTALL_PING_DOCTYPE}/${AppName}/$InstalledVersion/${UpdateChannel}/$InstalledBuildID?v=4"
-
-    HttpPostFile::Post $6 "Content-Type: application/json$\r$\n" $5
-    ; Pop the result. This could indicate an error if it's something other than
-    ; "success", but we don't have any recovery path here anyway.
-    Pop $5
-
-    ${Do}
-      Delete $6
-
-      ; Continue to delete any other pings from this install. Only the first found will be sent:
-      ; there should only be one ping, if there are more than one then something has gone wrong,
-      ; it seems preferable to not try to send them all.
-      ClearErrors
-      FindNext $0 $1
-      ; Build the full path
-      StrCpy $6 "$2\$1"
-    ${LoopUntil} ${Errors}
-
-    FindClose $0
-  ${Endif}
-
-  Pop $6
-  Pop $5
-  Pop $4
-  Pop $3
-  Pop $2
-  Pop $1
-  Pop $0
 FunctionEnd
 
 ################################################################################
@@ -987,28 +895,7 @@ Function un.preConfirm
   !insertmacro MUI_INSTALLOPTIONS_SHOW
 FunctionEnd
 
-Function un.onUninstSuccess
-  ; Send a ping at un.onGUIEnd, to avoid freezing the GUI.
-  StrCpy $ShouldSendPing "1"
-
-  ${If} ${Silent}
-    ; If this is a silent uninstall then un.onGUIEnd doesn't run, so do it now.
-    Call un.SendUninstallPing
-  ${EndIf}
-FunctionEnd
-
 Function un.preFinish
-  ; Need to give the survey (readme) checkbox a few extra DU's of height
-  ; to accommodate a potentially multi-line label. If the reboot flag is set,
-  ; then we're not showing the survey checkbox and Field 4 is the "reboot now"
-  ; radio button; setting it to go from 90 to 120 (instead of 90 to 100) would
-  ; cover up Field 5 which is "reboot later", running from 110 to 120. For
-  ; whatever reason child windows get created at the bottom of the z-order, so
-  ; 4 overlaps 5.
-  ${IfNot} ${RebootFlag}
-    WriteINIStr "$PLUGINSDIR\ioSpecial.ini" "Field 4" Bottom "120"
-  ${EndIf}
-
   ; We don't want the header bitmap showing on the finish page.
   GetDlgItem $0 $HWNDPARENT 1046
   ShowWindow $0 ${SW_HIDE}
@@ -1025,9 +912,10 @@ Function un.ShowFinish
   ; scaling if the display is scaled at anything above 100%.
   ${un.ChangeMUISidebarImage} "$PLUGINSDIR\modern-wizard.bmp"
 
-  ; Either Fields 4 and 5 are the reboot option radio buttons, or Field 4 is
-  ; the survey checkbox and Field 5 doesn't exist. Either way, we need to
-  ; clear the theme from them before we can set their background colors.
+  ; Reboot option controls exist only if the installer set the reboot flag.
+  ${IfNot} ${RebootFlag}
+    Return
+  ${EndIf}
   ReadINIStr $0 "$PLUGINSDIR\ioSpecial.ini" "Field 4" "HWND"
   System::Call 'uxtheme::SetWindowTheme(i $0, w " ", w " ")'
   SetCtlColors $0 SYSCLR:WINDOWTEXT SYSCLR:WINDOW
@@ -1060,7 +948,6 @@ Function un.onInit
   System::Call 'kernel32::SetDllDirectoryW(w "")'
 
   StrCpy $LANGUAGE 0
-  StrCpy $ShouldOpenSurvey "0"
 
   ${un.UninstallUnOnInitCommon}
 
@@ -1080,9 +967,6 @@ Function un.onInit
     StrCpy $ShouldPromptForRefresh "1"
   ${EndIf}
 
-  ; Load version info for uninstall ping (sent after uninstall is complete)
-  ReadINIStr $InstalledVersion "$INSTDIR\application.ini" "App" "Version"
-  ReadINIStr $InstalledBuildID "$INSTDIR\application.ini" "App" "BuildID"
 
   !insertmacro InitInstallOptionsFile "unconfirm.ini"
 FunctionEnd
@@ -1113,32 +997,4 @@ FunctionEnd
 
 Function un.onGUIEnd
   ${un.OnEndCommon}
-
-  ${If} $ShouldOpenSurvey == "1"
-    ; Though these values are sometimes incorrect due to bug 444664 it happens
-    ; so rarely it isn't worth working around it by reading the registry values.
-    ${WinVerGetMajor} $0
-    ${WinVerGetMinor} $1
-    ${WinVerGetBuild} $2
-    ${WinVerGetServicePackLevel} $3
-    StrCpy $R1 "${URLUninstallSurvey}$0.$1.$2.$3"
-
-    ; We can't just open the URL normally because we are most likely running
-    ; elevated without an unelevated process to redirect through, and we're
-    ; not going to go around starting elevated web browsers. But to start an
-    ; unelevated process directly from here we need a pretty nasty hack; see
-    ; the ExecInExplorer plugin code itself for the details.
-    ; If we were the default browser and we've now been uninstalled, we need
-    ; to take steps to make sure the user doesn't see an "open with" dialog;
-    ; they're helping us out by answering this survey, they don't need more
-    ; friction.
-    ; Windows 10 always seems to just clear the default browser, so for it
-    ; we'll manually invoke Edge using Edge's custom URI scheme.
-    ExecInExplorer::Exec "microsoft-edge:$R1"
-  ${EndIf}
-
-  ; Finally send the ping, there's no GUI to freeze in case it is slow.
-  ${If} $ShouldSendPing == "1"
-    Call un.SendUninstallPing
-  ${EndIf}
 FunctionEnd

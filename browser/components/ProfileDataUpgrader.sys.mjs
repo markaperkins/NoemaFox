@@ -16,10 +16,38 @@ ChromeUtils.defineESModuleGetters(lazy, {
   ModelHub: "chrome://global/content/ml/ModelHub.sys.mjs",
   Database: "resource://services-settings/Database.sys.mjs",
   PlacesUIUtils: "moz-src:///browser/components/places/PlacesUIUtils.sys.mjs",
-  UsageReporting: "resource://gre/modules/UsageReporting.sys.mjs",
 });
 
 export let ProfileDataUpgrader = {
+  async removeTelemetryQueue() {
+    const prefs = Services.prefs;
+    for (const prefix of [
+      "datareporting.policy.",
+      "datareporting.healthreport.",
+      "datareporting.usage.",
+      "termsofuse.",
+      "toolkit.coverage.",
+      "toolkit.telemetry.dap",
+      "toolkit.telemetry.server",
+      "toolkit.telemetry.shutdownPingSender",
+    ]) {
+      for (const pref of prefs.getChildList(prefix)) {
+        if (!prefs.prefIsLocked(pref)) {
+          prefs.clearUserPref(pref);
+        }
+      }
+    }
+
+    const appData = Services.dirsvc.get("UAppData", Ci.nsIFile).path;
+    for (const path of [
+      PathUtils.join(appData, "Pending Pings"),
+      PathUtils.join(PathUtils.profileDir, "saved-telemetry-pings"),
+      PathUtils.join(PathUtils.profileDir, "datareporting", "aborted-session-ping"),
+    ]) {
+      await IOUtils.remove(path, { recursive: true, ignoreAbsent: true });
+    }
+  },
+
   removeCrashUploadPreferences() {
     for (const prefix of [
       "breakpad.reportURL",
@@ -1148,12 +1176,6 @@ export let ProfileDataUpgrader = {
 
     if (existingDataVersion < 150) {
       Services.prefs.clearUserPref("toolkit.telemetry.pioneerId");
-    }
-
-    if (existingDataVersion < 151) {
-      // Existing Firefox users should have the usage reporting upload
-      // preference "inherit" the general data reporting preference.
-      lazy.UsageReporting.adoptDataReportingPreference();
     }
 
     if (

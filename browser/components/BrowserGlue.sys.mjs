@@ -25,9 +25,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
     "moz-src:///browser/components/protections/ContentBlockingPrefs.sys.mjs",
   ContextualIdentityService:
     "resource://gre/modules/ContextualIdentityService.sys.mjs",
-  DAPIncrementality: "resource://gre/modules/DAPIncrementality.sys.mjs",
-  DAPTelemetrySender: "resource://gre/modules/DAPTelemetrySender.sys.mjs",
-  DAPVisitCounter: "resource://gre/modules/DAPVisitCounter.sys.mjs",
   DefaultBrowserCheck:
     "moz-src:///browser/components/DefaultBrowserCheck.sys.mjs",
   DesktopActorRegistry:
@@ -69,8 +66,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   Spotlight: "resource:///modules/asrouter/Spotlight.sys.mjs",
   StartupOSIntegration:
     "moz-src:///browser/components/shell/StartupOSIntegration.sys.mjs",
-  TelemetryReportingPolicy:
-    "resource://gre/modules/TelemetryReportingPolicy.sys.mjs",
   TRRRacer: "resource:///modules/TRRPerformance.sys.mjs",
   WebChannel: "resource://gre/modules/WebChannel.sys.mjs",
   WebProtocolHandlerRegistrar:
@@ -1240,16 +1235,6 @@ BrowserGlue.prototype = {
       },
 
       {
-        name: "DAPTelemetrySender.startup",
-        condition: AppConstants.MOZ_TELEMETRY_REPORTING,
-        task: async () => {
-          await lazy.DAPTelemetrySender.startup();
-          await lazy.DAPVisitCounter.startup();
-          await lazy.DAPIncrementality.startup();
-        },
-      },
-
-      {
         // Starts the JSOracle process for ORB JavaScript validation, if it hasn't started already.
         name: "start-orb-javascript-oracle",
         task: () => {
@@ -1587,6 +1572,13 @@ BrowserGlue.prototype = {
 
     if (AppConstants.MOZ_APP_NAME === "noemafox") {
       lazy.ProfileDataUpgrader.removeSidebarChatbotState();
+      const removedTelemetryQueue = "browser.migration.removedTelemetryQueue";
+      if (!Services.prefs.getBoolPref(removedTelemetryQueue, false)) {
+        lazy.ProfileDataUpgrader.removeTelemetryQueue()
+          .then(() => Services.prefs.setBoolPref(removedTelemetryQueue, true))
+          .catch(console.error);
+      }
+
       const removedCrashUpload = "browser.migration.removedCrashUpload";
       if (!Services.prefs.getBoolPref(removedCrashUpload, false)) {
         lazy.ProfileDataUpgrader.removeCrashUploadPreferences();
@@ -1739,12 +1731,6 @@ BrowserGlue.prototype = {
   },
 
   async _maybeShowDefaultBrowserPrompt() {
-    // Ensuring the user is notified arranges the following ordering.  Highest
-    // priority is datareporting policy modal, if present.  Second highest
-    // priority is the upgrade dialog, which can include a "primary browser"
-    // request and is limited in various ways, e.g., major upgrades.
-    await lazy.TelemetryReportingPolicy.ensureUserIsNotified();
-
     const dialogVersion = 106;
     const dialogVersionPref = "browser.startup.upgradeDialog.version";
     const dialogReason = await (async () => {

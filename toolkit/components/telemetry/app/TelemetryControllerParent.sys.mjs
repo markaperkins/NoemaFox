@@ -19,14 +19,8 @@ const TELEMETRY_DELAY =
 // Delay before initializing telemetry if we're testing (ms)
 const TELEMETRY_TEST_DELAY = 1;
 
-// How long to wait (ms) before sending the new profile ping on the first
-// run of a new profile.
-const NEWPROFILE_PING_DEFAULT_DELAY = 30 * 60 * 1000;
-
 // Ping types.
 const PING_TYPE_MAIN = "main";
-const PING_TYPE_DELETION_REQUEST = "deletion-request";
-const PING_TYPE_UNINSTALL = "uninstall";
 
 // Session ping reasons.
 const REASON_GATHER_PAYLOAD = "gather-payload";
@@ -36,33 +30,16 @@ const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
   ClientID: "resource://gre/modules/ClientID.sys.mjs",
-  CoveragePing: "resource://gre/modules/CoveragePing.sys.mjs",
-  NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
   TelemetryArchive: "resource://gre/modules/TelemetryArchive.sys.mjs",
   TelemetryEnvironment: "resource://gre/modules/TelemetryEnvironment.sys.mjs",
   TelemetryEventPing: "resource://gre/modules/EventPing.sys.mjs",
   TelemetryHealthPing: "resource://gre/modules/HealthPing.sys.mjs",
-  TelemetryReportingPolicy:
-    "resource://gre/modules/TelemetryReportingPolicy.sys.mjs",
-  TelemetrySend: "resource://gre/modules/TelemetrySend.sys.mjs",
   TelemetrySession: "resource://gre/modules/TelemetrySession.sys.mjs",
   TelemetryStorage: "resource://gre/modules/TelemetryStorage.sys.mjs",
   TelemetryUntrustedModulesPing:
     "resource://gre/modules/UntrustedModulesPing.sys.mjs",
-  UninstallPing: "resource://gre/modules/UninstallPing.sys.mjs",
   UpdatePing: "resource://gre/modules/UpdatePing.sys.mjs",
-  UsageReporting: "resource://gre/modules/UsageReporting.sys.mjs",
 });
-
-if (
-  AppConstants.platform === "win" &&
-  AppConstants.MOZ_APP_NAME !== "thunderbird"
-) {
-  ChromeUtils.defineESModuleGetters(lazy, {
-    // eslint-disable-next-line mozilla/no-browser-refs-in-toolkit
-    BrowserUsageTelemetry: "resource:///modules/BrowserUsageTelemetry.sys.mjs",
-  });
-}
 
 /**
  * This is a policy object used to override behavior for testing.
@@ -121,13 +98,6 @@ export var TelemetryController = Object.freeze({
   },
 
   /**
-   * Used only for testing purposes.
-   */
-  testPromiseDeletionRequestPingSubmitted() {
-    return Promise.resolve(Impl._deletionRequestPingSubmittedPromise);
-  },
-
-  /**
    * Send a notification.
    */
   observe(aSubject, aTopic, aData) {
@@ -137,8 +107,7 @@ export var TelemetryController = Object.freeze({
   /**
    * Submit ping payloads to Telemetry. This will assemble a complete ping, adding
    * environment data, client id and some general info.
-   * Depending on configuration, the ping will be sent to the server (immediately or later)
-   * and archived locally.
+   * The resulting record is stored in the local archive when enabled.
    *
    * To identify the different pings and to be able to query them pings have a type.
    * A type is a string identifier that should be unique to the type ping that is being submitted,
@@ -153,7 +122,6 @@ export var TelemetryController = Object.freeze({
    * @param {boolean} [aOptions.addEnvironment=false] true if the ping should contain the
    *                  environment data.
    * @param {object}  [aOptions.overrideEnvironment=null] set to override the environment data.
-   * @param {boolean} [aOptions.usePingSender=false] if true, send the ping using the PingSender.
    * @param {string} [aOptions.overrideClientId=undefined] if set, override the
    *                 client id to the provided value. Implies aOptions.addClientId=true.
    * @param {string} [aOptions.overrideProfileGroupId=undefined] if set, override the
@@ -163,7 +131,6 @@ export var TelemetryController = Object.freeze({
   submitExternalPing(aType, aPayload, aOptions = {}) {
     aOptions.addClientId = aOptions.addClientId || false;
     aOptions.addEnvironment = aOptions.addEnvironment || false;
-    aOptions.usePingSender = aOptions.usePingSender || false;
 
     return Impl.submitExternalPing(aType, aPayload, aOptions);
   },
@@ -176,88 +143,6 @@ export var TelemetryController = Object.freeze({
    */
   getCurrentPingData(aSubsession = false) {
     return Impl.getCurrentPingData(aSubsession);
-  },
-
-  /**
-   * Save a ping to disk.
-   *
-   * @param {string} aType The type of the ping.
-   * @param {object} aPayload The actual data payload for the ping.
-   * @param {object} [aOptions] Options object.
-   * @param {boolean} [aOptions.addClientId=false] true if the ping should contain the client
-   *                  id, false otherwise.
-   * @param {boolean} [aOptions.addEnvironment=false] true if the ping should contain the
-   *                  environment data.
-   * @param {boolean} [aOptions.overwrite=false] true overwrites a ping with the same name,
-   *                  if found.
-   * @param {object}  [aOptions.overrideEnvironment=null] set to override the environment data.
-   * @param {string} [aOptions.overrideClientId=undefined] if set, override the
-   *                 client id to the provided value. Implies aOptions.addClientId=true.
-   * @param {string} [aOptions.overrideProfileGroupId=undefined] if set, override the
-   *                 profile group id to the provided value. Implies aOptions.addClientId=true.
-   *
-   * @returns {Promise} A promise that resolves with the ping id when the ping is saved to
-   *                    disk.
-   */
-  addPendingPing(aType, aPayload, aOptions = {}) {
-    let options = aOptions;
-    options.addClientId = aOptions.addClientId || false;
-    options.addEnvironment = aOptions.addEnvironment || false;
-    options.overwrite = aOptions.overwrite || false;
-
-    return Impl.addPendingPing(aType, aPayload, options);
-  },
-
-  /**
-   * Check if we have an aborted-session ping from a previous session.
-   * If so, submit and then remove it.
-   *
-   * @return {Promise} Promise that is resolved when the ping is saved.
-   */
-  checkAbortedSessionPing() {
-    return Impl.checkAbortedSessionPing();
-  },
-
-  /**
-   * Save an aborted-session ping to disk without adding it to the pending pings.
-   *
-   * @param {object} aPayload The ping payload data.
-   * @return {Promise} Promise that is resolved when the ping is saved.
-   */
-  saveAbortedSessionPing(aPayload) {
-    return Impl.saveAbortedSessionPing(aPayload);
-  },
-
-  /**
-   * Remove the aborted-session ping if any exists.
-   *
-   * @return {Promise} Promise that is resolved when the ping was removed.
-   */
-  removeAbortedSessionPing() {
-    return Impl.removeAbortedSessionPing();
-  },
-
-  /**
-   * Create an uninstall ping and write it to disk, replacing any already present.
-   * This is stored independently from other pings, and only read by
-   * the Windows uninstaller.
-   *
-   * WINDOWS ONLY, does nothing and resolves immediately on other platforms.
-   *
-   * @return {Promise} Resolved when the ping has been saved.
-   */
-  saveUninstallPing() {
-    return Impl.saveUninstallPing();
-  },
-
-  /**
-   * Allows the sync ping to tell the controller that it is initializing, so
-   * should be included in the orderly shutdown process.
-   *
-   * @param {Function} aFnShutdown The function to call as telemetry shuts down.
-   */
-  registerSyncPingShutdown(afnShutdown) {
-    Impl.registerSyncPingShutdown(afnShutdown);
   },
 
   /**
@@ -313,14 +198,8 @@ var Impl = {
   // This is true when running in the test infrastructure.
   _testMode: false,
   // The task performing the delayed sending of the "new-profile" ping.
-  _delayedNewPingTask: null,
   // The promise used to wait for the JS probe registration (dynamic builtin).
   _probeRegistrationPromise: null,
-  // The promise of any outstanding task sending the "deletion-request" ping.
-  _deletionRequestPingSubmittedPromise: null,
-  // A function to shutdown the sync/fxa ping, or null if that ping has not
-  // self-initialized.
-  _fnSyncPingShutdown: null,
 
   get _log() {
     return TelemetryControllerBase.log;
@@ -437,8 +316,7 @@ var Impl = {
    * and some general info. This waits on the client id to be loaded/generated if it's
    * not yet available. Note that this function is synchronous unless we need to load
    * the client id.
-   * Depending on configuration, the ping will be sent to the server (immediately or later)
-   * and archived locally.
+   * The resulting record is stored in the local archive when enabled.
    *
    * @param {string} aType The type of the ping.
    * @param {object} aPayload The actual data payload for the ping.
@@ -448,7 +326,6 @@ var Impl = {
    * @param {boolean} [aOptions.addEnvironment=false] true if the ping should contain the
    *                  environment data.
    * @param {object}  [aOptions.overrideEnvironment=null] set to override the environment data.
-   * @param {boolean} [aOptions.usePingSender=false] if true, send the ping using the PingSender.
    * @param {string} [aOptions.overrideClientId=undefined] if set, override the
    *                 client id to the provided value. Implies aOptions.addClientId=true.
    * @param {string} [aOptions.overrideProfileGroupId=undefined] if set, override the
@@ -491,15 +368,8 @@ var Impl = {
         e
       )
     );
-    let p = [archivePromise];
-
-    p.push(
-      lazy.TelemetrySend.submitPing(pingData, {
-        usePingSender: aOptions.usePingSender,
-      })
-    );
-
-    return Promise.all(p).then(() => pingData.id);
+    await archivePromise;
+    return pingData.id;
   },
 
   /**
@@ -513,7 +383,6 @@ var Impl = {
    * @param {boolean} [aOptions.addEnvironment=false] true if the ping should contain the
    *                  environment data.
    * @param {object}  [aOptions.overrideEnvironment=null] set to override the environment data.
-   * @param {boolean} [aOptions.usePingSender=false] if true, send the ping using the PingSender.
    * @param {string} [aOptions.overrideClientId=undefined] if set, override the
    *                 client id to the provided value. Implies aOptions.addClientId=true.
    * @param {string} [aOptions.overrideProfileGroupId=undefined] if set, override the
@@ -527,27 +396,6 @@ var Impl = {
         ", aOptions: " +
         JSON.stringify(aOptions)
     );
-
-    const disabledPings =
-      lazy.NimbusFeatures.legacyTelemetry.getVariable("disabledPings") ?? [];
-    const UNCONTROLLABLE_PINGS = [
-      "main",
-      "first-shutdown",
-      "new-profile",
-      "deletion-request",
-    ];
-    if (disabledPings.includes(aType)) {
-      if (UNCONTROLLABLE_PINGS.includes(aType)) {
-        this._log.warn(
-          `submitExternalPing - type: ${aType} not controllable, but is in the list of disabledPings ${JSON.stringify(disabledPings)}. Ping will submit as normal. Please remove ping type "${aType}" from the Nimbus config.`
-        );
-      } else {
-        this._log.trace(
-          `submitExternalPing - type ${aType} disabled by Nimbus.`
-        );
-        return Promise.reject(new Error("Ping disabled."));
-      }
-    }
 
     // Reject pings sent after shutdown.
     if (this._shutDown) {
@@ -581,122 +429,6 @@ var Impl = {
     let promise = this._submitPingLogic(aType, aPayload, aOptions);
     this._trackPendingPingTask(promise);
     return promise;
-  },
-
-  /**
-   * Save a ping to disk.
-   *
-   * @param {string} aType The type of the ping.
-   * @param {object} aPayload The actual data payload for the ping.
-   * @param {object} aOptions Options object.
-   * @param {boolean} aOptions.addClientId true if the ping should contain the client id,
-   *                  false otherwise.
-   * @param {boolean} aOptions.addEnvironment true if the ping should contain the
-   *                  environment data.
-   * @param {boolean} aOptions.overwrite true overwrites a ping with the same name, if found.
-   * @param {object}  [aOptions.overrideEnvironment=null] set to override the environment data.
-   * @param {string} [aOptions.overrideClientId=undefined] if set, override the
-   *                 client id to the provided value. Implies aOptions.addClientId=true.
-   * @param {string} [aOptions.overrideProfileGroupId=undefined] if set, override the
-   *                 profile group id to the provided value. Implies aOptions.addClientId=true.
-   *
-   * @returns {Promise} A promise that resolves with the ping id when the ping is saved to
-   *                    disk.
-   */
-  addPendingPing: function addPendingPing(aType, aPayload, aOptions) {
-    this._log.trace(
-      "addPendingPing - Type " +
-        aType +
-        ", aOptions " +
-        JSON.stringify(aOptions)
-    );
-
-    let pingData = this.assemblePing(aType, aPayload, aOptions);
-
-    let savePromise = lazy.TelemetryStorage.savePendingPing(pingData);
-    let archivePromise = lazy.TelemetryArchive.promiseArchivePing(
-      pingData
-    ).catch(e => {
-      this._log.error(
-        "addPendingPing - Failed to archive ping " + pingData.id,
-        e
-      );
-    });
-
-    // Wait for both the archiving and ping persistence to complete.
-    let promises = [savePromise, archivePromise];
-    return Promise.all(promises).then(() => pingData.id);
-  },
-
-  /**
-   * Check whether we have an aborted-session ping. If so add it to the pending pings and archive it.
-   *
-   * @return {Promise} Promise that is resolved when the ping is submitted and archived.
-   */
-  async checkAbortedSessionPing() {
-    let ping = await lazy.TelemetryStorage.loadAbortedSessionPing();
-    this._log.trace(
-      "checkAbortedSessionPing - found aborted-session ping: " + !!ping
-    );
-    if (!ping) {
-      return;
-    }
-
-    try {
-      // Previous aborted-session might have been with a canary client ID.
-      // Don't send it.
-      if (ping.clientId != Utils.knownClientID) {
-        await lazy.TelemetryStorage.savePendingPing(ping);
-        await lazy.TelemetryArchive.promiseArchivePing(ping);
-      }
-    } catch (e) {
-      this._log.error(
-        "checkAbortedSessionPing - Unable to add the pending ping",
-        e
-      );
-    } finally {
-      await lazy.TelemetryStorage.removeAbortedSessionPing();
-    }
-  },
-
-  /**
-   * Save an aborted-session ping to disk without adding it to the pending pings.
-   *
-   * @param {object} aPayload The ping payload data.
-   * @return {Promise} Promise that is resolved when the ping is saved.
-   */
-  saveAbortedSessionPing(aPayload) {
-    this._log.trace("saveAbortedSessionPing");
-    const options = { addClientId: true, addEnvironment: true };
-    const pingData = this.assemblePing(PING_TYPE_MAIN, aPayload, options);
-    return lazy.TelemetryStorage.saveAbortedSessionPing(pingData);
-  },
-
-  removeAbortedSessionPing() {
-    return lazy.TelemetryStorage.removeAbortedSessionPing();
-  },
-
-  async saveUninstallPing() {
-    if (AppConstants.platform != "win") {
-      return undefined;
-    }
-
-    this._log.trace("saveUninstallPing");
-
-    let payload = {};
-    try {
-      payload.otherInstalls = lazy.UninstallPing.getOtherInstallsCount();
-      this._log.info(
-        "saveUninstallPing - otherInstalls",
-        payload.otherInstalls
-      );
-    } catch (e) {
-      this._log.warn("saveUninstallPing - getOtherInstallCount failed", e);
-    }
-    const options = { addClientId: true, addEnvironment: true };
-    const pingData = this.assemblePing(PING_TYPE_UNINSTALL, payload, options);
-
-    return lazy.TelemetryStorage.saveUninstallPing(pingData);
   },
 
   /**
@@ -736,9 +468,6 @@ var Impl = {
     // as we don't want to delay startup.
     this._probeRegistrationPromise = this.registerJsProbes();
 
-    // This will trigger displaying the datachoices infobar.
-    lazy.TelemetryReportingPolicy.setup();
-
     if (!TelemetryControllerBase.enableTelemetryRecording()) {
       this._log.config(
         "setupChromeProcess - Telemetry recording is disabled, skipping Chrome process setup."
@@ -746,15 +475,11 @@ var Impl = {
       return Promise.resolve();
     }
 
-    this._attachObservers();
 
     // Perform a lightweight, early initialization for the component, just registering
     // a few observers and initializing the session.
     lazy.TelemetrySession.earlyInit(this._testMode);
     Services.telemetry.earlyInit();
-
-    // Annotate crash reports so that we get pings for startup crashes
-    lazy.TelemetrySend.earlyInit();
 
     // For very short session durations, we may never load the client
     // id from disk.
@@ -782,51 +507,9 @@ var Impl = {
           this._clientID = await lazy.ClientID.getClientID();
           this._profileGroupID = await lazy.ClientID.getProfileGroupID();
 
-          // Fix-up a canary client ID if detected.
-          const uploadEnabled = Services.prefs.getBoolPref(
-            TelemetryUtils.Preferences.FhrUploadEnabled,
-            false
-          );
-          if (
-            uploadEnabled &&
-            (this._clientID == Utils.knownClientID ||
-              this._profileGroupID == Utils.knownProfileGroupID)
-          ) {
-            this._log.trace(
-              "Upload enabled, but got canary identifiers. Resetting."
-            );
-            await lazy.ClientID.resetIdentifiers();
-            this._clientID = await lazy.ClientID.getClientID();
-            this._profileGroupID = await lazy.ClientID.getProfileGroupID();
-          } else if (
-            !uploadEnabled &&
-            (this._clientID != Utils.knownClientID ||
-              this._profileGroupID != Utils.knownProfileGroupID)
-          ) {
-            this._log.trace(
-              "Upload disabled, but got a valid client ID. Setting canary client ID."
-            );
-            await lazy.ClientID.setCanaryIdentifiers();
-            this._clientID = await lazy.ClientID.getClientID();
-            this._profileGroupID = await lazy.ClientID.getProfileGroupID();
-          }
-
-          await lazy.TelemetrySend.setup(this._testMode);
-
           // Perform TelemetrySession delayed init.
           await lazy.TelemetrySession.delayedInit();
           await Services.telemetry.delayedInit();
-
-          if (
-            Services.prefs.getBoolPref(
-              TelemetryUtils.Preferences.NewProfilePingEnabled,
-              false
-            ) &&
-            !lazy.TelemetrySession.newProfilePingSent
-          ) {
-            // Kick off the scheduling of the new-profile ping.
-            this.scheduleNewProfilePing();
-          }
 
           // Purge the pings archive by removing outdated pings. We don't wait for
           // this task to complete, but TelemetryStorage blocks on it during
@@ -841,9 +524,6 @@ var Impl = {
           // The init sequence is forced to run on shutdown for short sessions and
           // we don't want to start everything.
           if (!this._shuttingDown) {
-            // Send coverage ping.
-            await lazy.CoveragePing.startup();
-
             // Start the untrusted modules ping, which reports events where
             // untrusted modules were loaded into the Firefox process.
             if (AppConstants.platform == "win") {
@@ -852,16 +532,6 @@ var Impl = {
           }
 
           lazy.TelemetryEventPing.startup();
-
-          if (uploadEnabled) {
-            await this.saveUninstallPing().catch(e =>
-              this._log.warn("_delayedInitTask - saveUninstallPing failed", e)
-            );
-          } else {
-            await lazy.TelemetryStorage.removeUninstallPings().catch(e =>
-              this._log.warn("_delayedInitTask - saveUninstallPing", e)
-            );
-          }
 
           this._delayedInitTaskDeferred.resolve();
         } catch (e) {
@@ -890,32 +560,16 @@ var Impl = {
       return;
     }
 
-    this._detachObservers();
 
     // Now do an orderly shutdown.
     try {
-      if (this._delayedNewPingTask) {
-        await this._delayedNewPingTask.finalize();
-      }
-
       lazy.UpdatePing.shutdown();
 
       lazy.TelemetryEventPing.shutdown();
 
-      // Shutdown the sync ping if it is initialized - this is likely, but not
-      // guaranteed, to submit a "shutdown" sync ping.
-      if (this._fnSyncPingShutdown) {
-        this._fnSyncPingShutdown();
-      }
-
-      // Stop the datachoices infobar display.
-      lazy.TelemetryReportingPolicy.shutdown();
       lazy.TelemetryEnvironment.shutdown();
 
-      // Stop any ping sending.
-      await lazy.TelemetrySend.shutdown();
-
-      // Send latest data.
+      // Finalize local diagnostics.
       await lazy.TelemetryHealthPing.shutdown();
 
       await lazy.TelemetrySession.shutdown();
@@ -926,11 +580,6 @@ var Impl = {
 
       // ... and wait for any outstanding async ping activity.
       await this._connectionsBarrier.wait();
-
-      if (AppConstants.platform !== "android") {
-        // No PingSender on Android.
-        lazy.TelemetrySend.flushPingSenderBatch();
-      }
 
       // Perform final shutdown operations.
       await lazy.TelemetryStorage.shutdown();
@@ -989,30 +638,15 @@ var Impl = {
       case "profile-after-change":
         // profile-after-change is only registered for chrome processes.
         return this.setupTelemetry();
-      case "nsPref:changed":
-        if (aData == TelemetryUtils.Preferences.FhrUploadEnabled) {
-          return this._onUploadPrefChange();
-        }
-        if (aData == "datareporting.usage.uploadEnabled") {
-          return lazy.UsageReporting._onUsagePrefChange();
-        }
     }
     return undefined;
   },
 
   /**
-   * Register the sync ping's shutdown handler.
-   */
-  registerSyncPingShutdown(fnShutdown) {
-    if (this._fnSyncPingShutdown) {
-      throw new Error("The sync ping shutdown handler is already registered.");
-    }
-    this._fnSyncPingShutdown = fnShutdown;
-  },
-
-  /**
    * Get an object describing the current state of this module for AsyncShutdown diagnostics.
    */
+  QueryInterface: ChromeUtils.generateQI(["nsIObserver"]),
+
   _getState() {
     return {
       initialized: this._initialized,
@@ -1020,138 +654,7 @@ var Impl = {
       haveDelayedInitTask: !!this._delayedInitTask,
       shutdownBarrier: this._shutdownBarrier.state,
       connectionsBarrier: this._connectionsBarrier.state,
-      sendModule: lazy.TelemetrySend.getShutdownState(),
-      haveDelayedNewProfileTask: !!this._delayedNewPingTask,
     };
-  },
-
-  /**
-   * Called whenever the FHR Upload preference changes (e.g. when user disables FHR from
-   * the preferences panel), this triggers sending the "deletion-request" ping.
-   */
-  _onUploadPrefChange() {
-    const uploadEnabled = Services.prefs.getBoolPref(
-      TelemetryUtils.Preferences.FhrUploadEnabled,
-      false
-    );
-    if (uploadEnabled) {
-      this._log.trace(
-        "_onUploadPrefChange - upload was enabled again. Resetting identifiers"
-      );
-
-      // Delete cached identifiers immediately, so other usage is forced to refetch it.
-      this._clientID = null;
-      this._profileGroupID = null;
-
-      // Generate a new client ID and make sure this module uses the new version
-      let p = (async () => {
-        await lazy.ClientID.resetIdentifiers();
-        this._clientID = await lazy.ClientID.getClientID();
-        this._profileGroupID = await lazy.ClientID.getProfileGroupID();
-        Glean.telemetry.dataUploadOptin.set(true);
-
-        await this.saveUninstallPing().catch(e =>
-          this._log.warn("_onUploadPrefChange - saveUninstallPing failed", e)
-        );
-      })();
-
-      this._shutdownBarrier.client.addBlocker(
-        "TelemetryController: resetting client ID after data upload was enabled",
-        p
-      );
-
-      return;
-    }
-
-    let p = (async () => {
-      try {
-        // 1. Cancel the current pings.
-        // 2. Clear unpersisted pings
-        await lazy.TelemetrySend.clearCurrentPings();
-
-        // 3. Remove all pending pings
-        await lazy.TelemetryStorage.removeAppDataPings();
-        await lazy.TelemetryStorage.runRemovePendingPingsTask();
-        await lazy.TelemetryStorage.removeUninstallPings();
-      } catch (e) {
-        this._log.error(
-          "_onUploadPrefChange - error clearing pending pings",
-          e
-        );
-      } finally {
-        // 4. Reset session and subsession counter
-        lazy.TelemetrySession.resetSubsessionCounter();
-
-        // 5. Collect any additional identifiers we want to send in the
-        // deletion request.
-        const scalars = Services.telemetry.getSnapshotForScalars(
-          "deletion-request",
-          /* clear */ true
-        );
-
-        // 6. Set identifiers to a known values
-        let oldClientId = await lazy.ClientID.getClientID();
-        let oldProfileGroupId = await lazy.ClientID.getProfileGroupID();
-        await lazy.ClientID.setCanaryIdentifiers();
-        this._clientID = await lazy.ClientID.getClientID();
-        this._profileGroupID = await lazy.ClientID.getProfileGroupID();
-
-        // 7. Send the deletion-request ping.
-        this._log.trace("_onUploadPrefChange - Sending deletion-request ping.");
-        this.submitExternalPing(
-          PING_TYPE_DELETION_REQUEST,
-          { scalars },
-          {
-            overrideClientId: oldClientId,
-            overrideProfileGroupId: oldProfileGroupId,
-          }
-        );
-        this._deletionRequestPingSubmittedPromise = null;
-      }
-    })();
-
-    this._deletionRequestPingSubmittedPromise = p;
-    this._shutdownBarrier.client.addBlocker(
-      "TelemetryController: removing pending pings after data upload was disabled",
-      p
-    );
-
-    Services.obs.notifyObservers(
-      null,
-      TelemetryUtils.TELEMETRY_UPLOAD_DISABLED_TOPIC
-    );
-  },
-
-  QueryInterface: ChromeUtils.generateQI(["nsIObserver"]),
-
-  _attachObservers() {
-    if (TelemetryControllerBase.IS_UNIFIED_TELEMETRY) {
-      // Watch the FHR upload setting to trigger "deletion-request" pings.
-      Services.prefs.addObserver(
-        TelemetryUtils.Preferences.FhrUploadEnabled,
-        this
-      );
-    }
-    if (AppConstants.MOZ_APP_NAME == "firefox") {
-      // Firefox-only: watch the usage reporting setting to enable, disable, and
-      // trigger "usage-deletion-request" pings.
-      Services.prefs.addObserver("datareporting.usage.uploadEnabled", this);
-    }
-  },
-
-  /**
-   * Remove the preference observer to avoid leaks.
-   */
-  _detachObservers() {
-    if (TelemetryControllerBase.IS_UNIFIED_TELEMETRY) {
-      Services.prefs.removeObserver(
-        TelemetryUtils.Preferences.FhrUploadEnabled,
-        this
-      );
-    }
-    if (AppConstants.MOZ_APP_NAME == "firefox") {
-      Services.prefs.removeObserver("datareporting.usage.uploadEnabled", this);
-    }
   },
 
   /**
@@ -1199,8 +702,6 @@ var Impl = {
   async reset() {
     this._clientID = null;
     this._profileGroupID = null;
-    this._fnSyncPingShutdown = null;
-    this._detachObservers();
 
     let sessionReset = lazy.TelemetrySession.testReset();
 
@@ -1216,124 +717,10 @@ var Impl = {
     let controllerSetup = this.setupTelemetry(true);
 
     await sessionReset;
-    await lazy.TelemetrySend.reset();
     await lazy.TelemetryStorage.reset();
     await lazy.TelemetryEnvironment.testReset();
 
     await controllerSetup;
-  },
-
-  /**
-   * Schedule sending the "new-profile" ping.
-   */
-  scheduleNewProfilePing() {
-    this._log.trace("scheduleNewProfilePing");
-
-    const sendDelay = Services.prefs.getIntPref(
-      TelemetryUtils.Preferences.NewProfilePingDelay,
-      NEWPROFILE_PING_DEFAULT_DELAY
-    );
-
-    if (
-      AppConstants.platform == "win" &&
-      AppConstants.MOZ_APP_NAME !== "thunderbird"
-    ) {
-      try {
-        // This is asynchronous, but we aren't going to await on it now. Just
-        // kick it off.
-        lazy.BrowserUsageTelemetry.reportInstallationTelemetry();
-      } catch (ex) {
-        this._log.warn(
-          "scheduleNewProfilePing - reportInstallationTelemetry failed",
-          ex
-        );
-      }
-    }
-
-    this._delayedNewPingTask = new DeferredTask(async () => {
-      try {
-        await this.sendNewProfilePing();
-      } finally {
-        this._delayedNewPingTask = null;
-      }
-    }, sendDelay);
-
-    this._delayedNewPingTask.arm();
-  },
-
-  /**
-   * Generate and send the new-profile ping
-   */
-  async sendNewProfilePing() {
-    this._log.trace(
-      "sendNewProfilePing - shutting down: " + this._shuttingDown
-    );
-
-    if (
-      AppConstants.platform == "win" &&
-      AppConstants.MOZ_APP_NAME !== "thunderbird"
-    ) {
-      let failureReason = "UnknownError";
-      try {
-        await lazy.BrowserUsageTelemetry.reportInstallationTelemetry();
-        failureReason = "NoError";
-      } catch (ex) {
-        this._log.warn(
-          "sendNewProfilePing - reportInstallationTelemetry failed",
-          ex
-        );
-        // Overwrite with a more specific error if possible.
-        failureReason = ex.name;
-      } finally {
-        // No dataPathOverride here so we can check the default location
-        // for installation_telemetry.json
-        let dataPath = Services.dirsvc.get("GreD", Ci.nsIFile);
-        dataPath.append("installation_telemetry.json");
-        let fileExists = await IOUtils.exists(dataPath.path);
-        if (!fileExists) {
-          failureReason = "NotFoundError";
-        }
-        Glean.installationFirstSeen.failureReason.set(failureReason);
-      }
-    }
-
-    const scalars = Services.telemetry.getSnapshotForScalars(
-      "new-profile",
-      /* clear */ true
-    );
-
-    // Generate the payload.
-    const payload = {
-      reason: this._shuttingDown ? "shutdown" : "startup",
-      processes: {
-        parent: {
-          scalars: scalars.parent,
-        },
-      },
-    };
-
-    // Generate and send the "new-profile" ping. This uses the
-    // pingsender if we're shutting down.
-    let options = {
-      addClientId: true,
-      addEnvironment: true,
-      usePingSender: this._shuttingDown,
-    };
-    // TODO: we need to be smarter about when to send the ping (and save the
-    // state to file). |requestIdleCallback| is currently only accessible
-    // through DOM. See bug 1361996.
-    await TelemetryController.submitExternalPing(
-      "new-profile",
-      payload,
-      options
-    ).then(
-      () => lazy.TelemetrySession.markNewProfilePingSent(),
-      e =>
-        this._log.error(
-          "sendNewProfilePing - failed to submit new-profile ping",
-          e
-        )
-    );
   },
 
   /**

@@ -16,19 +16,25 @@ use xpcom::interfaces::{
 };
 use xpcom::{RefPtr, XpCom};
 
+use glean::net::{CapablePingUploadRequest, PingUploader, UploadResult};
 use glean::{ClientInfoMetrics, Configuration};
 
 #[cfg(not(target_os = "android"))]
-mod upload_pref;
-#[cfg(not(target_os = "android"))]
 mod user_activity;
-mod viaduct_uploader;
 
 #[cfg(not(target_os = "android"))]
-use upload_pref::UploadPrefObserver;
-#[cfg(not(target_os = "android"))]
 use user_activity::UserActivityObserver;
-use viaduct_uploader::ViaductUploader;
+
+// The SDK keeps its local recording API for existing Gecko callers. Discard
+// serialized pings immediately without opening any network connection.
+#[derive(Debug)]
+struct DiscardPings;
+
+impl PingUploader for DiscardPings {
+    fn upload(&self, _request: CapablePingUploadRequest) -> UploadResult {
+        UploadResult::unrecoverable_failure()
+    }
+}
 
 /// Project FOG's entry point.
 ///
@@ -39,20 +45,14 @@ use viaduct_uploader::ViaductUploader;
 pub extern "C" fn fog_init(
     data_path_override: &nsACString,
     app_id_override: &nsACString,
-    disable_internal_pings: bool,
+    _disable_internal_pings: bool,
 ) -> nsresult {
-    let upload_enabled = static_prefs::pref!("datareporting.healthreport.uploadEnabled");
-    let recording_enabled = static_prefs::pref!("telemetry.fog.test.localhost_port") < 0;
-    let uploader = Some(Box::new(ViaductUploader) as Box<dyn glean::net::PingUploader>);
-
     fog_init_internal(
         data_path_override,
         app_id_override,
-        upload_enabled || recording_enabled,
-        uploader,
-        // Flipping it around, because no value = defaults to false,
-        // so we take in `disable` but pass on `enable`.
-        !disable_internal_pings,
+        true,
+        Some(Box::new(DiscardPings)),
+        false,
     )
     .into()
 }
@@ -151,21 +151,12 @@ fn build_configuration(
     let application_id = if app_id_override.is_empty() {
         let app_id_guard = super::APP_ID.read().unwrap();
         if app_id_guard.is_empty() {
-            "firefox.desktop".to_string()
+            "noemafox.desktop".to_string()
         } else {
             app_id_guard.clone()
         }
     } else {
         app_id_override.to_utf8().to_string()
-    };
-
-    let localhost_port = static_prefs::pref!("telemetry.fog.test.localhost_port");
-    let server = if localhost_port > 0 {
-        format!("http://localhost:{}", localhost_port)
-    } else if application_id == "thunderbird.desktop" {
-        String::from("https://incoming.thunderbird.net")
-    } else {
-        String::from("https://incoming.telemetry.mozilla.org")
     };
 
     extern "C" {
@@ -187,9 +178,9 @@ fn build_configuration(
         application_id,
         max_events: None,
         delay_ping_lifetime_io: true,
-        server_endpoint: Some(server),
+        server_endpoint: Some("noemafox:local-diagnostics".into()),
         uploader: None,
-        use_core_mps: true,
+        use_core_mps: cfg!(target_os = "android"),
         trim_data_to_registered_pings: true,
         log_level: None,
         rate_limit,
@@ -206,14 +197,6 @@ fn build_configuration(
 
 #[cfg(not(target_os = "android"))]
 fn setup_observers() -> Result<(), nsresult> {
-    if let Err(e) = UploadPrefObserver::begin_observing() {
-        log::error!(
-            "Could not observe data upload pref. Abandoning FOG init due to {:?}",
-            e
-        );
-        return Err(e);
-    }
-
     if let Err(e) = UserActivityObserver::begin_observing() {
         log::error!(
             "Could not observe user activity. Abandoning FOG init due to {:?}",
@@ -350,16 +333,9 @@ fn fog_test_reset_internal(
     app_id_override: &nsACString,
 ) -> Result<(), nsresult> {
     let (mut conf, client_info) = build_configuration(data_path_override, app_id_override)?;
-
-    let upload_enabled = static_prefs::pref!("datareporting.healthreport.uploadEnabled");
-    let recording_enabled = static_prefs::pref!("telemetry.fog.test.localhost_port") < 0;
-    conf.upload_enabled = upload_enabled || recording_enabled;
-
-    // Don't accidentally send "main" pings during tests.
-    conf.use_core_mps = false;
-
-    // I'd prefer to reuse the uploader, but it gets moved into Glean so we build anew.
-    conf.uploader = Some(Box::new(ViaductUploader) as Box<dyn glean::net::PingUploader>);
+    conf.upload_enabled = true;
+    conf.enable_internal_pings = false;
+    conf.uploader = Some(Box::new(DiscardPings));
 
     glean::test_reset_glean(conf, client_info, true);
 
@@ -383,7 +359,7 @@ fn fog_test_reset_internal(
     conf.use_core_mps = false;
 
     // Same as before, would prefer to reuse, but it gets moved into Glean so we build anew.
-    conf.uploader = Some(Box::new(ViaductUploader) as Box<dyn glean::net::PingUploader>);
+    conf.uploader = Some(Box::new(DiscardPings));
 
     glean::test_reset_glean(conf, client_info, true);
     Ok(())

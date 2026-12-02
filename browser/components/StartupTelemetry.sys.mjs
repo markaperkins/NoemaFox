@@ -15,9 +15,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   WindowsLaunchOnLogin: "resource://gre/modules/WindowsLaunchOnLogin.sys.mjs",
   PlacesDBUtils: "resource://gre/modules/PlacesDBUtils.sys.mjs",
   ShellService: "moz-src:///browser/components/shell/ShellService.sys.mjs",
-  TelemetryReportingPolicy:
-    "resource://gre/modules/TelemetryReportingPolicy.sys.mjs",
-  UsageReporting: "resource://gre/modules/UsageReporting.sys.mjs",
 });
 
 /**
@@ -109,12 +106,6 @@ export let StartupTelemetry = {
       () => this.primaryPasswordEnabled(),
       () => lazy.OsEnvironment.reportAllowedAppSources(),
     ];
-    if (AppConstants.platform == "win" && this._willUseExpensiveTelemetry) {
-      tasks.push(
-        () => lazy.BrowserUsageTelemetry.reportProfileCount(),
-        () => lazy.BrowserUsageTelemetry.reportInstallationTelemetry()
-      );
-    }
     this._runIdleTasks(tasks, "startupTelemetryLateIdleTask");
   },
 
@@ -125,41 +116,7 @@ export let StartupTelemetry = {
    * which is strictly collecting specific metrics.
    */
   async initFOG() {
-    // Handle Usage Profile ID.  Similar logic to what's happening in
-    // `TelemetryControllerParent` for the client ID.  Must be done before
-    // initializing FOG so that ping enabled/disabled states are correct
-    // before Glean takes actions.
-    await lazy.UsageReporting.ensureInitialized();
-
-    // If needed, delay initializing FOG until policy interaction is
-    // completed.  See comments in `TelemetryReportingPolicy`.
-    await lazy.TelemetryReportingPolicy.ensureUserIsNotified();
-
     Services.fog.initializeFOG();
-
-    // Register Glean to listen for experiment updates releated to the
-    // "gleanInternalSdk" feature defined in the t/c/nimbus/FeatureManifest.yaml
-    // This feature is intended for internal Glean use only. For features wishing
-    // to set a remote metric configuration, please use the "glean" feature for
-    // the purpose of setting the data-control-plane features via Server Knobs.
-    lazy.NimbusFeatures.gleanInternalSdk.onUpdate(() => {
-      let cfg = lazy.NimbusFeatures.gleanInternalSdk.getVariable(
-        "gleanMetricConfiguration"
-      );
-      Services.fog.applyServerKnobsConfig(JSON.stringify(cfg));
-    });
-
-    // Register Glean to listen for experiment updates releated to the
-    // "glean" feature defined in the t/c/nimbus/FeatureManifest.yaml
-    lazy.NimbusFeatures.glean.onUpdate(() => {
-      const enrollments = lazy.NimbusFeatures.glean.getAllEnrollments();
-      for (const enrollment of enrollments) {
-        const cfg = enrollment.value.gleanMetricConfiguration;
-        if (typeof cfg === "object" && cfg !== null) {
-          Services.fog.applyServerKnobsConfig(JSON.stringify(cfg));
-        }
-      }
-    });
   },
 
   startupConditions() {

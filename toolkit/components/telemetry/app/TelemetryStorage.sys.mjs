@@ -2,7 +2,6 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
 import { Log } from "resource://gre/modules/Log.sys.mjs";
 import { TelemetryUtils } from "resource://gre/modules/TelemetryUtils.sys.mjs";
 
@@ -14,7 +13,6 @@ const Utils = TelemetryUtils;
 // Compute the path of the pings archive on the first use.
 const DATAREPORTING_DIR = "datareporting";
 const PINGS_ARCHIVE_DIR = "archived";
-const ABORTED_SESSION_FILE_NAME = "aborted-session-ping";
 const SESSION_STATE_FILE_NAME = "session-state.json";
 
 const lazy = {};
@@ -25,31 +23,16 @@ ChromeUtils.defineLazyGetter(lazy, "gDataReportingDir", function () {
 ChromeUtils.defineLazyGetter(lazy, "gPingsArchivePath", function () {
   return PathUtils.join(lazy.gDataReportingDir, PINGS_ARCHIVE_DIR);
 });
-ChromeUtils.defineLazyGetter(lazy, "gAbortedSessionFilePath", function () {
-  return PathUtils.join(lazy.gDataReportingDir, ABORTED_SESSION_FILE_NAME);
-});
-ChromeUtils.defineESModuleGetters(lazy, {
-  TelemetryHealthPing: "resource://gre/modules/HealthPing.sys.mjs",
-});
 // Maxmimum time, in milliseconds, archive pings should be retained.
 const MAX_ARCHIVED_PINGS_RETENTION_MS = 60 * 24 * 60 * 60 * 1000; // 60 days
 
 // Maximum space the archive can take on disk (in Bytes).
 const ARCHIVE_QUOTA_BYTES = 120 * 1024 * 1024; // 120 MB
-// Maximum space the outgoing pings can take on disk, for Desktop (in Bytes).
-const PENDING_PINGS_QUOTA_BYTES_DESKTOP = 15 * 1024 * 1024; // 15 MB
-// Maximum space the outgoing pings can take on disk, for Mobile (in Bytes).
-const PENDING_PINGS_QUOTA_BYTES_MOBILE = 1024 * 1024; // 1 MB
-
 // The maximum size a pending/archived ping can take on disk.
 const PING_FILE_MAXIMUM_SIZE_BYTES = 1024 * 1024; // 1 MB
 
 // This special value is submitted when the archive is outside of the quota.
 const ARCHIVE_SIZE_PROBE_SPECIAL_VALUE = 300;
-
-// This special value is submitted when the pending pings is outside of the quota, as
-// we don't know the size of the pings above the quota.
-const PENDING_PINGS_SIZE_PROBE_SPECIAL_VALUE = 17;
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -92,30 +75,7 @@ PingParseError.prototype.constructor = PingParseError;
 export var Policy = {
   now: () => new Date(),
   getArchiveQuota: () => ARCHIVE_QUOTA_BYTES,
-  getPendingPingsQuota: () =>
-    AppConstants.platform == "android"
-      ? PENDING_PINGS_QUOTA_BYTES_MOBILE
-      : PENDING_PINGS_QUOTA_BYTES_DESKTOP,
-  /**
-   * @param {string} id The ID of the ping that will be written into the file. Can be "*" to
-   *                    make a pattern to find all pings for this installation.
-   * @return
-   *         {
-   *           directory: <nsIFile>, // Directory to save pings
-   *           file: <string>, // File name for this ping (or pattern for all pings)
-   *         }
-   */
-  getUninstallPingPath: id => {
-    // UpdRootD is e.g. C:\ProgramData\Mozilla\updates\<PATH HASH>
-    const updateDirectory = Services.dirsvc.get("UpdRootD", Ci.nsIFile);
-    const installPathHash = updateDirectory.leafName;
 
-    return {
-      // e.g. C:\ProgramData\Mozilla
-      directory: updateDirectory.parent.parent.clone(),
-      file: `uninstall_ping_${installPathHash}_${id}.json`,
-    };
-  },
 };
 
 /**
@@ -138,10 +98,6 @@ function internString(str) {
 }
 
 export var TelemetryStorage = {
-  get pingDirectoryPath() {
-    return PathUtils.join(PathUtils.profileDir, "saved-telemetry-pings");
-  },
-
   /**
    * The maximum size a ping can have, in bytes.
    */
@@ -199,32 +155,6 @@ export var TelemetryStorage = {
   },
 
   /**
-   * Run the task to enforce the pending pings quota.
-   *
-   * @return {Promise} Resolved when the cleanup task completes.
-   */
-  runEnforcePendingPingsQuotaTask() {
-    return TelemetryStorageImpl.runEnforcePendingPingsQuotaTask();
-  },
-
-  /**
-   * Run the task to remove all the pending pings
-   *
-   * @return {Promise} Resolved when the pings are removed.
-   */
-  runRemovePendingPingsTask() {
-    return TelemetryStorageImpl.runRemovePendingPingsTask();
-  },
-
-  /**
-   * Remove all pings that are stored in the userApplicationDataDir
-   * under the "Pending Pings" sub-directory.
-   */
-  removeAppDataPings() {
-    return TelemetryStorageImpl.removeAppDataPings();
-  },
-
-  /**
    * Reset the storage state in tests.
    */
   reset() {
@@ -236,25 +166,6 @@ export var TelemetryStorage = {
    */
   testCleanupTaskPromise() {
     return TelemetryStorageImpl._cleanArchiveTask || Promise.resolve();
-  },
-
-  /**
-   * Test method that allows waiting on the pending pings quota task to finish.
-   */
-  testPendingQuotaTaskPromise() {
-    return (
-      TelemetryStorageImpl._enforcePendingPingsQuotaTask || Promise.resolve()
-    );
-  },
-
-  /**
-   * Save a pending - outgoing - ping to disk and track it.
-   *
-   * @param {object} ping The ping data.
-   * @return {Promise} Resolved when the ping was saved.
-   */
-  savePendingPing(ping) {
-    return TelemetryStorageImpl.savePendingPing(ping);
   },
 
   /**
@@ -274,145 +185,6 @@ export var TelemetryStorage = {
    */
   loadSessionData() {
     return TelemetryStorageImpl.loadSessionData();
-  },
-
-  /**
-   * Load a pending ping from disk by id.
-   *
-   * @param {string} id The pings id.
-   * @return {Promise} Resolved with the loaded ping data.
-   */
-  loadPendingPing(id) {
-    return TelemetryStorageImpl.loadPendingPing(id);
-  },
-
-  /**
-   * Remove a pending ping from disk by id.
-   *
-   * @param {string} id The pings id.
-   * @return {Promise} Resolved when the ping was removed.
-   */
-  removePendingPing(id) {
-    return TelemetryStorageImpl.removePendingPing(id);
-  },
-
-  /**
-   * Returns a list of the currently pending pings in the format:
-   * {
-   *   id: <string>, // The pings UUID.
-   *   lastModified: <number>, // Timestamp of the pings last modification.
-   * }
-   * This populates the list by scanning the disk.
-   *
-   * @return {Promise<sequence>} Resolved with the ping list.
-   */
-  loadPendingPingList() {
-    return TelemetryStorageImpl.loadPendingPingList();
-  },
-
-  /**
-   * Returns a list of the currently pending pings in the format:
-   * {
-   *   id: <string>, // The pings UUID.
-   *   lastModified: <number>, // Timestamp of the pings last modification.
-   * }
-   * This does not scan pending pings on disk.
-   *
-   * @return {sequence} The current pending ping list.
-   */
-  getPendingPingList() {
-    return TelemetryStorageImpl.getPendingPingList();
-  },
-
-  /**
-   * Save an aborted-session ping to disk. This goes to a special location so
-   * it is not picked up as a pending ping.
-   *
-   * @param {object} ping The ping data to save.
-   * @return {promise} Promise that is resolved when the ping is successfully saved.
-   */
-  saveAbortedSessionPing(ping) {
-    return TelemetryStorageImpl.saveAbortedSessionPing(ping);
-  },
-
-  /**
-   * Load the aborted-session ping from disk if present.
-   *
-   * @return {promise<object>} Promise that is resolved with the ping data if found.
-   *                           Otherwise returns null.
-   */
-  loadAbortedSessionPing() {
-    return TelemetryStorageImpl.loadAbortedSessionPing();
-  },
-
-  /**
-   * Remove the aborted-session ping if present.
-   *
-   * @return {promise} Promise that is resolved once the ping is removed.
-   */
-  removeAbortedSessionPing() {
-    return TelemetryStorageImpl.removeAbortedSessionPing();
-  },
-
-  /**
-   * Save an uninstall ping to disk, removing any old ones from this
-   * installation first.
-   * This is stored independently from other pings, and only read by
-   * the Windows uninstaller.
-   *
-   * WINDOWS ONLY, does nothing and resolves immediately on other platforms.
-   *
-   * @return {promise} Promise that is resolved when the ping has been saved.
-   */
-  saveUninstallPing(ping) {
-    return TelemetryStorageImpl.saveUninstallPing(ping);
-  },
-
-  /**
-   * Remove all uninstall pings from this installation.
-   *
-   * WINDOWS ONLY, does nothing and resolves immediately on other platforms.
-   *
-   * @return {promise} Promise that is resolved when the pings have been removed.
-   */
-  removeUninstallPings() {
-    return TelemetryStorageImpl.removeUninstallPings();
-  },
-
-  /**
-   * Save a single ping to a file.
-   *
-   * @param {object} ping The content of the ping to save.
-   * @param {string} file The destination file.
-   * @param {bool} overwrite If |true|, the file will be overwritten if it exists,
-   * if |false| the file will not be overwritten and no error will be reported if
-   * the file exists.
-   * @returns {promise}
-   */
-  savePingToFile(ping, file, overwrite) {
-    return TelemetryStorageImpl.savePingToFile(ping, file, overwrite);
-  },
-
-  /**
-   * Save a ping to its file.
-   *
-   * @param {object} ping The content of the ping to save.
-   * @param {bool} overwrite If |true|, the file will be overwritten
-   * if it exists.
-   * @returns {promise}
-   */
-  savePing(ping, overwrite) {
-    return TelemetryStorageImpl.savePing(ping, overwrite);
-  },
-
-  /**
-   * Remove the file for a ping
-   *
-   * @param {object} ping The ping.
-   * @returns {promise}
-   */
-  cleanupPingFile(ping) {
-    return TelemetryStorageImpl.cleanupPingFile(ping);
   },
 
   /**
@@ -462,12 +234,7 @@ export var TelemetryStorage = {
     return TelemetryStorageImpl._getArchivedPingDataFromFileName(aFileName);
   },
 
-  /**
-   * Only used in tests, this helper allows cleaning up the pending ping storage.
-   */
-  testClearPendingPings() {
-    return TelemetryStorageImpl.runRemovePendingPingsTask();
-  },
+
 };
 
 /**
@@ -575,8 +342,6 @@ SaveSerializer.prototype = {
 
 var TelemetryStorageImpl = {
   _logger: null,
-  // Used to serialize aborted session ping writes to disk.
-  _abortedSessionSerializer: new SaveSerializer(),
   // Used to serialize session state writes to disk.
   _stateSaveSerializer: new SaveSerializer(),
 
@@ -591,19 +356,6 @@ var TelemetryStorageImpl = {
   _cleanArchiveTask: null,
   // Whether we already scanned the archived pings on disk.
   _scannedArchiveDirectory: false,
-
-  // Track the pending ping removal task.
-  _removePendingPingsTask: null,
-
-  // This tracks all the pending async ping save activity.
-  _activePendingPingSaves: new Set(),
-
-  // Tracks the pending pings in a Map of (id -> {timestampCreated, type}).
-  // We use this to cache info on pending pings to avoid scanning the disk more than once.
-  _pendingPings: new Map(),
-
-  // Track the pending pings enforce quota task.
-  _enforcePendingPingsQuotaTask: null,
 
   // Track the shutdown process to bail out of the clean up task quickly.
   _shutdown: false,
@@ -627,35 +379,13 @@ var TelemetryStorageImpl = {
   async shutdown() {
     this._shutdown = true;
 
-    // If the following tasks are still running, block on them. They will bail out as soon
-    // as possible.
-    await this._abortedSessionSerializer.flushTasks().catch(ex => {
-      this._log.error("shutdown - failed to flush aborted-session writes", ex);
-    });
-
     if (this._cleanArchiveTask) {
       await this._cleanArchiveTask.catch(ex => {
         this._log.error("shutdown - the archive cleaning task failed", ex);
       });
     }
 
-    if (this._enforcePendingPingsQuotaTask) {
-      await this._enforcePendingPingsQuotaTask.catch(ex => {
-        this._log.error("shutdown - the pending pings quota task failed", ex);
-      });
-    }
 
-    if (this._removePendingPingsTask) {
-      await this._removePendingPingsTask.catch(ex => {
-        this._log.error("shutdown - the pending pings removal task failed", ex);
-      });
-    }
-
-    // Wait on pending pings still being saved. While IOUtils should have shutdown
-    // blockers in place, we a) have seen weird errors being reported that might
-    // indicate a bad shutdown path and b) might have completion handlers hanging
-    // off the save operations that don't expect to be late in shutdown.
-    await this.promisePendingPingSaves();
   },
 
   /**
@@ -1150,149 +880,12 @@ var TelemetryStorageImpl = {
   },
 
   /**
-   * Run the task to enforce the pending pings quota.
-   *
-   * @return {Promise} Resolved when the cleanup task completes.
-   */
-  async runEnforcePendingPingsQuotaTask() {
-    // If there's a cleaning task already running, return it.
-    if (this._enforcePendingPingsQuotaTask) {
-      return this._enforcePendingPingsQuotaTask;
-    }
-
-    // Since there's no quota enforcing task running, start it.
-    try {
-      this._enforcePendingPingsQuotaTask = this._enforcePendingPingsQuota();
-      await this._enforcePendingPingsQuotaTask;
-    } finally {
-      this._enforcePendingPingsQuotaTask = null;
-    }
-    return undefined;
-  },
-
-  /**
-   * Enforce a disk quota for the pending pings.
-   *
-   * @return {Promise} Resolved when the quota check is complete.
-   */
-  async _enforcePendingPingsQuota() {
-    this._log.trace("_enforcePendingPingsQuota");
-    let startTimeStamp = Policy.now().getTime();
-
-    // Build an ordered list, from newer to older, of pending pings.
-    let pingList = Array.from(this._pendingPings, p => ({
-      id: p[0],
-      lastModified: p[1].lastModified,
-    }));
-
-    pingList.sort((a, b) => b.lastModified - a.lastModified);
-
-    // If our pending pings directory is too big, we should reduce it to reach 90% of the quota.
-    const SAFE_QUOTA = Policy.getPendingPingsQuota() * 0.9;
-    // The index of the last ping to keep. Pings older than this one will be deleted if
-    // the pending pings directory size exceeds the quota.
-    let lastPingIndexToKeep = null;
-    let pendingPingsSizeInBytes = 0;
-
-    // Find the disk size of the pending pings directory.
-    for (let i = 0; i < pingList.length; i++) {
-      if (this._shutdown) {
-        this._log.trace(
-          "_enforcePendingPingsQuota - Terminating the clean up task due to shutdown"
-        );
-        return;
-      }
-
-      let ping = pingList[i];
-
-      // Get the size for this ping.
-      const fileSize = await getPendingPingSize(ping.id);
-      if (!fileSize) {
-        this._log.warn(
-          "_enforcePendingPingsQuota - Unable to find the size of ping " +
-            ping.id
-        );
-        continue;
-      }
-
-      pendingPingsSizeInBytes += fileSize;
-      if (pendingPingsSizeInBytes < SAFE_QUOTA) {
-        // We save the index of the last ping which is ok to keep in order to speed up ping
-        // pruning.
-        lastPingIndexToKeep = i;
-      } else if (pendingPingsSizeInBytes > Policy.getPendingPingsQuota()) {
-        // Ouch, our pending pings directory size is too big. Bail out and start pruning!
-        break;
-      }
-    }
-
-    // Save the time it takes to check if the pending pings are over-quota.
-    Glean.telemetry.pendingCheckingOverQuota.accumulateSingleSample(
-      Math.round(Policy.now().getTime() - startTimeStamp)
-    );
-
-    let recordHistograms = (sizeInMB, evictedPings, elapsedMs) => {
-      Glean.telemetry.pendingPingsSize.accumulate(sizeInMB);
-      Glean.telemetry.pendingPingsEvictedOverQuota.accumulateSingleSample(
-        evictedPings
-      );
-      Glean.telemetry.pendingEvictingOverQuota.accumulateSingleSample(
-        elapsedMs
-      );
-    };
-
-    // Check if we're using too much space. If not, bail out.
-    if (pendingPingsSizeInBytes < Policy.getPendingPingsQuota()) {
-      recordHistograms(Math.round(pendingPingsSizeInBytes / 1024 / 1024), 0, 0);
-      return;
-    }
-
-    this._log.info(
-      "_enforcePendingPingsQuota - size: " +
-        pendingPingsSizeInBytes +
-        "bytes" +
-        ", safety quota: " +
-        SAFE_QUOTA +
-        "bytes"
-    );
-
-    startTimeStamp = Policy.now().getTime();
-    let pingsToPurge = pingList.slice(lastPingIndexToKeep + 1);
-
-    // Remove all the pings older than the last one which we are safe to keep.
-    for (let ping of pingsToPurge) {
-      if (this._shutdown) {
-        this._log.trace(
-          "_enforcePendingPingsQuota - Terminating the clean up task due to shutdown"
-        );
-        return;
-      }
-
-      // This list is guaranteed to be in order, so remove the pings at its
-      // beginning (oldest).
-      await this.removePendingPing(ping.id);
-    }
-
-    const endTimeStamp = Policy.now().getTime();
-    // We don't know the size of the pending pings directory if we are above the quota,
-    // since we stop scanning once we reach the quota. We use a special value to show
-    // this condition.
-    recordHistograms(
-      PENDING_PINGS_SIZE_PROBE_SPECIAL_VALUE,
-      pingsToPurge.length,
-      Math.ceil(endTimeStamp - startTimeStamp)
-    );
-  },
-
-  /**
    * Reset the storage state in tests.
    */
   reset() {
     this._shutdown = false;
     this._scannedArchiveDirectory = false;
     this._archivedPings = new Map();
-    this._scannedPendingDirectory = false;
-    this._pendingPings = new Map();
   },
 
   /**
@@ -1440,431 +1033,6 @@ var TelemetryStorageImpl = {
   },
 
   /**
-   * Save a ping to its file.
-   *
-   * @param {object} ping The content of the ping to save.
-   * @param {bool} overwrite If |true|, the file will be overwritten
-   * if it exists.
-   * @returns {promise}
-   */
-  async savePing(ping, overwrite) {
-    await getPingDirectory();
-    let file = pingFilePath(ping);
-    await this.savePingToFile(ping, file, overwrite);
-    return file;
-  },
-
-  /**
-   * Remove the file for a ping
-   *
-   * @param {object} ping The ping.
-   * @returns {promise}
-   */
-  cleanupPingFile(ping) {
-    return IOUtils.remove(pingFilePath(ping));
-  },
-
-  savePendingPing(ping) {
-    let p = this.savePing(ping, true).then(path => {
-      this._pendingPings.set(ping.id, {
-        path,
-        lastModified: Policy.now().getTime(),
-      });
-      this._log.trace("savePendingPing - saved ping with id " + ping.id);
-    });
-    this._trackPendingPingSaveTask(p);
-    return p;
-  },
-
-  async loadPendingPing(id) {
-    this._log.trace("loadPendingPing - id: " + id);
-    let info = this._pendingPings.get(id);
-    if (!info) {
-      this._log.trace("loadPendingPing - unknown id " + id);
-      throw new Error(
-        "TelemetryStorage.loadPendingPing - no ping with id " + id
-      );
-    }
-
-    // Try to get the dimension of the ping. If that fails, update the histograms.
-    let fileSize = 0;
-    try {
-      fileSize = await IOUtils.stat(info.path).then(stat => stat.size);
-    } catch (e) {
-      if (!DOMException.isInstance(e) || e.name !== "NotFoundError") {
-        throw e;
-      }
-      // Fall through and let |loadPingFile| report the error.
-    }
-
-    // Purge pings which are too big.
-    if (fileSize > PING_FILE_MAXIMUM_SIZE_BYTES) {
-      await this.removePendingPing(id);
-      Glean.telemetry.discardedPendingPingsSize.accumulate(
-        Math.floor(fileSize / 1024 / 1024)
-      );
-      Glean.telemetry.pingSizeExceededPending.add(1);
-
-      // Currently we don't have the ping type available without loading the ping from disk.
-      // Bug 1384903 will fix that.
-      lazy.TelemetryHealthPing.recordDiscardedPing("<unknown>");
-      throw new Error(
-        "loadPendingPing - exceeded the maximum ping size: " + fileSize
-      );
-    }
-
-    // Try to load the ping file. Update the related histograms on failure.
-    let ping;
-    try {
-      ping = await this.loadPingFile(info.path, false);
-    } catch (e) {
-      // If we failed to load the ping, check what happened and update the histogram.
-      if (e instanceof PingReadError) {
-        Glean.telemetry.pendingLoadFailureRead.add(1);
-      } else if (e instanceof PingParseError) {
-        Glean.telemetry.pendingLoadFailureParse.add(1);
-      }
-
-      // Remove the ping from the cache, so we don't try to load it again.
-      this._pendingPings.delete(id);
-      // Then propagate the rejection.
-      throw e;
-    }
-
-    return ping;
-  },
-
-  removePendingPing(id) {
-    let info = this._pendingPings.get(id);
-    if (!info) {
-      this._log.trace("removePendingPing - unknown id " + id);
-      return Promise.resolve();
-    }
-
-    this._log.trace(
-      "removePendingPing - deleting ping with id: " +
-        id +
-        ", path: " +
-        info.path
-    );
-    this._pendingPings.delete(id);
-    return IOUtils.remove(info.path).catch(ex =>
-      this._log.error("removePendingPing - failed to remove ping", ex)
-    );
-  },
-
-  /**
-   * Track any pending ping save tasks through the promise passed here.
-   * This is needed to block on any outstanding ping save activity.
-   *
-   * @param {Promise} The save promise to track.
-   */
-  _trackPendingPingSaveTask(promise) {
-    let clear = () => this._activePendingPingSaves.delete(promise);
-    promise.then(clear, clear);
-    this._activePendingPingSaves.add(promise);
-  },
-
-  /**
-   * Return a promise that allows to wait on pending pings being saved.
-   *
-   * @return {Promise} A promise resolved when all the pending pings save promises
-   *         are resolved.
-   */
-  promisePendingPingSaves() {
-    // Make sure to wait for all the promises, even if they reject. We don't need to log
-    // the failures here, as they are already logged elsewhere.
-    return waitForAll(this._activePendingPingSaves);
-  },
-
-  /**
-   * Run the task to remove all the pending pings
-   *
-   * @return {Promise} Resolved when the pings are removed.
-   */
-  async runRemovePendingPingsTask() {
-    // If we already have a pending pings removal task active, return that.
-    if (this._removePendingPingsTask) {
-      return this._removePendingPingsTask;
-    }
-
-    // Start the task to remove all pending pings. Also make sure to clear the task once done.
-    try {
-      this._removePendingPingsTask = this.removePendingPings();
-      await this._removePendingPingsTask;
-    } finally {
-      this._removePendingPingsTask = null;
-    }
-    return undefined;
-  },
-
-  async removePendingPings() {
-    this._log.trace("removePendingPings - removing all pending pings");
-
-    // Wait on pending pings still being saved, so so we don't miss removing them.
-    await this.promisePendingPingSaves();
-
-    // Individually remove existing pings, so we don't interfere with operations expecting
-    // the pending pings directory to exist.
-    const directory = TelemetryStorage.pingDirectoryPath;
-
-    if (!(await IOUtils.exists(directory))) {
-      this._log.trace(
-        "removePendingPings - the pending pings directory doesn't exist"
-      );
-      return;
-    }
-
-    for (const path of await IOUtils.getChildren(directory)) {
-      let info;
-      try {
-        info = await IOUtils.stat(path);
-      } catch (ex) {
-        // It is possible there is another task removing a ping in between
-        // reading the directory and calling stat.
-        //
-        // On Windows, attempting to call GetFileAttributesEx() on a file
-        // pending deletion will result in ERROR_ACCESS_DENIED, which will
-        // propagate to here as a NotAllowedError.
-        if (
-          DOMException.isInstance(ex) &&
-          (ex.name === "NotFoundError" || ex.name === "NotAllowedError")
-        ) {
-          continue;
-        }
-
-        throw ex;
-      }
-
-      if (info.type === "directory") {
-        continue;
-      }
-
-      try {
-        await IOUtils.remove(path);
-      } catch (ex) {
-        this._log.error(
-          `removePendingPings - failed to remove file ${path}`,
-          ex
-        );
-        continue;
-      }
-    }
-  },
-
-  /**
-   * Iterate through all pings in the userApplicationDataDir under the "Pending Pings" sub-directory
-   * and yield each file.
-   */
-  async *_iterateAppDataPings() {
-    this._log.trace("_iterateAppDataPings");
-
-    let uAppDataDir;
-    try {
-      uAppDataDir = Services.dirsvc.get("UAppData", Ci.nsIFile);
-    } catch (ex) {
-      // The test suites might not create and define the "UAppData" directory.
-      // We account for that here instead of manually going through each test using
-      // telemetry to manually create the directory and define the constant.
-      this._log.trace(
-        "_iterateAppDataPings - userApplicationDataDir is not defined. Is this a test?"
-      );
-      return;
-    }
-
-    const appDataPendingPings = PathUtils.join(
-      uAppDataDir.path,
-      "Pending Pings"
-    );
-
-    // Check if appDataPendingPings exists and bail out if it doesn't.
-    if (!(await IOUtils.exists(appDataPendingPings))) {
-      this._log.trace(
-        "_iterateAppDataPings - the AppData pending pings directory doesn't exist."
-      );
-      return;
-    }
-
-    // Iterate through the pending ping files.
-    for (const path of await IOUtils.getChildren(appDataPendingPings)) {
-      const info = await IOUtils.stat(path);
-      if (info.type !== "directory") {
-        yield path;
-      }
-    }
-  },
-
-  /**
-   * Remove all pings that are stored in the userApplicationDataDir
-   * under the "Pending Pings" sub-directory.
-   */
-  async removeAppDataPings() {
-    this._log.trace("removeAppDataPings");
-
-    for await (const path of this._iterateAppDataPings()) {
-      try {
-        await IOUtils.remove(path);
-      } catch (ex) {
-        this._log.error(
-          `removeAppDataPings - failed to remove file ${path}`,
-          ex
-        );
-      }
-    }
-  },
-
-  /**
-   * Migrate pings that are stored in the userApplicationDataDir
-   * under the "Pending Pings" sub-directory.
-   */
-  async _migrateAppDataPings() {
-    this._log.trace("_migrateAppDataPings");
-
-    for await (const path of this._iterateAppDataPings()) {
-      try {
-        // Load the ping data from the original file.
-        const pingData = await this.loadPingFile(path);
-
-        // Save it among the pending pings in the user profile, overwrite on
-        // ping id collision.
-        await TelemetryStorage.savePing(pingData, true);
-      } catch (ex) {
-        this._log.error(
-          `_migrateAppDataPings - failed to load or migrate file. Removing ${path}`,
-          ex
-        );
-      }
-
-      try {
-        // Finally remove the file.
-        await IOUtils.remove(path);
-      } catch (ex) {
-        this._log.error(
-          `_migrateAppDataPings - failed to remove file ${path}`,
-          ex
-        );
-      }
-    }
-  },
-
-  loadPendingPingList() {
-    // If we already have a pending scanning task active, return that.
-    if (this._scanPendingPingsTask) {
-      return this._scanPendingPingsTask;
-    }
-
-    if (this._scannedPendingDirectory) {
-      this._log.trace(
-        "loadPendingPingList - Pending already scanned, hitting cache."
-      );
-      return Promise.resolve(this._buildPingList());
-    }
-
-    // Since there's no pending pings scan task running, start it.
-    // Also make sure to clear the task once done.
-    this._scanPendingPingsTask = this._scanPendingPings().then(
-      pings => {
-        this._scanPendingPingsTask = null;
-        return pings;
-      },
-      ex => {
-        this._scanPendingPingsTask = null;
-        throw ex;
-      }
-    );
-    return this._scanPendingPingsTask;
-  },
-
-  getPendingPingList() {
-    return this._buildPingList();
-  },
-
-  async _scanPendingPings() {
-    this._log.trace("_scanPendingPings");
-
-    // Before pruning the pending pings, migrate over the ones from the user
-    // application data directory (mainly crash pings that failed to be sent).
-    await this._migrateAppDataPings();
-
-    const directory = TelemetryStorage.pingDirectoryPath;
-    if (!(await IOUtils.exists(directory))) {
-      return [];
-    }
-
-    const files = [];
-    for (const path of await IOUtils.getChildren(directory)) {
-      if (this._shutdown) {
-        return [];
-      }
-
-      try {
-        const info = await IOUtils.stat(path);
-        if (info.type !== "directory") {
-          files.push({ path, info });
-        }
-      } catch (ex) {
-        this._log.error(`_scanPendingPings - failed to stat file ${path}`, ex);
-        continue;
-      }
-    }
-
-    for (const { path, info } of files) {
-      if (this._shutdown) {
-        return [];
-      }
-
-      // Enforce a maximum file size limit on pending pings.
-      if (info.size > PING_FILE_MAXIMUM_SIZE_BYTES) {
-        this._log.error(
-          `_scanPendingPings - removing file exceeding size limit ${path}`
-        );
-        try {
-          await IOUtils.remove(path);
-        } catch (ex) {
-          this._log.error(
-            `_scanPendingPings - failed to remove file ${path}`,
-            ex
-          );
-        } finally {
-          Glean.telemetry.discardedPendingPingsSize.accumulate(
-            Math.floor(info.size / 1024 / 1024)
-          );
-          Glean.telemetry.pingSizeExceededPending.add(1);
-
-          // Currently we don't have the ping type available without loading the ping from disk.
-          // Bug 1384903 will fix that.
-          lazy.TelemetryHealthPing.recordDiscardedPing("<unknown>");
-        }
-        continue;
-      }
-
-      let id = PathUtils.filename(path);
-      if (!UUID_REGEX.test(id)) {
-        this._log.trace(`_scanPendingPings - filename is not a UUID: ${id}`);
-        id = Utils.generateUUID();
-      }
-
-      this._pendingPings.set(id, {
-        path,
-        lastModified: info.lastModified,
-      });
-    }
-
-    this._scannedPendingDirectory = true;
-    return this._buildPingList();
-  },
-
-  _buildPingList() {
-    const list = Array.from(this._pendingPings, p => ({
-      id: p[0],
-      lastModified: p[1].lastModified,
-    }));
-
-    list.sort((a, b) => b.lastModified - a.lastModified);
-    return list;
-  },
-
-  /**
    * Loads a ping file.
    *
    * @param {string} aFilePath The path of the ping file.
@@ -1964,90 +1132,6 @@ var TelemetryStorageImpl = {
     };
   },
 
-  async saveAbortedSessionPing(ping) {
-    this._log.trace(
-      "saveAbortedSessionPing - ping path: " + lazy.gAbortedSessionFilePath
-    );
-    await IOUtils.makeDirectory(lazy.gDataReportingDir);
-
-    return this._abortedSessionSerializer.enqueueTask(() =>
-      this.savePingToFile(ping, lazy.gAbortedSessionFilePath, true)
-    );
-  },
-
-  async loadAbortedSessionPing() {
-    let ping = null;
-    try {
-      ping = await this.loadPingFile(lazy.gAbortedSessionFilePath);
-    } catch (ex) {
-      if (ex.becauseNoSuchFile) {
-        this._log.trace("loadAbortedSessionPing - no such file");
-      } else {
-        this._log.error("loadAbortedSessionPing - error loading ping", ex);
-      }
-    }
-    return ping;
-  },
-
-  removeAbortedSessionPing() {
-    return this._abortedSessionSerializer.enqueueTask(async () => {
-      try {
-        await IOUtils.remove(lazy.gAbortedSessionFilePath, {
-          ignoreAbsent: false,
-        });
-        this._log.trace("removeAbortedSessionPing - success");
-      } catch (ex) {
-        if (DOMException.isInstance(ex) && ex.name === "NotFoundError") {
-          this._log.trace("removeAbortedSessionPing - no such file");
-        } else {
-          this._log.error("removeAbortedSessionPing - error removing ping", ex);
-        }
-      }
-    });
-  },
-
-  async saveUninstallPing(ping) {
-    if (AppConstants.platform != "win") {
-      return;
-    }
-
-    // Remove any old pings from this install first.
-    await this.removeUninstallPings();
-
-    let { directory: pingFile, file } = Policy.getUninstallPingPath(ping.id);
-    pingFile.append(file);
-
-    await this.savePingToFile(ping, pingFile.path, /* overwrite */ true);
-  },
-
-  async removeUninstallPings() {
-    if (AppConstants.platform != "win") {
-      return;
-    }
-
-    const { directory, file } = Policy.getUninstallPingPath("*");
-    const [prefix, suffix] = file.split("*");
-
-    for (const path of await IOUtils.getChildren(directory.path)) {
-      const filename = PathUtils.filename(path);
-      if (!filename.startsWith(prefix) || !filename.endsWith(suffix)) {
-        continue;
-      }
-
-      this._log.trace("removeUninstallPings - removing", path);
-      try {
-        await IOUtils.remove(path);
-        this._log.trace("removeUninstallPings - success");
-      } catch (ex) {
-        if (DOMException.isInstance(ex) && ex.name === "NotFoundError") {
-          this._log.trace("removeUninstallPings - no such file");
-        } else {
-          this._log.error("removeUninstallPings - error removing ping", ex);
-        }
-      }
-    }
-  },
-
   /**
    * Remove FHR database files. This is temporary and will be dropped in
    * the future.
@@ -2092,31 +1176,6 @@ var TelemetryStorageImpl = {
 
 // Utility functions
 
-function pingFilePath(ping) {
-  // Support legacy ping formats, who don't have an "id" field, but a "slug" field.
-  let pingIdentifier = ping.slug ? ping.slug : ping.id;
-
-  if (typeof pingIdentifier === "undefined" || pingIdentifier === null) {
-    throw new Error(
-      "Incompatible ping format -- ping has no slug or id attribute"
-    );
-  }
-
-  return PathUtils.join(TelemetryStorage.pingDirectoryPath, pingIdentifier);
-}
-
-function getPingDirectory() {
-  return (async function () {
-    let directory = TelemetryStorage.pingDirectoryPath;
-
-    if (!(await IOUtils.exists(directory))) {
-      await IOUtils.makeDirectory(directory, { permissions: 0o700 });
-    }
-
-    return directory;
-  })();
-}
-
 /**
  * Build the path to the archived ping.
  *
@@ -2152,21 +1211,6 @@ var getArchivedPingSize = async function (aPingId, aDate, aType) {
       return (await IOUtils.stat(path)).size;
     } catch (e) {}
   }
-
-  // That's odd, this ping doesn't seem to exist.
-  return 0;
-};
-
-/**
- * Get the size of the pending ping file on the disk.
- *
- * @return {Integer} The file size, in bytes, of the ping file or 0 on errors.
- */
-var getPendingPingSize = async function (aPingId) {
-  const path = PathUtils.join(TelemetryStorage.pingDirectoryPath, aPingId);
-  try {
-    return (await IOUtils.stat(path)).size;
-  } catch (e) {}
 
   // That's odd, this ping doesn't seem to exist.
   return 0;

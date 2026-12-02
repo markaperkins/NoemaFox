@@ -47,26 +47,10 @@ Var AddPrivateBrowsingSC
 Var InstallMaintenanceService
 Var InstallOptionalExtensions
 Var ExtensionRecommender
-Var PageName
 Var PreventRebootRequired
-Var RegisterDefaultAgent
 ; Will be the registry hive that we are going to write things like class keys
 ; into. This will generally be HKLM if running with elevation, otherwise HKCU.
 Var RegHive
-
-; Telemetry ping fields
-Var SetAsDefault
-Var HadOldInstall
-Var InstallExisted
-Var DefaultInstDir
-Var IntroPhaseStart
-Var OptionsPhaseStart
-Var InstallPhaseStart
-Var FinishPhaseStart
-Var FinishPhaseEnd
-Var InstallResult
-Var LaunchedNewApp
-Var PostSigningData
 
 ; By defining NO_STARTMENU_DIR an installer that doesn't provide an option for
 ; an application's Start Menu PROGRAMS directory and doesn't define the
@@ -77,7 +61,6 @@ Var PostSigningData
 ; are a member of the Administrators group.
 !define NONADMIN_ELEVATE
 
-!define AbortSurveyURL "http://www.kampyle.com/feedback_form/ff-feedback-form.php?site_code=8166124&form_id=12116&url="
 
 ; Other included files may depend upon these includes!
 ; The following includes are provided by NSIS.
@@ -114,7 +97,6 @@ VIAddVersionKey "OriginalFilename" "setup.exe"
 !insertmacro CheckForFilesInUse
 !insertmacro CleanMaintenanceServiceLogs
 !insertmacro CopyFilesFromDir
-!insertmacro CopyPostSigningData
 !insertmacro CreateRegKey
 !insertmacro GetFirstInstallPath
 !insertmacro GetLongPath
@@ -142,8 +124,6 @@ VIAddVersionKey "OriginalFilename" "setup.exe"
 
 !include shared.nsh
 
-!define TELEMETRY_FULL_INSTALLER
-!include telemetry.nsh
 
 ; Helper macros for ui callbacks. Insert these after shared.nsh
 !insertmacro CheckCustomCommon
@@ -232,7 +212,6 @@ Page custom preSummary leaveSummary
 !define MUI_FINISHPAGE_RUN_TEXT $(LAUNCH_TEXT)
 !define MUI_PAGE_CUSTOMFUNCTION_PRE preFinish
 !define MUI_PAGE_CUSTOMFUNCTION_SHOW showFinish
-!define MUI_PAGE_CUSTOMFUNCTION_LEAVE postFinish
 !insertmacro MUI_PAGE_FINISH
 
 ; Use the default dialog for IDD_VERIFY for a simple Banner
@@ -243,8 +222,6 @@ ChangeUI IDD_VERIFY "${NSISDIR}\Contrib\UIs\default.exe"
 
 ; Cleanup operations to perform at the start of the installation.
 Section "-InstallStartCleanup"
-  System::Call "kernel32::GetTickCount()l .s"
-  Pop $InstallPhaseStart
 
   SetDetailsPrint both
   DetailPrint $(STATUS_CLEANUP)
@@ -294,7 +271,6 @@ Section "-InstallStartCleanup"
     RmDir /r "$INSTDIR\distribution"
   ${EndIf}
 
-  Call CheckIfInstallExisted
 
   ; Delete the app exe if present to prevent launching the app while we are
   ; installing.
@@ -533,16 +509,6 @@ Section "-Application" APP_IDX
     ${SetAppLSPCategories} ${LSP_CATEGORIES}
   ${EndIf}
 
-!ifdef MOZ_LAUNCHER_PROCESS
-  ; Launcher telemetry is opt-out, so we always enable it by default in new
-  ; installs. We always use HKCU because this value is a reflection of a pref
-  ; from the user profile. While this is not a perfect abstraction (given the
-  ; possibility of multiple Firefox profiles owned by the same Windows user), it
-  ; is more accurate than a machine-wide setting, and should be accurate in the
-  ; majority of cases.
-  WriteRegDWORD HKCU ${MOZ_LAUNCHER_SUBKEY} "$INSTDIR\${FileMainEXE}|Telemetry" 1
-!endif
-
   ${WriteToastNotificationRegistration} $RegHive
 
   ; Create shortcuts
@@ -716,35 +682,6 @@ Section "-Application" APP_IDX
   ${EndIf}
 !endif
 
-!ifdef MOZ_DEFAULT_BROWSER_AGENT
-  ${If} $RegisterDefaultAgent != "0"
-    ExecWait '"$INSTDIR\default-browser-agent.exe" register-task $AppUserModelID' $0
-
-    ${If} $0 == 0x80070534 ; HRESULT_FROM_WIN32(ERROR_NONE_MAPPED)
-      ; The agent sometimes returns this error from trying to register the task
-      ; when we're running out of the MSI. The error is cryptic, but I believe
-      ; the cause is the fact that the MSI service runs us as SYSTEM, so
-      ; proxying the invocation through the shell gets the task registered as
-      ; the interactive user, which is what we want.
-      ; We use ExecInExplorer only as a fallback instead of always, because it
-      ; doesn't work in all environments; see bug 1602726.
-      ExecInExplorer::Exec "$INSTDIR\default-browser-agent.exe" \
-                           /cmdargs "register-task $AppUserModelID"
-      ; We don't need Exec's return value, but don't leave it on the stack.
-      Pop $0
-    ${EndIf}
-
-    ${If} $RegisterDefaultAgent == ""
-      ; If the variable was unset, force it to a good value.
-      StrCpy $RegisterDefaultAgent 1
-    ${EndIf}
-  ${EndIf}
-  ; Remember whether we were told to skip registering the agent, so that updates
-  ; won't try to create a registration when they don't find an existing one.
-  WriteRegDWORD HKCU "Software\Mozilla\${AppName}\Installer\$AppUserModelID" \
-                     "DidRegisterDefaultBrowserAgent" $RegisterDefaultAgent
-!endif
-
 ; Return value is saved to an unused variable to prevent the the error flag
 ; from being set.
 Var /GLOBAL UnusedExecCatchReturn
@@ -756,28 +693,6 @@ Section "-InstallEndCleanup"
   SetDetailsPrint both
   DetailPrint "$(STATUS_CLEANUP)"
   SetDetailsPrint none
-
-  ; Maybe copy the post-signing data?
-  ${GetParameters} $0
-  ClearErrors
-  ; We don't get post-signing data from the MSI.
-  ${GetOptions} $0 "/LaunchedFromMSI" $1
-  ${If} ${Errors}
-    ; The stub will handle copying the data if it ran us.
-    ClearErrors
-    ${GetOptions} $0 "/LaunchedFromStub" $1
-    ${If} ${Errors}
-      ; We're being run standalone, copy the data.
-      ${CopyPostSigningData}
-      Pop $PostSigningData
-    ${Else}
-      ; If we see this value in telemetry, it means that we were expecting the stub installer
-      ; to send telemetry for this installation, but the full installer (also?) sent telemetry
-      StrCpy $PostSigningData "full_installer:unexpected"
-    ${EndIf}
-  ${Else}
-    StrCpy $PostSigningData "msi:none"
-  ${EndIf}
 
   ; Adds a pinned Task Bar shortcut (see MigrateTaskBarShortcut for details).
   ${MigrateTaskBarShortcut} "$AddTaskbarSC"
@@ -838,86 +753,17 @@ Section "-InstallEndCleanup"
     ${EndIf}
   ${EndIf}
 
-  Call WriteInstallationTelemetryData
-
-  StrCpy $InstallResult "success"
-
-  ; When we're using the GUI, .onGUIEnd sends the ping, but of course that isn't
-  ; invoked when we're running silently.
-  ${If} ${Silent}
-    Call SendPingIfApplicable
-  ${EndIf}
 SectionEnd
 
 ################################################################################
-# Install Abort Survey Functions
+# Helper Functions
 
 Function CustomAbort
-  ${If} "${AB_CD}" == "en-US"
-  ${AndIf} "$PageName" != ""
-  ${AndIf} ${FileExists} "$EXEDIR\core\distribution\distribution.ini"
-    ReadINIStr $0 "$EXEDIR\core\distribution\distribution.ini" "Global" "about"
-    ClearErrors
-    ${WordFind} "$0" "Funnelcake" "E#" $1
-    ${Unless} ${Errors}
-      ; Yes = fill out the survey and exit, No = don't fill out survey and exit,
-      ; Cancel = don't exit.
-      MessageBox MB_YESNO|MB_ICONEXCLAMATION \
-                 "Would you like to tell us why you are canceling this installation?" \
-                 IDYes +1 IDNO CustomAbort_finish
-      ${If} "$PageName" == "Welcome"
-          GetFunctionAddress $0 AbortSurveyWelcome
-      ${ElseIf} "$PageName" == "Options"
-          GetFunctionAddress $0 AbortSurveyOptions
-      ${ElseIf} "$PageName" == "Directory"
-          GetFunctionAddress $0 AbortSurveyDirectory
-      ${ElseIf} "$PageName" == "Shortcuts"
-          GetFunctionAddress $0 AbortSurveyShortcuts
-      ${ElseIf} "$PageName" == "Summary"
-          GetFunctionAddress $0 AbortSurveySummary
-      ${EndIf}
-      ClearErrors
-      ${GetParameters} $1
-      ${GetOptions} "$1" "/UAC:" $2
-      ${If} ${Errors}
-        Call $0
-      ${Else}
-        UAC::ExecCodeSegment $0
-      ${EndIf}
-
-      CustomAbort_finish:
-      Return
-    ${EndUnless}
-  ${EndIf}
-
   MessageBox MB_YESNO|MB_ICONEXCLAMATION "$(MOZ_MUI_TEXT_ABORTWARNING)" \
              IDYES +1 IDNO +2
   Return
   Abort
 FunctionEnd
-
-Function AbortSurveyWelcome
-  ExecShell "open" "${AbortSurveyURL}step1"
-FunctionEnd
-
-Function AbortSurveyOptions
-  ExecShell "open" "${AbortSurveyURL}step2"
-FunctionEnd
-
-Function AbortSurveyDirectory
-  ExecShell "open" "${AbortSurveyURL}step3"
-FunctionEnd
-
-Function AbortSurveyShortcuts
-  ExecShell "open" "${AbortSurveyURL}step4"
-FunctionEnd
-
-Function AbortSurveySummary
-  ExecShell "open" "${AbortSurveyURL}step5"
-FunctionEnd
-
-################################################################################
-# Helper Functions
 
 Function CheckExistingInstall
   ; If there is a pending file copy from a previous upgrade don't allow
@@ -984,11 +830,6 @@ Function LaunchApp
   ${If} ${Errors}
     ClearErrors
     ${ExecAndWaitForInputIdle} "$\"$INSTDIR\${FileMainEXE}$\" -first-startup"
-    ${If} ${Errors}
-      StrCpy $LaunchedNewApp false
-    ${Else}
-      StrCpy $LaunchedNewApp true
-    ${EndIf}
   ${Else}
     GetFunctionAddress $0 LaunchAppFromElevatedProcess
     UAC::ExecCodeSegment $0
@@ -1001,133 +842,6 @@ Function LaunchAppFromElevatedProcess
   SetOutPath "$INSTDIR"
   ClearErrors
   ${ExecAndWaitForInputIdle} "$\"$INSTDIR\${FileMainEXE}$\" -first-startup"
-  ${If} ${Errors}
-    StrCpy $LaunchedNewApp false
-  ${Else}
-    StrCpy $LaunchedNewApp true
-  ${EndIf}
-FunctionEnd
-
-; Send a telemetry ping to the server if needed.
-;
-; We do _not_ want to send the ping if we were launched by the stub installer,
-; since we'd be double-counting the number of installations. The stub installer
-; is repsonsible for sending the ping in that case.
-Function SendPingIfApplicable
-  ClearErrors
-  ${GetParameters} $0
-  ${GetOptions} $0 "/LaunchedFromStub" $0
-  ${If} ${Errors}
-    GetFunctionAddress $0 PrepareFullInstallPing
-    Push $0
-    Call SendTelemetryPing
-  ${EndIf}
-FunctionEnd
-
-; Record data about this installation for use in in-app Telemetry pings.
-;
-; This should be run only after a successful installation, as it will
-; pull data from $INSTDIR\application.ini.
-;
-; Unlike the install ping or post-signing data, which is only sent/written by
-; the full installer when it is not run by the stub (since the stub has more
-; information), this will always be recorded by the full installer, to reduce
-; duplication and ensure consistency.
-;
-; Note: Should be assumed to clobber all $0, $1, etc registers.
-!define JSONSet `nsJSON::Set /tree installation_data`
-Function WriteInstallationTelemetryData
-  ${JSONSet} /value "{}"
-
-  ReadINIStr $0 "$INSTDIR\application.ini" "App" "Version"
-  ${JSONSet} "version" /value '"$0"'
-  ReadINIStr $0 "$INSTDIR\application.ini" "App" "BuildID"
-  ${JSONSet} "build_id" /value '"$0"'
-
-  ; Check for write access to HKLM, if successful then report this user
-  ; as an (elevated) admin.
-  ClearErrors
-  WriteRegStr HKLM "Software\Mozilla" "${BrandShortName}InstallerTest" \
-                   "Write Test"
-  ${If} ${Errors}
-    StrCpy $1 "false"
-  ${Else}
-    DeleteRegValue HKLM "Software\Mozilla" "${BrandShortName}InstallerTest"
-    StrCpy $1 "true"
-  ${EndIf}
-  ${JSONSet} "admin_user" /value $1
-
-  ; Note: This is not the same as $HadOldInstall, which looks for any install
-  ; in the registry. $InstallExisted is true only if this run of the installer
-  ; is replacing an existing main EXE.
-  ${If} $InstallExisted != ""
-    ${JSONSet} "install_existed" /value $InstallExisted
-  ${EndIf}
-
-  ; Check for top-level profile directory
-  ; Note: This is the same check used to set $HadExistingProfile in stub.nsi
-  ${GetLocalAppDataFolder} $0
-  ${If} ${FileExists} "$0\Mozilla\Firefox"
-    StrCpy $1 "true"
-  ${Else}
-    StrCpy $1 "false"
-  ${EndIf}
-  ${JSONSet} "profdir_existed" /value $1
-
-  ${GetParameters} $0
-  ${GetOptions} $0 "/LaunchedFromStub" $1
-  ${IfNot} ${Errors}
-    ${JSONSet} "installer_type" /value '"stub"'
-  ${Else}
-    ; Not launched from stub
-    ${JSONSet} "installer_type" /value '"full"'
-
-    ; Include additional info relevant when the full installer is run directly
-
-    ${If} ${Silent}
-      StrCpy $1 "true"
-    ${Else}
-      StrCpy $1 "false"
-    ${EndIf}
-    ${JSONSet} "silent" /value $1
-
-    ${GetOptions} $0 "/LaunchedFromMSI" $1
-    ${IfNot} ${Errors}
-      StrCpy $1 "true"
-    ${Else}
-      StrCpy $1 "false"
-    ${EndIf}
-    ${JSONSet} "from_msi" /value $1
-
-    ; NOTE: for non-admin basic installs, or reinstalls, $DefaultInstDir may not
-    ; reflect the actual default path.
-    ${If} $DefaultInstDir == $INSTDIR
-      StrCpy $1 "true"
-    ${Else}
-      StrCpy $1 "false"
-    ${EndIf}
-    ${JSONSet} "default_path" /value $1
-  ${EndIf}
-
-  ; Timestamp, to allow app to detect a new install.
-  ; As a 64-bit integer isn't valid JSON, quote as a string.
-  System::Call "kernel32::GetSystemTimeAsFileTime(*l.r0)"
-  ${JSONSet} "install_timestamp" /value '"$0"'
-
-  nsJSON::Serialize /tree installation_data /file /unicode "$INSTDIR\installation_telemetry.json"
-FunctionEnd
-!undef JSONSet
-
-; Set $InstallExisted (if not yet set) by checking for the EXE.
-; Should be called before trying to delete the EXE when install begins.
-Function CheckIfInstallExisted
-  ${If} $InstallExisted == ""
-    ${If} ${FileExists} "$INSTDIR\${FileMainEXE}"
-      StrCpy $InstallExisted true
-    ${Else}
-      StrCpy $InstallExisted false
-    ${EndIf}
-  ${EndIf}
 FunctionEnd
 
 ################################################################################
@@ -1151,7 +865,6 @@ BrandingText " "
 # Page pre, show, and leave functions
 
 Function preWelcome
-  StrCpy $PageName "Welcome"
   ${If} ${FileExists} "$EXEDIR\core\distribution\modern-wizard.bmp"
     Delete "$PLUGINSDIR\modern-wizard.bmp"
     CopyFiles /SILENT "$EXEDIR\core\distribution\modern-wizard.bmp" "$PLUGINSDIR\modern-wizard.bmp"
@@ -1161,8 +874,6 @@ Function preWelcome
   GetDlgItem $0 $HWNDPARENT 1046
   ShowWindow $0 ${SW_HIDE}
 
-  System::Call "kernel32::GetTickCount()l .s"
-  Pop $IntroPhaseStart
 FunctionEnd
 
 Function showWelcome
@@ -1187,8 +898,6 @@ Function leaveWelcome
 FunctionEnd
 
 Function preOptions
-  System::Call "kernel32::GetTickCount()l .s"
-  Pop $OptionsPhaseStart
 
   ; The header and subheader on the wizard pages don't get the correct text
   ; color by default for some reason, even though the other controls do.
@@ -1197,7 +906,6 @@ Function preOptions
   GetDlgItem $0 $HWNDPARENT 1038
   SetCtlColors $0 SYSCLR:WINDOWTEXT SYSCLR:WINDOW
 
-  StrCpy $PageName "Options"
   ${If} ${FileExists} "$EXEDIR\core\distribution\modern-header.bmp"
     Delete "$PLUGINSDIR\modern-header.bmp"
     CopyFiles /SILENT "$EXEDIR\core\distribution\modern-header.bmp" "$PLUGINSDIR\modern-header.bmp"
@@ -1228,10 +936,8 @@ Function leaveOptions
 FunctionEnd
 
 Function preDirectory
-  StrCpy $PageName "Directory"
   ${PreDirectoryCommon}
 
-  StrCpy $DefaultInstDir $INSTDIR
 FunctionEnd
 
 Function leaveDirectory
@@ -1242,7 +948,6 @@ Function leaveDirectory
 FunctionEnd
 
 Function preShortcuts
-  StrCpy $PageName "Shortcuts"
   ${CheckCustomCommon}
   !insertmacro MUI_HEADER_TEXT "$(SHORTCUTS_PAGE_TITLE)" "$(SHORTCUTS_PAGE_SUBTITLE)"
   !insertmacro MUI_INSTALLOPTIONS_DISPLAY "shortcuts.ini"
@@ -1295,7 +1000,6 @@ Function preComponents
     DeleteRegValue HKLM "Software\Mozilla" "${BrandShortName}InstallerTest"
   ${EndIf}
 
-  StrCpy $PageName "Components"
   ${CheckCustomCommon}
   !insertmacro MUI_HEADER_TEXT "$(COMPONENTS_PAGE_TITLE)" "$(COMPONENTS_PAGE_SUBTITLE)"
   !insertmacro MUI_INSTALLOPTIONS_DISPLAY "components.ini"
@@ -1315,7 +1019,6 @@ FunctionEnd
 
 !ifdef MOZ_OPTIONAL_EXTENSIONS
 Function preExtensions
-  StrCpy $PageName "Extensions"
   ${CheckCustomCommon}
 
   ; Abort if no optional extensions configured in distribution/setup.ini
@@ -1427,7 +1130,6 @@ FunctionEnd
 !endif
 
 Function preSummary
-  StrCpy $PageName "Summary"
   ; Setup the summary.ini file for the Custom Summary Page
   WriteINIStr "$PLUGINSDIR\summary.ini" "Settings" NumFields "3"
 
@@ -1487,7 +1189,6 @@ Function preSummary
 FunctionEnd
 
 Function leaveSummary
-  Call CheckIfInstallExisted
 
   ; Try to delete the app executable and if we can't delete it try to find the
   ; app's message window and prompt the user to close the app. This allows
@@ -1505,10 +1206,7 @@ FunctionEnd
 ; When we add an optional action to the finish page the cancel button is
 ; enabled. This disables it and leaves the finish button as the only choice.
 Function preFinish
-  System::Call "kernel32::GetTickCount()l .s"
-  Pop $FinishPhaseStart
 
-  StrCpy $PageName ""
   ${EndInstallLog} "${BrandFullName}"
   !insertmacro MUI_INSTALLOPTIONS_WRITE "ioSpecial.ini" "settings" "cancelenabled" "0"
 
@@ -1535,11 +1233,6 @@ Function showFinish
   SetCtlColors $0 SYSCLR:WINDOWTEXT SYSCLR:WINDOW
 FunctionEnd
 
-Function postFinish
-  System::Call "kernel32::GetTickCount()l .s"
-  Pop $FinishPhaseEnd
-FunctionEnd
-
 ################################################################################
 # Initialization Functions
 
@@ -1548,23 +1241,6 @@ Function .onInit
   ; This only effects LoadLibrary calls and not implicitly loaded DLLs.
   System::Call 'kernel32::SetDllDirectoryW(w "")'
 
-  ; Initialize the variables used for telemetry
-  StrCpy $SetAsDefault true
-  StrCpy $HadOldInstall false
-  StrCpy $InstallExisted ""
-  StrCpy $DefaultInstDir $INSTDIR
-  StrCpy $IntroPhaseStart 0
-  StrCpy $OptionsPhaseStart 0
-  StrCpy $InstallPhaseStart 0
-  StrCpy $FinishPhaseStart 0
-  StrCpy $FinishPhaseEnd 0
-  StrCpy $InstallResult "cancel"
-  StrCpy $LaunchedNewApp false
-  ; initialize postSigningData to explicitly say that it comes from the full installer
-  StrCpy $PostSigningData "full_installer:unset"
-
-
-  StrCpy $PageName ""
   StrCpy $LANGUAGE 0
   ${SetBrandNameVars} "$EXEDIR\core\distribution\setup.ini"
 
@@ -1607,10 +1283,7 @@ Function .onInit
 !endif
 
   ${GetExistingInstallPath} $0
-  ${If} "$0" == ""
-    StrCpy $HadOldInstall false
-  ${Else}
-    StrCpy $HadOldInstall true
+  ${If} "$0" != ""
     ${UseExistingInstallPathIfNoInstallDirArg} $0
   ${EndIf}
 
@@ -1800,5 +1473,4 @@ FunctionEnd
 
 Function .onGUIEnd
   ${OnEndCommon}
-  Call SendPingIfApplicable
 FunctionEnd

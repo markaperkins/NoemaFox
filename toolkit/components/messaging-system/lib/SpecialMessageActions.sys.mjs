@@ -781,13 +781,8 @@ export const SpecialMessageActions = {
       case "SET_BOOKMARKS_TOOLBAR_VISIBILITY":
         this.setBookmarksToolbarVisibility(window, action.data?.visibility);
         break;
-      case "SET_TERMS_OF_USE_INTERACTED":
-        Services.obs.notifyObservers(null, "termsofuse:interacted");
-        break;
       case "CREATE_NEW_SELECTABLE_PROFILE":
         this.createAndOpenProfile();
-        break;
-      case "SUBMIT_ONBOARDING_OPT_OUT_PING":
         break;
       case "SET_SEARCH_MODE":
         window.gURLBar.searchMode = action.data;

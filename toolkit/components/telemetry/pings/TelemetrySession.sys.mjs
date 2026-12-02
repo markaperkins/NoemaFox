@@ -13,8 +13,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
   TelemetryController: "resource://gre/modules/TelemetryController.sys.mjs",
   TelemetryEnvironment: "resource://gre/modules/TelemetryEnvironment.sys.mjs",
-  TelemetryReportingPolicy:
-    "resource://gre/modules/TelemetryReportingPolicy.sys.mjs",
   TelemetryScheduler: "resource://gre/modules/TelemetryScheduler.sys.mjs",
   TelemetryStorage: "resource://gre/modules/TelemetryStorage.sys.mjs",
 });
@@ -26,13 +24,11 @@ const PAYLOAD_VERSION = 4;
 const PING_TYPE_MAIN = "main";
 const PING_TYPE_SAVED_SESSION = "saved-session";
 
-const REASON_ABORTED_SESSION = "aborted-session";
 const REASON_DAILY = "daily";
 const REASON_SAVED_SESSION = "saved-session";
 const REASON_GATHER_PAYLOAD = "gather-payload";
 const REASON_TEST_PING = "test-ping";
 const REASON_ENVIRONMENT_CHANGE = "environment-change";
-const REASON_SHUTDOWN = "shutdown";
 
 const ENVIRONMENT_CHANGE_LISTENER = "TelemetrySession::onEnvironmentChange";
 
@@ -169,13 +165,6 @@ export var TelemetrySession = Object.freeze({
     return Impl.getPayload(reason, clearSubsession);
   },
   /**
-   * Save the session state to a pending file.
-   * Used only for testing purposes.
-   */
-  testSavePendingPing() {
-    return Impl.testSavePendingPing();
-  },
-  /**
    * Collect and store information about startup.
    */
   gatherStartup() {
@@ -288,10 +277,6 @@ export var TelemetrySession = Object.freeze({
    */
   get newProfilePingSent() {
     return Impl._newProfilePingSent;
-  },
-
-  saveAbortedSessionPing(aProvidedPayload) {
-    return Impl._saveAbortedSessionPing(aProvidedPayload);
   },
 
   sendDailyPing() {
@@ -951,16 +936,6 @@ var Impl = {
         Services.telemetry.asyncFetchTelemetryData(function () {});
 
         if (IS_UNIFIED_TELEMETRY) {
-          // Check for a previously written aborted session ping.
-          await lazy.TelemetryController.checkAbortedSessionPing();
-
-          // Write the first aborted-session ping as early as possible. Just do that
-          // if we are not testing, since calling Telemetry.reset() will make a previous
-          // aborted ping a pending ping.
-          if (!this._testing) {
-            await this._saveAbortedSessionPing();
-          }
-
           // The last change date for the environment, used to throttle environment changes.
           this._lastEnvironmentChangeDate = Policy.monotonicNow();
           lazy.TelemetryEnvironment.registerChangeListener(
@@ -982,129 +957,6 @@ var Impl = {
     })();
 
     return this._delayedInitTask;
-  },
-
-  /**
-   * On Desktop: Save the "shutdown" ping to disk.
-   * On Android: Save the "saved-session" ping to disk.
-   * This needs to be called after TelemetrySend shuts down otherwise pings
-   * would be sent instead of getting persisted to disk.
-   */
-  saveShutdownPings() {
-    this._log.trace("saveShutdownPings");
-
-    // We append the promises to this list and wait
-    // on all pings to be saved after kicking off their collection.
-    let p = [];
-
-    if (IS_UNIFIED_TELEMETRY) {
-      let shutdownPayload = this.getSessionPayload(REASON_SHUTDOWN, false);
-
-      // Only send the shutdown ping using the pingsender from the second
-      // browsing session on, to mitigate issues with "bot" profiles (see bug 1354482).
-      const sendOnThisSession =
-        Services.prefs.getBoolPref(
-          Utils.Preferences.ShutdownPingSenderFirstSession,
-          false
-        ) || !lazy.TelemetryReportingPolicy.isFirstRun();
-      let sendWithPingsender =
-        Services.prefs.getBoolPref(
-          TelemetryUtils.Preferences.ShutdownPingSender,
-          false
-        ) && sendOnThisSession;
-
-      let options = {
-        addClientId: true,
-        addEnvironment: true,
-        usePingSender: sendWithPingsender,
-      };
-      p.push(
-        lazy.TelemetryController.submitExternalPing(
-          getPingType(shutdownPayload),
-          shutdownPayload,
-          options
-        ).catch(e =>
-          this._log.error(
-            "saveShutdownPings - failed to submit shutdown ping",
-            e
-          )
-        )
-      );
-
-      // Send a duplicate of first-shutdown pings as a new ping type, in order to properly
-      // evaluate first session profiles (see bug 1390095).
-      const sendFirstShutdownPing =
-        Services.prefs.getBoolPref(
-          Utils.Preferences.ShutdownPingSender,
-          false
-        ) &&
-        Services.prefs.getBoolPref(
-          Utils.Preferences.FirstShutdownPingEnabled,
-          false
-        ) &&
-        lazy.TelemetryReportingPolicy.isFirstRun();
-
-      if (sendFirstShutdownPing) {
-        options = {
-          addClientId: true,
-          addEnvironment: true,
-          usePingSender: true,
-        };
-        p.push(
-          lazy.TelemetryController.submitExternalPing(
-            "first-shutdown",
-            shutdownPayload,
-            options
-          ).catch(e =>
-            this._log.error(
-              "saveShutdownPings - failed to submit first shutdown ping",
-              e
-            )
-          )
-        );
-      }
-    }
-
-    if (
-      AppConstants.platform == "android" &&
-      Services.telemetry.canRecordExtended
-    ) {
-      let payload = this.getSessionPayload(REASON_SAVED_SESSION, false);
-
-      let options = {
-        addClientId: true,
-        addEnvironment: true,
-      };
-      p.push(
-        lazy.TelemetryController.submitExternalPing(
-          getPingType(payload),
-          payload,
-          options
-        ).catch(e =>
-          this._log.error(
-            "saveShutdownPings - failed to submit saved-session ping",
-            e
-          )
-        )
-      );
-    }
-
-    // Wait on pings to be saved.
-    return Promise.all(p);
-  },
-
-  testSavePendingPing() {
-    let payload = this.getSessionPayload(REASON_SAVED_SESSION, false);
-    let options = {
-      addClientId: true,
-      addEnvironment: true,
-      overwrite: true,
-    };
-    return lazy.TelemetryController.addPendingPing(
-      getPingType(payload),
-      payload,
-      options
-    );
   },
 
   /**
@@ -1322,15 +1174,7 @@ var Impl = {
         this._initialized = false;
       };
 
-      return (async () => {
-        await this.saveShutdownPings();
-
-        if (IS_UNIFIED_TELEMETRY) {
-          await lazy.TelemetryController.removeAbortedSessionPing();
-        }
-
-        reset();
-      })();
+      reset();
     };
 
     // We can be in one the following states here:
@@ -1373,17 +1217,6 @@ var Impl = {
       payload,
       options
     );
-
-    // Also save the payload as an aborted session. If we delay this, aborted-session can
-    // lag behind for the profileSubsessionCounter and other state, complicating analysis.
-    if (IS_UNIFIED_TELEMETRY) {
-      this._saveAbortedSessionPing(payload).catch(e =>
-        this._log.error(
-          "_sendDailyPing - Failed to save the aborted session ping",
-          e
-        )
-      );
-    }
 
     return promise;
   },
@@ -1453,7 +1286,7 @@ var Impl = {
 
     this._lastEnvironmentChangeDate = now;
     let payload = this.getSessionPayload(REASON_ENVIRONMENT_CHANGE, true);
-    lazy.TelemetryScheduler.rescheduleDailyPing(payload);
+    lazy.TelemetryScheduler.rescheduleDailyPing();
 
     let options = {
       addClientId: true,
@@ -1487,27 +1320,6 @@ var Impl = {
     };
   },
 
-  /**
-   * Saves the aborted session ping to disk.
-   *
-   * @param {object} [aProvidedPayload=null] A payload object to be used as an aborted
-   *                 session ping. The reason of this payload is changed to aborted-session.
-   *                 If not provided, a new payload is gathered.
-   */
-  _saveAbortedSessionPing(aProvidedPayload = null) {
-    this._log.trace("_saveAbortedSessionPing");
-
-    let payload = null;
-    if (aProvidedPayload) {
-      payload = Cu.cloneInto(aProvidedPayload, {});
-      // Overwrite the original reason.
-      payload.info.reason = REASON_ABORTED_SESSION;
-    } else {
-      payload = this.getSessionPayload(REASON_ABORTED_SESSION, false);
-    }
-
-    return lazy.TelemetryController.saveAbortedSessionPing(payload);
-  },
 
   async markNewProfilePingSent() {
     this._log.trace("markNewProfilePingSent");

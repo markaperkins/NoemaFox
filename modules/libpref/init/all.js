@@ -531,7 +531,6 @@ pref("toolkit.tabbox.switchByScrolling", false);
 
 // Telemetry settings.
 // Server to submit telemetry pings to.
-pref("toolkit.telemetry.server", "https://incoming.telemetry.mozilla.org");
 // Telemetry server owner. Please change if you set toolkit.telemetry.server to a different server
 pref("toolkit.telemetry.server_owner", "Mozilla");
 // Determines whether full SQL strings are returned when they might contain sensitive info
@@ -540,31 +539,6 @@ pref("toolkit.telemetry.debugSlowSql", false);
 // Whether to use the unified telemetry behavior, requires a restart.
 pref("toolkit.telemetry.unified", true);
 
-// DAP related preferences
-pref("toolkit.telemetry.dap_enabled", false);
-pref("toolkit.telemetry.dap.logLevel", "Warn");
-// Verification tasks
-pref("toolkit.telemetry.dap_task1_enabled", false);
-pref("toolkit.telemetry.dap_task1_taskid", "");
-// URL visit counting
-pref("toolkit.telemetry.dap_visit_counting_enabled", false);
-// Note: format of patterns is "<proto>://<host>/<path>"
-// See https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Match_patterns
-pref("toolkit.telemetry.dap_visit_counting_experiment_list", "[]");
-// DAP protocol Leader endpoint. Operated by DivviUp/ISRG.
-// - HPKE key is base64url-encoded response of the /hpke_config path on server.
-pref("toolkit.telemetry.dap.leader.url", "https://dap-09-3.api.divviup.org");
-pref("toolkit.telemetry.dap.leader.hpke", "ACkAACAAAQABACDk8wgwe2-TqHyaL74uqjVWMcF1zi9pxiwQhu4aPwncYw");
-// DAP protocol Helper endpoint. Operated by Mozilla.
-// - HPKE key is base64url-encoded response of the /hpke_config path on server.
-pref("toolkit.telemetry.dap.helper.url", "https://dap.services.mozilla.com");
-pref("toolkit.telemetry.dap.helper.hpke", "ACkAACAAAQABACAucqWdIQRN6BxumPBRXIlg2JsxcznwWX7vyqzM3cjuQA");
-
-
-
-// pref for mozilla to induce a new ping from users. This value should only ever be increased
-// and doing so will induce a new data ping from all users, so be careful. Mozilla may edit
-// this pref via our remote update/experimentation system
 pref("toolkit.telemetry.user_characteristics_ping.current_version", 0);
 // pref containing the value for the user of the last version of the ping we sent
 pref("toolkit.telemetry.user_characteristics_ping.last_version_sent", 0);
@@ -3666,27 +3640,8 @@ pref("toolkit.aboutProcesses.profileDuration", 5);
 //  * userChrome.css
 pref("toolkit.legacyUserProfileCustomizations.stylesheets", false);
 
-#ifdef MOZ_DATA_REPORTING
-  pref("datareporting.policy.dataSubmissionEnabled", true);
-  pref("datareporting.policy.dataSubmissionPolicyNotifiedTime", "0");
-  pref("datareporting.policy.dataSubmissionPolicyAcceptedVersion", 0);
-  pref("datareporting.policy.currentPolicyVersion", 2);
-  pref("datareporting.policy.minimumPolicyVersion", 1);
-  pref("datareporting.policy.minimumPolicyVersion.channel-beta", 2);
-  pref("datareporting.policy.firstRunURL", "https://www.mozilla.org/privacy/firefox/");
-  pref("datareporting.policy.dataSubmissionPolicyBypassNotification", false);
-#endif
-
-#ifdef MOZ_SERVICES_HEALTHREPORT
-  #if !defined(ANDROID)
-    pref("datareporting.healthreport.infoURL", "https://www.mozilla.org/legal/privacy/firefox.html#health-report");
-
-    // Health Report is enabled by default on all channels.
-    // Do note that the toggle on Fenix and Focus does NOT reflect to this pref.
-    pref("datareporting.healthreport.uploadEnabled", true);
-    pref("datareporting.usage.uploadEnabled", true);
-  #endif
-#endif
+pref("datareporting.healthreport.uploadEnabled", false);
+pref("datareporting.usage.uploadEnabled", false);
 
 pref("services.common.log.logger.rest.request", "Debug");
 pref("services.common.log.logger.rest.response", "Debug");

@@ -24,7 +24,8 @@ add_task(async function test_manual_alt_text_survives_pdf_save() {
         ["annotationEditorLayer", "textLayer", "canvasWrapper"],
       ]);
 
-      await enableEditor(browser, "Stamp", 1);
+      await click(browser, "#editorStamp");
+      await waitForSelector(browser, ".annotationEditorLayer.stampEditing");
       await SpecialPowers.spawn(browser, [image], bytes => {
         const imageFile = new content.File([bytes], "moz.png", {
           type: "image/png",
@@ -46,7 +47,7 @@ add_task(async function test_manual_alt_text_survives_pdf_save() {
         Assert.ok(!dialog.querySelector("#newAltTextCreateAutomaticallyButton"));
         dialog.querySelector("textarea").value = text;
       });
-      await clickOn(browser, "#newAltTextSave");
+      await click(browser, "#newAltTextSave");
 
       const savedDescription = await SpecialPowers.spawn(
         browser,
