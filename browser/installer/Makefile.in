@@ -117,8 +117,8 @@ clean-retired-noemafox-artwork:
 	  "$(DIST)/bin/browser/chrome/browser/skin/classic/browser/sidebar/foxy.svg" \
 	  "$(DIST)/bin/browser/chrome/browser/content/activity-stream/data/content/assets/mr-gratitude.svg" \
 	  "$(DIST)/bin/browser/chrome/browser/content/activity-stream/data/content/assets/mr-privacysegmentation.svg" \
-	  "$(DIST)/bin/browser/chrome/browser/content/asrouter/assets/fox-with-checkmark.svg" \
-	  "$(DIST)/bin/browser/chrome/browser/content/asrouter/assets/fox-with-profiles.svg" \
+	  "$(DIST)/bin/browser/chrome/browser/content/browser/asrouter/assets/fox-with-checkmark.svg" \
+	  "$(DIST)/bin/browser/chrome/browser/content/browser/asrouter/assets/fox-with-profiles.svg" \
 	  "$(DIST)/bin/browser/chrome/browser/content/activity-stream/data/content/assets/br-gratitude-fox-rock.svg" \
 	  "$(DIST)/bin/browser/chrome/browser/content/activity-stream/data/content/assets/fox-doodle-backup-restore.svg" \
 	  "$(DIST)/bin/browser/chrome/browser/content/activity-stream/data/content/assets/fox-doodle-backup.svg" \

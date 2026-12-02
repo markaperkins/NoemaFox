@@ -129,7 +129,7 @@ Both r12 packages rendered the branded upgrade dialog from the shipped wallpaper
 
 Two Noema desktop guests upgraded to r12 from r10 and r11. Both retained the default HTTP, HTTPS, and HTML associations and opened test pages through the desktop entry and GIO’s default browser handler. The r11 fixture initially opened in Troubleshoot Mode after accumulating startup crash counts. Removing the stale lock from the stopped fixture allowed the ordinary startup and desktop navigation checks to pass.
 
-The default-browser prompt and profile tour use original NoemaFox illustrations. The taskbar pinning, import, and backup restore panels use the Noema wallpaper. The packaging step clears nine retired illustrations from incremental builds. The legacy upgrade dialog still has upstream accent styling.
+The default-browser prompt and profile tour use original NoemaFox illustrations. The taskbar pinning, import, and backup restore panels use the Noema wallpaper. The packaging step clears nine retired illustrations from incremental builds. The upgrade and restore panels use Noema colors for their main surfaces, primary buttons, and focus outlines. Contrast preferences and forced-colors mode use the operating system’s colors.
 
 The Windows update store still uses an upstream-named `ProgramData` parent with a distinct hash for each installation. Rebranding that parent requires the browser, installer, and updater to agree on the path and preserve upgrade and uninstall behavior on existing NoemaFox installations.
 

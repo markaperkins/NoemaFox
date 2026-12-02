@@ -5,3 +5,17 @@
     --noema-welcome-backdrop: center / cover no-repeat url('chrome://branding/content/noema-wallpaper.webp') #10171d;
   }
 }
+
+@media (prefers-contrast: no-preference) and (forced-colors: none) {
+  .onboardingContainer .screen,
+  .onboardingContainer .screen:is(.light-text, .dark-text) {
+    --background-color-canvas: light-dark(#f8f7f2, #172a34);
+    --button-background-color-primary: light-dark(#246460, #69d8cd);
+    --button-background-color-primary-hover: light-dark(#1e5753, #84e4da);
+    --button-background-color-primary-active: light-dark(#174945, #55c4ba);
+    --button-text-color-primary: light-dark(#f8f7f2, #10171d);
+    --button-text-color-primary-hover: var(--button-text-color-primary);
+    --button-text-color-primary-active: var(--button-text-color-primary);
+    --focus-outline: 2px solid light-dark(#246460, #69d8cd);
+  }
+}
