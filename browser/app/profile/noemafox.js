@@ -4,7 +4,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-// Non-static prefs that are specific to desktop Firefox belong in this file
+// Non-static prefs specific to the desktop browser belong in this file
 // (unless there is a compelling and documented reason for them to belong in
 // another file).
 //
@@ -547,7 +547,7 @@ pref("browser.urlbar.dnsResolveSingleWordsAfterSearch", 0);
 // for everyone.
 pref("browser.urlbar.keepPanelOpenDuringImeComposition", false);
 
-// Whether Firefox Suggest group labels are shown in the urlbar view.
+// Whether group labels are shown in the address-bar results.
 pref("browser.urlbar.groupLabels.enabled", true);
 
 // The Merino endpoint URL, not including parameters.
@@ -572,19 +572,8 @@ pref("browser.urlbar.merino.weather.hourlyEndpointURL", "https://merino.services
 // Comma-separated list of client variants to send to Merino
 pref("browser.urlbar.merino.clientVariants", "");
 
-// OHTTP hpke for DAP
-pref("dap.ohttp.hpke", "gAAgJSO22Y3HKzRSese15JtQVuuFfOIcTrZ56lQ5kDQwS0oABAABAAE");
-
-// OHTTP relay URL for DAP
-pref("dap.ohttp.relayURL", "https://mozilla-ohttp-dap.mozilla.fastly-edge.com/");
-
 // Enable site specific search result.
 pref("browser.urlbar.contextualSearch.enabled", true);
-
-
-// Dev / debug overrides for the contextual engine. Not exposed via Nimbus.
-pref("browser.ml.embedGen.textEmbeddingSize", 384);
-pref("browser.ml.embedGen.textEmbeddingFeatureModel", "");
 
 
 
@@ -1155,10 +1144,6 @@ pref("accessibility.typeaheadfind.timeout", 5000);
 pref("accessibility.typeaheadfind.linksonly", false);
 pref("accessibility.typeaheadfind.flashBar", 1);
 
-// Whether we had to hide the "Firefox Labs" section because it would be empty.
-// Whether we show the "More from Mozilla" section.
-
-
 // Used by settings to track whether the user customized advanced
 // performance settings. Not used directly elsewhere.
 // If set to false, we show advanced performance settings.
@@ -1415,9 +1400,6 @@ pref("browser.topsites.useRemoteSetting", true);
 // Activates preloading of the new tab url.
 pref("browser.newtab.preload", true);
 
-// Show "Download Firefox for mobile" QR code modal on newtab
-
-
 // Weather widget for newtab
 pref("browser.newtabpage.activity-stream.showWeather", true);
 pref("browser.newtabpage.activity-stream.weather.query", "");
@@ -1466,9 +1448,6 @@ pref("browser.newtabpage.activity-stream.newNewtabExperience.colors", "#004CA4,#
   pref("browser.newtabpage.activity-stream.debug", false);
 #endif
 
-// The remote FxA root content URL for the Activity Stream firstrun page.
-pref("browser.newtabpage.activity-stream.fxaccounts.endpoint", "https://accounts.firefox.com/");
-
 // The pref that controls if the search shortcuts experiment is on
 pref("browser.newtabpage.activity-stream.improvesearch.topSiteSearchShortcuts", true);
 
@@ -1508,9 +1487,6 @@ pref("browser.newtabpage.activity-stream.discoverystream.placements.tiles.counts
 pref("browser.newtabpage.activity-stream.discoverystream.placements.contextualBanners", "");
 pref("browser.newtabpage.activity-stream.discoverystream.placements.contextualBanners.counts", "");
 
-// This is a 0-based index, for consistency with the other position CSVs,
-// but Contile positions are a 1-based index, so we end up adding 1 to these before using them.
-pref("browser.newtabpage.activity-stream.discoverystream.contile-topsites-positions", "0,1,2");
 pref("browser.newtabpage.activity-stream.discoverystream.widget-positions", "");
 
 pref("browser.newtabpage.activity-stream.discoverystream.ctaButtonVariant", "");
@@ -1793,13 +1769,6 @@ pref("media.contextmenu.video-overlay-detection", true);
 // Telemetry settings.
 // Determines if Telemetry pings can be archived locally.
 pref("toolkit.telemetry.archive.enabled", false);
-// Enables sending the shutdown ping when Firefox shuts down.
-// Enables using the `pingsender` background task.
-// Enables sending the shutdown ping using the pingsender from the first session.
-// Enables sending a duplicate of the first shutdown ping from the first session.
-// Enables sending the 'new-profile' ping on new profiles.
-// Enables sending 'update' pings on Firefox updates.
-// Enables sending 'bhr' pings when the browser hangs.
 
 // Enable GMP support in the addon manager.
 pref("media.gmp-provider.enabled", true);
@@ -2113,10 +2082,6 @@ pref("signon.suggestImportCount", 3);
 // Whether the browser should periodically prune stale crash-related files
 // (install time markers and local crash reports).
 pref("browser.crashReports.cleanupCheck.enabled", true);
-
-// Preferences for the form autofill toolkit component.
-// Checkbox in sync options for credit card data sync service
-pref("services.sync.engine.creditcards.available", true);
 
 // Whether or not to restore a session with lazy-browser tabs.
 pref("browser.sessionstore.restore_tabs_lazily", true);

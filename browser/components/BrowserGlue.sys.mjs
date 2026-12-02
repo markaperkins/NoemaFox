@@ -1579,6 +1579,13 @@ BrowserGlue.prototype = {
         "browser.newtabpage.activity-stream.mobileDownloadModal.variant-c",
         "messaging-system-action.easyChecklist.open",
         "messaging-system-action.hasOpenedExtensions",
+        "browser.ml.embedGen.textEmbeddingFeatureModel",
+        "browser.ml.embedGen.textEmbeddingSize",
+        "browser.newtabpage.activity-stream.discoverystream.contile-topsites-positions",
+        "browser.newtabpage.activity-stream.fxaccounts.endpoint",
+        "dap.ohttp.hpke",
+        "dap.ohttp.relayURL",
+        "services.sync.engine.creditcards.available",
       ]) {
         if (!Services.prefs.prefIsLocked(pref)) {
           Services.prefs.clearUserPref(pref);
