@@ -10,6 +10,9 @@ ABS_CONFIG_DIR := $(abspath $(CONFIG_DIR))
 
 SFX_MODULE ?= $(error SFX_MODULE is not defined)
 INSTALLER_ICON ?= $(MOZILLA_DIR)/toolkit/mozapps/installer/windows/nsis/setup.ico
+NSIS_UPDATE_DIRECTORY_DEFINES := \
+	-DMOZ_WINDOWS_UPDATE_ROOT_NAME=$(MOZ_WINDOWS_UPDATE_ROOT_NAME) \
+	-DMOZ_WINDOWS_LEGACY_UPDATE_ROOT_NAME=$(MOZ_WINDOWS_LEGACY_UPDATE_ROOT_NAME)
 
 ifeq ($(TARGET_CPU), aarch64)
 USE_UPX :=
@@ -103,6 +106,7 @@ $(CONFIG_DIR)/helper.exe: $(HELPER_DEPS)
 	$(INSTALL) $(addprefix $(srcdir)/,$(INSTALLER_FILES)) $(CONFIG_DIR)
 	$(INSTALL) $(addprefix $(topsrcdir)/$(MOZ_BRANDING_DIRECTORY)/,$(BRANDING_FILES)) $(CONFIG_DIR)
 	$(call py_action,preprocessor defines.nsi,-Fsubstitution $(DEFINES) $(ACDEFINES) \
+	$(NSIS_UPDATE_DIRECTORY_DEFINES) \
 	-DTOPOBJDIR=$(topobjdir) \
 	  $(srcdir)/nsis/defines.nsi.in -o $(CONFIG_DIR)/defines.nsi)
 	$(PYTHON3) $(topsrcdir)/toolkit/mozapps/installer/windows/nsis/preprocess-locale.py \
@@ -124,6 +128,7 @@ maintenanceservice_installer::
 	$(INSTALL) $(addprefix $(srcdir)/,$(INSTALLER_FILES)) $(CONFIG_DIR)
 	$(INSTALL) $(addprefix $(topsrcdir)/$(MOZ_BRANDING_DIRECTORY)/,$(BRANDING_FILES)) $(CONFIG_DIR)
 	$(call py_action,preprocessor defines.nsi,-Fsubstitution $(DEFINES) $(ACDEFINES) \
+	$(NSIS_UPDATE_DIRECTORY_DEFINES) \
 	-DTOPOBJDIR=$(topobjdir) \
 	  $(srcdir)/nsis/defines.nsi.in -o $(CONFIG_DIR)/defines.nsi)
 	$(PYTHON3) $(topsrcdir)/toolkit/mozapps/installer/windows/nsis/preprocess-locale.py \
