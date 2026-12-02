@@ -184,11 +184,13 @@ add_task(async function test_set_messaging_system_pref_onImpression() {
 });
 
 add_task(async function test_set_unallowed_pref_onImpression_namespaced() {
+  const existingPref = "browser.tabs.loadInBackground";
+  const namespacedPref = `messaging-system-action.${existingPref}`;
   const action = {
     type: "SET_PREF",
     data: {
       pref: {
-        name: PRIVACY_SEGMENTATION_PREF,
+        name: existingPref,
         value: true,
       },
       onImpression: true,
@@ -196,33 +198,27 @@ add_task(async function test_set_unallowed_pref_onImpression_namespaced() {
   };
 
   Assert.ok(
-    !Services.prefs.prefHasUserValue(PRIVACY_SEGMENTATION_PREF),
+    !Services.prefs.prefHasUserValue(existingPref),
     "Original pref not set"
   );
   Assert.ok(
-    !Services.prefs.prefHasUserValue(
-      `messaging-system-action.${PRIVACY_SEGMENTATION_PREF}`
-    ),
+    !Services.prefs.prefHasUserValue(namespacedPref),
     "Namespaced pref not set"
   );
 
   await SMATestUtils.executeAndValidateAction(action);
 
   Assert.ok(
-    !Services.prefs.prefHasUserValue(PRIVACY_SEGMENTATION_PREF),
+    !Services.prefs.prefHasUserValue(existingPref),
     "Original pref still not set"
   );
 
   Assert.ok(
-    Services.prefs.getBoolPref(
-      `messaging-system-action.${PRIVACY_SEGMENTATION_PREF}`
-    ),
+    Services.prefs.getBoolPref(namespacedPref),
     "Non-allowed existing pref name was namespaced and set on impression"
   );
 
-  Services.prefs.clearUserPref(
-    `messaging-system-action.${PRIVACY_SEGMENTATION_PREF}`
-  );
+  Services.prefs.clearUserPref(namespacedPref);
 });
 
 add_task(async function test_clear_namespaced_pref_onImpression() {
