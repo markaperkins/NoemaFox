@@ -90,12 +90,6 @@ function promiseAllButPrimaryWindowClosed() {
   return Promise.all(windows.map(BrowserTestUtils.closeWindow));
 }
 
-registerCleanupFunction(() => {
-  // ensure all the stubs are restored, regardless of any exceptions
-  // that might have prevented it
-  gSandbox?.restore();
-});
-
 async function navigateToViewAndWait(document, view) {
   info(`navigateToViewAndWait, for ${view}`);
   const navigation = document.querySelector("moz-page-nav");

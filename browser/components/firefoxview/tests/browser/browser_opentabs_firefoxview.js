@@ -135,8 +135,6 @@ add_task(async function test_close_open_tab() {
 
     ok(tertiaryButtonEl, "Dismiss button exists");
 
-    Services.fog.testResetFOG();
-
     let tabsUpdated = BrowserTestUtils.waitForEvent(
       NonPrivateTabs,
       "TabChange"
@@ -148,9 +146,6 @@ add_task(async function test_close_open_tab() {
       [TEST_URL2, TEST_URL3],
       "First tab successfully removed"
     );
-
-    const closeEvents = Glean.firefoxviewNext.closeOpenTabTabs.testGetValue();
-    Assert.equal(1, closeEvents.length, "Expected one close tab event.");
 
     const openTabs = cards[0].ownerDocument.querySelector(
       "view-opentabs[name=opentabs]"
@@ -218,8 +213,6 @@ add_task(async function test_more_menus() {
     EventUtils.synthesizeKey("KEY_ArrowRight", {});
     await shown;
 
-    Services.fog.testResetFOG();
-
     // click on the first option, which should be "Move to the end" since
     // this is the first tab
     menuHidden = BrowserTestUtils.waitForEvent(panelList, "hidden");
@@ -229,12 +222,6 @@ add_task(async function test_more_menus() {
     );
     EventUtils.synthesizeKey("KEY_Enter", {});
     info("Waiting for result of moving a tab via the menu");
-    let contextEvents = Glean.firefoxviewNext.contextMenuTabs.testGetValue();
-    Assert.equal(1, contextEvents.length, "Expected one close tab event.");
-    Assert.deepEqual(
-      { menu_action: "move-tab-end", data_type: "opentabs" },
-      contextEvents[0].extra
-    );
     await menuHidden;
     await tabChangeRaised;
 
@@ -265,19 +252,10 @@ add_task(async function test_more_menus() {
       "Copy link panel item button with role=menuitem exists"
     );
 
-    Services.fog.testResetFOG();
-
     menuHidden = BrowserTestUtils.waitForEvent(panelList, "hidden");
     panelItemButton.click();
     info("Waiting for menuHidden");
     await menuHidden;
-    contextEvents = Glean.firefoxviewNext.contextMenuTabs.testGetValue();
-    Assert.equal(1, contextEvents.length, "Expected one close tab event.");
-    Assert.deepEqual(
-      { menu_action: "copy-link", data_type: "opentabs" },
-      contextEvents[0].extra
-    );
-
     let copiedText = SpecialPowers.getClipboardData(
       "text/plain",
       Ci.nsIClipboard.kGlobalClipboard

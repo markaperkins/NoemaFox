@@ -5,7 +5,7 @@ add_task(async function test_manual_alt_text_survives_pdf_save() {
   await SpecialPowers.pushPrefEnv({
     set: [
       ["pdfjs.annotationEditorMode", 0],
-      ["pdfjs.enableUpdatedAddImage", false],
+      ["pdfjs.enableUpdatedAddImage", true],
       ["pdfjs.enableNewAltTextWhenAddingImage", true],
       ["pdfjs.enableGuessAltText", true],
       ["pdfjs.enableAltTextModelDownload", true],
