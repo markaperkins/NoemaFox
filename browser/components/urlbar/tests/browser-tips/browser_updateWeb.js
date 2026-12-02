@@ -24,8 +24,12 @@ let preSteps = [
 ];
 
 add_task(async function test() {
+  const downloadURL = "https://example.com/noemafox/download";
   await SpecialPowers.pushPrefEnv({
-    set: [["browser.urlbar.suggest.quickactions", false]],
+    set: [
+      ["browser.urlbar.suggest.quickactions", false],
+      ["app.update.url.manual", downloadURL],
+    ],
   });
 
   // Set up the "unsupported update" update state.
@@ -40,10 +44,7 @@ add_task(async function test() {
     title: /^Get the latest .+ browser\.$/,
     button: "Download Now",
     awaitCallback() {
-      return BrowserTestUtils.waitForNewTab(
-        gBrowser,
-        "https://www.mozilla.org/firefox/new/"
-      );
+      return BrowserTestUtils.waitForNewTab(gBrowser, downloadURL);
     },
   });
 

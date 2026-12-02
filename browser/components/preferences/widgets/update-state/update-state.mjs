@@ -136,7 +136,7 @@ class UpdateState extends MozLitElement {
 
   get manualURL() {
     if (window.IS_STORYBOOK) {
-      return new URL("https://www.mozilla.org/firefox/");
+      return new URL("https://github.com/markaperkins/NoemaFox/releases");
     }
 
     return new URL(

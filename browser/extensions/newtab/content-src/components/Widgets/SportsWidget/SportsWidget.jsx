@@ -1353,7 +1353,7 @@ function LiveRefreshButton({ isCoolingDown, isSpinning, onClick }) {
       }`}
       type="icon ghost"
       size="small"
-      iconSrc="chrome://browser/skin/sync.svg"
+      iconSrc="chrome://global/skin/icons/reload.svg"
       data-l10n-id="newtab-custom-widget-live-refresh"
       disabled={isCoolingDown || undefined}
       onClick={onClick}

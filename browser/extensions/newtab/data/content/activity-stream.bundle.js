@@ -16959,7 +16959,7 @@ function LiveRefreshButton({
     className: `sports-live-refresh-button${isSpinning ? " is-spinning" : ""}`,
     type: "icon ghost",
     size: "small",
-    iconSrc: "chrome://browser/skin/sync.svg",
+    iconSrc: "chrome://global/skin/icons/reload.svg",
     "data-l10n-id": "newtab-custom-widget-live-refresh",
     disabled: isCoolingDown || undefined,
     onClick: onClick

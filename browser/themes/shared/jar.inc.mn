@@ -153,7 +153,6 @@
   skin/classic/browser/preferences/category-accessibility.svg  (../shared/preferences/category-accessibility.svg)
   skin/classic/browser/preferences/category-privacy-security.svg    (../shared/preferences/category-privacy-security.svg)
   skin/classic/browser/preferences/category-search.svg         (../shared/preferences/category-search.svg)
-  skin/classic/browser/preferences/category-sync.svg           (../shared/preferences/category-sync.svg)
   skin/classic/browser/preferences/containers-dialog.css       (../shared/preferences/containers-dialog.css)
   skin/classic/browser/preferences/dialog.css                  (../shared/preferences/dialog.css)
   skin/classic/browser/preferences/fox-ai.svg                  (../shared/preferences/fox-ai.svg)
@@ -169,7 +168,7 @@
   skin/classic/browser/preferences/mdn-logo.svg                (../shared/preferences/mdn-logo.svg)
   skin/classic/browser/preferences/thunderbird-color-16.svg    (../shared/preferences/thunderbird-color-16.svg)
 
-  skin/classic/browser/fxa/avatar.svg                          (../shared/fxa/avatar.svg)
+  skin/classic/browser/identity-credential-avatar.svg          (../shared/identity-credential-avatar.svg)
 
   skin/classic/browser/add-circle-fill.svg            (../shared/icons/add-circle-fill.svg)
   skin/classic/browser/back.svg                       (../shared/icons/back.svg)
@@ -237,8 +236,6 @@
   skin/classic/browser/stop-to-reload.svg             (../shared/icons/stop-to-reload.svg)
   skin/classic/browser/subtract-circle-fill.svg       (../shared/icons/subtract-circle-fill.svg)
   skin/classic/browser/success-animation.svg          (../shared/icons/success-animation.svg)
-  skin/classic/browser/sync.svg                       (../shared/icons/sync.svg)
-  skin/classic/browser/sync-off.svg                   (../shared/icons/sync-off.svg)
   skin/classic/browser/synced-tabs.svg                (../shared/icons/synced-tabs.svg)
   skin/classic/browser/send-tab-20.svg                (../shared/icons/send-tab-20.svg)
   skin/classic/browser/tab.svg                        (../shared/icons/tab.svg)

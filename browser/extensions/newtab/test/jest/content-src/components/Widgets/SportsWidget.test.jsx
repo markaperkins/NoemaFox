@@ -2012,7 +2012,7 @@ describe("<SportsWidget> live refresh button", () => {
       "newtab-custom-widget-live-refresh"
     );
     expect(button.getAttribute("iconSrc")).toBe(
-      "chrome://browser/skin/sync.svg"
+      "chrome://global/skin/icons/reload.svg"
     );
   });
 

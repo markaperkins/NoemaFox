@@ -52,9 +52,9 @@ ChromeUtils.defineLazyGetter(this, "SearchTestUtils", () => {
 
 // For each intervention type, a search string that trigger the intervention.
 const SEARCH_STRINGS = {
-  CLEAR: "firefox history",
-  REFRESH: "firefox slow",
-  UPDATE: "firefox update",
+  CLEAR: "noemafox history",
+  REFRESH: "noemafox slow",
+  UPDATE: "noemafox update",
 };
 
 registerCleanupFunction(() => {

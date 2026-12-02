@@ -84,6 +84,16 @@ In NoemaFox, open **Settings → General** and choose **Make Default**. If Windo
 
 Open **Help → More Troubleshooting Information** and choose **Refresh NoemaFox** to repair a profile. Refresh creates a new profile, brings over essential data such as bookmarks and saved logins, and resets extensions and custom settings. Review the confirmation dialog before continuing.
 
+## Clear browsing data
+
+Press **Ctrl+Shift+Delete** to open the clear browsing data dialog. Choose a time range and select the items to clear before confirming. Clearing cookies can sign you out of websites.
+
+## Check for updates
+
+On Windows, open **Help → About NoemaFox** to check for updates. Restart NoemaFox if the update asks you to. If the browser cannot install the update, download the Windows installer from the [NoemaFox releases](https://github.com/markaperkins/NoemaFox/releases).
+
+On Noema and Ubuntu, update NoemaFox through the system software updater. The signed NoemaFox APT archive supplies the update alongside the other system packages.
+
 ## Move to a new device
 
 On your old device, find **Backup** in NoemaFox Settings, turn it on, and choose **Backup now**. Enable encryption if you want the backup to include saved passwords or payment methods. Store the encryption password somewhere you can access from the new device.

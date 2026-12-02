@@ -34,5 +34,5 @@ Default.args = {
   version: "149.0a1 (2026-01-30) (64-bit)",
   distribution: "distribution about text",
   distributionId: "distribution id",
-  releaseNotesURL: "https://www.firefox.com/en-US/releases/",
+  releaseNotesURL: "https://github.com/markaperkins/NoemaFox/releases",
 };

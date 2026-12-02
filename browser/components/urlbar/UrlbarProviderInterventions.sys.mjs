@@ -58,73 +58,55 @@ const EN_LOCALE_MATCH = /^en(-.*)$/;
 // The search "documents" corresponding to each tip type.
 const DOCUMENTS = {
   clear: [
-    "cache firefox",
-    "clear cache firefox",
-    "clear cache in firefox",
-    "clear cookies firefox",
-    "clear firefox cache",
-    "clear history firefox",
-    "cookies firefox",
-    "delete cookies firefox",
-    "delete history firefox",
-    "firefox cache",
-    "firefox clear cache",
-    "firefox clear cookies",
-    "firefox clear history",
-    "firefox cookie",
-    "firefox cookies",
-    "firefox delete cookies",
-    "firefox delete history",
-    "firefox history",
-    "firefox not loading pages",
-    "history firefox",
+    "cache noemafox",
+    "clear cache noemafox",
+    "clear cache in noemafox",
+    "clear cookies noemafox",
+    "clear noemafox cache",
+    "clear history noemafox",
+    "cookies noemafox",
+    "delete cookies noemafox",
+    "delete history noemafox",
+    "noemafox cache",
+    "noemafox clear cache",
+    "noemafox clear cookies",
+    "noemafox clear history",
+    "noemafox cookie",
+    "noemafox cookies",
+    "noemafox delete cookies",
+    "noemafox delete history",
+    "noemafox history",
+    "noemafox not loading pages",
+    "history noemafox",
     "how to clear cache",
     "how to clear history",
   ],
   refresh: [
-    "firefox crashing",
-    "firefox keeps crashing",
-    "firefox not responding",
-    "firefox not working",
-    "firefox refresh",
-    "firefox slow",
-    "how to reset firefox",
-    "refresh firefox",
-    "reset firefox",
+    "noemafox crashing",
+    "noemafox keeps crashing",
+    "noemafox not responding",
+    "noemafox not working",
+    "noemafox refresh",
+    "noemafox slow",
+    "how to reset noemafox",
+    "refresh noemafox",
+    "reset noemafox",
   ],
   update: [
-    "download firefox",
-    "download mozilla",
-    "firefox browser",
-    "firefox download",
-    "firefox for mac",
-    "firefox for windows",
-    "firefox free download",
-    "firefox install",
-    "firefox installer",
-    "firefox latest version",
-    "firefox mac",
-    "firefox quantum",
-    "firefox update",
-    "firefox version",
-    "firefox windows",
-    "get firefox",
-    "how to update firefox",
-    "install firefox",
-    "mozilla download",
-    "mozilla firefox 2019",
-    "mozilla firefox 2020",
-    "mozilla firefox download",
-    "mozilla firefox for mac",
-    "mozilla firefox for windows",
-    "mozilla firefox free download",
-    "mozilla firefox mac",
-    "mozilla firefox update",
-    "mozilla firefox windows",
-    "mozilla update",
-    "update firefox",
-    "update mozilla",
-    "www.firefox.com",
+    "download noemafox",
+    "noemafox browser",
+    "noemafox download",
+    "noemafox for linux",
+    "noemafox for windows",
+    "noemafox install",
+    "noemafox installer",
+    "noemafox latest version",
+    "noemafox update",
+    "noemafox version",
+    "get noemafox",
+    "how to update noemafox",
+    "install noemafox",
+    "update noemafox",
   ],
 };
 
@@ -154,7 +136,7 @@ class Node {
  * The scoring method is fairly simple and is based on Levenshtein edit
  * distance.  Therefore, lower scores indicate a better match than higher
  * scores.  In summary, a query matches a phrase if the query starts with the
- * phrase.  So a query "firefox update foo bar" matches the phrase "firefox
+ * phrase.  So a query "noemafox update foo bar" matches the phrase "noemafox
  * update" for example.  A query matches a document if it matches any phrase in
  * the document.  The query and phrases are compared word for word, and we allow
  * fuzzy matching by computing the Levenshtein edit distance in each comparison.
@@ -176,14 +158,12 @@ export class QueryScorer {
    * @param {Map} [options.variations]
    *   For convenience, the scorer can augment documents by replacing certain
    *   words with other words and phrases. This mechanism is called variations.
-   *   This keys of this map are words that should be replaced, and the values
+   *   The keys of this map are words that should be replaced, and the values
    *   are the replacement words or phrases.  For example, if you add a document
-   *   whose only phrase is "firefox update", normally the scorer will register
+   *   whose only phrase is "noemafox update", normally the scorer will register
    *   only this single phrase for the document.  However, if you pass the value
-   *   `new Map(["firefox", ["fire fox", "fox fire", "foxfire"]])` for this
-   *   parameter, it will register 4 total phrases for the document: "fire fox
-   *   update", "fox fire update", "foxfire update", and the original "firefox
-   *   update".
+   *   `new Map(["noemafox", ["noema fox"]])` for this
+   *   parameter, it will register both "noema fox update" and "noemafox update".
    */
   constructor({ distanceThreshold = 1, variations = new Map() } = {}) {
     this._distanceThreshold = distanceThreshold;
@@ -384,43 +364,43 @@ export class QueryScorer {
  * @returns {object} Properties to include in the payload
  */
 function getPayloadForTip(tip) {
-  const baseURL = Services.urlFormatter.formatURLPref("app.support.baseURL");
+  const guide = Services.urlFormatter.formatURLPref("app.support.helpURL");
   switch (tip) {
     case TIPS.CLEAR:
       return {
         titleL10n: { id: "intervention-clear-data" },
         buttons: [{ l10n: { id: "intervention-clear-data-confirm" } }],
-        helpUrl: baseURL + "delete-browsing-search-download-history-firefox",
+        helpUrl: new URL("#clear-browsing-data", guide).href,
       };
     case TIPS.REFRESH:
       return {
         titleL10n: { id: "intervention-refresh-profile" },
         buttons: [{ l10n: { id: "intervention-refresh-profile-confirm" } }],
-        helpUrl: baseURL + "refresh-firefox-reset-add-ons-and-settings",
+        helpUrl: new URL("#refresh-a-profile", guide).href,
       };
     case TIPS.UPDATE_ASK:
       return {
         titleL10n: { id: "intervention-update-ask" },
         buttons: [{ l10n: { id: "intervention-update-ask-confirm" } }],
-        helpUrl: baseURL + "update-firefox-latest-release",
+        helpUrl: new URL("#check-for-updates", guide).href,
       };
     case TIPS.UPDATE_REFRESH:
       return {
         titleL10n: { id: "intervention-update-refresh" },
         buttons: [{ l10n: { id: "intervention-update-refresh-confirm" } }],
-        helpUrl: baseURL + "refresh-firefox-reset-add-ons-and-settings",
+        helpUrl: new URL("#refresh-a-profile", guide).href,
       };
     case TIPS.UPDATE_RESTART:
       return {
         titleL10n: { id: "intervention-update-restart" },
         buttons: [{ l10n: { id: "intervention-update-restart-confirm" } }],
-        helpUrl: baseURL + "update-firefox-latest-release",
+        helpUrl: new URL("#check-for-updates", guide).href,
       };
     case TIPS.UPDATE_WEB:
       return {
         titleL10n: { id: "intervention-update-web" },
         buttons: [{ l10n: { id: "intervention-update-web-confirm" } }],
-        helpUrl: baseURL + "update-firefox-latest-release",
+        helpUrl: new URL("#check-for-updates", guide).href,
       };
     default:
       throw new Error("Unknown TIP type.");
@@ -436,14 +416,7 @@ export class UrlbarProviderInterventions extends UrlbarProvider {
     // This object is used to match the user's queries to tips.
     queryScorer: () => {
       let queryScorer = new QueryScorer({
-        variations: new Map([
-          // Recognize "fire fox", "fox fire", and "foxfire" as "firefox".
-          ["firefox", ["fire fox", "fox fire", "foxfire"]],
-          // Recognize "mozila" as "mozilla".  This will catch common mispellings
-          // "mozila", "mozzila", and "mozzilla" (among others) due to the edit
-          // distance threshold of 1.
-          ["mozilla", ["mozila"]],
-        ]),
+        variations: new Map([["noemafox", ["noema fox"]]]),
       });
       for (let [id, phrases] of Object.entries(DOCUMENTS)) {
         queryScorer.addDocument({ id, phrases });
@@ -687,7 +660,7 @@ export class UrlbarProviderInterventions extends UrlbarProvider {
         break;
       case TIPS.UPDATE_WEB:
         window.gBrowser.selectedTab = window.gBrowser.addWebTab(
-          "https://www.mozilla.org/firefox/new/"
+          Services.urlFormatter.formatURLPref("app.update.url.manual")
         );
         break;
     }

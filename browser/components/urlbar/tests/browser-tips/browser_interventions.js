@@ -13,7 +13,10 @@ add_setup(async function () {
   await makeProfileResettable();
 
   await SpecialPowers.pushPrefEnv({
-    set: [["browser.urlbar.scotchBonnet.enableOverride", false]],
+    set: [
+      ["browser.urlbar.scotchBonnet.enableOverride", false],
+      ["app.support.helpURL", "https://example.com/noemafox/help"],
+    ],
   });
 });
 
@@ -88,7 +91,7 @@ add_task(async function testIsActive() {
   const testData = [
     {
       description: "Test for search string that activates the intervention",
-      searchString: "firefox slow",
+      searchString: "noemafox slow",
       expectedActive: true,
       expectedScoreCalculated: true,
     },
@@ -107,19 +110,19 @@ add_task(async function testIsActive() {
     },
     {
       description: "Test for an URL",
-      searchString: "https://firefox/slow",
+      searchString: "https://noemafox/slow",
       expectedActive: false,
       expectedScoreCalculated: false,
     },
     {
       description: "Test for a data URL",
-      searchString: "data:text/html,<div>firefox slow</div>",
+      searchString: "data:text/html,<div>noemafox slow</div>",
       expectedActive: false,
       expectedScoreCalculated: false,
     },
     {
       description: "Test for string like URL",
-      searchString: "firefox://slow",
+      searchString: "noemafox://slow",
       expectedActive: false,
       expectedScoreCalculated: false,
     },
@@ -204,17 +207,17 @@ add_task(async function tipsAreEnglishOnly() {
 add_task(async function pickHelp() {
   await BrowserTestUtils.withNewTab("about:blank", async () => {
     // Do a search that triggers the clear tip.
-    let [result] = await awaitTip(SEARCH_STRINGS.CLEAR);
+    let [result] = await awaitTip("noema fox history");
     Assert.strictEqual(
       result.payload.type,
       UrlbarProviderInterventions.TIP_TYPE.CLEAR
     );
 
     // Click the help command and wait for the help page to load.
-    Assert.ok(
-      !!result.payload.helpUrl,
-      "The result's helpUrl should be defined and non-empty: " +
-        JSON.stringify(result.payload.helpUrl)
+    Assert.equal(
+      result.payload.helpUrl,
+      "https://example.com/noemafox/help#clear-browsing-data",
+      "The clear-data tip should open the matching topic in the browser guide."
     );
     let newTabOpened = BrowserTestUtils.waitForNewTab(
       gBrowser,
