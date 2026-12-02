@@ -1653,7 +1653,7 @@ BrowserGlue.prototype = {
           .catch(console.error);
       }
 
-      const removedNewTabAds = "browser.migration.removedSponsoredNewTabData";
+      const removedNewTabAds = "browser.migration.removedSponsoredNewTabDataV2";
       if (!Services.prefs.getBoolPref(removedNewTabAds, false)) {
         lazy.ProfileDataUpgrader.removeSponsoredNewTabData()
           .then(() => Services.prefs.setBoolPref(removedNewTabAds, true))

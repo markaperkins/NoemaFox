@@ -364,6 +364,8 @@ export let ProfileDataUpgrader = {
       "browser.topsites.blockedSponsors",
       "browser.newtabpage.activity-stream.discoverystream.flight.",
       "browser.newtabpage.activity-stream.discoverystream.placements.",
+      "browser.newtabpage.activity-stream.discoverystream.region-spocs-config",
+      "browser.newtabpage.activity-stream.discoverystream.sections.contextualAds.",
       "browser.newtabpage.activity-stream.discoverystream.spoc",
       "browser.newtabpage.activity-stream.feeds.section.topstories.spoc.",
       "browser.newtabpage.activity-stream.newtabAdSize.",

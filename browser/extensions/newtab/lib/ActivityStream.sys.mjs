@@ -93,11 +93,6 @@ const LOCALE_TOPIC_LABEL_CONFIG =
 const REGION_BASIC_CONFIG =
   "browser.newtabpage.activity-stream.discoverystream.region-basic-config";
 
-const REGION_CONTEXTUAL_AD_CONFIG =
-  "browser.newtabpage.activity-stream.discoverystream.sections.contextualAds.region-config";
-const LOCALE_CONTEXTUAL_AD_CONFIG =
-  "browser.newtabpage.activity-stream.discoverystream.sections.contextualAds.locale-config";
-
 const REGION_SECTIONS_CONFIG =
   "browser.newtabpage.activity-stream.discoverystream.sections.region-content-config";
 const LOCALE_SECTIONS_CONFIG =
@@ -188,13 +183,6 @@ function useSov({ geo, locale }) {
   return (
     csvPrefHasValue(REGION_SOV_CONFIG, geo) &&
     csvPrefHasValue(LOCALE_SOV_CONFIG, locale)
-  );
-}
-
-function useContextualAds({ geo, locale }) {
-  return (
-    csvPrefHasValue(REGION_CONTEXTUAL_AD_CONFIG, geo) &&
-    csvPrefHasValue(LOCALE_CONTEXTUAL_AD_CONFIG, locale)
   );
 }
 

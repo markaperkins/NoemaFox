@@ -765,51 +765,6 @@ newTabSectionsExperiment:
         pref: browser.newtabpage.activity-stream.discoverystream.sections.customizeMenuPanel.enabled
       description: >-
         Enable personalized sections menu panel. Allow users to follow/unfollow topic sections.
-    sectionsContextualAdsEnabled:
-      type: boolean
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.discoverystream.sections.contextualAds.enabled
-      description: >-
-        Enable contextual ads in sections.
-    regionSectionsContextualAdsConfig:
-      type: string
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.discoverystream.sections.contextualAds.region-config
-      description: >-
-        A comma-separated list of regions that get contextual ads by default.
-    localeSectionsContextualAdsConfig:
-      type: string
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.discoverystream.sections.contextualAds.locale-config
-      description: >-
-        A comma-separated list of locales that get contextual ads by default.
-    contextualSpocPlacements:
-      type: string
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.discoverystream.placements.contextualSpocs
-      description: CSV string of spoc placement ids on newtab Pocket grid. A placement id tells our ad server where the ads are intended to be displayed.
-    contextualSpocCounts:
-      type: string
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.discoverystream.placements.contextualSpocs.counts
-      description: CSV string of spoc placement counts on newtab Pocket grid. The count tells the ad server how many ads to return for this position and placement.
-    contextualBannerPlacements:
-      type: string
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.discoverystream.placements.contextualBanners
-      description: CSV string of the banner placement ids on newtab Pocket grid. This placement id tells us which banner is visible when contexual ads are on.
-    contextualBannerCounts:
-      type: string
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.discoverystream.placements.contextualBanners.counts
-      description: CSV string of AdBanner placement counts on newtab Pocket grid. The count tells the ad server how many banners to return for this position and placement.
 
 newtabInferredPersonalization:
   description: about:newtab inferred content personalization settings
@@ -914,63 +869,6 @@ newtabSmartShortcuts:
       type: int
       description: >-
         bonus multiplier for clicks, will divide by 10
-
-newtabSpocsCache:
-  description: The about:newtab sponsored content cache.
-  owner: sdowne@mozilla.com
-  hasExposure: false
-  variables:
-    spocsCacheTimeout:
-      type: int
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.discoverystream.spocs.cacheTimeout
-      description: >-
-        Set sponsored content cache timeout in minutes.
-    spocsStartupCache:
-      type: boolean
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.discoverystream.spocs.startupCache.enabled
-      description: >-
-        Controls if spocs should be included in startup cache.
-
-newtabSponsoredContent:
-  description: >-
-    Change and control the sponsored content on newtab.
-  owner: sdowne@mozilla.com
-  hasExposure: false
-  variables:
-    spocPositions:
-      type: string
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.discoverystream.spoc-positions
-      description: CSV string of spoc position indexes on newtab Pocket grid
-    spocPlacements:
-      type: string
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.discoverystream.placements.spocs
-      description: CSV string of spoc placement ids on newtab Pocket grid. A placement id tells our ad server where the ads are intended to be displayed.
-    spocCounts:
-      type: string
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.discoverystream.placements.spocs.counts
-      description: CSV string of spoc placement counts on newtab Pocket grid. The count tells the ad server how many ads to return for this position and placement.
-    tilesPlacements:
-      type: string
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.discoverystream.placements.tiles
-      description: CSV string of tiles placement ids on newtab tiles section. A placement id tells our ad server where the ads are intended to be displayed.
-    tilesCounts:
-      type: string
-      setPref:
-        branch: user
-        pref: browser.newtabpage.activity-stream.discoverystream.placements.tiles.counts
-      description: CSV string of tiles placement counts on newtab tiles section. The count tells the ad server how many ads to return for this position and placement.
 
 newtabTrainhop:
   description: Experiment feature for the train-hopping newtab extension.

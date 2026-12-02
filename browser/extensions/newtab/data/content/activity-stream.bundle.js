@@ -637,8 +637,6 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
 
 // Pref Constants
 const PREF_SECTIONS_ENABLED = "discoverystream.sections.enabled";
-const PREF_CONTEXTUAL_BANNER_PLACEMENTS = "discoverystream.placements.contextualBanners";
-const PREF_CONTEXTUAL_BANNER_COUNTS = "discoverystream.placements.contextualBanners.counts";
 const Row = props => /*#__PURE__*/external_React_default().createElement("tr", _extends({
   className: "message-item"
 }, props), props.children);

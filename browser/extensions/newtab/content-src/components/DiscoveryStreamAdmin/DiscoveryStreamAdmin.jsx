@@ -8,10 +8,6 @@ import React from "react";
 
 // Pref Constants
 const PREF_SECTIONS_ENABLED = "discoverystream.sections.enabled";
-const PREF_CONTEXTUAL_BANNER_PLACEMENTS =
-  "discoverystream.placements.contextualBanners";
-const PREF_CONTEXTUAL_BANNER_COUNTS =
-  "discoverystream.placements.contextualBanners.counts";
 
 const Row = props => (
   <tr className="message-item" {...props}>
