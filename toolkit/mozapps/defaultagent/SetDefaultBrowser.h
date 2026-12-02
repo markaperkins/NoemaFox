@@ -25,7 +25,7 @@ namespace mozilla::default_agent {
  * interference from kernel drivers attempting to lock subkeys.
  *
  * @param aExtraFileExtensions Optional array of extra file association pairs to
- * set as default, like `[ ".pdf", "FirefoxPDF" ]`.
+ * set as default, like `[ ".pdf", "NoemaFoxPDF" ]`.
  *
  * @return NS_OK                    All associations set and checked
  *                                  successfully.
@@ -54,7 +54,7 @@ nsresult SetDefaultBrowserUserChoice(
  * interference from kernel drivers attempting to lock subkeys.
  *
  * @param aExtraFileExtensions Optional array of extra file association pairs to
- * set as default, like `[ ".pdf", "FirefoxPDF" ]`.
+ * set as default, like `[ ".pdf", "NoemaFoxPDF" ]`.
  *
  * @returns NS_OK                  All associations set and checked
  *                                 successfully.

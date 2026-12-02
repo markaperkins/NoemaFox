@@ -1,2 +1,2 @@
-firefox/* ${PKG_INSTALL_PATH}
+${APP_DIR}/* ${PKG_INSTALL_PATH}
 debian/${PKG_NAME}.desktop usr/share/applications

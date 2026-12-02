@@ -53,8 +53,8 @@
  * See bug 1776498.
  */
 const wchar_t kClassNameHidden[] = L"MozillaHiddenWindowClass";
-const wchar_t kClassNameGeneral[] = L"MozillaWindowClass";
-const wchar_t kClassNameDialog[] = L"MozillaDialogClass";
+const wchar_t kClassNameGeneral[] = L"NoemaFoxWindowClass";
+const wchar_t kClassNameDialog[] = L"NoemaFoxDialogClass";
 const wchar_t kClassNameDropShadow[] = L"MozillaDropShadowWindowClass";
 const wchar_t kClassNameTransition[] = L"MozillaTransitionWindowClass";
 

@@ -254,7 +254,7 @@ let ShellServiceInternal = {
       "AppXd4nrz8ff68srnhf9t5a8sbjyar1cr723", // Another pre-Blink Edge identifier. See Bug 1858729.
       "Brave", // For "BraveFile".
       "Chrome", // For "ChromeHTML".
-      "Firefox", // For "FirefoxHTML-*" or "FirefoxPDF-*".  Need to take from other installations of Firefox!
+      "Firefox", // For "NoemaFoxHTML-*" or "NoemaFoxPDF-*".  Need to take from other installations of Firefox!
       "IE", // Best guess.
       "MSEdge", // For "MSEdgePDF".  Edgium.
       "Opera", // For "OperaStable", presumably varying with channel.
@@ -330,7 +330,7 @@ let ShellServiceInternal = {
       ) {
         if (this._shouldSetDefaultPDFHandler()) {
           lazy.log.info("Setting Firefox as default PDF handler");
-          extraFileExtensions.push(".pdf", "FirefoxPDF");
+          extraFileExtensions.push(".pdf", "NoemaFoxPDF");
         } else {
           lazy.log.info("Not setting Firefox as default PDF handler");
         }
@@ -365,7 +365,7 @@ let ShellServiceInternal = {
     try {
       this.defaultAgent.setDefaultExtensionHandlersUserChoice(aumi, [
         ".pdf",
-        "FirefoxPDF",
+        "NoemaFoxPDF",
       ]);
     } catch (err) {
       this._throwForWDBAResult(err.result || Cr.NS_ERROR_FAILURE);

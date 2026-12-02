@@ -101,8 +101,18 @@ def get_build_variables(
         )
     timestamp = datetime.strptime(application_ini_data["build_id"], "%Y%m%d%H%M%S")
 
+    is_noemafox = application_ini_data["name"].lower() == "noemafox"
     return {
-        "DESCRIPTION": f"{application_ini_data['vendor']} {application_ini_data['display_name']}{description_suffix}",
+        "DESCRIPTION": (
+            f"NoemaFox web browser{description_suffix}"
+            if is_noemafox
+            else f"{application_ini_data['vendor']} {application_ini_data['display_name']}{description_suffix}"
+        ),
+        "MAINTAINER": (
+            "Noema <markaperkins@users.noreply.github.com>"
+            if is_noemafox
+            else "Mozilla <release@mozilla.com>"
+        ),
         "PKG_INSTALL_PATH": pkg_install_path,
         "PKG_NAME": pkg_name,
         "PKG_BUILD_NUMBER": build_number,
@@ -143,11 +153,9 @@ def inject_desktop_entry_file(
     # Check to see if a .desktop file is already supplied in the templates directory
     # If not, continue to generate default Firefox .desktop file
     if os.path.exists(desktop_entry_template_path):
-        shutil.move(
-            desktop_entry_template_path,
-            mozpath.join(source_dir, desktop_entry_file_filename),
-        )
-
+        destination = mozpath.join(source_dir, desktop_entry_file_filename)
+        if destination != desktop_entry_template_path:
+            shutil.move(desktop_entry_template_path, destination)
         return
 
     desktop_entry_file_text = generate_browser_desktop_entry_file_text(

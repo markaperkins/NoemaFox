@@ -225,16 +225,20 @@ bool WinTaskbar::GenerateAppUserModelID(nsAString& aAppUserModelId,
   }
 
   // The default value is set by the installer and is stored in the registry
-  // under (HKLM||HKCU)/Software/Mozilla/Firefox/TaskBarIDs. If for any reason
+  // under the application's vendor and product key. If for any reason
   // hash generation operation fails, the installer will not store a value in
   // the registry or set ids on shortcuts. A lack of an id can also occur for
   // zipped builds.
   nsCOMPtr<nsIXULAppInfo> appInfo =
       do_GetService("@mozilla.org/xre/app-info;1");
   nsCString appName;
-  if (appInfo && NS_SUCCEEDED(appInfo->GetName(appName))) {
+  nsCString vendor;
+  if (appInfo && NS_SUCCEEDED(appInfo->GetName(appName)) &&
+      NS_SUCCEEDED(appInfo->GetVendor(vendor))) {
     nsAutoString regKey;
-    regKey.AssignLiteral("Software\\Mozilla\\");
+    regKey.AssignLiteral("Software\\");
+    AppendASCIItoUTF16(vendor, regKey);
+    regKey.AppendLiteral("\\");
     AppendASCIItoUTF16(appName, regKey);
     regKey.AppendLiteral("\\TaskBarIDs");
 

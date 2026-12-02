@@ -95,9 +95,19 @@ if CONFIG["MOZ_APP_BASENAME"]:
         if CONFIG[var]:
             appini_defines[var] = True
 
-    appini_defines["MOZ_APPUPDATE_HOST"] = "aus5.mozilla.org"
-    if CONFIG["MOZ_APPUPDATE_HOST"]:
-        appini_defines["MOZ_APPUPDATE_HOST"] = CONFIG["MOZ_APPUPDATE_HOST"]
+    if CONFIG["MOZ_APP_NAME"] == "noemafox":
+        if CONFIG["OS_TARGET"] == "WINNT" and CONFIG["TARGET_CPU"] == "x86_64":
+            appini_defines["APP_UPDATE_URL"] = (
+                "https://github.com/markaperkins/NoemaFox/releases/latest/download/"
+                "noemafox-update-win64.xml"
+            )
+    else:
+        host = CONFIG["MOZ_APPUPDATE_HOST"] or "aus5.mozilla.org"
+        appini_defines["APP_UPDATE_URL"] = (
+            f"https://{host}/update/6/%PRODUCT%/%VERSION%/%BUILD_ID%/"
+            "%BUILD_TARGET%/%LOCALE%/%CHANNEL%/%OS_VERSION%/"
+            "%SYSTEM_CAPABILITIES%/%DISTRIBUTION%/%DISTRIBUTION_VERSION%/update.xml"
+        )
 
     GeneratedFile(
         "application.ini",

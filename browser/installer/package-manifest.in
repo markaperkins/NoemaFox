@@ -242,6 +242,10 @@
 @RESPATH@/browser/chrome/icons/default/default48.png
 @RESPATH@/browser/chrome/icons/default/default64.png
 @RESPATH@/browser/chrome/icons/default/default128.png
+@RESPATH@/browser/chrome/icons/default/default22.png
+@RESPATH@/browser/chrome/icons/default/default24.png
+@RESPATH@/browser/chrome/icons/default/default256.png
+@RESPATH@/browser/chrome/icons/default/about-logo.svg
 #endif
 
 ; [DevTools Startup Files]

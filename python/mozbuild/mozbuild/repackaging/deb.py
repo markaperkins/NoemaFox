@@ -108,7 +108,9 @@ def repackage_deb(
             pkg_version,
             product=product,
         )
-        build_variables["DEPENDS"] = "${shlibs:Depends},"
+        build_variables["DEPENDS"] = "${shlibs:Depends}"
+        build_variables["APP_DIR"] = app_name
+        build_variables["APP_EXECUTABLE"] = application_ini_data["name"].lower()
         build_variables["CHANGELOG_DATE"] = format_datetime(
             build_variables["TIMESTAMP"]
         )

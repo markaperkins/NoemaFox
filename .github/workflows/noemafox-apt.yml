@@ -1,0 +1,67 @@
+name: Publish the NoemaFox APT archive
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Published release tag
+        required: true
+        type: string
+
+concurrency:
+  group: noemafox-apt
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and verify the release archive
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release || github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+(\.[0-9]+)+(-r[0-9]+)?$ ]]; then
+            echo "Invalid release tag" >&2
+            exit 1
+          fi
+          latest=$(gh release view --json tagName --jq .tagName)
+          if [[ "$latest" != "$RELEASE_TAG" ]]; then
+            echo "Deploy the latest stable release to keep APT and Windows on the same version." >&2
+            exit 1
+          fi
+          gh release download "$RELEASE_TAG" --pattern noemafox-apt-site.tar
+          mkdir apt-site
+          tar --extract --file noemafox-apt-site.tar --directory apt-site --no-same-owner --no-same-permissions
+          gpg --batch --dearmor --output "$RUNNER_TEMP/noemafox.gpg" browser/branding/noemafox/update/noemafox-archive.asc
+          gpgv --keyring "$RUNNER_TEMP/noemafox.gpg" apt-site/dists/noema/InRelease
+          gpgv --keyring "$RUNNER_TEMP/noemafox.gpg" apt-site/dists/noema/Release.gpg apt-site/dists/noema/Release
+          (
+            cd apt-site/dists/noema
+            awk '/^SHA256:/ { check=1; next } check && NF == 3 { print $1 "  " $3 }' Release |
+              sha256sum --check --strict
+          )
+          (
+            cd apt-site
+            awk '/^Filename: / { path=$2 } /^SHA256: / { print $2 "  " path }' \
+              dists/noema/main/binary-amd64/Packages | sha256sum --check --strict
+          )
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apt-site
+      - uses: actions/deploy-pages@v4
+        id: deploy

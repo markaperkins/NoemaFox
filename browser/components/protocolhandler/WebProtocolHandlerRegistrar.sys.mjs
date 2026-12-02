@@ -342,7 +342,7 @@ WebProtocolHandlerRegistrar.prototype = {
       );
       defaultAgent.setDefaultExtensionHandlersUserChoice(
         this._getInstallHash(),
-        [protocol, "FirefoxURL"]
+        [protocol, "NoemaFoxURL"]
       );
       return true;
     } catch (e) {

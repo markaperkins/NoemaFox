@@ -158,7 +158,7 @@ def getFirefoxHwnd():
 
     @ctypes.WINFUNCTYPE(BOOL, HWND, LPARAM)
     def callback(hwnd, lParam):
-        if getWindowClass(hwnd) != "MozillaWindowClass":
+        if getWindowClass(hwnd) != "NoemaFoxWindowClass":
             return True
         pid = ctypes.wintypes.DWORD()
         user32.GetWindowThreadProcessId(hwnd, byref(pid))

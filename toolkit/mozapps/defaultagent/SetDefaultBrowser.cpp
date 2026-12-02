@@ -34,7 +34,7 @@ namespace mozilla::default_agent {
  * interference from kernel drivers attempting to lock subkeys.
  *
  * @param aExtraFileExtensions Optional array of extra file association pairs to
- * set as default, like `[ ".pdf", "FirefoxPDF" ]`.
+ * set as default, like `[ ".pdf", "NoemaFoxPDF" ]`.
  *
  * @returns NS_OK                  All associations set and checked
  *                                 successfully.
@@ -444,8 +444,8 @@ nsresult SetDefaultBrowserUserChoice(
   }
 
   nsTArray<nsString> browserDefaults = {
-      u"https"_ns, u"FirefoxURL"_ns,  u"http"_ns, u"FirefoxURL"_ns,
-      u".html"_ns, u"FirefoxHTML"_ns, u".htm"_ns, u"FirefoxHTML"_ns};
+      u"https"_ns, u"NoemaFoxURL"_ns,  u"http"_ns, u"NoemaFoxURL"_ns,
+      u".html"_ns, u"NoemaFoxHTML"_ns, u".htm"_ns, u"NoemaFoxHTML"_ns};
 
   browserDefaults.AppendElements(aExtraFileExtensions);
 
@@ -486,7 +486,7 @@ nsresult SetDefaultExtensionHandlersUserChoice(
  * each pair.
  *
  * @param aFileExtensions array of file association pairs to
- * set as default, like `[ ".pdf", "FirefoxPDF" ]`.
+ * set as default, like `[ ".pdf", "NoemaFoxPDF" ]`.
  */
 static nsresult GenerateProgramIDs(const nsTArray<nsString>& aFileExtensions,
                                    nsTArray<nsString>& progIDs) {
@@ -515,7 +515,7 @@ static nsresult GenerateProgramIDs(const nsTArray<nsString>& aFileExtensions,
  * each.
  *
  * @param aFileExtensions array of file association pairs to set as default,
- * like `[ ".pdf", "FirefoxPDF" ]`.
+ * like `[ ".pdf", "NoemaFoxPDF" ]`.
  * @param aProgIDs array of program ids. The order of this array matches the
  * file extensions parameter.
  */
