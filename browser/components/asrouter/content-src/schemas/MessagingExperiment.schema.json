@@ -218,8 +218,7 @@
               "description": "Attribute used for different groups of messages from the same provider",
               "enum": [
                 "short_message",
-                "icon_and_message",
-                "addon_recommendation"
+                "icon_and_message"
               ]
             },
             "anchor_id": {
@@ -314,46 +313,6 @@
             "icon_class": {
               "type": "string",
               "description": "CSS class of the pop-over icon."
-            },
-            "addon": {
-              "description": "Addon information including AMO URL.",
-              "type": "object",
-              "properties": {
-                "id": {
-                  "$ref": "file:///ExtensionDoorhanger.schema.json#/$defs/plainText",
-                  "description": "Unique addon ID"
-                },
-                "title": {
-                  "$ref": "file:///ExtensionDoorhanger.schema.json#/$defs/plainText",
-                  "description": "Addon name"
-                },
-                "author": {
-                  "$ref": "file:///ExtensionDoorhanger.schema.json#/$defs/plainText",
-                  "description": "Addon author"
-                },
-                "icon": {
-                  "$ref": "file:///ExtensionDoorhanger.schema.json#/$defs/linkUrl",
-                  "description": "The icon displayed in the pop-over. Should be 64x64px and png/svg."
-                },
-                "rating": {
-                  "type": "string",
-                  "description": "Star rating"
-                },
-                "users": {
-                  "type": "string",
-                  "description": "Installed users"
-                },
-                "amo_url": {
-                  "$ref": "file:///ExtensionDoorhanger.schema.json#/$defs/linkUrl",
-                  "description": "Link that offers more information related to the addon."
-                }
-              },
-              "required": [
-                "title",
-                "author",
-                "icon",
-                "amo_url"
-              ]
             },
             "text": {
               "$ref": "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json#/$defs/localizableText",

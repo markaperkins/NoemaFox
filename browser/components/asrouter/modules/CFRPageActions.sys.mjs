@@ -42,12 +42,8 @@ const POPUP_NOTIFICATION_ID = "contextual-feature-recommendation";
 const SUMO_BASE_URL = Services.urlFormatter.formatURLPref(
   "app.support.baseURL"
 );
-const ADDONS_API_URL =
-  "https://services.addons.mozilla.org/api/v4/addons/addon";
-
 const DELAY_BEFORE_EXPAND_MS = 1000;
 const CATEGORY_ICONS = {
-  cfrAddons: "webextensions-icon",
   cfrFeatures: "recommendations-icon",
   cfrHeartbeat: "highlights-icon",
 };
@@ -362,57 +358,6 @@ export class PageAction {
     return subAttribute ? mainString.attributes[subAttribute] : mainString;
   }
 
-  async _setAddonRating(document, content) {
-    const footerFilledStars = this.window.document.getElementById(
-      "cfr-notification-footer-filled-stars"
-    );
-    const footerEmptyStars = this.window.document.getElementById(
-      "cfr-notification-footer-empty-stars"
-    );
-    const footerUsers = this.window.document.getElementById(
-      "cfr-notification-footer-users"
-    );
-
-    const rating = content.addon?.rating;
-    if (rating) {
-      const MAX_RATING = 5;
-      const STARS_WIDTH = 16 * MAX_RATING;
-      const calcWidth = stars => `${(stars / MAX_RATING) * STARS_WIDTH}px`;
-      const filledWidth =
-        rating <= MAX_RATING ? calcWidth(rating) : calcWidth(MAX_RATING);
-      const emptyWidth =
-        rating <= MAX_RATING ? calcWidth(MAX_RATING - rating) : calcWidth(0);
-
-      footerFilledStars.style.width = filledWidth;
-      footerEmptyStars.style.width = emptyWidth;
-
-      const ratingString = await this.getStrings(
-        {
-          string_id: "cfr-doorhanger-extension-rating",
-          args: { total: rating },
-        },
-        "tooltiptext"
-      );
-      footerFilledStars.setAttribute("tooltiptext", ratingString);
-      footerEmptyStars.setAttribute("tooltiptext", ratingString);
-    } else {
-      footerFilledStars.style.width = "";
-      footerEmptyStars.style.width = "";
-      footerFilledStars.removeAttribute("tooltiptext");
-      footerEmptyStars.removeAttribute("tooltiptext");
-    }
-
-    const users = content.addon?.users;
-    if (users) {
-      footerUsers.setAttribute("value", users);
-      footerUsers.hidden = false;
-    } else {
-      // Prevent whitespace around empty label from affecting other spacing
-      footerUsers.hidden = true;
-      footerUsers.removeAttribute("value");
-    }
-  }
-
   _createElementAndAppend({ type, id }, parent) {
     let element = this.window.document.createXULElement(type);
     if (id) {
@@ -542,21 +487,8 @@ export class PageAction {
     const headerImage = this.window.document.getElementById(
       "cfr-notification-header-image"
     );
-    const footerText = this.window.document.getElementById(
-      "cfr-notification-footer-text"
-    );
-    const footerLink = this.window.document.getElementById(
-      "cfr-notification-footer-learn-more-link"
-    );
     const { primary, secondary } = content.buttons;
-    let primaryActionCallback;
-    let persistent = !!content.persistent_doorhanger;
-    let options = {
-      persistent,
-      persistWhileVisible: persistent,
-      recordTelemetryInPrivateBrowsing: content.show_in_private_browsing,
-    };
-    let panelTitle;
+    const persistent = !!content.persistent_doorhanger;
 
     headerLabel.value = await this.getStrings(content.heading_text);
     if (content.info_icon) {
@@ -584,116 +516,38 @@ export class PageAction {
       .getElementById("contextual-feature-recommendation-notification")
       .setAttribute("data-notification-bucket", content.bucket_id);
 
-    const author = this.window.document.getElementById(
-      "cfr-notification-author"
+    const body = this.window.document.getElementById(
+      "cfr-notification-body"
     );
-    if (author.firstChild) {
-      author.firstChild.remove();
-    }
-
-    switch (content.layout) {
-      case "icon_and_message": {
-        // Clearing content and styles that may have been set by a prior addon_recommendation CFR
-        this._setAddonRating(this.window.document, content);
-        author.appendChild(
-          lazy.RemoteL10n.createElement(this.window.document, "span", {
-            content: content.text,
-          })
-        );
-        primaryActionCallback = () => {
-          this._blockMessage(id);
-          this.dispatchUserAction(primary.action);
-          this.hideAddressBarNotifier();
-          this._sendTelemetry({
-            message_id: id,
-            bucket_id: content.bucket_id,
-            event: "ENABLE",
-          });
-          RecommendationMap.delete(browser);
-        };
-
-        let getIcon = () => {
-          if (content.icon_dark_theme && this.isDarkTheme) {
-            return content.icon_dark_theme;
-          }
-          return content.icon;
-        };
-
-        let learnMoreURL = content.learn_more
-          ? SUMO_BASE_URL + content.learn_more
-          : null;
-
-        panelTitle = await this.getStrings(content.heading_text);
-        options = {
-          popupIconURL: getIcon(),
-          popupIconClass: content.icon_class,
-          learnMoreURL,
-          ...options,
-        };
-        break;
-      }
-      default: {
-        const authorText = await this.getStrings({
-          string_id: "cfr-doorhanger-extension-author",
-          args: { name: content.addon.author },
-        });
-        panelTitle = await this.getStrings(content.addon.title);
-        await this._setAddonRating(this.window.document, content);
-        if (footerText.firstChild) {
-          footerText.firstChild.remove();
-        }
-        if (footerText.lastChild) {
-          footerText.lastChild.remove();
-        }
-
-        // Main body content of the dropdown
-        footerText.appendChild(
-          lazy.RemoteL10n.createElement(this.window.document, "span", {
-            content: content.text,
-          })
-        );
-
-        footerLink.value = await this.getStrings({
-          string_id: "cfr-doorhanger-extension-learn-more-link",
-        });
-        footerLink.setAttribute("href", content.addon.amo_url);
-        footerLink.onclick = () =>
-          this._sendTelemetry({
-            message_id: id,
-            bucket_id: content.bucket_id,
-            event: "LEARN_MORE",
-          });
-
-        footerText.appendChild(footerLink);
-        options = {
-          popupIconURL: content.addon.icon,
-          popupIconClass: content.icon_class,
-          name: authorText,
-          ...options,
-        };
-
-        primaryActionCallback = async () => {
-          primary.action.data.url =
-            // eslint-disable-next-line no-use-before-define
-            await CFRPageActions._fetchLatestAddonVersion(content.addon.id);
-          this._blockMessage(id);
-          this.dispatchUserAction(primary.action);
-          this.hideAddressBarNotifier();
-          this._sendTelemetry({
-            message_id: id,
-            bucket_id: content.bucket_id,
-            event: "INSTALL",
-          });
-          RecommendationMap.delete(browser);
-        };
-      }
-    }
+    body.replaceChildren(
+      lazy.RemoteL10n.createElement(this.window.document, "span", {
+        content: content.text,
+      })
+    );
+    const panelTitle = await this.getStrings(content.heading_text);
+    const popupIconURL =
+      content.icon_dark_theme && this.isDarkTheme
+        ? content.icon_dark_theme
+        : content.icon;
+    const learnMoreURL = content.learn_more
+      ? SUMO_BASE_URL + content.learn_more
+      : null;
 
     const primaryBtnStrings = await this.getStrings(primary.label);
     const mainAction = {
       label: primaryBtnStrings,
       accessKey: primaryBtnStrings.attributes.accesskey,
-      callback: primaryActionCallback,
+      callback: () => {
+        this._blockMessage(id);
+        this.dispatchUserAction(primary.action);
+        this.hideAddressBarNotifier();
+        this._sendTelemetry({
+          message_id: id,
+          bucket_id: content.bucket_id,
+          event: "ENABLE",
+        });
+        RecommendationMap.delete(browser);
+      },
     };
 
     let _renderSecondaryButtonAction = async (event, button) => {
@@ -752,7 +606,12 @@ export class PageAction {
       mainAction,
       secondaryActions,
       {
-        ...options,
+        popupIconURL,
+        popupIconClass: content.icon_class,
+        learnMoreURL,
+        persistent,
+        persistWhileVisible: persistent,
+        recordTelemetryInPrivateBrowsing: content.show_in_private_browsing,
         hideClose: true,
         eventCallback: this._popupStateChange,
       }
@@ -943,30 +802,6 @@ export const CFRPageActions = {
       // There's no recommendation specified for this browser, so hide the page action
       pageAction.hideAddressBarNotifier();
     }
-  },
-
-  /**
-   * Fetch the URL to the latest add-on xpi so the recommendation can download it.
-   *
-   * @param id          The add-on ID
-   * @return            A string for the URL that was fetched
-   */
-  async _fetchLatestAddonVersion(id) {
-    let url = null;
-    try {
-      const response = await fetch(`${ADDONS_API_URL}/${id}/`, {
-        credentials: "omit",
-      });
-      if (response.status !== 204 && response.ok) {
-        const json = await response.json();
-        url = json.current_version.files[0].url;
-      }
-    } catch (e) {
-      console.error(
-        "Failed to get the latest add-on version for this recommendation"
-      );
-    }
-    return url;
   },
 
   /**

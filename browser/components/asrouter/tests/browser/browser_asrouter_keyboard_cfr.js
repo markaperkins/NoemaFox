@@ -17,14 +17,9 @@ function clearNotifications() {
 }
 
 add_setup(async function () {
-  // Store it in order to restore to the original value
-  const { _fetchLatestAddonVersion } = CFRPageActions;
-  // Prevent fetching the real addon url and making a network request
-  CFRPageActions._fetchLatestAddonVersion = () => "http://example.com";
   Services.fog.testResetFOG();
 
   registerCleanupFunction(() => {
-    CFRPageActions._fetchLatestAddonVersion = _fetchLatestAddonVersion;
     clearNotifications();
     CFRPageActions.clearRecommendations();
   });
@@ -42,8 +37,8 @@ add_task(async function test_cfr_notification_keyboard() {
     template: "cfr_doorhanger",
     groups: ["mochitest-group"],
     content: {
-      layout: "addon_recommendation",
-      category: "cfrAddons",
+      layout: "icon_and_message",
+      category: "cfrFeatures",
       anchor_id: "page-action-buttons",
       icon_class: "cfr-doorhanger-medium-icon",
       skip_address_bar_notifier: false,
@@ -54,15 +49,6 @@ add_task(async function test_cfr_notification_keyboard() {
       info_icon: {
         label: { attributes: { tooltiptext: "Why am I seeing this" } },
         sumo_path: "extensionrecommendations",
-      },
-      addon: {
-        id: "addon-id",
-        title: "Addon name",
-        icon: "chrome://browser/skin/addons/addon-install-downloading.svg",
-        author: "Author name",
-        amo_url: "https://example.com",
-        rating: "4.5",
-        users: "1.1M",
       },
       text: "Mochitest",
       buttons: {

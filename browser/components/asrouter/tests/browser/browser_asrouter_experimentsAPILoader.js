@@ -37,7 +37,7 @@ const MESSAGE_CONTENT = {
     buttons: {
       primary: {
         label: {
-          string_id: "cfr-doorhanger-extension-ok-button",
+          string_id: "cfr-doorhanger-doh-primary-button-2",
         },
         action: {
           data: {
@@ -85,7 +85,7 @@ const MESSAGE_CONTENT = {
     },
     heading_text: "Welcome to the experiment",
     notification_text: {
-      string_id: "cfr-doorhanger-extension-notification2",
+      string_id: "cfr-doorhanger-feature-notification",
     },
   },
   trigger: {

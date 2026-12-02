@@ -30,14 +30,7 @@ describe("CFRPageActions", () => {
     "cfr-notification-header-label",
     "cfr-notification-header-link",
     "cfr-notification-header-image",
-    "cfr-notification-author",
-    "cfr-notification-footer",
-    "cfr-notification-footer-text",
-    "cfr-notification-footer-filled-stars",
-    "cfr-notification-footer-empty-stars",
-    "cfr-notification-footer-users",
-    "cfr-notification-footer-spacer",
-    "cfr-notification-footer-learn-more-link",
+    "cfr-notification-body",
   ];
   const elementClassNames = ["popup-notification-body-container"];
 
@@ -437,7 +430,7 @@ describe("CFRPageActions", () => {
         assert.equal(result, "A");
       });
       it("should resolve ftl strings and attach subAttributes", async () => {
-        const fromFtl = { string_id: "cfr-doorhanger-extension-ok-button" };
+        const fromFtl = { string_id: "cfr-doorhanger-doh-primary-button-2" };
         formatMessagesStub.resolves([
           { value: "Add Now", attributes: [{ name: "accesskey", value: "A" }] },
         ]);
@@ -448,7 +441,7 @@ describe("CFRPageActions", () => {
         assert.propertyVal(result.attributes, "accesskey", "A");
       });
       it("should return subAttributes from ftl ids", async () => {
-        const fromFtl = { string_id: "cfr-doorhanger-extension-ok-button" };
+        const fromFtl = { string_id: "cfr-doorhanger-doh-primary-button-2" };
         formatMessagesStub.resolves([
           { value: "Add Now", attributes: [{ name: "accesskey", value: "A" }] },
         ]);
@@ -502,17 +495,7 @@ describe("CFRPageActions", () => {
           .resolves({
             value: "Secondary Button 3",
             attributes: { accesskey: "g" },
-          })
-          .withArgs(
-            sinon.match({
-              string_id: "cfr-doorhanger-extension-learn-more-link",
-            })
-          )
-          .resolves("Learn more")
-          .withArgs(
-            sinon.match({ string_id: "cfr-doorhanger-extension-total-users" })
-          )
-          .callsFake(async ({ args }) => `${args.total} users`); // eslint-disable-line max-nested-callbacks
+          });
 
         translateElementsStub = sandbox.stub().resolves();
         setAttributesStub = sandbox.stub();
@@ -538,7 +521,6 @@ describe("CFRPageActions", () => {
         const headerLabel = elements["cfr-notification-header-label"];
         const headerLink = elements["cfr-notification-header-link"];
         const headerImage = elements["cfr-notification-header-image"];
-        const footerLink = elements["cfr-notification-footer-learn-more-link"];
         assert.equal(
           headerLabel.value,
           fakeRecommendation.content.heading_text
@@ -552,42 +534,12 @@ describe("CFRPageActions", () => {
           headerImage.getAttribute("tooltiptext"),
           fakeRecommendation.content.info_icon.label
         );
-        const htmlFooterEl = fakeRemoteL10n.createElement.args.find(
+        const htmlBodyEl = fakeRemoteL10n.createElement.args.find(
           /* eslint-disable-next-line max-nested-callbacks */
           ([, , args]) =>
             args && args.content === fakeRecommendation.content.text
         );
-        assert.ok(htmlFooterEl);
-        assert.equal(footerLink.value, "Learn more");
-        assert.equal(
-          footerLink.getAttribute("href"),
-          fakeRecommendation.content.addon.amo_url
-        );
-      });
-      it("should add the rating correctly", async () => {
-        await pageAction._cfrUrlbarButtonClick();
-        const footerFilledStars =
-          elements["cfr-notification-footer-filled-stars"];
-        const footerEmptyStars =
-          elements["cfr-notification-footer-empty-stars"];
-        // .toFixed to sort out some floating precision errors
-        assert.equal(
-          footerFilledStars.style.width,
-          `${(4.2 * 16).toFixed(1)}px`
-        );
-        assert.equal(
-          footerEmptyStars.style.width,
-          `${(0.8 * 16).toFixed(1)}px`
-        );
-      });
-      it("should add the number of users correctly", async () => {
-        await pageAction._cfrUrlbarButtonClick();
-        const footerUsers = elements["cfr-notification-footer-users"];
-        assert.isNull(footerUsers.getAttribute("hidden"));
-        assert.equal(
-          footerUsers.getAttribute("value"),
-          `${fakeRecommendation.content.addon.users}`
-        );
+        assert.ok(htmlBodyEl);
       });
       it("should send the right telemetry", async () => {
         await pageAction._cfrUrlbarButtonClick();
@@ -603,9 +555,6 @@ describe("CFRPageActions", () => {
         });
       });
       it("should set the main action correctly", async () => {
-        sinon
-          .stub(CFRPageActions, "_fetchLatestAddonVersion")
-          .resolves("latest-addon.xpi");
         await pageAction._cfrUrlbarButtonClick();
         const mainAction = global.PopupNotifications.show.firstCall.args[4]; // eslint-disable-line prefer-destructuring
         assert.deepEqual(mainAction.label, {
@@ -625,7 +574,7 @@ describe("CFRPageActions", () => {
           dispatchStub,
           {
             type: "USER_ACTION",
-            data: { id: "primary_action", data: { url: "latest-addon.xpi" } },
+            data: fakeRecommendation.content.buttons.primary.action,
           },
           fakeBrowser
         );
@@ -637,7 +586,7 @@ describe("CFRPageActions", () => {
             source: "CFR",
             message_id: fakeRecommendation.id,
             bucket_id: fakeRecommendation.content.bucket_id,
-            event: "INSTALL",
+            event: "ENABLE",
           },
         });
         // Should remove the recommendation
@@ -734,12 +683,13 @@ describe("CFRPageActions", () => {
           global.PopupNotifications.show,
           fakeBrowser,
           "contextual-feature-recommendation",
-          fakeRecommendation.content.addon.title,
+          fakeRecommendation.content.heading_text,
           "cfr",
           sinon.match.any, // Corresponds to the main action, tested above
           sinon.match.any, // Corresponds to the secondary action, tested above
           {
-            popupIconURL: fakeRecommendation.content.addon.icon,
+            popupIconURL: fakeRecommendation.content.icon,
+            learnMoreURL: null,
             hideClose: true,
             eventCallback: pageAction._popupStateChange,
             persistent: false,
@@ -747,10 +697,6 @@ describe("CFRPageActions", () => {
             popupIconClass: fakeRecommendation.content.icon_class,
             recordTelemetryInPrivateBrowsing:
               fakeRecommendation.content.show_in_private_browsing,
-            name: {
-              string_id: "cfr-doorhanger-extension-author",
-              args: { name: fakeRecommendation.content.addon.author },
-            },
           }
         );
       });
@@ -1274,10 +1220,7 @@ describe("CFRPageActions", () => {
           recommendation.content.heading_text,
           fakeRecommendation.content.heading_text
         );
-        assert.equal(
-          recommendation.content.addon,
-          fakeRecommendation.content.addon
-        );
+        assert.equal(recommendation.content.icon, fakeRecommendation.content.icon);
         assert.equal(
           recommendation.content.text,
           fakeRecommendation.content.text

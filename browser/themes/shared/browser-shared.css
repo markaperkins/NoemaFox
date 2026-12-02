@@ -1050,25 +1050,6 @@ menupopup::part(drop-indicator) {
     width: 386px;
   }
 
-  &[data-notification-category="addon_recommendation"] {
-    .popup-notification-description > b {
-      padding-inline-start: var(--space-xsmall);
-    }
-
-    #cfr-notification-footer-learn-more-link {
-      margin-inline-start: var(--space-xsmall);
-    }
-
-    #cfr-notification-feature-steps,
-    #cfr-notification-header-image {
-      display: none;
-    }
-
-    #cfr-notification-header-label {
-      margin-block-end: var(--space-small);
-    }
-  }
-
   &[data-notification-category="icon_and_message"] {
     /*
      * `icon_and_message` CFR doorhanger with: icon, title and subtitle.
@@ -1090,13 +1071,6 @@ menupopup::part(drop-indicator) {
   }
 }
 
-#cfr-notification-footer-text-and-addon-info {
-  display: block;
-  /* Panel variables will be tokenized in bug 2017979 */
-  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
-  padding: var(--space-small) var(--panel-padding);
-}
-
 #cfr-notification-feature-steps {
   display: flex;
   flex-direction: column;
@@ -1111,52 +1085,6 @@ menupopup::part(drop-indicator) {
       margin-bottom: var(--space-xsmall);
     }
   }
-}
-
-#cfr-notification-footer-text,
-#cfr-notification-footer-users,
-#cfr-notification-footer-learn-more-link {
-  margin: 0;
-}
-
-#cfr-notification-footer-addon-info {
-  align-items: center;
-  display: flex;
-  margin-block: var(--space-medium) var(--space-small);
-}
-
-#cfr-notification-footer-filled-stars,
-#cfr-notification-footer-empty-stars {
-  -moz-context-properties: fill, fill-opacity;
-  background-image: url(chrome://browser/skin/bookmark.svg);
-  fill: currentColor;
-  fill-opacity: 0.7;
-  height: var(--size-item-small);
-}
-
-#cfr-notification-footer-filled-stars:-moz-locale-dir(rtl),
-#cfr-notification-footer-empty-stars {
-  background-position-x: right;
-}
-
-#cfr-notification-footer-filled-stars,
-#cfr-notification-footer-empty-stars:-moz-locale-dir(rtl) {
-  background-position-x: left;
-}
-
-#cfr-notification-footer-empty-stars[tooltiptext] {
-  margin-inline-end: var(--space-small);
-  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens -- to be addressed in 2033919 */
-  opacity: 0.3;
-}
-
-#cfr-notification-footer-users {
-  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens -- to be addressed in 2033919 */
-  opacity: 0.7;
-}
-
-#cfr-notification-footer-spacer {
-  flex-grow: 1;
 }
 
 /* Sharing tabs warning */

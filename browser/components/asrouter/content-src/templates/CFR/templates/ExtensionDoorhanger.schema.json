@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "$id": "file:///ExtensionDoorhanger.schema.json",
   "title": "ExtensionDoorhanger",
-  "description": "A template with a heading, addon icon, title and description. No markup allowed.",
+  "description": "A template with an icon, heading and description. No markup allowed.",
   "allOf": [{ "$ref": "file:///FxMSCommon.schema.json#/$defs/Message" }],
   "type": "object",
   "properties": {
@@ -16,7 +16,7 @@
         "layout": {
           "type": "string",
           "description": "Attribute used for different groups of messages from the same provider",
-          "enum": ["short_message", "icon_and_message", "addon_recommendation"]
+          "enum": ["short_message", "icon_and_message"]
         },
         "anchor_id": {
           "type": "string",
@@ -100,41 +100,6 @@
         "icon_class": {
           "type": "string",
           "description": "CSS class of the pop-over icon."
-        },
-        "addon": {
-          "description": "Addon information including AMO URL.",
-          "type": "object",
-          "properties": {
-            "id": {
-              "$ref": "#/$defs/plainText",
-              "description": "Unique addon ID"
-            },
-            "title": {
-              "$ref": "#/$defs/plainText",
-              "description": "Addon name"
-            },
-            "author": {
-              "$ref": "#/$defs/plainText",
-              "description": "Addon author"
-            },
-            "icon": {
-              "$ref": "#/$defs/linkUrl",
-              "description": "The icon displayed in the pop-over. Should be 64x64px and png/svg."
-            },
-            "rating": {
-              "type": "string",
-              "description": "Star rating"
-            },
-            "users": {
-              "type": "string",
-              "description": "Installed users"
-            },
-            "amo_url": {
-              "$ref": "#/$defs/linkUrl",
-              "description": "Link that offers more information related to the addon."
-            }
-          },
-          "required": ["title", "author", "icon", "amo_url"]
         },
         "text": {
           "$ref": "file:///FxMSCommon.schema.json#/$defs/localizableText",

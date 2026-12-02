@@ -22,7 +22,7 @@ const createDummyRecommendation = ({
     template,
     groups: ["mochitest-group"],
     content: {
-      layout: layout || "addon_recommendation",
+      layout: layout || "icon_and_message",
       category,
       anchor_id: "page-action-buttons",
       skip_address_bar_notifier,
@@ -36,13 +36,6 @@ const createDummyRecommendation = ({
       icon_dark_theme:
         "chrome://activity-stream/content/data/content/assets/glyph-webextension-16.svg",
       learn_more: "extensionrecommendations",
-      addon: {
-        id: "addon-id",
-        title: "Addon name",
-        icon: "chrome://browser/skin/addons/addon-install-downloading.svg",
-        author: "Author name",
-        amo_url: "https://example.com",
-      },
       descriptionDetails: { steps: [] },
       text: "Mochitest",
       buttons: {
@@ -90,27 +83,6 @@ const createDummyRecommendation = ({
   return recommendation;
 };
 
-function checkCFRAddonsElements(notification) {
-  Assert.strictEqual(notification.hidden, false, "Panel should be visible");
-  Assert.equal(
-    notification.getAttribute("data-notification-category"),
-    "addon_recommendation",
-    "Panel have correct data attribute"
-  );
-  Assert.ok(
-    notification.querySelector("#cfr-notification-footer-text-and-addon-info"),
-    "Panel should have addon info container"
-  );
-  Assert.ok(
-    notification.querySelector("#cfr-notification-footer-filled-stars"),
-    "Panel should have addon rating info"
-  );
-  Assert.ok(
-    notification.querySelector("#cfr-notification-author"),
-    "Panel should have author info"
-  );
-}
-
 function clearNotifications() {
   for (let notification of PopupNotifications._currentNotifications) {
     notification.remove();
@@ -130,7 +102,7 @@ function trigger_cfr_panel(
   {
     action = { type: "CANCEL" },
     heading_text,
-    category = "cfrAddons",
+    category = "cfrFeatures",
     layout,
     skip_address_bar_notifier = false,
     use_single_secondary_button = false,
@@ -148,9 +120,6 @@ function trigger_cfr_panel(
     show_in_private_browsing,
     template,
   });
-  if (category !== "cfrAddons") {
-    delete recommendation.content.addon;
-  }
   if (use_single_secondary_button) {
     recommendation.content.buttons.secondary = [
       recommendation.content.buttons.secondary[0],
@@ -168,14 +137,9 @@ function trigger_cfr_panel(
 }
 
 add_setup(async function () {
-  // Store it in order to restore to the original value
-  const { _fetchLatestAddonVersion } = CFRPageActions;
-  // Prevent fetching the real addon url and making a network request
-  CFRPageActions._fetchLatestAddonVersion = () => "http://example.com";
   Services.fog.testResetFOG();
 
   registerCleanupFunction(() => {
-    CFRPageActions._fetchLatestAddonVersion = _fetchLatestAddonVersion;
     clearNotifications();
     CFRPageActions.clearRecommendations();
   });
@@ -428,159 +392,6 @@ add_task(async function test_cfr_notification_minimize_2() {
 
   clearNotifications();
   CFRPageActions.clearRecommendations();
-  Services.fog.testResetFOG();
-});
-
-add_task(async function test_cfr_addon_install() {
-  // addRecommendation checks that scheme starts with http and host matches
-  const browser = gBrowser.selectedBrowser;
-  BrowserTestUtils.startLoadingURIString(browser, "http://example.com/");
-  await BrowserTestUtils.browserLoaded(browser, false, "http://example.com/");
-
-  const response = await trigger_cfr_panel(browser, "example.com", {
-    action: { type: "INSTALL_ADDON_FROM_URL" },
-  });
-  Assert.ok(
-    response,
-    "Should return true if addRecommendation checks were successful"
-  );
-
-  const showPanel = BrowserTestUtils.waitForEvent(
-    PopupNotifications.panel,
-    "popupshown"
-  );
-  // Open the panel
-  document.getElementById("contextual-feature-recommendation").click();
-  await showPanel;
-
-  Assert.strictEqual(
-    document.getElementById("contextual-feature-recommendation-notification")
-      .hidden,
-    false,
-    "Panel should be visible"
-  );
-  checkCFRAddonsElements(
-    document.getElementById("contextual-feature-recommendation-notification")
-  );
-
-  // Check there is a primary button and click it. It will trigger the callback.
-  Assert.ok(
-    document.getElementById("contextual-feature-recommendation-notification")
-      .button
-  );
-  const hidePanel = BrowserTestUtils.waitForEvent(
-    PopupNotifications.panel,
-    "popuphidden"
-  );
-  document
-    .getElementById("contextual-feature-recommendation-notification")
-    .button.click();
-  await hidePanel;
-
-  await BrowserTestUtils.waitForEvent(PopupNotifications.panel, "popupshown");
-
-  let [notification] = PopupNotifications.panel.childNodes;
-  // Trying to install the addon will trigger a progress popup or an error popup if
-  // running the test multiple times in a row
-  Assert.ok(
-    notification.id === "addon-progress-notification" ||
-      notification.id === "addon-install-failed-notification",
-    "Should try to install the addon"
-  );
-
-  clearNotifications();
-  Services.fog.testResetFOG();
-});
-
-add_task(async function test_cfr_addon_and_features_show() {
-  // addRecommendation checks that scheme starts with http and host matches
-  let browser = gBrowser.selectedBrowser;
-  BrowserTestUtils.startLoadingURIString(browser, "http://example.com/");
-  await BrowserTestUtils.browserLoaded(browser, false, "http://example.com/");
-
-  // Trigger Feature CFR
-  let response = await trigger_cfr_panel(browser, "example.com");
-  Assert.ok(
-    response,
-    "Should return true if addRecommendation checks were successful"
-  );
-
-  let showPanel = BrowserTestUtils.waitForEvent(
-    PopupNotifications.panel,
-    "popupshown"
-  );
-  // Open the panel
-  document.getElementById("contextual-feature-recommendation").click();
-  await showPanel;
-
-  const notification = document.getElementById(
-    "contextual-feature-recommendation-notification"
-  );
-  checkCFRAddonsElements(notification);
-
-  // Check there is a primary button and click it. It will trigger the callback.
-  Assert.ok(notification.button);
-  let hidePanel = BrowserTestUtils.waitForEvent(
-    PopupNotifications.panel,
-    "popuphidden"
-  );
-  document
-    .getElementById("contextual-feature-recommendation-notification")
-    .button.click();
-  await hidePanel;
-
-  // Clicking the primary action also removes the notification
-  Assert.equal(
-    PopupNotifications._currentNotifications.length,
-    0,
-    "Should have removed the notification"
-  );
-
-  // Trigger Addon CFR
-  response = await trigger_cfr_panel(browser, "example.com", {
-    action: { type: "PIN_CURRENT_TAB" },
-    category: "cfrAddons",
-  });
-  Assert.ok(
-    response,
-    "Should return true if addRecommendation checks were successful"
-  );
-
-  showPanel = BrowserTestUtils.waitForEvent(
-    PopupNotifications.panel,
-    "popupshown"
-  );
-  // Open the panel
-  document.getElementById("contextual-feature-recommendation").click();
-  await showPanel;
-
-  Assert.strictEqual(
-    document.getElementById("contextual-feature-recommendation-notification")
-      .hidden,
-    false,
-    "Panel should be visible"
-  );
-  checkCFRAddonsElements(
-    document.getElementById("contextual-feature-recommendation-notification")
-  );
-
-  // Check there is a primary button and click it. It will trigger the callback.
-  Assert.ok(notification.button);
-  hidePanel = BrowserTestUtils.waitForEvent(
-    PopupNotifications.panel,
-    "popuphidden"
-  );
-  document
-    .getElementById("contextual-feature-recommendation-notification")
-    .button.click();
-  await hidePanel;
-
-  // Clicking the primary action also removes the notification
-  Assert.equal(
-    PopupNotifications._currentNotifications.length,
-    0,
-    "Should have removed the notification"
-  );
   Services.fog.testResetFOG();
 });
 

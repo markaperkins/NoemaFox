@@ -11,7 +11,7 @@ const SCHEMAS = {
 };
 
 const DEFAULT_CONTENT = {
-  layout: "addon_recommendation",
+  layout: "icon_and_message",
   category: "dummyCategory",
   bucket_id: "some_bucket_id",
   notification_text: "Recommendation",
@@ -20,13 +20,7 @@ const DEFAULT_CONTENT = {
     label: { attributes: { tooltiptext: "Why am I seeing this" } },
     sumo_path: "extensionrecommendations",
   },
-  addon: {
-    id: "1234",
-    title: "Addon name",
-    icon: "https://mozilla.org/icon",
-    author: "Author name",
-    amo_url: "https://example.com",
-  },
+  icon: "chrome://browser/skin/trending.svg",
   text: "Description of addon",
   buttons: {
     primary: {
@@ -35,8 +29,7 @@ const DEFAULT_CONTENT = {
         attributes: { accesskey: "A" },
       },
       action: {
-        type: "INSTALL_ADDON_FROM_URL",
-        data: { url: "https://example.com" },
+        type: "CANCEL",
       },
     },
     secondary: [
@@ -52,7 +45,7 @@ const DEFAULT_CONTENT = {
 };
 
 const L10N_CONTENT = {
-  layout: "addon_recommendation",
+  layout: "icon_and_message",
   category: "dummyL10NCategory",
   bucket_id: "some_bucket_id",
   notification_text: { string_id: "notification_text_id" },
@@ -61,20 +54,13 @@ const L10N_CONTENT = {
     label: { string_id: "why_seeing_this" },
     sumo_path: "extensionrecommendations",
   },
-  addon: {
-    id: "1234",
-    title: "Addon name",
-    icon: "https://mozilla.org/icon",
-    author: "Author name",
-    amo_url: "https://example.com",
-  },
+  icon: "chrome://browser/skin/trending.svg",
   text: { string_id: "text_id" },
   buttons: {
     primary: {
       label: { string_id: "btn_ok_id" },
       action: {
-        type: "INSTALL_ADDON_FROM_URL",
-        data: { url: "https://example.com" },
+        type: "CANCEL",
       },
     },
     secondary: [
@@ -88,7 +74,7 @@ const L10N_CONTENT = {
 
 describe("ExtensionDoorhanger", () => {
   const template = {
-    id: "ADDON_DOORHANGER_FIXTURE",
+    id: "FEATURE_DOORHANGER_FIXTURE",
     template: "cfr_doorhanger",
   };
 

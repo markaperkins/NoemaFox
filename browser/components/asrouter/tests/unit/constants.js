@@ -90,6 +90,7 @@ export const FAKE_RECOMMENDATION = {
   template: "cfr_doorhanger",
   content: {
     category: "cfrDummy",
+    layout: "icon_and_message",
     bucket_id: "fake_bucket_id",
     notification_text: notificationText,
     info_icon: {
@@ -98,14 +99,7 @@ export const FAKE_RECOMMENDATION = {
     },
     heading_text: "Fake Heading Text",
     icon_class: "Fake Icon class",
-    addon: {
-      title: "Fake Addon Title",
-      author: "Fake Addon Author",
-      icon: "a_path_to_some_icon",
-      rating: "4.2",
-      users: "1234",
-      amo_url: "a_path_to_amo",
-    },
+    icon: "a_path_to_some_icon",
     descriptionDetails: {
       steps: [{ string_id: "cfr-features-step1" }],
     },
