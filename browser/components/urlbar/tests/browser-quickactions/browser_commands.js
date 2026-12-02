@@ -19,7 +19,7 @@ add_setup(async function setup() {
     set: [
       ["browser.urlbar.quickactions.enabled", true],
       ["browser.urlbar.secondaryActions.featureGate", true],
-      ["app.support.baseURL", HELP_URL],
+      ["app.support.helpURL", HELP_URL],
     ],
   });
 });

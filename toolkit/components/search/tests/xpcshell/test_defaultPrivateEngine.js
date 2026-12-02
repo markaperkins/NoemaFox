@@ -133,7 +133,7 @@ add_task(async function test_defaultPrivateEngine() {
       engineId: "appDefaultPrivate-123",
       displayName: "Application Default Private",
       loadPath: "[app]appDefaultPrivate",
-      submissionUrl: "https://example.org/?pc=foo&q2=",
+      submissionUrl: "https://example.org/?q2=",
     },
   });
 

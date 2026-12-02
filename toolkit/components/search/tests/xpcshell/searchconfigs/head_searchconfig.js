@@ -525,9 +525,11 @@ class SearchConfigTest {
   _assertCorrectUrlCode(location, engine, rule) {
     if (rule.searchUrlCode) {
       const submission = engine.getSubmission("test", URLTYPE_SEARCH_HTML);
+      const isNoemaFox = AppConstants.MOZ_APP_NAME == "noemafox";
       this.assertOk(
-        submission.uri.query.split("&").includes(rule.searchUrlCode),
-        `Expected "${rule.searchUrlCode}" in search url "${submission.uri.spec}"`
+        submission.uri.query.split("&").includes(rule.searchUrlCode) !=
+          isNoemaFox,
+        `Unexpected attribution for ${location} in ${submission.uri.spec}`
       );
     }
     if (rule.searchUrlParamNotInQuery) {

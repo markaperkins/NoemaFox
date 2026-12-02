@@ -147,7 +147,7 @@ add_task(async function test_engine_with_all_params_set() {
   let submission = engine.getSubmission("test");
   Assert.equal(
     submission.uri.spec,
-    "https://example.com/1?partnerCode=pc&starbase=Regula%20I&experiment=Genesis&search=test",
+    "https://example.com/1?starbase=Regula%20I&experiment=Genesis&search=test",
     "Should have the correct search URL"
   );
   Assert.ok(!submission.postData, "Should not have postData for a GET url");
@@ -238,15 +238,9 @@ add_task(async function test_engine_remote_override() {
   );
   Assert.equal(
     engine.getSubmission("test").uri.spec,
-    "https://www.example.com/search?old_param=old_value&pc=old-pc&q=test",
+    "https://www.example.com/search?old_param=old_value&q=test",
     "Should not have overridden URL - overrides not applied yet"
   );
-  Assert.equal(
-    engine.clickUrl,
-    null,
-    "Should not have a click URL - overrides not applied yet"
-  );
-
   // Now apply and test the overrides.
   await SearchTestUtils.updateRemoteSettingsConfig(
     CONFIG,
@@ -264,15 +258,9 @@ add_task(async function test_engine_remote_override() {
   );
   Assert.equal(
     engine.getSubmission("test").uri.spec,
-    "https://www.example.com/search?new_param=new_value&pc=new_partner_code&q=test",
+    "https://www.example.com/search?new_param=new_value&q=test",
     "Should have the overridden URL"
   );
-  Assert.equal(
-    engine.clickUrl,
-    "https://example.org/somewhere",
-    "Should have the click URL specified by the override"
-  );
-
   checkUrlOfType(engine);
 });
 

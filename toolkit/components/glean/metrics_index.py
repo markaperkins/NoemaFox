@@ -216,7 +216,6 @@ firefox_desktop_pings = [
     "browser/components/backup/pings.yaml",
     "browser/components/newtab/pings.yaml",
     "browser/components/profiles/pings.yaml",
-    "browser/components/search/pings.yaml",
     "browser/components/urlbar/pings.yaml",
     "browser/modules/pings.yaml",
     "toolkit/components/nimbus/pings.yaml",

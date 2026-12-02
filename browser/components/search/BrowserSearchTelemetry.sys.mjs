@@ -7,7 +7,6 @@ import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 const lazy = XPCOMUtils.declareLazy({
   ConfigSearchEngine:
     "moz-src:///toolkit/components/search/ConfigSearchEngine.sys.mjs",
-  ContextId: "moz-src:///browser/modules/ContextId.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
   SearchUtils: "moz-src:///toolkit/components/search/SearchUtils.sys.mjs",
   UrlbarSearchUtils:
@@ -161,10 +160,6 @@ class BrowserSearchTelemetryHandler {
    * @throws if source is not in the known sources list.
    */
   recordSearch(browser, engine, source, details = {}) {
-    if (engine.clickUrl) {
-      this.#reportSearchInGlean(engine.clickUrl);
-    }
-
     try {
       if (!this.shouldRecordSearchCount(browser)) {
         return;
@@ -337,33 +332,6 @@ class BrowserSearchTelemetryHandler {
     let label = action ? "search_" + action : "search";
     let name = source.replace(/_([a-z])/g, (m, p) => p.toUpperCase());
     Glean.browserEngagementNavigation[name][label].add(1);
-  }
-
-  /**
-   * Records the search in Glean for contextual services.
-   *
-   * @param {string} reportingUrl
-   *   The url to be sent to contextual services.
-   */
-  async #reportSearchInGlean(reportingUrl) {
-    let defaultValuesByGleanKey = {
-      contextId: await lazy.ContextId.request(),
-    };
-
-    let sendGleanPing = valuesByGleanKey => {
-      valuesByGleanKey = { ...defaultValuesByGleanKey, ...valuesByGleanKey };
-      for (let [gleanKey, value] of Object.entries(valuesByGleanKey)) {
-        let glean = Glean.searchWith[gleanKey];
-        if (value !== undefined && value !== "") {
-          glean.set(value);
-        }
-      }
-      GleanPings.searchWith.submit();
-    };
-
-    sendGleanPing({
-      reportingUrl,
-    });
   }
 }
 

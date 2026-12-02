@@ -34,6 +34,10 @@ Review AI settings, the [`AIControls` and `GenerativeAI` policies](browser/compo
 
 ## Review and verification
 
+| Feature to remove | Scope | How to verify |
+| --- | --- | --- |
+| Search partner attribution | Strip publisher and campaign parameters from NoemaFox’s built-in search submissions, including those supplied by Remote Settings. Remove the desktop partner-search ping and its dedicated metrics. | Submit a query to a configured test engine with an attribution-bearing override and verify that it receives the query and ordinary parameters only. Check the built-in providers across representative regions, and verify that search extensions keep their own request settings. |
+
 Follow each feature from its initialization and registrations through its UI, transport, build rules, and upgrade state. Check component, actor, command, and background-task registrations, enterprise policy and preference schemas, localization, and rollout configuration. For packaged builds, inspect the browser and toolkit resource archives, system add-ons, standalone binaries, and platform installer or package. Verify that instrumentation, download records, cached payloads, and service calls specific to the removed feature are gone.
 
 Run the checks against packaged Windows and Linux builds with fresh profiles and disposable upgrade fixtures. Seed old preferences, cached models, queued reports, and rollout state as appropriate. Any cleanup of old state must be confined to feature-owned data in NoemaFox profiles. Repeat the package and runtime checks on each ESR update, including checks for features that had no implementation in this baseline.

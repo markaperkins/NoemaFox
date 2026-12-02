@@ -4,8 +4,7 @@
 
 /**
  * Tests that a configuration supplied by search-config-overrides-v2 is
- * correctly applied to the search engine, and that the searchWith ping is
- * sent.
+ * correctly applied while omitting the publisher's attribution parameters.
  */
 
 const TEST_CONFIG = [
@@ -52,6 +51,8 @@ const TEST_CONFIG_OVERRIDE = [
         params: [
           { name: "new_param", value: "new_value" },
           { name: "pc", value: "{partnerCode}" },
+          { name: "sourceid", value: "Mozilla-search" },
+          { name: "utm_campaign", value: "attribution-fixture" },
         ],
       },
     },
@@ -68,7 +69,6 @@ add_setup(async () => {
     TEST_CONFIG,
     TEST_CONFIG_OVERRIDE
   );
-  Services.fog.testResetFOG();
 });
 
 add_task(async function test_remote_override() {
@@ -83,7 +83,7 @@ add_task(async function test_remote_override() {
   Assert.equal(
     defaultEngine.telemetryId,
     "override-tsfx",
-    "Should have the expected telemtry id"
+    "Should have the expected telemetry id"
   );
 
   Assert.equal(
@@ -106,30 +106,14 @@ add_task(async function test_remote_override() {
     "Should have at least one item in the results"
   );
 
-  await GleanPings.searchWith.testSubmission(
-    () => {
-      Assert.equal(
-        Glean.searchWith.reportingUrl.testGetValue(),
-        "https://example.org/somewhere",
-        "Should have recorded the reporting URL"
-      );
-      Assert.equal(
-        Glean.searchWith.contextId.testGetValue().length,
-        36,
-        "Should have sent a context id with the ping"
-      );
-    },
-    async () => {
-      let loadPromise = BrowserTestUtils.browserLoaded(tab.linkedBrowser);
-      EventUtils.sendKey("return");
-      await loadPromise;
-    }
-  );
+  let loadPromise = BrowserTestUtils.browserLoaded(tab.linkedBrowser);
+  EventUtils.sendKey("return");
+  await loadPromise;
 
   Assert.equal(
     tab.linkedBrowser.currentURI.spec,
-    "https://www.example.com/search?new_param=new_value&pc=new_partner_code&q=test",
-    "Should have loaded the page with the overridden parameters"
+    "https://www.example.com/search?new_param=new_value&q=test",
+    "Should load the overridden search URL without attribution"
   );
 
   BrowserTestUtils.removeTab(tab);

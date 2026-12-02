@@ -107,7 +107,7 @@ add_task(async function test_alternateAppDefaultEngine_with_partnerCode() {
       engineId: "alternateEngine-123",
       displayName: "Alternate Engine",
       loadPath: "[app]alternateEngine",
-      submissionUrl: "https://duckduckgo.com/search?pc=foo&q2=",
+      submissionUrl: "https://duckduckgo.com/search?q2=",
     },
   });
 });

@@ -44,6 +44,26 @@ const HAS_BEEN_USED = "hasBeenUsed";
 // After the user has been idle for 30s, we'll update icons if we need to.
 const ICON_UPDATE_ON_IDLE_DELAY = 30;
 
+const SEARCH_ATTRIBUTION_PARAMS = new Set([
+  "ff-searchbox",
+  "cmpid",
+  "mozhint",
+  "nil_ch",
+  "origin",
+  "sourceid",
+]);
+
+const SEARCH_ENGINE_ATTRIBUTION_PARAMS = new Map([
+  ["bing", new Set(["form"])],
+  ["coccoc", new Set(["s"])],
+  ["daum-kr", new Set(["da"])],
+  ["ebay", new Set(["campid", "mkcid", "mkevt", "mkrid", "toolid"])],
+  ["google", new Set(["channel", "client", "ep"])],
+  ["longdo", new Set(["src"])],
+  ["naver-kr", new Set(["frm"])],
+  ["yahoo-jp-auctions", new Set(["fr"])],
+]);
+
 /**
  * Handles loading config search engine icons from remote settings.
  */
@@ -715,10 +735,6 @@ export class ConfigSearchEngine extends SearchEngine {
       this.#telemetryId += `-${engineConfig.telemetrySuffix}`;
     }
 
-    if (engineConfig.clickUrl) {
-      this.clickUrl = engineConfig.clickUrl;
-    }
-
     this._name = engineConfig.name.trim();
     this._definedAliases =
       engineConfig.aliases?.map(alias => `@${alias}`) ?? [];
@@ -753,11 +769,29 @@ export class ConfigSearchEngine extends SearchEngine {
 
     if (urlData.params) {
       let isEnterprise = Services.policies.isEnterprise;
-      let enterpriseParams = urlData.params
+      let params = urlData.params;
+      if (AppConstants.MOZ_APP_NAME == "noemafox") {
+        const engineId = this.id.startsWith("ebay-") ? "ebay" : this.id;
+        const attributionParams = SEARCH_ENGINE_ATTRIBUTION_PARAMS.get(engineId);
+        // Filter Remote Settings and bundled engine definitions at the point
+        // where parameters become part of a request.
+        params = params.filter(param => {
+          const name = param.name.toLowerCase();
+          return (
+            param.value != "{partnerCode}" &&
+            param.enterpriseValue != "{partnerCode}" &&
+            !name.startsWith("utm_") &&
+            !SEARCH_ATTRIBUTION_PARAMS.has(name) &&
+            !attributionParams?.has(name)
+          );
+        });
+      }
+
+      let enterpriseParams = params
         .filter(p => p.enterpriseValue != undefined)
         .map(p => p.name);
 
-      for (const param of urlData.params) {
+      for (const param of params) {
         switch (true) {
           case param.value != undefined:
             if (!isEnterprise || !enterpriseParams.includes(param.name)) {
