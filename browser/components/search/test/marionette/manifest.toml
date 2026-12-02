@@ -5,6 +5,4 @@ run-if = [
 subsuite = "integration"
 tags = "os_integration"
 
-["include:telemetry/manifest.toml"]
-
 ["test_engines_on_restart.py"]
