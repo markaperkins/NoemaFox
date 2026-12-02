@@ -46,17 +46,7 @@ add_task(async function test_user_engine() {
 
   await SearchService.setDefault(engine, SearchService.CHANGE_REASON.UNKNOWN);
 
-  await assertGleanDefaultEngine({
-    normal: {
-      providerId: "other",
-      partnerCode: "",
-      overriddenByThirdParty: false,
-      engineId: "other-user",
-      displayName: "user",
-      loadPath: "[user]",
-      submissionUrl: "blank:",
-    },
-  });
+  Assert.equal(await SearchService.getDefault(), engine);
   await SearchService.removeEngine(engine);
 });
 

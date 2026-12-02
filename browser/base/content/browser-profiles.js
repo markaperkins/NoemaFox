@@ -25,14 +25,6 @@ var gProfiles = {
       document,
       "appMenu-profiles-button"
     );
-    this.fxaMenuEmptyProfilesButton = PanelMultiView.getViewNode(
-      document,
-      "PanelUI-fxa-menu-empty-profiles-button"
-    );
-    this.fxaMenuProfilesButton = PanelMultiView.getViewNode(
-      document,
-      "PanelUI-fxa-menu-profiles-button"
-    );
     this.subview = PanelMultiView.getViewNode(document, "PanelUI-profiles");
     this.subview.addEventListener("command", this.handleCommand);
 
@@ -40,22 +32,8 @@ var gProfiles = {
       this._onPanelShowing(this.profilesButton, this.emptyProfilesButton)
     );
 
-    let fxaPanelView = PanelMultiView.getViewNode(document, "PanelUI-fxa");
-    fxaPanelView.addEventListener("ViewShowing", () =>
-      this._onPanelShowing(
-        this.fxaMenuProfilesButton,
-        this.fxaMenuEmptyProfilesButton
-      )
-    );
-
     this.profilesButton.addEventListener("command", this.handleCommand);
     this.emptyProfilesButton.addEventListener("command", this.handleCommand);
-
-    this.fxaMenuProfilesButton.addEventListener("command", this.handleCommand);
-    this.fxaMenuEmptyProfilesButton.addEventListener(
-      "command",
-      this.handleCommand
-    );
 
     this.toggleProfileMenus(SelectableProfileService?.isEnabled);
 
@@ -181,11 +159,6 @@ var gProfiles = {
     PanelUI.showSubView("PanelUI-profiles", target);
   },
 
-  updateFxAView(target) {
-    this.populateSubView();
-    PanelUI.showSubView("PanelUI-profiles", target);
-  },
-
   launchProfile(aEvent) {
     SelectableProfileService.getProfile(
       aEvent.target.getAttribute("profileid")
@@ -213,15 +186,7 @@ var gProfiles = {
         this.updateView(aEvent.target);
         break;
       }
-      /* FxA menu button events */
-      case "PanelUI-fxa-menu-empty-profiles-button":
-      // deliberate fallthrough
-      case "PanelUI-fxa-menu-profiles-button": {
-        aEvent.stopPropagation();
-        this.updateFxAView(aEvent.target);
-        break;
-      }
-      /* Subpanel events that may be triggered in FxA menu or app menu */
+      /* App menu subpanel events */
       case "profiles-appmenu-back-button": {
         aEvent.target.closest("panelview").panelMultiView.goBack();
         aEvent.target.blur();

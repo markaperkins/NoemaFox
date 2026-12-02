@@ -100,6 +100,33 @@ export class AboutLoginsParent extends JSWindowActorParent {
         this.#sortChanged(message.data);
         break;
       }
+      case "AboutLogins:ImportFromBrowser": {
+        this.#importFromBrowser();
+        break;
+      }
+      case "AboutLogins:ImportReportInit": {
+        this.#importReportInit();
+        break;
+      }
+      case "AboutLogins:GetHelp": {
+        this.#getHelp();
+        break;
+      }
+      case "AboutLogins:OpenPreferences": {
+        this.#openPreferences();
+        break;
+      }
+      case "AboutLogins:PrimaryPasswordRequest": {
+        await this.#primaryPasswordRequest(
+          message.data.messageId,
+          message.data.reason
+        );
+        break;
+      }
+      case "AboutLogins:Subscribe": {
+        await this.#subscribe();
+        break;
+      }
       case "AboutLogins:UpdateLogin": {
         await this.#updateLogin(message.data.login);
         break;

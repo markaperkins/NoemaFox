@@ -24,7 +24,7 @@ add_task(async function test_manual_alt_text_survives_pdf_save() {
         ["annotationEditorLayer", "textLayer", "canvasWrapper"],
       ]);
 
-      await click(browser, "#editorStamp");
+      await click(browser, "#editorStampButton");
       await waitForSelector(browser, ".annotationEditorLayer.stampEditing");
       await SpecialPowers.spawn(browser, [image], bytes => {
         const imageFile = new content.File([bytes], "moz.png", {

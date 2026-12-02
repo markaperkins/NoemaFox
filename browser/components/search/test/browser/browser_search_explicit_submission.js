@@ -65,6 +65,7 @@ add_task(async function explicitSearchWithoutSuggestions() {
 
     for (const url of ["about:home", "about:newtab"]) {
       await BrowserTestUtils.withNewTab({ gBrowser, url }, async browser => {
+        gURLBar.blur();
         await SpecialPowers.spawn(browser, [], async () => {
           const search = await ContentTaskUtils.waitForCondition(
             () => content.document.querySelector("content-search-handoff-ui")
@@ -72,10 +73,9 @@ add_task(async function explicitSearchWithoutSuggestions() {
           await search.updateComplete;
           search.shadowRoot.querySelector(".search-handoff-button").click();
         });
-        await UrlbarTestUtils.promiseAutocompleteResultPopup({
-          window,
-          value: "home query",
-        });
+        await TestUtils.waitForCondition(() => gURLBar.focused);
+        EventUtils.sendString("home query", window);
+        await TestUtils.waitForCondition(() => gURLBar.value === "home query");
         await submit(browser, window, "home query");
       });
     }
@@ -87,6 +87,7 @@ add_task(async function explicitSearchWithoutSuggestions() {
   }
 
   async function submit(browser, win, value) {
+    info(`Submitting ${value} from ${browser.currentURI.spec}`);
     const expected = engine.getSubmission(value).uri.spec;
     const loaded = BrowserTestUtils.browserLoaded(browser, false, expected);
     EventUtils.synthesizeKey("KEY_Enter", {}, win);

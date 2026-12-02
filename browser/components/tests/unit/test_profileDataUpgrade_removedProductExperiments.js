@@ -10,7 +10,7 @@ add_task(async function retire_cached_enrollment_and_keep_local_override() {
   const retiredPref = "browser.tabs.warnOnClose";
   const changedPref = "browser.tabs.warnOnOpen";
   Services.prefs.setBoolPref(retiredPref, false);
-  Services.prefs.setBoolPref(changedPref, true);
+  Services.prefs.setBoolPref(changedPref, false);
   registerCleanupFunction(() => {
     Services.prefs.clearUserPref(retiredPref);
     Services.prefs.clearUserPref(changedPref);
@@ -23,7 +23,7 @@ add_task(async function retire_cached_enrollment_and_keep_local_override() {
     example: {
       active: true,
       branch: {
-        features: [{ featureId, value: { close: false, open: false } }],
+        features: [{ featureId, value: { close: false, open: true } }],
       },
       prefs: [
         {
@@ -47,7 +47,7 @@ add_task(async function retire_cached_enrollment_and_keep_local_override() {
   await ProfileDataUpgrader.removeRetiredExperiments();
   Assert.ok(!Services.prefs.prefHasUserValue(retiredPref));
   Assert.ok(Services.prefs.prefHasUserValue(changedPref));
-  Assert.ok(Services.prefs.getBoolPref(changedPref));
+  Assert.ok(!Services.prefs.getBoolPref(changedPref));
   Assert.ok(!Services.prefs.prefHasUserValue(cachedPref));
   Assert.ok(!(await IOUtils.exists(path)));
 });

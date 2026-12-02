@@ -4,6 +4,10 @@
 "use strict";
 
 do_get_profile();
+const appData = do_get_tempdir().clone();
+appData.append("noemafox-appdata");
+appData.create(Ci.nsIFile.DIRECTORY_TYPE, 0o700);
+Services.dirsvc.set("UAppData", appData);
 
 const { CrashReports } = ChromeUtils.importESModule(
   "resource://gre/modules/CrashReports.sys.mjs"
@@ -11,14 +15,6 @@ const { CrashReports } = ChromeUtils.importESModule(
 const { NoemaFoxCrashIssue } = ChromeUtils.importESModule(
   "resource://gre/modules/NoemaFoxCrashIssue.sys.mjs"
 );
-
-add_setup(function () {
-  const original = CrashReports.reportsDir;
-  CrashReports.reportsDir = do_get_tempdir();
-  registerCleanupFunction(() => {
-    CrashReports.reportsDir = original;
-  });
-});
 
 add_task(async function local_reports_from_both_capture_directories() {
   const pending = PathUtils.join(CrashReports.reportsDir.path, "pending");

@@ -6,6 +6,7 @@
 
 import { SettingGroupManager } from "chrome://browser/content/preferences/config/SettingGroupManager.mjs";
 import { Preferences } from "chrome://global/content/preferences/Preferences.mjs";
+import "chrome://browser/content/preferences/config/permissions-data.mjs";
 
 const XPCOMUtils = ChromeUtils.importESModule(
   "resource://gre/modules/XPCOMUtils.sys.mjs"
@@ -24,7 +25,6 @@ const lazy = XPCOMUtils.declareLazy({
   DownloadUtils: "resource://gre/modules/DownloadUtils.sys.mjs",
   ExtensionSettingsStore:
     "resource://gre/modules/ExtensionSettingsStore.sys.mjs",
-  FirefoxRelay: "resource://gre/modules/FirefoxRelay.sys.mjs",
   Management: "resource://gre/modules/Extension.sys.mjs",
   Sanitizer: "resource:///modules/Sanitizer.sys.mjs",
   SiteDataManager: "resource:///modules/SiteDataManager.sys.mjs",
@@ -660,11 +660,6 @@ SettingGroupManager.registerGroups({
         controlAttrs: {
           "search-l10n-ids": "global-privacy-control-search",
         },
-      },
-      {
-        id: "relayIntegration",
-        l10nId: "preferences-privacy-relay-available",
-        supportPage: "firefox-relay-integration",
       },
       {
         id: "dntRemoval",
@@ -1936,37 +1931,6 @@ Preferences.addSetting({
   deps: ["gpcFunctionalityEnabled"],
   visible: ({ gpcFunctionalityEnabled }) => {
     return gpcFunctionalityEnabled.value;
-  },
-});
-Preferences.addSetting({
-  id: "relayFeature",
-  pref: "signon.firefoxRelay.feature",
-});
-Preferences.addSetting({
-  id: "relayIntegration",
-  deps: ["savePasswords", "relayFeature"],
-  visible: () => {
-    return lazy.FirefoxRelay.isAvailable;
-  },
-  disabled: ({ savePasswords, relayFeature }) => {
-    return !savePasswords.value || relayFeature.pref.locked;
-  },
-  get() {
-    return lazy.FirefoxRelay.isAvailable && !lazy.FirefoxRelay.isDisabled;
-  },
-  set(checked) {
-    if (checked) {
-      lazy.FirefoxRelay.markAsAvailable();
-    } else {
-      lazy.FirefoxRelay.markAsDisabled();
-    }
-  },
-  onUserChange(checked) {
-    if (checked) {
-      Glean.relayIntegration.enabledPrefChange.record();
-    } else {
-      Glean.relayIntegration.disabledPrefChange.record();
-    }
   },
 });
 Preferences.addSetting({

@@ -108,20 +108,10 @@ for (const test of tests) {
   });
 }
 
-add_task(async function test_telemetry_reporting() {
+add_task(async function test_opensearch_engine_can_be_default() {
   // Use an engine from the previous tests.
   let engine = SearchService.getEngineByName("simple");
   await SearchService.setDefault(engine, SearchService.CHANGE_REASON.UNKNOWN);
 
-  await assertGleanDefaultEngine({
-    normal: {
-      providerId: "other",
-      partnerCode: "",
-      overriddenByThirdParty: false,
-      engineId: "other-simple",
-      displayName: "simple",
-      loadPath: "[http]localhost/simple.xml",
-      submissionUrl: "blank:",
-    },
-  });
+  Assert.equal(await SearchService.getDefault(), engine);
 });

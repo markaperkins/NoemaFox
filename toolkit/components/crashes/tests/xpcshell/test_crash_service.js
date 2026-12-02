@@ -79,8 +79,7 @@ add_task(async function records_content_crash_locally() {
   try {
     await addCrash(id);
     const crash = await getCrash(id);
-    Assert.equal(crash.processType, "content");
-    Assert.equal(crash.crashType, "crash");
+    Assert.ok(crash.isOfType("content", "crash"));
     Assert.ok(await IOUtils.exists(gDumpFile));
   } finally {
     await teardown();
