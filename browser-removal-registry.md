@@ -78,7 +78,7 @@ NoemaFox removes the legacy telemetry sender, the Glean network uploader, standa
 
 NoemaFox removes the desktop account and Sync services, remote product experiments and messaging, installation attribution, personalized add-on recommendations, and the fingerprint telemetry collector. Anti-fingerprinting, signed add-on installation, and ordinary add-on recommendations remain available.
 
-The account audit found remaining Relay email-mask calls in password and address autocomplete after the Relay module was removed. NoemaFox removes those calls along with the mask prompts, request preferences, telemetry schemas, and tests for the retired feature. Local credential, address, and form-history autocomplete use their own results.
+The account audit found remaining Relay email-mask calls in password and address autocomplete after the Relay module was removed. NoemaFox removes those calls along with the mask prompts, request preferences, telemetry schemas, and tests for the retired feature. It also removes the Sync checkbox and preferences left in the built-in form autofill component. Local credential, address, and form-history autocomplete use their own results.
 
 The package audit also found two callers with missing dependencies. NoemaFox removes the experimental ad-attribution interface that used the retired DAP sender and clears its database and preferences from NoemaFox profiles. It removes the account token clients that depended on the deleted credentials module and keeps the shared requests used by Remote Settings.
 

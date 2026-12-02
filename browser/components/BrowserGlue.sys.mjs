@@ -1598,7 +1598,7 @@ BrowserGlue.prototype = {
           .catch(console.error);
       }
 
-      const removedAccountData = "browser.migration.removedAccountData";
+      const removedAccountData = "browser.migration.removedAccountDataV2";
       if (!Services.prefs.getBoolPref(removedAccountData, false)) {
         lazy.ProfileDataUpgrader.removeAccountData()
           .then(() => Services.prefs.setBoolPref(removedAccountData, true))

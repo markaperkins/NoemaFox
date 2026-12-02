@@ -69,6 +69,8 @@ The Windows offline installer registered NoemaFox’s HTML, PDF, and URL handler
 
 On Windows and Linux, NoemaFox ran beside a verified copy of the upstream ESR release. Each browser opened its own link in its running instance and kept the other browser’s link and profile data separate. The routing check used extracted packages with disposable profiles on both platforms. [Mozilla ESR packages](https://archive.mozilla.org/pub/firefox/releases/153.8.0esr/)
 
+The Windows installer also ran with the upstream ESR browser installed. NoemaFox registered three product-specific associations. Uninstall removed them and preserved the other browser’s executable and registrations. On Linux, the Debian maintainer scripts registered and removed the NoemaFox alternatives while preserving an existing manual browser choice. The Windows installer contains the same 150 × 57 header and 164 × 314 welcome graphic as the branding directory.
+
 The remaining upstream references in product packages identify external tools such as Firefox for Android, an import source, components used for website and extension compatibility, or upstream licensing. Those references have to remain accurate when the ESR source is refreshed.
 
 The Noema 26.10 installer image includes the browser provisioning script, APT source, and signing key. An installed VM target downloaded the original package and then applied the revised package from the public signed feed. Its desktop configuration selects NoemaFox for HTTP, HTTPS, and HTML and includes `noemafox.desktop` in GNOME favorites. [Signed APT index](https://markaperkins.github.io/NoemaFox/dists/noema/InRelease)

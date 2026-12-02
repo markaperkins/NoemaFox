@@ -882,40 +882,6 @@ export class CreditCardSaveDoorhanger extends AutofillDoorhanger {
     return CreditCardSaveDoorhanger.content(this.panel);
   }
 
-  addCheckboxListener() {
-    if (!this.ui.options.checkbox) {
-      return;
-    }
-
-    const { checkbox } = this.panel;
-    if (checkbox && !checkbox.hidden) {
-      checkbox.addEventListener("command", event => {
-        let { secondaryButton, menubutton } =
-          event.target.closest("popupnotification");
-        let checked = event.target.checked;
-        Services.prefs.setBoolPref("services.sync.engine.creditcards", checked);
-        secondaryButton.disabled = checked;
-        menubutton.disabled = checked;
-        lazy.log.debug("Set creditCard sync to", checked);
-      });
-    }
-  }
-
-  removeCheckboxListener() {
-    if (!this.ui.options.checkbox) {
-      return;
-    }
-
-    const { checkbox } = this.panel;
-
-    if (checkbox && !checkbox.hidden) {
-      checkbox.removeEventListener(
-        "command",
-        this.ui.options.checkbox.callback
-      );
-    }
-  }
-
   appendDescription() {
     const docFragment = this.doc.createDocumentFragment();
 
@@ -999,16 +965,6 @@ export class CreditCardSaveDoorhanger extends AutofillDoorhanger {
     this.content.replaceChildren();
 
     this.appendDescription();
-  }
-
-  onEventCallback(state) {
-    super.onEventCallback(state);
-
-    if (state == "removed" || state == "dismissed") {
-      this.removeCheckboxListener();
-    } else if (state == "shown") {
-      this.addCheckboxListener();
-    }
   }
 
   // The record to be saved by this doorhanger
@@ -1220,27 +1176,6 @@ CONTENT = {
       persistWhileVisible: true,
       hideClose: true,
 
-      checkbox: {
-        get checked() {
-          return Services.prefs.getBoolPref("services.sync.engine.creditcards");
-        },
-        get label() {
-          // Only set the label when the fallowing conditions existed:
-          // - sync account is set
-          // - credit card sync is disabled
-          // - credit card sync is available
-          // otherwise return null label to hide checkbox.
-          return Services.prefs.prefHasUserValue("services.sync.username") &&
-            !Services.prefs.getBoolPref("services.sync.engine.creditcards") &&
-            Services.prefs.getBoolPref(
-              "services.sync.engine.creditcards.available"
-            )
-            ? l10n.formatValueSync(
-                "credit-card-doorhanger-credit-cards-sync-checkbox"
-              )
-            : null;
-        },
-      },
     },
   },
 
