@@ -1194,7 +1194,7 @@ function HandleAppCommandEvent(evt) {
       gLazyFindCommand("onFindCommand");
       break;
     case "Help":
-      openHelpLink("firefox-help");
+      openHelpLink();
       break;
     case "Open":
       BrowserCommands.openFileWindow();

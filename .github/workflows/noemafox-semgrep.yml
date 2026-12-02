@@ -1,0 +1,41 @@
+name: NoemaFox Semgrep scan
+
+on:
+  pull_request:
+    branches: [noemafox]
+  push:
+    branches: [noemafox]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noemafox-semgrep-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: semgrep/semgrep:1.187.0@sha256:0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Scan with Semgrep Community Edition
+        run: |
+          report=$(mktemp)
+          trap 'rm -f "$report"' EXIT
+          semgrep scan --config p/default --metrics=off --quiet --json --output "$report"
+          python3 - "$report" <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as file:
+              report = json.load(file)
+
+          print(f"Semgrep scanned {len(report['paths']['scanned']):,} files.")
+          print(f"It recorded {len(report['results']):,} findings and {len(report['errors']):,} scan diagnostics.")
+          PY

@@ -52,7 +52,7 @@ document.addEventListener(
         // == menu_HelpPopup ==
         // (Duplicated in PanelUI._onHelpCommand)
         case "menu_openHelp":
-          openHelpLink("firefox-help");
+          openHelpLink();
           break;
         case "menu_layout_debugger":
           toOpenWindowByType(

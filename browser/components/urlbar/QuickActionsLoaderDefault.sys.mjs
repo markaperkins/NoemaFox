@@ -123,7 +123,7 @@ const DEFAULT_ACTIONS = {
     label: "quickactions-help",
     onPick: (_queryContext, controller) =>
       openUrl(
-        Services.urlFormatter.formatURLPref("app.support.baseURL"),
+        Services.urlFormatter.formatURLPref("app.support.helpURL"),
         controller.browserWindow
       ),
   },

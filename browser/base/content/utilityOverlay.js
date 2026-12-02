@@ -474,16 +474,10 @@ function openFeedbackPage() {
 }
 
 /**
- * Appends UTM parameters to then opens the SUMO URL for device migration.
+ * Opens the browser help section for transferring a backup.
  */
 function openSwitchingDevicesPage() {
-  let url = getHelpLinkURL("switching-devices");
-  let parsedUrl = new URL(url);
-  parsedUrl.searchParams.set("utm_content", "switch-to-new-device");
-  parsedUrl.searchParams.set("utm_source", "help-menu");
-  parsedUrl.searchParams.set("utm_medium", "firefox-desktop");
-  parsedUrl.searchParams.set("utm_campaign", "migration");
-  openTrustedLinkIn(parsedUrl.href, "tab");
+  openTrustedLinkIn(getHelpLinkURL() + "#move-to-a-new-device", "tab");
 }
 
 function buildHelpMenu() {
@@ -530,8 +524,10 @@ function makeURLAbsolute(aBase, aUrl) {
 }
 
 function getHelpLinkURL(aHelpTopic) {
-  var url = Services.urlFormatter.formatURLPref("app.support.baseURL");
-  return url + aHelpTopic;
+  if (!aHelpTopic) {
+    return Services.urlFormatter.formatURLPref("app.support.helpURL");
+  }
+  return Services.urlFormatter.formatURLPref("app.support.baseURL") + aHelpTopic;
 }
 
 function openHelpLink(aHelpTopic) {

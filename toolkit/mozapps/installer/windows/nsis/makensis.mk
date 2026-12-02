@@ -9,6 +9,7 @@ endif
 ABS_CONFIG_DIR := $(abspath $(CONFIG_DIR))
 
 SFX_MODULE ?= $(error SFX_MODULE is not defined)
+INSTALLER_ICON ?= $(MOZILLA_DIR)/toolkit/mozapps/installer/windows/nsis/setup.ico
 
 ifeq ($(TARGET_CPU), aarch64)
 USE_UPX :=
@@ -25,7 +26,6 @@ TOOLKIT_NSIS_FILES = \
 	locale-rtl.nlf \
 	locales.nsi \
 	overrides.nsh \
-	setup.ico \
 	$(NULL)
 
 CUSTOM_NSIS_PLUGINS = \
@@ -54,6 +54,7 @@ CUSTOM_UI = \
 
 $(CONFIG_DIR)/setup.exe::
 	$(INSTALL) $(addprefix $(MOZILLA_DIR)/toolkit/mozapps/installer/windows/nsis/,$(TOOLKIT_NSIS_FILES)) $(CONFIG_DIR)
+	cp "$(INSTALLER_ICON)" $(CONFIG_DIR)/setup.ico
 	$(INSTALL) $(addprefix $(MOZILLA_DIR)/other-licenses/nsis/Plugins/,$(CUSTOM_NSIS_PLUGINS)) $(CONFIG_DIR)
 	$(INSTALL) $(addprefix $(MOZILLA_DIR)/other-licenses/nsis/,$(CUSTOM_UI)) $(CONFIG_DIR)
 	cd $(CONFIG_DIR) && $(MAKENSISU) $(MAKENSISU_FLAGS) installer.nsi
@@ -88,6 +89,7 @@ endif
 HELPER_DEPS = $(GLOBAL_DEPS) \
               $(addprefix $(srcdir)/,$(INSTALLER_FILES)) \
               $(addprefix $(topsrcdir)/$(MOZ_BRANDING_DIRECTORY)/,$(BRANDING_FILES)) \
+              $(INSTALLER_ICON) \
               $(srcdir)/nsis/defines.nsi.in \
               $(topsrcdir)/toolkit/mozapps/installer/windows/nsis/preprocess-locale.py \
               $(addprefix $(MOZILLA_DIR)/toolkit/mozapps/installer/windows/nsis/,$(TOOLKIT_NSIS_FILES)) \
@@ -107,6 +109,7 @@ $(CONFIG_DIR)/helper.exe: $(HELPER_DEPS)
 	  --preprocess-locale $(topsrcdir) \
 	  $(PPL_LOCALE_ARGS) $(AB_CD) $(CONFIG_DIR)
 	$(INSTALL) $(addprefix $(MOZILLA_DIR)/toolkit/mozapps/installer/windows/nsis/,$(TOOLKIT_NSIS_FILES)) $(CONFIG_DIR)
+	cp "$(INSTALLER_ICON)" $(CONFIG_DIR)/setup.ico
 	$(INSTALL) $(addprefix $(MOZILLA_DIR)/other-licenses/nsis/Plugins/,$(CUSTOM_NSIS_PLUGINS)) $(CONFIG_DIR)
 	cd $(CONFIG_DIR) && $(MAKENSISU) $(MAKENSISU_FLAGS) uninstaller.nsi
 
@@ -127,6 +130,7 @@ maintenanceservice_installer::
 	  --preprocess-locale $(topsrcdir) \
 	  $(PPL_LOCALE_ARGS) $(AB_CD) $(CONFIG_DIR)
 	$(INSTALL) $(addprefix $(MOZILLA_DIR)/toolkit/mozapps/installer/windows/nsis/,$(TOOLKIT_NSIS_FILES)) $(CONFIG_DIR)
+	cp "$(INSTALLER_ICON)" $(CONFIG_DIR)/setup.ico
 	$(INSTALL) $(addprefix $(MOZILLA_DIR)/other-licenses/nsis/Plugins/,$(CUSTOM_NSIS_PLUGINS)) $(CONFIG_DIR)
 	cd $(CONFIG_DIR) && $(MAKENSISU) $(MAKENSISU_FLAGS) maintenanceservice_installer.nsi
 	$(NSINSTALL) -D $(DIST)/bin/

@@ -1,5 +1,7 @@
 # NoemaFox browser help
 
+## Privacy Protections
+
 Open **Privacy Protections** from the application menu to see what NoemaFox blocked. To review or change the protections themselves, open **Settings → Privacy & Security → Enhanced Tracking Protection**. If a site stops working, use the shield next to the address bar to review its protections and choose whether to make an exception for that site.
 
 ## Social media trackers
@@ -49,3 +51,9 @@ In NoemaFox, open **Settings → General** and choose **Make Default**. If Windo
 ## Refresh a profile
 
 Open **Help → More Troubleshooting Information** and choose **Refresh NoemaFox** to repair a profile. Refresh creates a new profile, brings over essential data such as bookmarks and saved logins, and resets extensions and custom settings. Review the confirmation dialog before continuing.
+
+## Move to a new device
+
+On your old device, find **Backup** in NoemaFox Settings, turn it on, and choose **Backup now**. Enable encryption if you want the backup to include saved passwords or payment methods. Store the encryption password somewhere you can access from the new device.
+
+Copy the backup file to the new device. In NoemaFox Settings, find **Backup**, choose **Restore your data**, then select the file. Enter the encryption password if prompted. Review the profile options, then choose **Restore and restart**.

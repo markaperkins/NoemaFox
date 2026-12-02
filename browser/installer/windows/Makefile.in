@@ -7,6 +7,7 @@ include $(topsrcdir)/toolkit/mozapps/installer/package-name.mk
 CONFIG_DIR = instgen
 ifeq ($(MOZ_APP_NAME),noemafox)
 SFX_DIR = $(topsrcdir)/browser/branding/noemafox/installer-sfx
+INSTALLER_ICON = $(topsrcdir)/$(MOZ_BRANDING_DIRECTORY)/noemafox.ico
 else
 SFX_DIR = $(topsrcdir)/other-licenses/7zstub/firefox
 endif

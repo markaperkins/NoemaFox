@@ -1300,6 +1300,7 @@ pref("browser.zoom.updateBackgroundTabs", true);
 
 // base URL for web-based support pages
 pref("app.support.baseURL", "https://github.com/markaperkins/NoemaFox/issues?q=is%3Aissue+");
+pref("app.support.helpURL", "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md");
 
 // base url for web-based feedback pages
 pref("app.feedback.baseURL", "https://github.com/markaperkins/NoemaFox/issues/new");

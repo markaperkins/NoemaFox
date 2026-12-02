@@ -757,7 +757,7 @@ const PanelUI = {
   _onHelpCommand(aEvent) {
     switch (aEvent.target.id) {
       case "appMenu_menu_openHelp":
-        openHelpLink("firefox-help");
+        openHelpLink();
         break;
       case "appMenu_menu_layout_debugger":
         toOpenWindowByType(
