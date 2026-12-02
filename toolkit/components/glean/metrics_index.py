@@ -207,7 +207,6 @@ gecko_pings = [
     "toolkit/components/captchadetection/pings.yaml",
     "toolkit/components/gecko-trace/pings.yaml",
     "toolkit/components/glean/pings.yaml",
-    "toolkit/components/resistfingerprinting/pings.yaml",
     "toolkit/mozapps/extensions/pings.yaml",
 ]
 

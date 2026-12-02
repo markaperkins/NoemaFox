@@ -15,13 +15,6 @@ UNIFIED_SOURCES += [
     "nsRFPTargetSetIDL.cpp",
     "RelativeTimeline.cpp",
 ]
-# Because nsUserCharacteristics doesn't `use namespace mozilla` (because we're going to wind
-# up with a million includes on this file and pollution will get confusing), unified build
-# will mask a lot of errors that would cause backouts. This exposes them locally.
-SOURCES += [
-    "nsUserCharacteristics.cpp",
-]
-
 LOCAL_INCLUDES += [
     "/gfx/thebes",
 ]
@@ -39,21 +32,18 @@ EXPORTS += [
     "FontVisibilityProvider.h",
     "nsRFPService.h",
     "nsRFPTargetSetIDL.h",
-    "nsUserCharacteristics.h",
     "RFPTargets.inc",
 ]
 EXPORTS.mozilla += [
     "nsRFPIPCUtils.h",
     "RelativeTimeline.h",
 ]
-EXPORTS.mozilla.gtest += ["nsUserCharacteristics.h"]
 
 EXTRA_JS_MODULES += [
     "!RFPTargetConstants.sys.mjs",
     "CanvasHashData.sys.mjs",
     "FingerprintingWebCompatService.sys.mjs",
     "RFPHelper.sys.mjs",
-    "UserCharacteristicsPageService.sys.mjs",
 ]
 
 XPIDL_MODULE = "toolkit_resistfingerprinting"
@@ -66,7 +56,6 @@ XPIDL_SOURCES += [
     "nsIFingerprintingWebCompatService.idl",
     "nsIRFPService.idl",
     "nsIRFPTargetSetIDL.idl",
-    "nsIUserCharacteristicsPageService.idl",
 ]
 
 include("/ipc/chromium/chromium-config.mozbuild")

@@ -76,7 +76,6 @@
 #include "nsTLiteralString.h"
 #include "nsTPromiseFlatString.h"
 #include "nsTStringRepr.h"
-#include "nsUserCharacteristics.h"
 #include "nsXPCOM.h"
 #include "nsRFPTargetSetIDL.h"
 
@@ -112,20 +111,10 @@ static mozilla::LazyLogModule gTimestamps("Timestamps");
   "privacy.baselineFingerprintingProtection.overrides"
 #define RESIST_FINGERPRINTINGPROTECTION_OVERRIDE_PREF \
   "privacy.fingerprintingProtection.overrides"
-#define GLEAN_DATA_SUBMISSION_PREF "datareporting.healthreport.uploadEnabled"
-#define USER_CHARACTERISTICS_UUID_PREF \
-  "toolkit.telemetry.user_characteristics_ping.uuid"
 #define INTL_ACCEPT_LANGUAGES_PREF "intl.accept_languages"
 
 #define RFP_TIMER_UNCONDITIONAL_VALUE 20
 #define LAST_PB_SESSION_EXITED_TOPIC "last-pb-context-exited"
-#define IDLE_TOPIC "browser-idle-startup-tasks-finished"
-#define COMPOSITOR_CREATED "compositor:created"
-#define FONT_LIST_INITIALIZED "font-list-initialized"
-#define USER_CHARACTERISTICS_TEST_REQUEST \
-  "user-characteristics-testing-please-populate-data"
-#define MOBILE_TELEMETRY_PREF_CHANGE_TOPIC "mobile-telemetry-pref-changed"
-
 static constexpr uint32_t kVideoFramesPerSec = 30;
 static constexpr uint32_t kVideoDroppedRatio = 1;
 
@@ -201,7 +190,6 @@ already_AddRefed<nsRFPService> nsRFPService::GetOrCreate() {
 static const char* gCallbackPrefs[] = {
     RESIST_FINGERPRINTINGPROTECTION_OVERRIDE_BASE_PREF,
     RESIST_FINGERPRINTINGPROTECTION_OVERRIDE_PREF,
-    GLEAN_DATA_SUBMISSION_PREF,
     nullptr,
 };
 
@@ -223,20 +211,7 @@ nsresult nsRFPService::Init() {
     rv = obs->AddObserver(this, OBSERVER_TOPIC_IDLE_DAILY, false);
     NS_ENSURE_SUCCESS(rv, rv);
 
-    rv = obs->AddObserver(this, IDLE_TOPIC, false);
-    NS_ENSURE_SUCCESS(rv, rv);
 
-    rv = obs->AddObserver(this, COMPOSITOR_CREATED, false);
-    NS_ENSURE_SUCCESS(rv, rv);
-
-    rv = obs->AddObserver(this, FONT_LIST_INITIALIZED, false);
-    NS_ENSURE_SUCCESS(rv, rv);
-
-    rv = obs->AddObserver(this, USER_CHARACTERISTICS_TEST_REQUEST, false);
-    NS_ENSURE_SUCCESS(rv, rv);
-
-    rv = obs->AddObserver(this, MOBILE_TELEMETRY_PREF_CHANGE_TOPIC, false);
-    NS_ENSURE_SUCCESS(rv, rv);
   }
 
   Preferences::RegisterCallbacks(nsRFPService::PrefChanged, gCallbackPrefs,
@@ -404,11 +379,6 @@ void nsRFPService::StartShutdown() {
     if (XRE_IsParentProcess()) {
       obs->RemoveObserver(this, LAST_PB_SESSION_EXITED_TOPIC);
       obs->RemoveObserver(this, OBSERVER_TOPIC_IDLE_DAILY);
-      obs->RemoveObserver(this, IDLE_TOPIC);
-      obs->RemoveObserver(this, COMPOSITOR_CREATED);
-      obs->RemoveObserver(this, FONT_LIST_INITIALIZED);
-      obs->RemoveObserver(this, USER_CHARACTERISTICS_TEST_REQUEST);
-      obs->RemoveObserver(this, MOBILE_TELEMETRY_PREF_CHANGE_TOPIC);
     }
   }
 
@@ -433,23 +403,13 @@ void nsRFPService::PrefChanged(const char* aPref) {
   if (pref.EqualsLiteral(RESIST_FINGERPRINTINGPROTECTION_OVERRIDE_PREF) ||
       pref.EqualsLiteral(RESIST_FINGERPRINTINGPROTECTION_OVERRIDE_BASE_PREF)) {
     UpdateFPPOverrideList();
-  } else if (pref.EqualsLiteral(GLEAN_DATA_SUBMISSION_PREF)) {
-    if (XRE_IsParentProcess() &&
-        !Preferences::GetBool(GLEAN_DATA_SUBMISSION_PREF, false)) {
-      MOZ_LOG(gResistFingerprintingLog, LogLevel::Info, ("Clearing UUID"));
-      // If the user has unset the telemetry pref, wipe out the UUID pref value
-      // (The data will also be erased server-side via the "deletion-request"
-      // ping)
-      Preferences::SetCString(USER_CHARACTERISTICS_UUID_PREF, ""_ns);
-    }
+
   }
 }
 
 NS_IMETHODIMP
 nsRFPService::Observe(nsISupports* aObject, const char* aTopic,
                       const char16_t* aMessage) {
-  static uint8_t bitsetForUserCharacteristics = 0;
-
   if (strcmp(NS_XPCOM_SHUTDOWN_OBSERVER_ID, aTopic) == 0) {
     StartShutdown();
   }
@@ -460,27 +420,6 @@ nsRFPService::Observe(nsISupports* aObject, const char* aTopic,
     OriginAttributesPattern pattern;
     pattern.mPrivateBrowsingId.Construct(1);
     ClearBrowsingSessionKey(pattern);
-  }
-
-  if (!strcmp(IDLE_TOPIC, aTopic)) {
-    bitsetForUserCharacteristics |= 1 << 0;
-  } else if (!strcmp(COMPOSITOR_CREATED, aTopic)) {
-    bitsetForUserCharacteristics |= 1 << 1;
-  } else if (!strcmp(FONT_LIST_INITIALIZED, aTopic)) {
-    bitsetForUserCharacteristics |= 1 << 2;
-  }
-
-  if (bitsetForUserCharacteristics == 0b111) {
-    nsUserCharacteristics::MaybeSubmitPing();
-    // Set 4th bit to 1 to make sure bitset is never 0b111 again.
-    // This is to ensure that we only submit the ping once.
-    bitsetForUserCharacteristics |= 1 << 3;
-  }
-
-  if (!strcmp(USER_CHARACTERISTICS_TEST_REQUEST, aTopic) &&
-      xpc::IsInAutomation()) {
-    nsUserCharacteristics::PopulateDataAndEventuallySubmit(
-        /* aUpdatePref = */ false, /* aTesting = */ true);
   }
 
   if (!strcmp(OBSERVER_TOPIC_IDLE_DAILY, aTopic)) {
@@ -511,14 +450,6 @@ nsRFPService::Observe(nsISupports* aObject, const char* aTopic,
 
     rv = mWebCompatService->Init();
     NS_ENSURE_SUCCESS(rv, rv);
-  }
-
-  if (!strcmp(MOBILE_TELEMETRY_PREF_CHANGE_TOPIC, aTopic) &&
-      nsDependentString(aMessage).EqualsLiteral(u"disabled")) {
-    // If the user has unset the telemetry pref, wipe out the UUID pref value
-    // (The data will also be erased server-side via the "deletion-request"
-    // ping)
-    Preferences::SetCString(USER_CHARACTERISTICS_UUID_PREF, ""_ns);
   }
 
   return NS_OK;

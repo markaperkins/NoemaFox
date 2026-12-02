@@ -20,7 +20,6 @@
 #include "nsIFrame.h"
 #include "nsIWeakReferenceUtils.h"
 #include "nsRFPService.h"
-#include "nsUserCharacteristics.h"
 
 namespace mozilla {
 // MouseLocation logs the mouse location and when/where enqueued synthesized

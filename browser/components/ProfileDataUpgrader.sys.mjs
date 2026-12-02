@@ -28,6 +28,7 @@ export let ProfileDataUpgrader = {
       "termsofuse.",
       "toolkit.coverage.",
       "toolkit.telemetry.dap",
+      "toolkit.telemetry.user_characteristics_ping.",
       "toolkit.telemetry.server",
       "toolkit.telemetry.shutdownPingSender",
     ]) {
