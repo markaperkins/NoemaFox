@@ -1199,14 +1199,8 @@ export class nsContextMenu {
       // Update sub-menu items.
       this.updatePasswordManagerSubMenuItems(document, formOrigin);
     } finally {
-      const documentURI = this.contentData?.documentURIObject;
-      const showRelay =
-        this.contentData?.context.showRelay &&
-        lazy.LoginHelper.getLoginOrigin(documentURI?.spec);
-
       this.showItem("fill-login", showUseSavedLogin);
       this.showItem("fill-login-generated-password", showGenerate);
-      this.showItem("use-relay-mask", showRelay);
       this.showItem("manage-saved-logins", showManage);
       this.setItemAttr(
         "fill-login-generated-password",
@@ -1216,9 +1210,7 @@ export class nsContextMenu {
       this.setItemAttr(
         "passwordmgr-items-separator",
         "ensureHidden",
-        showUseSavedLogin || showGenerate || showManage || showRelay
-          ? null
-          : true
+        showUseSavedLogin || showGenerate || showManage ? null : true
       );
     }
   }
@@ -1364,12 +1356,6 @@ export class nsContextMenu {
     lazy.LoginHelper.openPasswordManager(this.window, {
       entryPoint: "Contextmenu",
     });
-  }
-
-  useRelayMask() {
-    const documentURI = this.contentData?.documentURIObject;
-    const aOrigin = lazy.LoginHelper.getLoginOrigin(documentURI?.spec);
-    this.actor.useRelayMask(this.targetIdentifier, aOrigin);
   }
 
   useGeneratedPassword() {

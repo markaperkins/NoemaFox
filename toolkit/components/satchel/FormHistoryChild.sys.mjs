@@ -10,7 +10,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   FormHistory: "resource://gre/modules/FormHistory.sys.mjs",
   FormHistoryAutoCompleteResult:
     "resource://gre/modules/FormHistoryAutoComplete.sys.mjs",
-  FormScenarios: "resource://gre/modules/FormScenarios.sys.mjs",
   GenericAutocompleteItem: "resource://gre/modules/FillHelpers.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
 });
@@ -138,11 +137,7 @@ export class FormHistoryChild extends JSWindowActorChild {
    */
   getAutoCompleteSearchOption(input) {
     const inputName = FormHistoryChild.getInputName(input);
-    const scenarioName = lazy.FormScenarios.detect({ input }).signUpForm
-      ? "SignUpFormScenario"
-      : "";
-
-    return { inputName, scenarioName };
+    return { inputName };
   }
 
   /**

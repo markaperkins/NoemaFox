@@ -1428,154 +1428,6 @@ pref("browser.bookmarks.editDialog.maxRecentFolders", 7);
   pref("browser.startMenu.msixPinnedWhenLastChecked", false);
 #endif
 
-// Preferences to be synced by default.
-// Preferences with the prefix `services.sync.prefs.sync-seen.` should have
-// a value of `false`, and means the value of the pref will be synced as soon
-// as a value for the pref is "seen", even if it is the default, and should be
-// used for prefs we sync but which have different values on different channels,
-// platforms or distributions.
-pref("services.sync.prefs.sync.accessibility.blockautorefresh", true);
-pref("services.sync.prefs.sync.accessibility.browsewithcaret", true);
-pref("services.sync.prefs.sync.accessibility.typeaheadfind", true);
-pref("services.sync.prefs.sync.accessibility.typeaheadfind.linksonly", true);
-pref("services.sync.prefs.sync.addons.ignoreUserEnabledChanges", true);
-pref("services.sync.prefs.sync.app.shield.optoutstudies.enabled", true);
-// The addons prefs related to repository verification are intentionally
-// not synced for security reasons. If a system is compromised, a user
-// could weaken the pref locally, install an add-on from an untrusted
-// source, and this would propagate automatically to other,
-// uncompromised Sync-connected devices.
-pref("services.sync.prefs.sync.browser.contentblocking.category", true);
-pref("services.sync.prefs.sync.browser.contentblocking.features.strict", true);
-pref("services.sync.prefs.sync.browser.crashReports.unsubmittedCheck.autoSubmit2", true);
-pref("services.sync.prefs.sync.browser.ctrlTab.sortByRecentlyUsed", true);
-pref("services.sync.prefs.sync.browser.download.useDownloadDir", true);
-pref("services.sync.prefs.sync.browser.firefox-view.feature-tour", true);
-pref("services.sync.prefs.sync.browser.formfill.enable", true);
-pref("services.sync.prefs.sync.browser.link.open_newwindow", true);
-pref("services.sync.prefs.sync.browser.menu.showViewImageInfo", true);
-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons", true);
-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features", true);
-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.showSearch", true);
-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.showSponsored", true);
-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.showSponsoredTopSites", true);
-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.feeds.topsites", true);
-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.topSitesRows", true);
-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.feeds.section.topstories", true);
-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.section.topstories.rows", true);
-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.feeds.section.highlights", true);
-// Some linux distributions disable all highlights by default.
-pref("services.sync.prefs.sync-seen.browser.newtabpage.activity-stream.section.highlights", false);
-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.section.highlights.includeVisited", true);
-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.section.highlights.includeBookmarks", true);
-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.section.highlights.includeDownloads", true);
-pref("services.sync.prefs.sync.browser.newtabpage.activity-stream.section.highlights.rows", true);
-pref("services.sync.prefs.sync.browser.newtabpage.enabled", true);
-pref("services.sync.prefs.sync.browser.newtabpage.pinned", true);
-pref("services.sync.prefs.sync.browser.pdfjs.feature-tour", true);
-pref("services.sync.prefs.sync.browser.safebrowsing.downloads.enabled", true);
-pref("services.sync.prefs.sync.browser.safebrowsing.downloads.remote.block_potentially_unwanted", true);
-pref("services.sync.prefs.sync.browser.safebrowsing.malware.enabled", true);
-pref("services.sync.prefs.sync.browser.safebrowsing.phishing.enabled", true);
-pref("services.sync.prefs.sync.browser.search.update", true);
-pref("services.sync.prefs.sync.browser.startup.homepage", true);
-pref("services.sync.prefs.sync.browser.startup.page", true);
-pref("services.sync.prefs.sync.browser.startup.upgradeDialog.enabled", true);
-pref("services.sync.prefs.sync.browser.tabs.loadInBackground", true);
-pref("services.sync.prefs.sync.browser.tabs.warnOnClose", true);
-pref("services.sync.prefs.sync.browser.tabs.warnOnOpen", true);
-pref("services.sync.prefs.sync.browser.taskbar.previews.enable", true);
-pref("services.sync.prefs.sync.browser.urlbar.maxRichResults", true);
-pref("services.sync.prefs.sync.browser.urlbar.suggest.bookmark", true);
-pref("services.sync.prefs.sync.browser.urlbar.suggest.history", true);
-pref("services.sync.prefs.sync.browser.urlbar.suggest.openpage", true);
-pref("services.sync.prefs.sync.browser.urlbar.suggest.topsites", true);
-pref("services.sync.prefs.sync.browser.urlbar.suggest.engines", true);
-pref("services.sync.prefs.sync.dom.disable_open_during_load", true);
-pref("services.sync.prefs.sync.dom.disable_window_flip", true);
-pref("services.sync.prefs.sync.dom.disable_window_move_resize", true);
-pref("services.sync.prefs.sync.dom.event.contextmenu.enabled", true);
-pref("services.sync.prefs.sync.dom.security.https_only_mode", true);
-pref("services.sync.prefs.sync.dom.security.https_only_mode_ever_enabled", true);
-pref("services.sync.prefs.sync.dom.security.https_only_mode_ever_enabled_pbm", true);
-pref("services.sync.prefs.sync.dom.security.https_only_mode_pbm", true);
-pref("services.sync.prefs.sync.extensions.update.enabled", true);
-pref("services.sync.prefs.sync.extensions.activeThemeID", true);
-pref("services.sync.prefs.sync.general.autoScroll", true);
-// general.autoScroll has a different default on Linux vs elsewhere.
-pref("services.sync.prefs.sync-seen.general.autoScroll", false);
-// general.smoothScroll is not synced, bug 1851024
-pref("services.sync.prefs.sync.intl.accept_languages", true);
-pref("services.sync.prefs.sync.intl.regional_prefs.use_os_locales", true);
-pref("services.sync.prefs.sync.layout.spellcheckDefault", true);
-pref("services.sync.prefs.sync.media.autoplay.default", true);
-pref("services.sync.prefs.sync.media.eme.enabled", true);
-// Some linux distributions disable eme by default.
-pref("services.sync.prefs.sync-seen.media.eme.enabled", false);
-pref("services.sync.prefs.sync.media.videocontrols.picture-in-picture.video-toggle.enabled", true);
-pref("services.sync.prefs.sync.network.cookie.cookieBehavior", true);
-pref("services.sync.prefs.sync.nimbus.rollouts.enabled", true);
-pref("services.sync.prefs.sync.permissions.default.image", true);
-pref("services.sync.prefs.sync.pref.downloads.disable_button.edit_actions", true);
-pref("services.sync.prefs.sync.pref.privacy.disable_button.cookie_exceptions", true);
-pref("services.sync.prefs.sync.privacy.clearOnShutdown.cache", true);
-pref("services.sync.prefs.sync.privacy.clearOnShutdown_v2.cache", true);
-pref("services.sync.prefs.sync.privacy.clearOnShutdown.cookies", true);
-pref("services.sync.prefs.sync.privacy.clearOnShutdown_v2.cookiesAndStorage", true);
-pref("services.sync.prefs.sync.privacy.clearOnShutdown.downloads", true);
-pref("services.sync.prefs.sync.privacy.clearOnShutdown_v2.downloads", true);
-pref("services.sync.prefs.sync.privacy.clearOnShutdown.formdata", true);
-pref("services.sync.prefs.sync.privacy.clearOnShutdown_v2.formdata", true);
-pref("services.sync.prefs.sync.privacy.clearOnShutdown.history", true);
-// We can't clear the old history pref until we're sure all clients have
-// migrated to the new pref.
-pref("services.sync.prefs.sync.privacy.clearOnShutdown_v2.historyFormDataAndDownloads", true);
-pref("services.sync.prefs.sync.privacy.clearOnShutdown_v2.browsingHistoryAndDownloads", true);
-pref("services.sync.prefs.sync.privacy.clearOnShutdown.offlineApps", true);
-pref("services.sync.prefs.sync.privacy.clearOnShutdown.sessions", true);
-pref("services.sync.prefs.sync.privacy.clearOnShutdown.siteSettings", true);
-pref("services.sync.prefs.sync.privacy.clearOnShutdown_v2.siteSettings", true);
-pref("services.sync.prefs.sync.privacy.donottrackheader.enabled", true);
-pref("services.sync.prefs.sync.privacy.globalprivacycontrol.enabled", true);
-pref("services.sync.prefs.sync.privacy.sanitize.sanitizeOnShutdown", true);
-pref("services.sync.prefs.sync.privacy.trackingprotection.enabled", true);
-pref("services.sync.prefs.sync.privacy.trackingprotection.harmfuladdon.enabled", true);
-pref("services.sync.prefs.sync.privacy.trackingprotection.cryptomining.enabled", true);
-pref("services.sync.prefs.sync.privacy.trackingprotection.fingerprinting.enabled", true);
-pref("services.sync.prefs.sync.privacy.trackingprotection.pbmode.enabled", true);
-// We do not sync `privacy.resistFingerprinting` by default as it's an undocumented,
-// not-recommended footgun - see bug 1763278 for more.
-pref("services.sync.prefs.sync.privacy.reduceTimerPrecision", true);
-pref("services.sync.prefs.sync.privacy.resistFingerprinting.reduceTimerPrecision.microseconds", true);
-pref("services.sync.prefs.sync.privacy.resistFingerprinting.reduceTimerPrecision.jitter", true);
-pref("services.sync.prefs.sync.privacy.userContext.enabled", true);
-pref("services.sync.prefs.sync.privacy.userContext.newTabContainerOnLeftClick.enabled", true);
-pref("services.sync.prefs.sync.security.default_personal_cert", true);
-pref("services.sync.prefs.sync.services.sync.syncedTabs.showRemoteIcons", true);
-pref("services.sync.prefs.sync.signon.autofillForms", true);
-pref("services.sync.prefs.sync.signon.generation.enabled", true);
-pref("services.sync.prefs.sync.signon.management.page.breach-alerts.enabled", true);
-pref("services.sync.prefs.sync.signon.rememberSignons", true);
-pref("services.sync.prefs.sync.spellchecker.dictionary", true);
-pref("services.sync.prefs.sync.ui.osk.enabled", true);
-
-// A preference which, if false, means sync will only apply incoming preference
-// changes if there's already a local services.sync.prefs.sync.* control pref.
-// If true, all incoming preferences will be applied and the local "control
-// pref" updated accordingly.
-pref("services.sync.prefs.dangerously_allow_arbitrary", false);
-
-// A preference that controls whether we should show the icon for a remote tab.
-// This pref has no UI but exists because some people may be concerned that
-// fetching these icons to show remote tabs may leak information about that
-// user's tabs and bookmarks. Note this pref is also synced.
-pref("services.sync.syncedTabs.showRemoteIcons", true);
-
-// A preference (in milliseconds) controlling if we sync after a tab change and
-// how long to delay before we schedule the sync
-// Anything <= 0 means disabled
-pref("services.sync.syncedTabs.syncDelayAfterTabChange", 5000);
-
 // Whether prompts should be content modal (1) tab modal (2) or window modal(3) by default
 // This is a fallback value for when prompt callers do not specify a modalType.
 pref("prompts.defaultModalType", 3);
@@ -1978,58 +1830,6 @@ pref("browser.uiCustomization.debug", false);
 // CustomizableUI state of the browser's user interface
 pref("browser.uiCustomization.state", "");
 
-// If set to false, FxAccounts and Sync will be unavailable.
-// A restart is mandatory after flipping that preference.
-pref("identity.fxaccounts.enabled", true);
-
-// The remote FxA root content URL. Must use HTTPS.
-pref("identity.fxaccounts.remote.root", "https://accounts.firefox.com/");
-
-// The value of the context query parameter passed in fxa requests.
-pref("identity.fxaccounts.contextParam", "oauth_webchannel_v1");
-
-// The remote URL of the FxA Profile Server
-pref("identity.fxaccounts.remote.profile.uri", "https://profile.accounts.firefox.com/v1");
-
-// The remote URL of the FxA OAuth Server
-pref("identity.fxaccounts.remote.oauth.uri", "https://oauth.accounts.firefox.com/v1");
-
-// Whether FxA pairing using QR codes is enabled.
-pref("identity.fxaccounts.pairing.enabled", true);
-
-// The remote URI of the FxA pairing server
-pref("identity.fxaccounts.remote.pairing.uri", "wss://channelserver.services.mozilla.com");
-
-// Token server used by the FxA Sync identity.
-pref("identity.sync.tokenserver.uri", "https://token.services.mozilla.com/1.0/sync/1.5");
-
-// Auto-config URL for FxA self-hosters, makes an HTTP request to
-// [identity.fxaccounts.autoconfig.uri]/.well-known/fxa-client-configuration
-// This is now the prefered way of pointing to a custom FxA server, instead
-// of making changes to "identity.fxaccounts.*.uri".
-pref("identity.fxaccounts.autoconfig.uri", "");
-
-// URL for help link about Send Tab.
-pref("identity.sendtabpromo.url", "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/send-tab");
-pref("identity.sendtab.deviceissues.url", "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/send-tab#w_i-dont-see-my-device-listed");
-
-// URLs for promo links to mobile browsers. Note that consumers are expected to
-// append a value for utm_campaign.
-pref("identity.mobilepromo.android", "https://www.mozilla.org/firefox/android/?utm_source=firefox-browser&utm_medium=firefox-browser&utm_campaign=");
-pref("identity.mobilepromo.ios", "https://www.mozilla.org/firefox/ios/?utm_source=firefox-browser&utm_medium=firefox-browser&utm_campaign=");
-
-// How often should we try to fetch missed FxA commands on sync (in seconds).
-// Default is 24 hours.
-pref("identity.fxaccounts.commands.missed.fetch_interval", 86400);
-
-// Controls whether this client can send and receive "close tab"
-// commands from other FxA clients
-pref("identity.fxaccounts.commands.remoteTabManagement.enabled", true);
-
-// Controls whether or not the client association ping has values set on it
-// when the sync-ui-state:update notification fires.
-pref("identity.fxaccounts.telemetry.clientAssociationPing.enabled", true);
-
 // Note: when media.gmp-*.visible is true, provided we're running on a
 // supported platform/OS version, the corresponding CDM appears in the
 // plugins list, Firefox will download the GMP/CDM if enabled, and our
@@ -2205,7 +2005,6 @@ pref("browser.contentblocking.report.lockwise.enabled", true);
 
 // Disable rotections report's Monitor card by default. The new Monitor API does
 // not support this feature as of now. See Bug 1815751.
-pref("browser.contentblocking.report.monitor.enabled", false);
 
 // Enable Protections report's Privacy Metrics card on Nightly only.
 #ifdef NIGHTLY_BUILD
@@ -2215,7 +2014,6 @@ pref("browser.contentblocking.report.monitor.enabled", false);
 #endif
 
 // Disable the mobile promotion by default.
-pref("browser.contentblocking.report.show_mobile_app", true);
 
 // Locales in which Send to Device emails are supported
 // The most recent list of supported locales can be found at https://github.com/mozilla/bedrock/blob/6a08c876f65924651554decc57b849c00874b4e7/bedrock/settings/base.py#L963
@@ -2236,15 +2034,7 @@ pref("browser.promo.pin.enabled", true);
 pref("browser.promo.cookiebanners.enabled", false);
 
 
-pref("browser.contentblocking.report.monitor.url", "https://monitor.firefox.com/?entrypoint=protection_report_monitor&utm_source=about-protections");
-pref("browser.contentblocking.report.monitor.how_it_works.url", "https://monitor.firefox.com/about");
-pref("browser.contentblocking.report.monitor.sign_in_url", "https://monitor.firefox.com/oauth/init?entrypoint=protection_report_monitor&utm_source=about-protections&email=");
-pref("browser.contentblocking.report.monitor.preferences_url", "https://monitor.firefox.com/user/preferences");
-pref("browser.contentblocking.report.monitor.home_page_url", "https://monitor.firefox.com/user/dashboard");
 pref("browser.contentblocking.report.manage_devices.url", "https://accounts.firefox.com/settings/clients");
-pref("browser.contentblocking.report.endpoint_url", "https://monitor.firefox.com/user/breach-stats?includeResolved=true");
-pref("browser.contentblocking.report.mobile-ios.url", "https://apps.apple.com/app/firefox-private-safe-browser/id989804926");
-pref("browser.contentblocking.report.mobile-android.url", "https://play.google.com/store/apps/details?id=org.mozilla.firefox&referrer=utm_source%3Dprotection_report%26utm_content%3Dmobile_promotion");
 
 // Protection Report's SUMO urls
 pref("browser.contentblocking.report.lockwise.how_it_works.url", "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/password-manager-report");
@@ -2427,7 +2217,6 @@ pref("browser.migrate.preferences-entrypoint.enabled", true);
 // "offered"        - we have offered feature to user and they have not yet made a decision.
 // "enabled"        - user opted in to the feature.
 // "disabled"       - user opted out of the feature.
-pref("signon.firefoxRelay.feature", "available");
 pref("signon.management.page.breach-alerts.enabled", true);
 pref("signon.management.page.vulnerable-passwords.enabled", true);
 pref("signon.management.page.sort", "name");
@@ -2583,24 +2372,6 @@ pref("browser.toolbars.share-button.enabled", true);
 
 pref("security.certerrors.felt-privacy-v1", true);
 
-
-// Prefs to control the Firefox Account toolbar menu.
-// This pref will surface existing Firefox Account information
-// as a button next to the hamburger menu. It allows
-// quick access to sign-in and manage your Firefox Account.
-pref("identity.fxaccounts.toolbar.enabled", true);
-pref("identity.fxaccounts.toolbar.accessed", false);
-pref("identity.fxaccounts.toolbar.defaultVisible", true);
-
-// Prefs to control Firefox Account panels that shows call to actions
-// for other supported Mozilla products
-pref("identity.fxaccounts.toolbar.pxiToolbarEnabled", true);
-pref("identity.fxaccounts.toolbar.pxiToolbarEnabled.monitorEnabled", true);
-pref("identity.fxaccounts.toolbar.pxiToolbarEnabled.relayEnabled", true);
-
-// Prefs to control Mozilla account panels that shows an updated flow
-// for users who don't have sync enabled
-pref("identity.fxaccounts.toolbar.syncSetup.panelAccessed", false);
 
 // Toolbox preferences
 pref("devtools.toolbox.footer.height", 250);

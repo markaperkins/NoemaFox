@@ -171,9 +171,6 @@ document.addEventListener(
         case "fill-login-generated-password":
           gContextMenu.useGeneratedPassword();
           break;
-        case "use-relay-mask":
-          gContextMenu.useRelayMask();
-          break;
         case "manage-saved-logins":
           gContextMenu.openPasswordManager();
           break;

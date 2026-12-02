@@ -934,15 +934,6 @@ export var Policies = {
     },
   },
 
-  DisableAccounts: {
-    onBeforeAddons(manager, param) {
-      if (param) {
-        setAndLockPref("identity.fxaccounts.enabled", false);
-        setAndLockPref("browser.aboutwelcome.enabled", false);
-      }
-    },
-  },
-
   DisableAppUpdate: {
     onBeforeAddons(manager, param) {
       if (param) {
@@ -1069,20 +1060,6 @@ export var Policies = {
     onBeforeUIStartup(manager, param) {
       if (param) {
         manager.disallowFeature("feedbackCommands");
-      }
-    },
-  },
-
-  DisableFirefoxAccounts: {
-    onBeforeAddons(manager, param) {
-      // If DisableAccounts is set, let it take precedence.
-      if ("DisableAccounts" in manager.getActivePolicies()) {
-        return;
-      }
-
-      if (param) {
-        setAndLockPref("identity.fxaccounts.enabled", false);
-        setAndLockPref("browser.aboutwelcome.enabled", false);
       }
     },
   },

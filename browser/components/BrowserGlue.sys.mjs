@@ -1598,6 +1598,12 @@ BrowserGlue.prototype = {
 
     if (AppConstants.MOZ_APP_NAME === "noemafox") {
       lazy.ProfileDataUpgrader.removeSidebarChatbotState();
+      const removedAccountData = "browser.migration.removedAccountData";
+      if (!Services.prefs.getBoolPref(removedAccountData, false)) {
+        lazy.ProfileDataUpgrader.removeAccountData()
+          .then(() => Services.prefs.setBoolPref(removedAccountData, true))
+          .catch(console.error);
+      }
       const removedRetiredMLModels = "browser.migration.removedRetiredMLModelsV2";
       if (!Services.prefs.getBoolPref(removedRetiredMLModels, false)) {
         lazy.ProfileDataUpgrader.removeRetiredMLModels()

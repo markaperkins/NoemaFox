@@ -391,6 +391,9 @@ const OS_AUTH_FOR_PASSWORDS_BOOL_PREF =
  * Contains functions shared by different Login Manager components.
  */
 export const LoginHelper = {
+  RETIRED_ACCOUNT_ORIGIN: "chrome://FirefoxAccounts",
+  RETIRED_ACCOUNT_REALM: "Firefox Accounts credentials",
+
   debug: null,
   enabled: null,
   storageEnabled: null,
@@ -1774,7 +1777,7 @@ export const LoginHelper = {
   },
 
   isUserFacingLogin(login) {
-    return login.origin != "chrome://FirefoxAccounts"; // FXA_PWDMGR_HOST
+    return login.origin != LoginHelper.RETIRED_ACCOUNT_ORIGIN;
   },
 
   async getAllUserFacingLogins() {

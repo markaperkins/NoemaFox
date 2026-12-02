@@ -17,7 +17,6 @@
     <script type="module" src="chrome://browser/content/aboutlogins/components/import-summary-dialog.mjs"></script>
     <script type="module" src="chrome://browser/content/aboutlogins/components/import-error-dialog.mjs"></script>
     <script type="module" src="chrome://browser/content/aboutlogins/components/generic-dialog.mjs"></script>
-    <script type="module" src="chrome://browser/content/aboutlogins/components/fxaccounts-button.mjs"></script>
     <script type="module" src="chrome://browser/content/aboutlogins/components/login-filter.mjs"></script>
     <script type="module" src="chrome://browser/content/aboutlogins/components/login-intro.mjs"></script>
     <script type="module" src="chrome://browser/content/aboutlogins/components/login-item.mjs"></script>
@@ -34,7 +33,6 @@
   </head>
   <body>
     <header>
-      <fxaccounts-button hidden></fxaccounts-button>
       <menu-button></menu-button>
     </header>
     <login-list></login-list>
@@ -155,24 +153,6 @@
           <button class="confirm-button primary danger-button"></button>
           <button class="cancel-button" data-l10n-id="confirmation-dialog-cancel-button"></button>
         </moz-button-group>
-      </div>
-    </template>
-
-    <template id="fxaccounts-button-template">
-      <link rel="stylesheet" href="chrome://global/skin/in-content/common.css">
-      <link rel="stylesheet" href="chrome://browser/content/aboutlogins/common.css">
-      <link rel="stylesheet" href="chrome://browser/content/aboutlogins/components/fxaccounts-button.css">
-      <div class="logged-out-view">
-        <p class="fxaccounts-extra-text text-deemphasized" data-l10n-id="fxaccounts-sign-in-text"></p>
-        <button class="fxaccounts-enable-button" data-l10n-id="fxaccounts-sign-in-sync-button"></button>
-      </div>
-      <div class="logged-in-view">
-        <a class="fxaccount-manage-link" target="_blank" rel="noreferrer">
-          <button class="fxaccounts-avatar-button ghost-button" data-l10n-id="fxaccounts-avatar-button">
-            <span class="fxaccount-email"></span>
-            <span class="fxaccount-avatar"></span>
-          </button>
-        </a>
       </div>
     </template>
 

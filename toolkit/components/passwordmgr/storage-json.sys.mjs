@@ -9,8 +9,6 @@
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  FXA_PWDMGR_HOST: "resource://gre/modules/FxAccountsCommon.sys.mjs",
-  FXA_PWDMGR_REALM: "resource://gre/modules/FxAccountsCommon.sys.mjs",
   LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
   LoginStore: "resource://gre/modules/LoginStore.sys.mjs",
 });
@@ -48,7 +46,7 @@ function isSyncableChange(oldLogin, newLogin) {
 
 // Returns true if the argument is for the FxA login.
 function isFXAHost(login) {
-  return login.hostname == lazy.FXA_PWDMGR_HOST;
+  return login.hostname == lazy.LoginHelper.RETIRED_ACCOUNT_ORIGIN;
 }
 
 export class LoginManagerStorage_json {
@@ -687,7 +685,7 @@ export class LoginManagerStorage_json {
       if (
         !removeFXALogin &&
         isFXAHost(login) &&
-        login.httpRealm == lazy.FXA_PWDMGR_REALM
+        login.httpRealm == lazy.LoginHelper.RETIRED_ACCOUNT_REALM
       ) {
         remainingLogins.push(login);
       } else {

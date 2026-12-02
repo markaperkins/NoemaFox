@@ -592,3 +592,7 @@ onboarding-refresh-sync-title = Go anywhere. Sync everything.
 onboarding-refresh-gratitude-subtitle = Thank you for using { -brand-short-name }, the only major browser backed by a non-profit. With your support, we’re working to make the internet safer and more accessible for everyone.
 # "has your back" is an idiom suggesting support and protection
 onboarding-refresh-gratitude-title = { -brand-short-name } has your back
+
+noemafox-welcome-title = Welcome to { -brand-short-name }
+noemafox-welcome-subtitle = The web browser for Noema.
+noemafox-welcome-continue = Start browsing

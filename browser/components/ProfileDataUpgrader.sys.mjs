@@ -20,6 +20,48 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 export let ProfileDataUpgrader = {
+  async removeAccountData() {
+    for (const branch of [
+      "identity.fxaccounts.",
+      "identity.sendtab",
+      "identity.sync.",
+      "services.sync.",
+      "signon.firefoxRelay.",
+    ]) {
+      for (const pref of Services.prefs.getChildList(branch)) {
+        Services.prefs.clearUserPref(pref);
+      }
+    }
+    Services.prefs.clearUserPref("webextensions.storage.sync.kinto");
+
+    await IOUtils.remove(PathUtils.join(PathUtils.profileDir, "signedInUser.json"), {
+      ignoreAbsent: true,
+    });
+    await IOUtils.remove(PathUtils.join(PathUtils.profileDir, "weave"), {
+      ignoreAbsent: true,
+      recursive: true,
+    });
+
+    const origin = lazy.LoginHelper.RETIRED_ACCOUNT_ORIGIN;
+    const httpRealm = lazy.LoginHelper.RETIRED_ACCOUNT_REALM;
+    if (!(await Services.logins.countLoginsAsync(origin, null, httpRealm))) {
+      return;
+    }
+    if (!Services.logins.isLoggedIn) {
+      await new Promise(resolve => {
+        const topic = "passwordmgr-crypto-login";
+        const onLogin = () => {
+          Services.obs.removeObserver(onLogin, topic);
+          resolve();
+        };
+        Services.obs.addObserver(onLogin, topic);
+      });
+    }
+    for (const login of await Services.logins.searchLoginsAsync({ origin, httpRealm })) {
+      await Services.logins.removeLoginAsync(login);
+    }
+  },
+
   removeSidebarChatbotState() {
     const toolsPref = "sidebar.main.tools";
     const tools = Services.prefs.getStringPref(toolsPref, "").split(",");

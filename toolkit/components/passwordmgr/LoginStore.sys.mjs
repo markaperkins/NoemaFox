@@ -45,8 +45,7 @@ import { JSONFile } from "resource://gre/modules/JSONFile.sys.mjs";
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  FXA_PWDMGR_HOST: "resource://gre/modules/FxAccountsCommon.sys.mjs",
-  FXA_PWDMGR_REALM: "resource://gre/modules/FxAccountsCommon.sys.mjs",
+  LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
 });
 
 /**
@@ -112,8 +111,8 @@ LoginStore.prototype._backupHandler = async function () {
   // key only.
   if (
     logins.length &&
-    logins[0].hostname == lazy.FXA_PWDMGR_HOST &&
-    logins[0].httpRealm == lazy.FXA_PWDMGR_REALM
+    logins[0].hostname == lazy.LoginHelper.RETIRED_ACCOUNT_ORIGIN &&
+    logins[0].httpRealm == lazy.LoginHelper.RETIRED_ACCOUNT_REALM
   ) {
     try {
       await IOUtils.copy(this.path, this._options.backupTo);

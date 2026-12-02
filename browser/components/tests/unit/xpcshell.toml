@@ -39,6 +39,8 @@ skip-if = [
 
 ["test_distribution_observer.js"]
 
+["test_profileDataUpgrade_removedAccountData.js"]
+
 ["test_profileDataUpgrade_removedHistoryIndex.js"]
 
 ["test_profileDataUpgrade_removedSidebarChatbot.js"]

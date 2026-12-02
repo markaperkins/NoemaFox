@@ -5,8 +5,6 @@
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  AboutWelcomeDefaults:
-    "resource:///modules/aboutwelcome/AboutWelcomeDefaults.sys.mjs",
   AboutWelcomeTelemetry:
     "resource:///modules/aboutwelcome/AboutWelcomeTelemetry.sys.mjs",
   AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
@@ -17,7 +15,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   BuiltInThemes: "resource:///modules/BuiltInThemes.sys.mjs",
   EnrollmentType: "resource://nimbus/ExperimentAPI.sys.mjs",
   ExperimentAPI: "resource://nimbus/ExperimentAPI.sys.mjs",
-  FxAccounts: "resource://gre/modules/FxAccounts.sys.mjs",
   LangPackMatcher: "resource://gre/modules/LangPackMatcher.sys.mjs",
   NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
   ShellService: "moz-src:///browser/components/shell/ShellService.sys.mjs",
@@ -253,16 +250,9 @@ export class AboutWelcomeParent extends JSWindowActorParent {
         break;
       case "AWPage:SPECIAL_ACTION":
         return lazy.SpecialMessageActions.handleAction(data, browser);
-      case "AWPage:FXA_METRICS_FLOW_URI":
-        return lazy.FxAccounts.config.promiseMetricsFlowURI("aboutwelcome");
       case "AWPage:TELEMETRY_EVENT":
         lazy.Telemetry.sendTelemetry(data);
         break;
-      case "AWPage:GET_ATTRIBUTION_DATA": {
-        let attributionData =
-          await lazy.AboutWelcomeDefaults.getAttributionContent();
-        return attributionData;
-      }
       case "AWPage:ENSURE_ADDON_INSTALLED":
         return new Promise(resolve => {
           let listener = {
@@ -291,19 +281,6 @@ export class AboutWelcomeParent extends JSWindowActorParent {
         return lazy.AddonManager.getActiveAddons().then(response =>
           response.addons.map(addon => addon.id)
         );
-      case "AWPage:GET_ADDON_DETAILS": {
-        let addonDetails =
-          await lazy.AboutWelcomeDefaults.getAddonFromRepository(data);
-
-        return {
-          addonId: addonDetails.id,
-          label: addonDetails.name,
-          icon: addonDetails.iconURL,
-          type: addonDetails.type,
-          screenshots: addonDetails.screenshots,
-          url: addonDetails.url,
-        };
-      }
       case "AWPage:SELECT_THEME":
         await lazy.BuiltInThemes.ensureBuiltInThemes();
         return lazy.AddonManager.getAddonByID(LIGHT_WEIGHT_THEMES[data]).then(
@@ -404,15 +381,6 @@ export class AboutWelcomeParent extends JSWindowActorParent {
       }
       case "AWPage:WAIT_FOR_NIMBUS": {
         return waitForNimbusForAboutWelcome();
-      }
-      case "AWPage:GET_ABOUTWELCOME_FEATURE_CONFIG": {
-        return {
-          experimentMetadata:
-            lazy.NimbusFeatures.aboutwelcome.getEnrollmentMetadata(
-              lazy.EnrollmentType.EXPERIMENT
-            ) ?? {},
-          featureConfig: lazy.NimbusFeatures.aboutwelcome.getAllVariables(),
-        };
       }
       default:
         lazy.log.debug(`Unexpected event ${type} was not handled.`);

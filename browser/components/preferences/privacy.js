@@ -705,7 +705,6 @@ var gPrivacyPane = {
     this._pane = document.getElementById("panePrivacy");
 
     this._initPasswordGenerationUI();
-    this._initRelayIntegrationUI();
     this._initMasterPasswordUI();
     this._initOSAuthentication();
 
@@ -1726,42 +1725,6 @@ var gPrivacyPane = {
     document.getElementById("generatePasswordsBox").hidden = !prefValue;
   },
 
-  toggleRelayIntegration() {
-    const checkbox = document.getElementById("relayIntegration");
-    if (checkbox.checked) {
-      FirefoxRelay.markAsAvailable();
-      Glean.relayIntegration.enabledPrefChange.record();
-    } else {
-      FirefoxRelay.markAsDisabled();
-      Glean.relayIntegration.disabledPrefChange.record();
-    }
-  },
-
-  _updateRelayIntegrationUI() {
-    document.getElementById("relayIntegrationBox").hidden =
-      !FirefoxRelay.isAvailable;
-    document.getElementById("relayIntegration").checked =
-      FirefoxRelay.isAvailable && !FirefoxRelay.isDisabled;
-  },
-
-  _initRelayIntegrationUI() {
-    document
-      .getElementById("relayIntegrationLearnMoreLink")
-      .setAttribute("href", FirefoxRelay.learnMoreUrl);
-
-    setEventListener(
-      "relayIntegration",
-      "command",
-      gPrivacyPane.toggleRelayIntegration.bind(gPrivacyPane)
-    );
-    Preferences.get("signon.firefoxRelay.feature").on(
-      "change",
-      gPrivacyPane._updateRelayIntegrationUI.bind(gPrivacyPane)
-    );
-
-    this._updateRelayIntegrationUI();
-  },
-
   async _toggleOSAuth() {
     let osReauthCheckbox = document.getElementById("osReauthCheckbox");
 
@@ -1840,8 +1803,6 @@ var gPrivacyPane = {
     document.getElementById("passwordExceptions").disabled = !prefValue;
     document.getElementById("generatePasswords").disabled = !prefValue;
     document.getElementById("passwordAutofillCheckbox").disabled = !prefValue;
-    document.getElementById("relayIntegration").disabled =
-      !prefValue || Services.prefs.prefIsLocked("signon.firefoxRelay.feature");
     // don't override pref value in UI
     return undefined;
   },

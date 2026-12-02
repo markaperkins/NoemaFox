@@ -3,7 +3,6 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 import LockwiseCard from "./lockwise-card.mjs";
-import MonitorCard from "./monitor-card.mjs";
 
 let cbCategory = RPMGetStringPref("browser.contentblocking.category");
 document.sendTelemetryEvent = (eventName, value = "") => {
@@ -386,30 +385,6 @@ document.addEventListener("DOMContentLoaded", () => {
     to: todayInMs,
   }).then(createGraph);
 
-  let exitIcon = document.querySelector("#mobile-hanger .exit-icon");
-  // hide the mobile promotion and keep hidden with a pref.
-  exitIcon.addEventListener("click", () => {
-    RPMSetPref("browser.contentblocking.report.show_mobile_app", false);
-    document.getElementById("mobile-hanger").classList.add("hidden");
-  });
-
-  let androidMobileAppLink = document.getElementById(
-    "android-mobile-inline-link"
-  );
-  androidMobileAppLink.href = RPMGetStringPref(
-    "browser.contentblocking.report.mobile-android.url"
-  );
-  androidMobileAppLink.addEventListener("click", () => {
-    document.sendTelemetryEvent("clickMobileAppLink", "android");
-  });
-  let iosMobileAppLink = document.getElementById("ios-mobile-inline-link");
-  iosMobileAppLink.href = RPMGetStringPref(
-    "browser.contentblocking.report.mobile-ios.url"
-  );
-  iosMobileAppLink.addEventListener("click", () => {
-    document.sendTelemetryEvent("clickMobileAppLink", "ios");
-  });
-
   let lockwiseEnabled = RPMGetBoolPref(
     "browser.contentblocking.report.lockwise.enabled",
     true
@@ -430,38 +405,11 @@ document.addEventListener("DOMContentLoaded", () => {
       // Once data for the user is retrieved, display the lockwise card.
       lockwiseCard.buildContent(data);
     }
-
-    if (
-      RPMGetBoolPref("browser.contentblocking.report.show_mobile_app") &&
-      !data.mobileDeviceConnected
-    ) {
-      document
-        .getElementById("mobile-hanger")
-        .classList.toggle("hidden", false);
-    }
   });
 
   // For tests
   const lockwiseUI = document.querySelector(".lockwise-card");
   lockwiseUI.dataset.enabled = lockwiseEnabled;
-
-  let monitorEnabled = RPMGetBoolPref(
-    "browser.contentblocking.report.monitor.enabled",
-    true
-  );
-  if (monitorEnabled) {
-    // Show the Monitor card.
-    const monitorUI = document.querySelector(".card.monitor-card.hidden");
-    monitorUI.classList.remove("hidden");
-    monitorUI.classList.add("loading");
-
-    const monitorCard = new MonitorCard(document);
-    monitorCard.init();
-  }
-
-  // For tests
-  const monitorUI = document.querySelector(".monitor-card");
-  monitorUI.dataset.enabled = monitorEnabled;
 
   const privacyMetricsEnabled = RPMGetBoolPref(
     "browser.contentblocking.report.privacy_metrics.enabled",

@@ -7,9 +7,7 @@ import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  FirefoxRelay: "resource://gre/modules/FirefoxRelay.sys.mjs",
   FormHistory: "resource://gre/modules/FormHistory.sys.mjs",
-  LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
 });
 
 XPCOMUtils.defineLazyPreferenceGetter(
@@ -62,13 +60,7 @@ export class FormHistoryParent extends JSWindowActorParent {
     }
   }
 
-  get formOrigin() {
-    return lazy.LoginHelper.getLoginOrigin(
-      this.manager.documentPrincipal?.originNoSuffix
-    );
-  }
-
-  async #onAutoCompleteSearch({ searchString, params, scenarioName }) {
+  async #onAutoCompleteSearch({ searchString, params }) {
     searchString = searchString.trim().toLowerCase();
 
     // The search bar manages its own history and is not served here.
@@ -97,20 +89,11 @@ export class FormHistoryParent extends JSWindowActorParent {
       );
     }
 
-    const relayPromise = lazy.FirefoxRelay.autocompleteItemsAsync({
-      origin: this.formOrigin,
-      scenarioName,
-      hasInput: !!searchString.length,
-    });
-    const [formHistoryEntries, externalEntries] = await Promise.all([
-      formHistoryPromise,
-      relayPromise,
-    ]);
-
+    const formHistoryEntries = await formHistoryPromise;
     this.previousSearchString = searchString;
     this.previousSearchResult = formHistoryEntries;
 
-    return { formHistoryEntries, externalEntries };
+    return { formHistoryEntries, externalEntries: [] };
   }
 
   #onRemoveEntry({ inputName, value, guid }) {
@@ -133,7 +116,7 @@ export class FormHistoryParent extends JSWindowActorParent {
     const params = {
       fieldname: inputName,
     };
-    return this.#onAutoCompleteSearch({ searchString, params, scenarioName });
+    return this.#onAutoCompleteSearch({ searchString, params });
   }
 
   static canSearchIncrementally(searchString, previousSearchString) {

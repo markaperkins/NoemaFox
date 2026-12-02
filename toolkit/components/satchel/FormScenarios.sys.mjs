@@ -4,7 +4,7 @@
 
 import { FormLikeFactory } from "resource://gre/modules/FormLikeFactory.sys.mjs";
 import { SignUpFormRuleset } from "resource://gre/modules/SignUpFormRuleset.sys.mjs";
-import { FirefoxRelayUtils } from "resource://gre/modules/FirefoxRelayUtils.sys.mjs";
+import { LoginHelper } from "resource://gre/modules/LoginHelper.sys.mjs";
 import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 
 export class FormScenarios {
@@ -28,9 +28,8 @@ export class FormScenarios {
     // Running simple heuristics first, because running the SignUpFormRuleset is expensive
     if (
       input &&
-      // At the moment Relay integration is the only interested party in "sign up form",
-      // so we optimize a bit by checking if it's enabled or not.
-      FirefoxRelayUtils.isRelayInterestedField(input)
+      (LoginHelper.isInferredEmailField(input) ||
+        LoginHelper.isInferredUsernameField(input))
     ) {
       form ??= FormLikeFactory.findRootForField(input);
 

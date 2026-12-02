@@ -167,14 +167,6 @@ export class ContextMenuChild extends JSWindowActorChild {
         break;
       }
 
-      case "ContextMenu:UseRelayMask": {
-        const input = lazy.ContentDOMReference.resolve(
-          message.data.targetIdentifier
-        );
-        input.setUserInput(message.data.emailMask);
-        break;
-      }
-
       case "ContextMenu:ReloadImage": {
         let image = lazy.ContentDOMReference.resolve(
           message.data.targetIdentifier
@@ -1118,12 +1110,6 @@ export class ContextMenuChild extends JSWindowActorChild {
       context.onEditable = (editFlags & lazy.SpellCheckHelper.EDITABLE) !== 0;
       context.onPassword = (editFlags & lazy.SpellCheckHelper.PASSWORD) !== 0;
 
-      context.showRelay =
-        HTMLInputElement.isInstance(context.target) &&
-        !context.target.disabled &&
-        !context.target.readOnly &&
-        (lazy.LoginHelper.isInferredEmailField(context.target) ||
-          lazy.LoginHelper.isInferredUsernameField(context.target));
       context.isDesignMode =
         (editFlags & lazy.SpellCheckHelper.CONTENTEDITABLE) !== 0;
       context.passwordRevealed =

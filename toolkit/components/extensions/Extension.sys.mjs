@@ -607,7 +607,7 @@ var ExtensionAddonObserver = {
       // Clear browser.storage.sync rust-based backend.
       // (storage.sync clearOnUninstall will resolve and log an error on the
       // browser console in case of unexpected failures).
-      if (!lazy.storageSyncOldKintoBackend) {
+      if (AppConstants.platform !== "android" || !lazy.storageSyncOldKintoBackend) {
         addShutdownBlocker(
           `Clear Extension StorageSync ${addonId}`,
           lazy.extensionStorageSync.clearOnUninstall(addonId)

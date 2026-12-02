@@ -65,12 +65,6 @@ ChromeUtils.defineLazyGetter(lazy, "logConsole", function () {
   });
 });
 
-ChromeUtils.defineLazyGetter(lazy, "fxAccounts", () => {
-  return ChromeUtils.importESModule(
-    "resource://gre/modules/FxAccounts.sys.mjs"
-  ).getFxAccountsSingleton();
-});
-
 ChromeUtils.defineESModuleGetters(lazy, {
   AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
   ArchiveDecryptor: "resource:///modules/backup/ArchiveEncryption.sys.mjs",
@@ -88,7 +82,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   ProfileAge: "resource://gre/modules/ProfileAge.sys.mjs",
   SelectableProfileService:
     "resource:///modules/profiles/SelectableProfileService.sys.mjs",
-  UIState: "resource://services-sync/UIState.sys.mjs",
 });
 
 ChromeUtils.defineLazyGetter(lazy, "ZipWriter", () =>
@@ -3096,14 +3089,16 @@ export class BackupService extends EventTarget {
       profileName = profileSvc.currentProfile.name;
     }
 
+    const deviceName =
+      Services.sysinfo.get("device") || Services.dns.myHostName;
     let meta = {
       date: new Date().toISOString(),
       appName: AppConstants.MOZ_APP_NAME,
       appVersion: AppConstants.MOZ_APP_VERSION,
       buildID: AppConstants.MOZ_BUILDID,
       profileName,
-      deviceName: Services.sysinfo.get("device") || Services.dns.myHostName,
-      machineName: lazy.fxAccounts.device.getLocalName(),
+      deviceName,
+      machineName: deviceName,
       osName: Services.sysinfo.getProperty("name"),
       osVersion: Services.sysinfo.getProperty("version"),
       osBuildNumber: (() => {
@@ -3125,12 +3120,6 @@ export class BackupService extends EventTarget {
       ),
       isSelectableProfile: !!lazy.SelectableProfileService.currentProfile,
     };
-
-    let fxaState = lazy.UIState.get();
-    if (fxaState.status == lazy.UIState.STATUS_SIGNED_IN) {
-      meta.accountID = fxaState.uid;
-      meta.accountEmail = fxaState.email;
-    }
 
     return {
       version: lazy.ArchiveUtils.SCHEMA_VERSION,
@@ -4403,12 +4392,11 @@ export class BackupService extends EventTarget {
     await this.loadEncryptionState();
     Glean.browserBackup.pswdEncrypted.set(this.#_state.encryptionEnabled);
 
+    const defaultParentPath = BackupService.DEFAULT_PARENT_DIR_PATH;
     const USING_DEFAULT_DIR_PATH =
+      defaultParentPath &&
       lazy.backupDirPref ==
-      PathUtils.join(
-        BackupService.DEFAULT_PARENT_DIR_PATH,
-        BackupService.BACKUP_DIR_NAME
-      );
+        PathUtils.join(defaultParentPath, BackupService.BACKUP_DIR_NAME);
     Glean.browserBackup.locationOnDevice.set(USING_DEFAULT_DIR_PATH ? 1 : 2);
 
     // Next, we'll measure the available disk space on the storage

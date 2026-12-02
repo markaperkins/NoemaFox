@@ -72,10 +72,6 @@ export class AboutWelcomeChild extends JSWindowActorChild {
       defineAs: "AWGetFeatureConfig",
     });
 
-    Cu.exportFunction(this.AWGetFxAMetricsFlowURI.bind(this), window, {
-      defineAs: "AWGetFxAMetricsFlowURI",
-    });
-
     Cu.exportFunction(this.AWGetSelectedTheme.bind(this), window, {
       defineAs: "AWGetSelectedTheme",
     });
@@ -221,52 +217,15 @@ export class AboutWelcomeChild extends JSWindowActorChild {
   /**
    * Send initial data to page including experiment information
    */
-  async getAWContent() {
-    let attributionData = await this.sendQuery("AWPage:GET_ATTRIBUTION_DATA");
-
-    // Get enrollment metadata from the parent process, since the
-    // content-process view of NimbusFeatures might not contain fresh enrollments.
-    const { experimentMetadata, featureConfig } = await this.sendQuery(
-      "AWPage:GET_ABOUTWELCOME_FEATURE_CONFIG"
+  getAWContent() {
+    return Cu.cloneInto(
+      lazy.AboutWelcomeDefaults.getDefaults(),
+      this.contentWindow
     );
-
-    lazy.log.debug(
-      `Loading about:welcome with ${
-        experimentMetadata?.slug ?? "no"
-      } experiment`
-    );
-
-    featureConfig.needDefault = await this.sendQuery("AWPage:NEED_DEFAULT");
-    featureConfig.needPin = await this.sendQuery("AWPage:DOES_APP_NEED_PIN");
-    if (featureConfig.languageMismatchEnabled) {
-      featureConfig.appAndSystemLocaleInfo = await this.sendQuery(
-        "AWPage:GET_APP_AND_SYSTEM_LOCALE_INFO"
-      );
-    }
-
-    // FeatureConfig (from experiments) has higher precendence
-    // to defaults. But the `screens` property isn't defined we shouldn't
-    // override the default with `null`
-    let defaults = lazy.AboutWelcomeDefaults.getDefaults();
-
-    const content = await lazy.AboutWelcomeDefaults.prepareContentForReact({
-      ...attributionData,
-      ...experimentMetadata,
-      ...defaults,
-      ...featureConfig,
-      screens: featureConfig.screens ?? defaults.screens,
-      backdrop: featureConfig.backdrop ?? defaults.backdrop,
-    });
-
-    return Cu.cloneInto(content, this.contentWindow);
   }
 
   AWGetFeatureConfig() {
-    return this.wrapPromise(this.getAWContent());
-  }
-
-  AWGetFxAMetricsFlowURI() {
-    return this.wrapPromise(this.sendQuery("AWPage:FXA_METRICS_FLOW_URI"));
+    return this.wrapPromise(Promise.resolve(this.getAWContent()));
   }
 
   AWGetSelectedTheme() {

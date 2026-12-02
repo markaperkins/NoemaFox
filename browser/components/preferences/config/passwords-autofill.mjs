@@ -260,7 +260,6 @@ Preferences.addAll([
   { id: "signon.generation.enabled", type: "bool" },
   { id: "signon.autofillForms", type: "bool" },
   { id: "signon.management.page.breach-alerts.enabled", type: "bool" },
-  { id: "signon.firefoxRelay.feature", type: "string" },
 ]);
 
 Preferences.addSetting({

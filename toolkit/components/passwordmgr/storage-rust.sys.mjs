@@ -9,8 +9,6 @@
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  FXA_PWDMGR_HOST: "resource://gre/modules/FxAccountsCommon.sys.mjs",
-  FXA_PWDMGR_REALM: "resource://gre/modules/FxAccountsCommon.sys.mjs",
 
   LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
 
@@ -760,8 +758,8 @@ export class LoginManagerRustStorage {
     for (const login of logins) {
       if (
         !removeFXALogin &&
-        login.hostname == lazy.FXA_PWDMGR_HOST &&
-        login.httpRealm == lazy.FXA_PWDMGR_REALM
+        login.hostname == lazy.LoginHelper.RETIRED_ACCOUNT_ORIGIN &&
+        login.httpRealm == lazy.LoginHelper.RETIRED_ACCOUNT_REALM
       ) {
         remainingLogins.push(login);
       } else {

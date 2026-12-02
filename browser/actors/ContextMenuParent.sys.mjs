@@ -8,7 +8,6 @@ const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
   E10SUtils: "resource://gre/modules/E10SUtils.sys.mjs",
-  FirefoxRelay: "resource://gre/modules/FirefoxRelay.sys.mjs",
   WebNavigationFrames: "resource://gre/modules/WebNavigationFrames.sys.mjs",
 });
 
@@ -41,7 +40,6 @@ export class ContextMenuParent extends JSWindowActorParent {
       win = topBrowser.documentGlobal;
     }
 
-    message.data.context.showRelay &&= lazy.FirefoxRelay.isEnabled;
 
     this.#openContextMenu(message.data, win, browser);
   }
@@ -72,22 +70,6 @@ export class ContextMenuParent extends JSWindowActorParent {
     this.sendAsyncMessage("ContextMenu:ToggleRevealPassword", {
       targetIdentifier,
     });
-  }
-
-  async useRelayMask(targetIdentifier, origin) {
-    if (!origin) {
-      return;
-    }
-
-    const windowGlobal = this.manager.browsingContext.currentWindowGlobal;
-    const browser = windowGlobal.rootFrameLoader.ownerElement;
-    const emailMask = await lazy.FirefoxRelay.generateUsername(browser, origin);
-    if (emailMask) {
-      this.sendAsyncMessage("ContextMenu:UseRelayMask", {
-        targetIdentifier,
-        emailMask,
-      });
-    }
   }
 
   reloadImage(targetIdentifier) {
@@ -208,7 +190,6 @@ export class ContextMenuParent extends JSWindowActorParent {
       frameBrowsingContext: wgp.browsingContext,
       selectionInfo: data.selectionInfo,
       disableSetDesktopBackground: data.disableSetDesktopBackground,
-      showRelay: data.showRelay,
       loginFillInfo: data.loginFillInfo,
       userContextId: wgp.browsingContext.originAttributes.userContextId,
       webExtContextData: data.webExtContextData,

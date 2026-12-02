@@ -456,9 +456,6 @@
       "enum": [2, 3]
     },
 
-    "DisableAccounts": {
-      "type": "boolean"
-    },
 
     "DisableAppUpdate": {
       "type": "boolean"
@@ -550,9 +547,6 @@
       "type": "boolean"
     },
 
-    "DisableFirefoxAccounts": {
-      "type": "boolean"
-    },
 
     "DisableFirefoxScreenshots": {
       "type": "boolean"
