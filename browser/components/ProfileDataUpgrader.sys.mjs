@@ -343,6 +343,19 @@ export let ProfileDataUpgrader = {
       Services.prefs.clearUserPref(pref);
     }
     Services.prefs.clearUserPref("browser.newtabpage.disableNewTabAsAddon");
+    for (const pref of [
+      "extensions.systemAddon.update.enabled",
+      "extensions.systemAddon.update.url",
+      "extensions.systemAddonSet",
+    ]) {
+      if (!Services.prefs.prefIsLocked(pref)) {
+        Services.prefs.clearUserPref(pref);
+      }
+    }
+    await IOUtils.remove(PathUtils.join(PathUtils.profileDir, "features"), {
+      ignoreAbsent: true,
+      recursive: true,
+    });
   },
 
   async removeSponsoredNewTabData() {

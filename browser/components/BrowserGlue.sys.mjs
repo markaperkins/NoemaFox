@@ -1625,7 +1625,7 @@ BrowserGlue.prototype = {
           .catch(console.error);
       }
 
-      const removedNewTabAddon = "browser.migration.removedNewTabAddon";
+      const removedNewTabAddon = "browser.migration.removedNewTabAddonV2";
       if (!Services.prefs.getBoolPref(removedNewTabAddon, false)) {
         lazy.ProfileDataUpgrader.removeNewTabAddon()
           .then(() => Services.prefs.setBoolPref(removedNewTabAddon, true))

@@ -2528,6 +2528,9 @@ export var XPIProvider = {
     }
 
     function SystemLoc(aName, aScope, aKey, aPaths) {
+      if (AppConstants.MOZ_APP_NAME === "noemafox") {
+        return null;
+      }
       try {
         var dir = lazy.FileUtils.getDir(aKey, aPaths);
       } catch (e) {

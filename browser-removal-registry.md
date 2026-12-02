@@ -64,6 +64,8 @@ The built-in search query providers, trending searches, recent query suggestions
 
 New Tab and Home now resolve their code from the browser package. The profile upgrade removes the old New Tab add-on, invalidates its startup cache, and clears dedicated advertising data. Contile, Unified Ads, MARS, sponsored link attribution, and the sponsored shortcut and story renderers have been removed from the shipping path. Local shortcuts and ordinary recommendations have regression coverage.
 
+NoemaFox ships system add-ons with application releases. It ignores the old downloaded system add-on location, which could otherwise load a signed upstream feature into the profile. The profile migration clears that cache and its update preferences. Ordinary signed extension updates through Mozilla Add-ons use a separate path.
+
 ## Upstream references
 
 - [Firefox ESR source](https://github.com/mozilla-firefox/firefox/tree/FIREFOX_153_8_0esr_RELEASE)
