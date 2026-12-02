@@ -13,7 +13,6 @@ import { UrlbarShared } from "chrome://browser/content/urlbar/UrlbarShared.mjs";
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
-  UrlbarPrefs: "moz-src:///browser/components/urlbar/UrlbarPrefs.sys.mjs",
   UrlbarUtils: "moz-src:///browser/components/urlbar/UrlbarUtils.sys.mjs",
   UrlUtils: "resource://gre/modules/UrlUtils.sys.mjs",
 });
@@ -242,13 +241,7 @@ function filterTokens(tokens) {
       restrictions.push({ index: i, type: restrictionType });
     } else {
       let looksLikeOrigin = lazy.UrlUtils.looksLikeOrigin(token);
-      if (
-        looksLikeOrigin == lazy.UrlUtils.LOOKS_LIKE_ORIGIN.OTHER &&
-        lazy.UrlbarPrefs.get("allowSearchSuggestionsForSimpleOrigins")
-      ) {
-        tokenObj.type =
-          UrlbarShared.TOKEN_TYPE.POSSIBLE_ORIGIN_BUT_SEARCH_ALLOWED;
-      } else if (looksLikeOrigin != lazy.UrlUtils.LOOKS_LIKE_ORIGIN.NONE) {
+      if (looksLikeOrigin != lazy.UrlUtils.LOOKS_LIKE_ORIGIN.NONE) {
         tokenObj.type = UrlbarShared.TOKEN_TYPE.POSSIBLE_ORIGIN;
       } else if (lazy.UrlUtils.looksLikeUrl(token, { requirePath: true })) {
         tokenObj.type = UrlbarShared.TOKEN_TYPE.POSSIBLE_URL;

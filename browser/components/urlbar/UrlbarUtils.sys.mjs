@@ -3241,16 +3241,12 @@ export class UrlbarQueryContext {
       return false;
     }
 
-    // Prohibit remote results if the search string is likely an origin to avoid
-    // disclosing sites the user visits. If the search string may or may not be
-    // an origin but we've determined a search is allowed, then allow it.
-    if (this.tokens.length == 1) {
-      switch (this.tokens[0].type) {
-        case lazy.UrlbarShared.TOKEN_TYPE.POSSIBLE_ORIGIN:
-          return false;
-        case lazy.UrlbarShared.TOKEN_TYPE.POSSIBLE_ORIGIN_BUT_SEARCH_ALLOWED:
-          return true;
-      }
+    // Avoid disclosing hostnames that look like an origin.
+    if (
+      this.tokens.length == 1 &&
+      this.tokens[0].type == lazy.UrlbarShared.TOKEN_TYPE.POSSIBLE_ORIGIN
+    ) {
+      return false;
     }
 
     // Disallow remote results for strings containing tokens that look like URIs

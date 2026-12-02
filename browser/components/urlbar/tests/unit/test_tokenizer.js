@@ -266,17 +266,6 @@ add_task(async function test_tokenizer() {
       expectedTokens: [
         {
           value: "www.mozilla.org",
-          type: TOKEN_TYPE.POSSIBLE_ORIGIN_BUT_SEARCH_ALLOWED,
-        },
-      ],
-    },
-    {
-      desc: "domain with two dots and allowSearchSuggestionsForSimpleOrigins = false",
-      searchString: "www.mozilla.org",
-      allowSearchSuggestionsForSimpleOrigins: false,
-      expectedTokens: [
-        {
-          value: "www.mozilla.org",
           type: TOKEN_TYPE.POSSIBLE_ORIGIN,
         },
       ],
@@ -284,17 +273,6 @@ add_task(async function test_tokenizer() {
     {
       desc: "domain with one dot",
       searchString: "mozilla.org",
-      expectedTokens: [
-        {
-          value: "mozilla.org",
-          type: TOKEN_TYPE.POSSIBLE_ORIGIN_BUT_SEARCH_ALLOWED,
-        },
-      ],
-    },
-    {
-      desc: "domain with one dot and allowSearchSuggestionsForSimpleOrigins = false",
-      searchString: "mozilla.org",
-      allowSearchSuggestionsForSimpleOrigins: false,
       expectedTokens: [
         {
           value: "mozilla.org",
@@ -308,17 +286,6 @@ add_task(async function test_tokenizer() {
       expectedTokens: [
         {
           value: "mozilla.o",
-          type: TOKEN_TYPE.POSSIBLE_ORIGIN_BUT_SEARCH_ALLOWED,
-        },
-      ],
-    },
-    {
-      desc: "looks like simple origin with allowSearchSuggestionsForSimpleOrigins = false",
-      searchString: "mozilla.o",
-      allowSearchSuggestionsForSimpleOrigins: false,
-      expectedTokens: [
-        {
-          value: "mozilla.o",
           type: TOKEN_TYPE.POSSIBLE_ORIGIN,
         },
       ],
@@ -326,17 +293,6 @@ add_task(async function test_tokenizer() {
     {
       desc: "query ends with dot",
       searchString: "mozilla.",
-      expectedTokens: [
-        {
-          value: "mozilla.",
-          type: TOKEN_TYPE.POSSIBLE_ORIGIN_BUT_SEARCH_ALLOWED,
-        },
-      ],
-    },
-    {
-      desc: "query ends with dot with allowSearchSuggestionsForSimpleOrigins = false",
-      searchString: "mozilla.",
-      allowSearchSuggestionsForSimpleOrigins: false,
       expectedTokens: [
         {
           value: "mozilla.",
@@ -367,7 +323,7 @@ add_task(async function test_tokenizer() {
       expectedTokens: [
         {
           value: "test1001.com",
-          type: TOKEN_TYPE.POSSIBLE_ORIGIN_BUT_SEARCH_ALLOWED,
+          type: TOKEN_TYPE.POSSIBLE_ORIGIN,
         },
       ],
     },
@@ -480,22 +436,11 @@ add_task(async function test_tokenizer() {
       token.lowerCaseValue = token.value.toLocaleLowerCase();
     }
 
-    if (queryContext.hasOwnProperty("allowSearchSuggestionsForSimpleOrigins")) {
-      Services.prefs.setBoolPref(
-        "browser.urlbar.allowSearchSuggestionsForSimpleOrigins",
-        queryContext.allowSearchSuggestionsForSimpleOrigins
-      );
-    }
-
     let tokens = UrlbarTokenizer.tokenize(queryContext);
     Assert.deepEqual(
       tokens,
       queryContext.expectedTokens,
       "Check the expected tokens"
-    );
-
-    Services.prefs.clearUserPref(
-      "browser.urlbar.allowSearchSuggestionsForSimpleOrigins"
     );
   }
 });

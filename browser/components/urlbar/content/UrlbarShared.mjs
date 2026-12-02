@@ -16,9 +16,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 export const UrlbarShared = {
   TOKEN_TYPE: Object.freeze({
     TEXT: 1,
-    // `looksLikeOrigin()` returned a value for this token that was neither
-    // `LOOKS_LIKE_ORIGIN.NONE` nor `LOOKS_LIKE_ORIGIN.OTHER`. It sure looks
-    // like an origin.
+    // This token looks like an origin and can still require URL fixup.
     POSSIBLE_ORIGIN: 2,
     POSSIBLE_URL: 3, // Consumers should still check this with a fixup.
     RESTRICT_HISTORY: 4,
@@ -29,9 +27,6 @@ export const UrlbarShared = {
     RESTRICT_TITLE: 9,
     RESTRICT_URL: 10,
     RESTRICT_ACTION: 11,
-    // `looksLikeOrigin()` returned `LOOKS_LIKE_ORIGIN.OTHER` for this token.
-    // It may or may not be an origin.
-    POSSIBLE_ORIGIN_BUT_SEARCH_ALLOWED: 12,
   }),
 
   /**
