@@ -4,6 +4,9 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
+[[bin]]
+name = "noemafox-minidump-analyzer"
+
 [dependencies]
 minidump-analyzer = { path = "../../minidump-analyzer" }
 mozilla-central-workspace-hack = { version = "0.1", features = ["noemafox-minidump-analyzer"], optional = true }
