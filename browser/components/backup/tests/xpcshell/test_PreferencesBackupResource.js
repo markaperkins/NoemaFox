@@ -105,19 +105,6 @@ add_task(async function test_backup() {
   ];
   await createTestFiles(sourcePath, skippedCopyFiles);
 
-  const retiredPrefs = [
-    "browser.discovery.enabled",
-    "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons",
-  ];
-  for (const pref of retiredPrefs) {
-    Services.prefs.setBoolPref(pref, true);
-  }
-  registerCleanupFunction(() => {
-    for (const pref of retiredPrefs) {
-      Services.prefs.clearUserPref(pref);
-    }
-  });
-
   Services.prefs.setStringPref(WALLPAPER_TYPE_PREF, "custom");
   Services.prefs.setStringPref(
     CUSTOM_WALLPAPER_UUID_PREF,
@@ -158,13 +145,6 @@ add_task(async function test_backup() {
     await IOUtils.exists(PathUtils.join(stagingPath, "prefs.js")),
     "prefs.js should exist in the staging folder"
   );
-  const backedUpPrefs = await IOUtils.readUTF8(
-    PathUtils.join(stagingPath, "prefs.js")
-  );
-  for (const pref of retiredPrefs) {
-    Assert.ok(!backedUpPrefs.includes(pref), `${pref} was excluded`);
-  }
-
   await maybeRemovePath(stagingPath);
   await maybeRemovePath(sourcePath);
 

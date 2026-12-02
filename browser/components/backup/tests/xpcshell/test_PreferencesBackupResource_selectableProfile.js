@@ -15,6 +15,39 @@ ChromeUtils.defineESModuleGetters(lazy, {
 
 const STORE_ID_PREF = "toolkit.profiles.storeID";
 
+add_task(async function test_backup_excludes_retired_recommendation_preferences() {
+  const prefs = [
+    "browser.discovery.enabled",
+    "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons",
+  ];
+  const dir = await IOUtils.createUniqueDirectory(
+    PathUtils.tempDir,
+    "BackupRetiredRecommendationPrefs"
+  );
+  try {
+    for (const pref of prefs) {
+      Services.prefs.setBoolPref(pref, true);
+    }
+    const path = PathUtils.join(dir, "prefs.js");
+    const overrides = Cc["@mozilla.org/pref-override-map;1"].createInstance(
+      Ci.nsIPrefOverrideMap
+    );
+    await Services.prefs.backupPrefFile(
+      await IOUtils.getFile(path),
+      PreferencesBackupResource.addPrefsToIgnoreInBackup(overrides)
+    );
+    const contents = await IOUtils.readUTF8(path);
+    for (const pref of prefs) {
+      Assert.ok(!contents.includes(pref), `${pref} is excluded from backups`);
+    }
+  } finally {
+    for (const pref of prefs) {
+      Services.prefs.clearUserPref(pref);
+    }
+    await maybeRemovePath(dir);
+  }
+});
+
 add_task(async function test_recover_regular_profile_no_storeID_in_prefs() {
   let sandbox = sinon.createSandbox();
   let preferencesBackupResource = new PreferencesBackupResource();

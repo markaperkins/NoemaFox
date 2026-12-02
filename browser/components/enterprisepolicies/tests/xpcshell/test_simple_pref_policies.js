@@ -1157,6 +1157,7 @@ const POLICIES_TESTS = [
       Preferences: {
         "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features": {
           Value: true,
+          Status: "locked",
         },
       },
     },
