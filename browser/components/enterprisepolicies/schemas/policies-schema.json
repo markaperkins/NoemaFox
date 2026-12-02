@@ -57,18 +57,6 @@
             }
           }
         },
-        "SidebarChatbot": {
-          "type": "object",
-          "properties": {
-            "Value": {
-              "type": "string",
-              "enum": ["available", "blocked"]
-            },
-            "Locked": {
-              "type": "boolean"
-            }
-          }
-        },
         "SmartWindow": {
           "type": "object",
           "properties": {
@@ -1044,9 +1032,6 @@
     "GenerativeAI": {
       "type": "object",
       "properties": {
-        "Chatbot": {
-          "type": "boolean"
-        },
         "SmartWindow": {
           "type": "boolean"
         },

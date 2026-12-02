@@ -25,7 +25,6 @@ const lazy = XPCOMUtils.declareLazy({
     "moz-src:///browser/components/aiwindow/ui/modules/AIWindow.sys.mjs",
   ChatStore:
     "moz-src:///browser/components/aiwindow/ui/modules/ChatStore.sys.mjs",
-  GenAI: "resource:///modules/GenAI.sys.mjs",
   MemoryStore:
     "moz-src:///browser/components/aiwindow/services/MemoryStore.sys.mjs",
   getCachedModelsData:
@@ -36,8 +35,6 @@ let previousAssistantModel = "No model";
 
 Preferences.addAll([
   // browser.ai.control.* prefs defined in main.js
-  { id: "browser.ml.chat.provider", type: "string" },
-  { id: "browser.ml.chat.shortcuts.smartwindow", type: "bool" },
   { id: "browser.smartwindow.apiKey", type: "string" },
   { id: "browser.smartwindow.enabled", type: "bool" },
   { id: "browser.smartwindow.endpoint", type: "string" },
@@ -80,7 +77,6 @@ Preferences.addSetting({
   },
 });
 Preferences.addSetting({ id: "aiStatesDescription" });
-Preferences.addSetting({ id: "sidebarChatbotFieldset" });
 Preferences.addSetting({
   id: "aiBlockedMessage",
   deps: ["aiControlDefaultToggle"],
@@ -196,9 +192,6 @@ class BlockAiConfirmationDialog extends MozLitElement {
         ></li>
         <li
           data-l10n-id="preferences-ai-controls-block-confirmation-smart-window"
-        ></li>
-        <li
-          data-l10n-id="preferences-ai-controls-block-confirmation-sidebar-chatbot"
         ></li>
       </ul>
       <p
@@ -476,117 +469,6 @@ makeAiControlSetting({
     return config;
   },
 });
-// sidebar chatbot
-Preferences.addSetting({ id: "chatbotProviderItem" });
-Preferences.addSetting({
-  id: "chatbotProvider",
-  pref: "browser.ml.chat.provider",
-});
-Preferences.addSetting(
-  /** @type {{ feature: OnDeviceModelFeaturesEnum } & SettingConfig } */ ({
-    id: "aiControlSidebarChatbotSelect",
-    pref: "browser.ai.control.sidebarChatbot",
-    deps: ["aiControlDefault", "chatbotProvider", "aiControlsShowUnavailable"],
-    feature: OnDeviceModelManager.features.SidebarChatbot,
-    setup(emitChange) {
-      lazy.GenAI.init();
-      /**
-       * @param {nsISupports} _
-       * @param {string} __
-       * @param {string} changedFeature
-       */
-      const featureChange = (_, __, changedFeature) => {
-        if (changedFeature == this.feature) {
-          emitChange();
-        }
-      };
-      Services.obs.addObserver(featureChange, "OnDeviceModelManagerChange");
-      return () =>
-        Services.obs.removeObserver(
-          featureChange,
-          "OnDeviceModelManagerChange"
-        );
-    },
-    get(prefVal, deps) {
-      const aiControlState = OnDeviceModelManager.getAiControlState(
-        this.feature
-      );
-
-      if (
-        prefVal == AiControlStates.blocked ||
-        (prefVal == AiControlStates.default &&
-          deps.aiControlDefault.value == AiControlGlobalStates.blocked) ||
-        aiControlState == AiControlStates.blocked
-      ) {
-        return AiControlStates.blocked;
-      }
-
-      return aiControlState == AiControlStates.enabled
-        ? deps.chatbotProvider.value
-        : aiControlState;
-    },
-    set(inputVal, deps) {
-      if (inputVal == AiControlStates.blocked) {
-        OnDeviceModelManager.block(this.feature);
-        return inputVal;
-      }
-      if (inputVal == AiControlStates.available) {
-        OnDeviceModelManager.makeAvailable(this.feature);
-        return inputVal;
-      }
-      if (inputVal) {
-        // Enable the chatbot sidebar so it can be used with this provider.
-        OnDeviceModelManager.enable(this.feature);
-        deps.chatbotProvider.value = inputVal;
-      }
-      return AiControlStates.enabled;
-    },
-    disabled() {
-      return OnDeviceModelManager.isManagedByPolicy(this.feature);
-    },
-    visible(deps) {
-      return (
-        OnDeviceModelManager.isAllowed(this.feature) ||
-        deps.aiControlsShowUnavailable.value
-      );
-    },
-    onUserChange(selection) {
-      Glean.browser.aiControlChanged.record({
-        feature: OnDeviceModelManager.features.SidebarChatbot,
-        selection:
-          String(selection) in AiControlStates
-            ? selection
-            : AiControlStates.enabled,
-      });
-    },
-    getControlConfig(config, _, setting) {
-      let providerUrl = setting.value;
-      let options = config.options.slice(0, 3);
-      lazy.GenAI.chatProviders.forEach((provider, url) => {
-        let isSelected = url == providerUrl;
-        // @ts-expect-error provider.hidden isn't in the typing
-        if (!isSelected && provider.hidden) {
-          return;
-        }
-        options.push({
-          value: url,
-          controlAttrs: { label: provider.name },
-        });
-      });
-      if (!options.some(opt => opt.value == providerUrl)) {
-        options.push({
-          value: providerUrl,
-          controlAttrs: { label: providerUrl },
-        });
-      }
-      return {
-        ...config,
-        options,
-      };
-    },
-  })
-);
-
 Preferences.addSetting({
   id: "smartWindowEnabled",
   pref: "browser.smartwindow.enabled",
@@ -680,11 +562,6 @@ Preferences.addSetting({
 Preferences.addSetting({
   id: "openSidebarByDefault",
   pref: "browser.smartwindow.sidebar.openByDefault",
-});
-
-Preferences.addSetting({
-  id: "smartCursorInSmartWindow",
-  pref: "browser.ml.chat.shortcuts.smartwindow",
 });
 
 Preferences.addSetting({
@@ -1353,43 +1230,6 @@ SettingGroupManager.registerGroups({
           },
         ],
       },
-      {
-        id: "sidebarChatbotFieldset",
-        control: "moz-fieldset",
-        l10nId: "preferences-ai-controls-sidebar-chatbot-group",
-        supportPage: "ai-chatbot",
-        controlAttrs: {
-          headinglevel: 2,
-          iconsrc: "chrome://browser/skin/sidebar-collapsed.svg",
-        },
-        items: [
-          {
-            id: "chatbotProviderItem",
-            control: "moz-box-item",
-            items: [
-              {
-                id: "aiControlSidebarChatbotSelect",
-                l10nId: "preferences-ai-controls-sidebar-chatbot-control",
-                control: "moz-select",
-                controlAttrs: {
-                  inputlayout: "inline-end",
-                },
-                options: [
-                  {
-                    l10nId: "preferences-ai-controls-state-available",
-                    value: AiControlStates.available,
-                  },
-                  {
-                    l10nId: "preferences-ai-controls-state-blocked",
-                    value: AiControlStates.blocked,
-                  },
-                  { control: "hr" },
-                ],
-              },
-            ],
-          },
-        ],
-      },
     ],
   },
   assistantDefaultGroup: {
@@ -1404,11 +1244,6 @@ SettingGroupManager.registerGroups({
       {
         id: "openSidebarByDefault",
         l10nId: "ai-window-open-sidebar",
-        control: "moz-checkbox",
-      },
-      {
-        id: "smartCursorInSmartWindow",
-        l10nId: "ai-window-smart-cursor-in-smart-window",
         control: "moz-checkbox",
       },
     ],

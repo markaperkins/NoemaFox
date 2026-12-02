@@ -13,7 +13,6 @@ const XPCOMUtils = ChromeUtils.importESModule(
 const lazy = XPCOMUtils.declareLazy({
   AIWindow:
     "moz-src:///browser/components/aiwindow/ui/modules/AIWindow.sys.mjs",
-  GenAI: "resource:///modules/GenAI.sys.mjs",
   TranslationsFeature:
     "chrome://global/content/translations/TranslationsFeature.sys.mjs",
 });
@@ -23,17 +22,12 @@ const lazy = XPCOMUtils.declareLazy({
  */
 const OnDeviceModelFeatures = Object.freeze({
   Translations: "translations",
-  SidebarChatbot: "sidebarChatbot",
   SmartWindow: "smartWindow",
 });
 
 /** @type {Record<OnDeviceModelFeaturesEnum, string[]>} */
 const FeaturePrefs = Object.freeze({
   [OnDeviceModelFeatures.Translations]: ["browser.translations.enable"],
-  [OnDeviceModelFeatures.SidebarChatbot]: [
-    "browser.ml.chat.provider",
-    "browser.ml.chat.enabled",
-  ],
   [OnDeviceModelFeatures.SmartWindow]: [
     "browser.smartwindow.enabled",
     "browser.smartwindow.tos.consentTime",
@@ -101,8 +95,6 @@ export const OnDeviceModelManager = {
     switch (feature) {
       case OnDeviceModelFeatures.Translations:
         return lazy.TranslationsFeature;
-      case OnDeviceModelFeatures.SidebarChatbot:
-        return lazy.GenAI;
       case OnDeviceModelFeatures.SmartWindow:
         return lazy.AIWindow;
       default:
@@ -119,8 +111,6 @@ export const OnDeviceModelManager = {
     switch (feature) {
       case OnDeviceModelFeatures.Translations:
         return "browser.ai.control.translations";
-      case OnDeviceModelFeatures.SidebarChatbot:
-        return "browser.ai.control.sidebarChatbot";
       case OnDeviceModelFeatures.SmartWindow:
         return "browser.ai.control.smartWindow";
       default:

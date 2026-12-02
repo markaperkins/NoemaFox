@@ -22,10 +22,6 @@
     z-index: var(--browser-area-z-index-sidebar);
   }
 
-  &[sidebarcommand="viewGenaiChatSidebar"] {
-    min-width: 400px;
-  }
-
   &[sidebarcommand="viewCPMSidebar"] {
     min-width: 260px;
   }

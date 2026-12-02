@@ -364,7 +364,7 @@ browser-layout-vertical-tabs2 =
 
 browser-layout-show-sidebar2 =
     .label = Show sidebar
-    .description = Quickly access bookmarks, tabs from your phone, AI chatbots, and more without leaving your main view.
+    .description = Quickly access bookmarks, tabs from your phone, and more without leaving your main view.
 
 page-navigation-group =
     .label = Page navigation
@@ -2451,13 +2451,6 @@ preferences-ai-controls-translations-control =
     .description = Seamlessly browse the web in your preferred language.
 preferences-ai-controls-translations-more-link = More translations settings
 
-preferences-ai-controls-sidebar-chatbot-group =
-    .label = AI chatbot providers in sidebar
-    .description = Keep a chatbot in view as you browse. Choose from Anthropic Claude, ChatGPT, Copilot, Google Gemini, and Le Chat Mistral.
-
-preferences-ai-controls-sidebar-chatbot-control =
-    .label = Chatbot in sidebar
-
 # This option means that a user will see the feature and can use it.
 preferences-ai-controls-state-available =
     .label = Available
@@ -2478,7 +2471,6 @@ preferences-ai-controls-block-confirmation-description = You won’t see new or 
 
 preferences-ai-controls-block-confirmation-features-start = What will be blocked:
 preferences-ai-controls-block-confirmation-translations = Translations
-preferences-ai-controls-block-confirmation-sidebar-chatbot = Chatbot providers in sidebar
 preferences-ai-controls-block-confirmation-features-after = Blocking also affects extensions that use AI provided by { -brand-short-name }.
 
 preferences-ai-controls-block-confirmation-cancel =

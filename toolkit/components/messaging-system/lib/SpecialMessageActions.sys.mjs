@@ -35,7 +35,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
     "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
   ExperimentAPI: "resource://nimbus/ExperimentAPI.sys.mjs",
   FxAccounts: "resource://gre/modules/FxAccounts.sys.mjs",
-  GenAI: "resource:///modules/GenAI.sys.mjs",
   MigrationUtils: "resource:///modules/MigrationUtils.sys.mjs",
   ON_SERVICE_ENABLED_NOTIFICATION:
     "resource://gre/modules/FxAccountsCommon.sys.mjs",
@@ -1004,11 +1003,6 @@ export const SpecialMessageActions = {
         window.gURLBar.searchMode = action.data;
         window.gURLBar.focus();
         break;
-      case "SUMMARIZE_PAGE": {
-        const entry = action.data ?? "message";
-        await lazy.GenAI.summarizeCurrentPage(window, entry);
-        break;
-      }
       case "OPEN_PANEL": {
         let { anchor_id, widget_id, panel_id, fallback_to_app_menu } =
           action.data;

@@ -49,8 +49,6 @@ export async function runChatEvalForModel(
     ],
     clear: [
       "nimbus.migrations.after-remote-settings-update",
-      "browser.ml.chat.onboarding.config",
-      "browser.ml.chat.nimbus",
     ],
   });
 

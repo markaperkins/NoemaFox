@@ -41,6 +41,8 @@ skip-if = [
 
 ["test_profileDataUpgrade_removedHistoryIndex.js"]
 
+["test_profileDataUpgrade_removedSidebarChatbot.js"]
+
 ["test_profileDataUpgrade_smartwindow.js"]
 
 ["test_startupTelemetry_aiControlBlocking.js"]

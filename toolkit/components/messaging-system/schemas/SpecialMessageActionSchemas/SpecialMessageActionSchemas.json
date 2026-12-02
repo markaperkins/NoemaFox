@@ -836,22 +836,6 @@
           "type": "object",
           "properties": {
             "data": {
-              "type": "string",
-              "description": "Optional entry location from which the action initiated."
-            },
-            "type": {
-              "type": "string",
-              "enum": ["SUMMARIZE_PAGE"]
-            }
-          },
-          "required": ["type"],
-          "additionalProperties": false,
-          "description": "Summarize current page content."
-        },
-        {
-          "type": "object",
-          "properties": {
-            "data": {
               "anchor_id": {
                 "type": "string",
                 "description": "Anchor to attach the panel to, if set will override widget_id"

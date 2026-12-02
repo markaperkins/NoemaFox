@@ -1350,16 +1350,12 @@ const POLICIES_TESTS = [
       AIControls: {
         Default: { Value: "blocked", Locked: true },
         Translations: { Value: "available" },
-        SidebarChatbot: { Value: "blocked" },
       },
     },
     lockedPrefs: {
       "browser.ai.control.default": "blocked",
       "browser.ai.control.translations": "available",
       "browser.translations.enable": true,
-      "browser.ai.control.sidebarChatbot": "blocked",
-      "browser.ml.chat.enabled": false,
-      "browser.ml.chat.page": false,
     },
   },
 
@@ -1373,9 +1369,6 @@ const POLICIES_TESTS = [
     },
     lockedPrefs: {
       "browser.ai.control.default": "blocked",
-      "browser.ai.control.sidebarChatbot": "blocked",
-      "browser.ml.chat.enabled": false,
-      "browser.ml.chat.page": false,
     },
     unlockedPrefs: {
       "browser.ai.control.translations": "available",
@@ -1388,13 +1381,10 @@ const POLICIES_TESTS = [
     policies: {
       GenerativeAI: {
         Enabled: false,
-        Chatbot: true,
         Locked: true,
       },
     },
     lockedPrefs: {
-      "browser.ml.chat.enabled": true,
-      "browser.ml.chat.page": true,
     },
   },
 ];

@@ -54,6 +54,8 @@ Automatic PDF image alt text has been removed from the source, including the mod
 
 The Page Assist prototype has been removed from source, including its actors, sidebar registration, localization, and tests. The source audit found no remaining feature references in `browser`, `toolkit`, or `services`. Package and runtime verification are pending.
 
+The sidebar chatbot has been removed from source, including provider integrations, page and selection sharing, prompt actions, shortcuts, sidebar UI, settings, policy, experiment and onboarding hooks, and provider artwork. NoemaFox clears the old chatbot preferences and launcher entry from its profile. The profile cleanup has regression coverage. Package and runtime verification are pending.
+
 ## Upstream references
 
 - [Firefox ESR source](https://github.com/mozilla-firefox/firefox/tree/FIREFOX_153_8_0esr_RELEASE)

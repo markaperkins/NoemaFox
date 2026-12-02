@@ -342,16 +342,6 @@ async function testCustomizeToggle(commandID, gleanEvent, checked = true) {
   SidebarController.hide();
 }
 
-add_task(async function test_customize_chatbot_enabled() {
-  await SpecialPowers.pushPrefEnv({ set: [["browser.ml.chat.enabled", true]] });
-  await testCustomizeToggle(
-    "viewGenaiChatSidebar",
-    Glean.sidebarCustomize.chatbotEnabled
-  );
-  await SpecialPowers.popPrefEnv();
-  await SidebarController.waitUntilStable();
-});
-
 add_task(async function test_customize_synced_tabs_enabled() {
   await testCustomizeToggle(
     "viewTabsSidebar",
@@ -589,7 +579,6 @@ add_task(async function test_sidebar_position_rtl_ui() {
 async function testIconClick(expanded) {
   await SpecialPowers.pushPrefEnv({
     set: [
-      ["browser.ml.chat.enabled", true],
       [VERTICAL_TABS_PREF, true],
       ["browser.contextual-password-manager.enabled", true],
     ],
@@ -615,7 +604,6 @@ async function testIconClick(expanded) {
 
   const { sidebarMain } = SidebarController;
   const gleanEvents = new Map([
-    ["viewGenaiChatSidebar", Glean.sidebar.chatbotIconClick],
     ["viewTabsSidebar", Glean.sidebar.syncedTabsIconClick],
     ["viewHistorySidebar", Glean.sidebar.historyIconClick],
     ["viewBookmarksSidebar", Glean.sidebar.bookmarksIconClick],

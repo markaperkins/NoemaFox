@@ -8,7 +8,6 @@ Services.scriptloader.loadSubScript(
   this
 );
 
-const TEST_CHAT_PROVIDER_URL = "http://mochi.test:8888/";
 const { AIWindowUI } = ChromeUtils.importESModule(
   "moz-src:///browser/components/aiwindow/ui/modules/AIWindowUI.sys.mjs"
 );
@@ -22,13 +21,8 @@ describe("AI Controls telemetry", () => {
         ["browser.preferences.aiControls", true],
         ["browser.ai.control.default", "available"],
         ["browser.ai.control.translations", "default"],
-        ["browser.ai.control.sidebarChatbot", "default"],
         ["browser.ai.control.smartWindow", "default"],
-        ["browser.ml.chat.provider", ""],
         ["browser.translations.enable", true],
-        // Prevent the sidebar from auto-opening when browser.ml.chat.provider is
-        // restored by SpecialPowers during pref cleanup after the sidebarChatbot test
-        ["browser.ml.chat.openSidebarOnProviderChange", false],
         ["browser.smartwindow.enabled", true],
         ["browser.smartwindow.tos.consentTime", 1770830464],
         ["browser.smartwindow.memories.generateFromHistory", false],
@@ -65,44 +59,6 @@ describe("AI Controls telemetry", () => {
     );
     Assert.equal(events[0].extra.selection, "blocked", "Selection is blocked");
   });
-
-  it("records event when sidebarChatbot set to blocked", async () => {
-    let selectEl = doc.getElementById("aiControlSidebarChatbotSelect");
-    await changeMozSelectValue(selectEl, "blocked");
-
-    let options = selectEl.querySelectorAll("moz-option");
-    // Last one is a chatbot, mock its URL to avoid network requets
-    let chatbotOption = options[options.length - 1];
-    chatbotOption.value = TEST_CHAT_PROVIDER_URL;
-    await chatbotOption.updateComplete;
-    await selectEl.updateComplete;
-    await changeMozSelectValue(selectEl, TEST_CHAT_PROVIDER_URL);
-
-    let events = Glean.browser.aiControlChanged.testGetValue();
-    Assert.equal(events.length, 2, "Two events recorded");
-    Assert.equal(
-      events[0].extra.feature,
-      "sidebarChatbot",
-      "Feature is sidebarChatbot"
-    );
-    Assert.equal(events[0].extra.selection, "blocked", "Selection is blocked");
-    Assert.equal(
-      events[1].extra.feature,
-      "sidebarChatbot",
-      "Feature is sidebarChatbot"
-    );
-    Assert.equal(events[1].extra.selection, "enabled", "Selection is enabled");
-
-    await SidebarController.hide();
-  });
-
-  async function waitForBlockDialog() {
-    const dialogEl = doc.querySelector("block-ai-confirmation-dialog");
-    await dialogEl.updateComplete;
-    await BrowserTestUtils.waitForEvent(dialogEl.dialog, "toggle");
-    await dialogEl.updateComplete;
-    return dialogEl;
-  }
 
   it("records events when smart window status changes", async () => {
     await addMemory();

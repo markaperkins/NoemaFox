@@ -8,11 +8,11 @@ add_setup(async () => {
     set: [
       ["sidebar.main.tools", "syncedtabs,bookmarks,history"],
       ["sidebar.newTool.migration.bookmarks", "{}"],
-      ["browser.ml.chat.enabled", false],
+      ["sidebar.openTabsPanel.enabled", false],
       [
-        "sidebar.newTool.migration.aichat",
+        "sidebar.newTool.migration.opentabs",
         JSON.stringify({
-          visibilityPref: "browser.ml.chat.enabled",
+          visibilityPref: "sidebar.openTabsPanel.enabled",
         }),
       ],
     ],
@@ -98,28 +98,28 @@ add_task(async function test_check_visibility_enabled() {
   is(sidebar.toolButtons.length, 2, "Two tools are shown in the launcher");
 
   let prefValue = JSON.parse(
-    Services.prefs.getStringPref("sidebar.newTool.migration.aichat")
+    Services.prefs.getStringPref("sidebar.newTool.migration.opentabs")
   );
 
-  ok(!prefValue.alreadyShown, "aichat pref property was not already shown.");
+  ok(!prefValue.alreadyShown, "opentabs pref property was not already shown.");
 
-  // enable aichat panel visibility
+  // enable opentabs panel visibility
   await SpecialPowers.pushPrefEnv({
-    set: [["browser.ml.chat.enabled", true]],
+    set: [["sidebar.openTabsPanel.enabled", true]],
   });
 
   let customizeDocument = SidebarController.browser.contentDocument;
   const customizeComponent =
     customizeDocument.querySelector("sidebar-customize");
 
-  let aichatInput = Array.from(customizeComponent.toolInputs).find(
-    input => input.id === "viewGenaiChatSidebar"
+  let opentabsInput = Array.from(customizeComponent.toolInputs).find(
+    input => input.id === "viewOpenTabsSidebar"
   );
 
   await BrowserTestUtils.waitForMutationCondition(
-    aichatInput,
+    opentabsInput,
     { attributes: true, attributeFilter: ["checked"] },
-    () => aichatInput.checked
+    () => opentabsInput.checked
   );
 
   let bookmarksInput = Array.from(customizeComponent.toolInputs).find(
@@ -137,11 +137,11 @@ add_task(async function test_check_visibility_enabled() {
   );
 
   prefValue = JSON.parse(
-    Services.prefs.getStringPref("sidebar.newTool.migration.aichat")
+    Services.prefs.getStringPref("sidebar.newTool.migration.opentabs")
   );
 
   ok(
     prefValue.alreadyShown,
-    "aichat pref property is now marked as already shown."
+    "opentabs pref property is now marked as already shown."
   );
 });

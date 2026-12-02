@@ -13,7 +13,6 @@ const { DeferredTask } = ChromeUtils.importESModule(
 );
 
 const toolsNameMap = {
-  viewGenaiChatSidebar: "aichat",
   viewTabsSidebar: "syncedtabs",
   viewHistorySidebar: "history",
   viewBookmarksSidebar: "bookmarks",
@@ -183,26 +182,6 @@ var SidebarController = {
         }),
       ],
     ]);
-
-    this.registerPrefSidebar(
-      "browser.ml.chat.enabled",
-      "viewGenaiChatSidebar",
-      {
-        name: "aichat",
-        elementId: "sidebar-switcher-genai-chat",
-        url: "chrome://browser/content/genai/chat.html",
-        keyId: "viewGenaiChatSidebarKb",
-        menuId: "menu_genaiChatSidebar",
-        menuL10nId: "menu-view-genai-chat",
-        // Bug 1900915 to expose as conditional tool
-        revampL10nId: "sidebar-menu-genai-chat-label",
-        iconUrl: "chrome://global/skin/icons/highlights.svg",
-        gleanClickEvent: Glean.sidebar.chatbotIconClick,
-        toolContextMenuId: "aichat",
-        permissions: true,
-        hideInAIWindow: true,
-      }
-    );
 
     this.registerPrefSidebar(
       "browser.contextual-password-manager.enabled",
@@ -1989,7 +1968,6 @@ var SidebarController = {
           get attention() {
             return sidebar.attention ?? false;
           },
-          contextMenu: sidebar.toolContextMenuId,
         };
       });
   },

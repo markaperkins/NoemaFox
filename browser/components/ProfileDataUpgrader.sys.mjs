@@ -17,6 +17,23 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 export let ProfileDataUpgrader = {
+  removeSidebarChatbotState() {
+    const toolsPref = "sidebar.main.tools";
+    const tools = Services.prefs.getStringPref(toolsPref, "").split(",");
+    if (tools.includes("aichat")) {
+      Services.prefs.setStringPref(
+        toolsPref,
+        tools.filter(tool => tool !== "aichat").join(",")
+      );
+    }
+    for (const pref of Services.prefs.getChildList("browser.ml.chat.")) {
+      Services.prefs.clearUserPref(pref);
+    }
+    Services.prefs.clearUserPref("browser.ai.control.sidebarChatbot");
+    Services.prefs.clearUserPref("sidebar.newTool.migration.aichat");
+    Services.prefs.clearUserPref("sidebar.notification.badge.aichat");
+  },
+
   async removeSemanticHistoryIndex() {
     const path = PathUtils.join(PathUtils.profileDir, "places_semantic.sqlite");
     await Promise.all(
@@ -811,31 +828,13 @@ export let ProfileDataUpgrader = {
     }
 
     if (
-      existingDataVersion < 152 &&
-      Services.prefs.getBoolPref("sidebar.revamp") &&
-      !Services.prefs.getBoolPref("browser.ml.chat.enabled")
-    ) {
-      let tools = Services.prefs.getCharPref("sidebar.main.tools");
-      if (tools?.includes("aichat")) {
-        let updatedTools = tools
-          .split(",")
-          .filter(t => t != "aichat")
-          .join(",");
-        Services.prefs.setCharPref("sidebar.main.tools", updatedTools);
-      }
-    }
-
-    if (
       existingDataVersion < 153 &&
       Services.prefs.getBoolPref("sidebar.revamp") &&
       !Services.prefs.prefHasUserValue("sidebar.main.tools")
     ) {
       // This pref will now be a user set branch but we want to preserve the previous
       // default value for existing sidebar.revamp users who hadn't changed it.
-      Services.prefs.setCharPref(
-        "sidebar.main.tools",
-        "aichat,syncedtabs,history"
-      );
+      Services.prefs.setCharPref("sidebar.main.tools", "syncedtabs,history");
     }
 
     if (existingDataVersion < 154) {

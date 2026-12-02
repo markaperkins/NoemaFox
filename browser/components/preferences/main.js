@@ -110,7 +110,6 @@ Preferences.addAll([
   // have base Settings here
   { id: "browser.ai.control.default", type: "string" },
   { id: "browser.ai.control.translations", type: "string" },
-  { id: "browser.ai.control.sidebarChatbot", type: "string" },
   { id: "browser.ai.control.smartWindow", type: "string" },
 
   // Update
@@ -584,10 +583,6 @@ Preferences.addSetting({
 Preferences.addSetting({
   id: "aiControlTranslations",
   pref: "browser.ai.control.translations",
-});
-Preferences.addSetting({
-  id: "aiControlSidebarChatbot",
-  pref: "browser.ai.control.sidebarChatbot",
 });
 Preferences.addSetting({
   id: "aiControlSmartWindow",

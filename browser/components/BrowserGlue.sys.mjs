@@ -1618,6 +1618,10 @@ BrowserGlue.prototype = {
     const APP_DATA_VERSION = 175;
     const PREF = "browser.migration.version";
 
+    if (AppConstants.MOZ_APP_NAME === "noemafox") {
+      lazy.ProfileDataUpgrader.removeSidebarChatbotState();
+    }
+
     const removedHistoryIndex = "browser.migration.removedSemanticHistoryIndex";
     if (
       AppConstants.MOZ_APP_NAME === "noemafox" &&

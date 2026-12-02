@@ -132,11 +132,6 @@ export var Policies = {
     onBeforeAddons(manager, param) {
       const features = [
         [
-          "SidebarChatbot",
-          ["browser.ml.chat.enabled", "browser.ml.chat.page"],
-          "browser.ai.control.sidebarChatbot",
-        ],
-        [
           "Translations",
           ["browser.translations.enable"],
           "browser.ai.control.translations",
@@ -1945,11 +1940,6 @@ export var Policies = {
       const defaultValue = "Enabled" in param ? param.Enabled : undefined;
 
       const features = [
-        [
-          "Chatbot",
-          ["browser.ml.chat.enabled", "browser.ml.chat.page"],
-          "browser.ai.control.sidebarChatbot",
-        ],
         [
           "SmartWindow",
           ["browser.smartwindow.enabled"],

@@ -1657,10 +1657,6 @@ export var UITour = {
             "browser.ai.control.translations",
             "default"
           ),
-          sidebarChatbot: Services.prefs.getStringPref(
-            "browser.ai.control.sidebarChatbot",
-            "default"
-          ),
           smartWindow: Services.prefs.getStringPref(
             "browser.ai.control.smartWindow",
             "default"

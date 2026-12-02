@@ -515,10 +515,6 @@
                 "state": "available",
                 "value": "available"
               },
-              "aiControlSidebarChatbotSelect": {
-                "state": "available",
-                "value": "available"
-              },
               "learnFromChatActivity": {
                 "state": "on",
                 "value": "on"

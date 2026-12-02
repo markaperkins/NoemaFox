@@ -11,7 +11,6 @@ add_setup(async function setupPrefs() {
       ["browser.preferences.aiControls", true],
       ["browser.ai.control.default", "available"],
       ["browser.ai.control.translations", "default"],
-      ["browser.ai.control.sidebarChatbot", "default"],
       ["browser.ai.control.smartWindow", "default"],
       ["browser.smartwindow.enabled", true],
     ],
@@ -43,12 +42,6 @@ describe("settings ai features", () => {
 
     it("disables based on enterprise policies", async () => {
       await withPrefsPane("ai", async doc => {
-        await runPolicyTest(
-          doc,
-          "Sidebar Chatbot",
-          "browser.ml.chat.enabled",
-          "aiControlSidebarChatbotSelect"
-        );
         await runPolicyTest(
           doc,
           "Translations",

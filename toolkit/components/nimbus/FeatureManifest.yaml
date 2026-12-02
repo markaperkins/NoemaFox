@@ -5086,24 +5086,6 @@ crlite:
       description: >-
         How many covered timestamps do we need to see before we enforce a CRLite result.
 
-chatbot:
-  description: AI chatbot feature configuration
-  owner: elee@mozilla.com
-  hasExposure: false
-  variables:
-    badgeSidebar:
-      type: boolean
-      description: Show badge on chatbot sidebar tool on enrollment
-    minVersion:
-      type: string
-      description: Minimum Firefox version to apply prefs
-    prefs:
-      type: json
-      description: >-
-        The prefs to set under browser.ml.chat.* with object keys as the
-        sub-pref and values objects indicating the desired branch and value
-        defaulting to clearing the user branch value.
-
 sidebar:
   description: Sidebar feature configuration
   owner: elee@mozilla.com

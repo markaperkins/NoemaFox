@@ -11,7 +11,6 @@ const GLOBAL_AI_PREF = "browser.ai.control.default";
 const AI_CONTROL_PREFS = {
   [GLOBAL_AI_PREF]: "default",
   "browser.ai.control.translations": "translations",
-  "browser.ai.control.sidebarChatbot": "sidebarChatbot",
   "browser.ai.control.smartWindow": "smartWindow",
 };
 
@@ -57,7 +56,6 @@ add_task(function test_defaults_no_prefs_set() {
   );
   assertFeatureMetrics({
     translations: false,
-    sidebarChatbot: false,
     smartWindow: false,
   });
 });
@@ -75,7 +73,6 @@ add_task(function test_global_blocked_features_default() {
   );
   assertFeatureMetrics({
     translations: true,
-    sidebarChatbot: true,
     smartWindow: true,
   });
 });
@@ -94,7 +91,6 @@ add_task(function test_global_available_one_feature_blocked() {
   );
   assertFeatureMetrics({
     translations: true,
-    sidebarChatbot: false,
     smartWindow: false,
   });
 });
@@ -103,7 +99,7 @@ add_task(function test_global_blocked_one_feature_enabled() {
   Services.fog.testResetFOG();
   resetPrefs({
     default: "blocked",
-    sidebarChatbot: "enabled",
+    smartWindow: "enabled",
   });
 
   Assert.equal(
@@ -113,8 +109,7 @@ add_task(function test_global_blocked_one_feature_enabled() {
   );
   assertFeatureMetrics({
     translations: true,
-    sidebarChatbot: false,
-    smartWindow: true,
+    smartWindow: false,
   });
 });
 
@@ -131,7 +126,6 @@ add_task(function test_pref_observer_global_change() {
   );
   assertFeatureMetrics({
     translations: false,
-    sidebarChatbot: false,
     smartWindow: false,
   });
 
@@ -144,7 +138,6 @@ add_task(function test_pref_observer_global_change() {
   );
   assertFeatureMetrics({
     translations: true,
-    sidebarChatbot: true,
     smartWindow: true,
   });
 });
@@ -161,12 +154,12 @@ add_task(function test_pref_observer_feature_change() {
     "Global should be false"
   );
   Assert.equal(
-    Glean.browser.aiControlIsBlocking.sidebarChatbot.testGetValue(),
+    Glean.browser.aiControlIsBlocking.smartWindow.testGetValue(),
     false,
-    "sidebarChatbot should be false initially"
+    "smartWindow should be false initially"
   );
 
-  Services.prefs.setStringPref("browser.ai.control.sidebarChatbot", "blocked");
+  Services.prefs.setStringPref("browser.ai.control.smartWindow", "blocked");
 
   Assert.equal(
     Glean.browser.globalAiControlIsBlocking.testGetValue(),
@@ -174,8 +167,8 @@ add_task(function test_pref_observer_feature_change() {
     "Global should remain false"
   );
   Assert.equal(
-    Glean.browser.aiControlIsBlocking.sidebarChatbot.testGetValue(),
+    Glean.browser.aiControlIsBlocking.smartWindow.testGetValue(),
     true,
-    "sidebarChatbot should update to true"
+    "smartWindow should update to true"
   );
 });

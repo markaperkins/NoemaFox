@@ -6,8 +6,7 @@
  * Contains helper methods for JS code that need to call into
  * Content Analysis. Note that most JS code will not need to explicitly
  * use this - this is only for edge cases that the existing C++ code
- * does not handle, such as pasting into a prompt() or pasting into
- * the GenAI chatbot shortcut menu.
+ * does not handle, such as pasting into a prompt().
  */
 // @ts-check
 
@@ -71,8 +70,6 @@ export const ContentAnalysisUtils = {
                 url ??
                 contentAnalysis.getURIForBrowsingContext(browsingContext),
               textContent: data,
-              /* browsingContext can sometimes be undefined in tests where content
-                 is being pasted into chrome (specifically the GenAI custom chat shortcut) */
               windowGlobalParent: browsingContext?.currentWindowContext,
             }),
           ],
