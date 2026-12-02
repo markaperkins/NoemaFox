@@ -1624,21 +1624,6 @@ pref("browser.newtabpage.activity-stream.nova.enabled", true);
 pref("browser.aboutwelcome.enabled", true);
 // Used to set multistage welcome UX
 pref("browser.aboutwelcome.screens", "");
-// Whether to gate loading about:welcome on Nimbus experiments having loaded.
-// Enable the Nimbus experiments gate on Mac and Windows. The gate shows a splash
-// screen while experiments load, then auto-advances. On platforms where experiments
-// are already loaded when the modal opens, skipSplashIfLoaded (true by default)
-// causes the splash to be skipped via screen targeting.
-#if defined(XP_MACOSX) || defined(XP_WIN)
-  pref("browser.aboutwelcome.experimentsGate.enabled", true);
-#endif
-// Whether to skip showing the experiment loading splash screen if Nimbus is
-// already initialized when the preonboarding modal's screen targeting is
-// evaluated.
-pref("browser.aboutwelcome.experimentsGate.skipSplashIfLoaded", true);
-// Minimum and maximum time (ms) to display the experiment-loading splash screen.
-pref("browser.aboutwelcome.experimentsGate.minDisplayMs", 3000);
-pref("browser.aboutwelcome.experimentsGate.maxDisplayMs", 8000);
 
 // Global Nova enabled pref
 pref("browser.nova.enabled", false);
@@ -1649,7 +1634,6 @@ pref("messaging-system.profile.singleProfileMessaging.disable", true);
 // Experiment Manager
 // See Console.sys.mjs LOG_LEVELS for all possible values
 pref("messaging-system.log", "warn");
-pref("messaging-system.rsexperimentloader.collection_id", "nimbus-desktop-experiments");
 pref("nimbus.debug", false);
 pref("nimbus.validation.enabled", true);
 pref("nimbus.firstUpdateComplete", false);
