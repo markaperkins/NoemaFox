@@ -5406,10 +5406,6 @@
             ReadINIStr $R8 $R7 "Install" "MaintenanceService"
             ${StringToBoolean} $R8 "1" $InstallMaintenanceService
 
-            ReadINIStr $R8 $R7 "Install" "RegisterDefaultAgent"
-            ${StringToBoolean} $R8 "1" $RegisterDefaultAgent
-
-
             !ifdef MOZ_OPTIONAL_EXTENSIONS
               ReadINIStr $R8 $R7 "Install" "OptionalExtensions"
               ${StringToBoolean} $R8 "1" $InstallOptionalExtensions
@@ -5459,7 +5455,6 @@
         !endif
         ${InstallGetOption} $R8 "TaskbarShortcut" $AddTaskbarSC
         ${InstallGetOption} $R8 "MaintenanceService" $InstallMaintenanceService
-        ${InstallGetOption} $R8 "RegisterDefaultAgent" $RegisterDefaultAgent
         !ifdef MOZ_OPTIONAL_EXTENSIONS
           ${InstallGetOption} $R8 "OptionalExtensions" $InstallOptionalExtensions
         !endif
