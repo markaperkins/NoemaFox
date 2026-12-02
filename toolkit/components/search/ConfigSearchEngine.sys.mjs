@@ -401,8 +401,6 @@ class QueryPreferenceParameter extends QueryParameter {
 export class ConfigSearchEngine extends SearchEngine {
   static URL_TYPE_MAP = new Map([
     ["search", lazy.SearchUtils.URL_TYPE.SEARCH],
-    ["suggestions", lazy.SearchUtils.URL_TYPE.SUGGEST_JSON],
-    ["trending", lazy.SearchUtils.URL_TYPE.TRENDING_JSON],
     ["searchForm", lazy.SearchUtils.URL_TYPE.SEARCH_FORM],
     ["visualSearch", lazy.SearchUtils.URL_TYPE.VISUAL_SEARCH],
   ]);
@@ -729,8 +727,9 @@ export class ConfigSearchEngine extends SearchEngine {
     this.isNewUntil = engineConfig.isNewUntil ?? "";
 
     for (const [type, urlData] of Object.entries(engineConfig.urls)) {
-      if (urlData) {
-        this.#setUrl(type, urlData, engineConfig.partnerCode);
+      const urlType = ConfigSearchEngine.URL_TYPE_MAP.get(type);
+      if (urlType && urlData) {
+        this.#setUrl(urlType, urlData, engineConfig.partnerCode);
       }
     }
   }
@@ -738,20 +737,14 @@ export class ConfigSearchEngine extends SearchEngine {
   /**
    * This sets the urls for the search engine based on the supplied parameters.
    *
-   * @param {string} type
-   *   The type of url. This could be a url for search, suggestions, or trending.
+   * @param {string} urlType
+   *   The search engine URL type.
    * @param {object} urlData
    *   The url data contains the template/base url and url params.
    * @param {string} partnerCode
    *   The partner code associated with the search engine.
    */
-  #setUrl(type, urlData, partnerCode) {
-    let urlType = ConfigSearchEngine.URL_TYPE_MAP.get(type);
-    if (!urlType) {
-      console.warn("unexpected engine url type.", type);
-      return;
-    }
-
+  #setUrl(urlType, urlData, partnerCode) {
     let engineURL = new EngineURL({
       ...urlData,
       type: urlType,
@@ -802,8 +795,7 @@ export class ConfigSearchEngine extends SearchEngine {
       engineURL.setSearchTermParamName(urlData.searchTermParamName);
     } else if (
       !urlData.base.includes("{searchTerms}") &&
-      (urlType == lazy.SearchUtils.URL_TYPE.SEARCH ||
-        urlType == lazy.SearchUtils.URL_TYPE.SUGGEST_JSON)
+      urlType == lazy.SearchUtils.URL_TYPE.SEARCH
     ) {
       throw new Error("Search terms missing from engine URL.");
     }

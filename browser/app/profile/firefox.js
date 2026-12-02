@@ -426,8 +426,6 @@ pref("browser.urlbar.mentions.maxResults", 5);
 // the maximum number of results to show in autocomplete when doing richResults
 pref("browser.urlbar.maxRichResults", 10);
 
-// The maximum number of historical search results to show.
-pref("browser.urlbar.maxHistoricalSearchSuggestions", 2);
 
 // The default behavior for the urlbar can be configured to use any combination
 // of the match filters with each additional filter adding more results (union).
@@ -436,11 +434,9 @@ pref("browser.urlbar.suggest.clipboard",            true);
 pref("browser.urlbar.suggest.history",              true);
 pref("browser.urlbar.suggest.openpage",             true);
 pref("browser.urlbar.suggest.remotetab",            true);
-pref("browser.urlbar.suggest.searches",             true);
 pref("browser.urlbar.suggest.topsites",             true);
 pref("browser.urlbar.suggest.engines",              true);
 pref("browser.urlbar.suggest.calculator",           true);
-pref("browser.urlbar.suggest.recentsearches",       true);
 pref("browser.urlbar.suggest.quickactions",         true);
 
 pref("browser.urlbar.allowSearchSuggestionsForSimpleOrigins", true);
@@ -457,13 +453,7 @@ pref("browser.urlbar.trustPanel.breachAlerts", true);
 // Whether or not Unified Search Button is shown always.
 pref("browser.urlbar.unifiedSearchButton.always", false);
 
-// Enable trending suggestions and recent searches.
-pref("browser.urlbar.trending.featureGate", true);
-pref("browser.urlbar.trending.requireSearchMode", false);
-pref("browser.urlbar.recentsearches.featureGate", true);
 
-// Enable Rich Entities.
-pref("browser.urlbar.richSuggestions.featureGate", true);
 
 // Feature gate pref for weather suggestions in the urlbar.
 pref("browser.urlbar.weather.featureGate", false);
@@ -489,9 +479,6 @@ pref("browser.urlbar.weather.uiTreatment", 0);
 // weather suggestions are turned on.
 pref("browser.urlbar.suggest.weather", true);
 
-// If `browser.urlbar.trending.featureGate` is true, this controls whether
-// trending suggestions are turned on.
-pref("browser.urlbar.suggest.trending", true);
 
 // Whether results that are part of the Firefox Suggest brand are shown in the
 // urlbar. This pref is exposed to the user in the UI, and it's sticky so that
@@ -616,9 +603,6 @@ pref("browser.urlbar.quicksuggest.settingsUi", 1);
 // Whether unit conversion is enabled.
 pref("browser.urlbar.unitConversion.enabled", true);
 
-// Whether to show search suggestions before general results like history and
-// bookmarks.
-pref("browser.urlbar.showSearchSuggestionsFirst", true);
 
 // As a user privacy measure, don't fetch search suggestions if a pasted string
 // is longer than this.
@@ -643,8 +627,6 @@ pref("browser.urlbar.openintab", false);
 // Allow the result menu button to be reached with the Tab key.
 pref("browser.urlbar.resultMenu.keyboardAccessible", true);
 
-// If true, we show tail suggestions when available.
-pref("browser.urlbar.richSuggestions.tail", true);
 
 // If true, top sites may include sponsored ones.
 pref("browser.urlbar.sponsoredTopSites", false);
@@ -1691,11 +1673,9 @@ pref("services.sync.prefs.sync.browser.tabs.warnOnClose", true);
 pref("services.sync.prefs.sync.browser.tabs.warnOnOpen", true);
 pref("services.sync.prefs.sync.browser.taskbar.previews.enable", true);
 pref("services.sync.prefs.sync.browser.urlbar.maxRichResults", true);
-pref("services.sync.prefs.sync.browser.urlbar.showSearchSuggestionsFirst", true);
 pref("services.sync.prefs.sync.browser.urlbar.suggest.bookmark", true);
 pref("services.sync.prefs.sync.browser.urlbar.suggest.history", true);
 pref("services.sync.prefs.sync.browser.urlbar.suggest.openpage", true);
-pref("services.sync.prefs.sync.browser.urlbar.suggest.searches", true);
 pref("services.sync.prefs.sync.browser.urlbar.suggest.topsites", true);
 pref("services.sync.prefs.sync.browser.urlbar.suggest.engines", true);
 pref("services.sync.prefs.sync.dom.disable_open_during_load", true);

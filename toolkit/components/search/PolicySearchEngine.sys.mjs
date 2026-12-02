@@ -43,7 +43,6 @@ export class PolicySearchEngine extends SearchEngine {
       keyword: options.details.Alias,
       search_url_post_params:
         options.details.Method == "POST" ? options.details.PostData : undefined,
-      suggest_url: options.details.SuggestURLTemplate,
     };
     this._initWithDetails(details);
 

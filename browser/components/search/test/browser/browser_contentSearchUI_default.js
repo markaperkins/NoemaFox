@@ -26,12 +26,6 @@ add_setup(async function () {
 
   addedEngine = await SearchService.getEngineByName(TEST_ENGINE_NAME);
 
-  // Enable suggestions in this test. Otherwise, the string in the content
-  // search box changes.
-  await SpecialPowers.pushPrefEnv({
-    set: [["browser.urlbar.suggest.searches", true]],
-  });
-
   registerCleanupFunction(async () => {
     await SearchService.setDefault(
       defaultEngine,
@@ -128,12 +122,6 @@ async function runNewTabTest() {
   let engineIcon = await defaultEngine.getIconURL(16);
 
   await ensureIcon(tab, engineIcon);
-  await ensurePlaceholder(
-    tab,
-    "newtab-search-box-handoff-input",
-    SearchService.defaultEngine.name
-  );
-
   await SearchService.setDefault(
     addedEngine,
     SearchService.CHANGE_REASON.UNKNOWN
@@ -142,15 +130,7 @@ async function runNewTabTest() {
   // We only show the engine's own icon for config engines, otherwise show
   // a default. xref https://bugzilla.mozilla.org/show_bug.cgi?id=1449338#c19
   await ensureIcon(tab, "chrome://global/skin/icons/search-glass.svg");
-  await ensurePlaceholder(tab, "newtab-search-box-handoff-input-no-engine");
-
-  // Disable suggestions in the Urlbar. This should update the placeholder
-  // string since handoff will now enter search mode.
-  await SpecialPowers.pushPrefEnv({
-    set: [["browser.urlbar.suggest.searches", false]],
-  });
   await ensurePlaceholder(tab, "newtab-search-box-input");
-  await SpecialPowers.popPrefEnv();
 
   await SearchService.setDefault(
     defaultEngine,
@@ -174,12 +154,6 @@ add_task(async function test_content_search_attributes_in_private_window() {
   let engineIcon = await defaultEngine.getIconURL(16);
 
   await ensureIcon(tab, engineIcon);
-  await ensurePlaceholder(
-    tab,
-    "about-private-browsing-handoff",
-    SearchService.defaultEngine.name
-  );
-
   await SearchService.setDefault(
     addedEngine,
     SearchService.CHANGE_REASON.UNKNOWN
@@ -188,13 +162,7 @@ add_task(async function test_content_search_attributes_in_private_window() {
   // We only show the engine's own icon for config engines, otherwise show
   // a default. xref https://bugzilla.mozilla.org/show_bug.cgi?id=1449338#c19
   await ensureIcon(tab, "chrome://global/skin/icons/search-glass.svg");
-  await ensurePlaceholder(tab, "about-private-browsing-handoff-no-engine");
-
-  await SpecialPowers.pushPrefEnv({
-    set: [["browser.urlbar.suggest.searches", false]],
-  });
   await ensurePlaceholder(tab, "about-private-browsing-search-btn");
-  await SpecialPowers.popPrefEnv();
 
   await SearchService.setDefault(
     defaultEngine,

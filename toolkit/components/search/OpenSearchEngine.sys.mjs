@@ -233,6 +233,10 @@ export class OpenSearchEngine extends SearchEngine {
         this._urls.push(searchFormURL);
       }
 
+      if (url.type !== lazy.SearchUtils.URL_TYPE.SEARCH) {
+        continue;
+      }
+
       let engineURL;
       try {
         engineURL = new EngineURL(url);

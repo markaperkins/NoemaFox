@@ -11,22 +11,14 @@ ChromeUtils.defineESModuleGetters(lazy, {
   BrowserUtils: "resource://gre/modules/BrowserUtils.sys.mjs",
   ConfigSearchEngine:
     "moz-src:///toolkit/components/search/ConfigSearchEngine.sys.mjs",
-  DEFAULT_FORM_HISTORY_PARAM:
-    "moz-src:///toolkit/components/search/SearchSuggestionController.sys.mjs",
-  FormHistory: "resource://gre/modules/FormHistory.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
-  SearchSuggestionController:
-    "moz-src:///toolkit/components/search/SearchSuggestionController.sys.mjs",
-  UrlbarPrefs: "moz-src:///browser/components/urlbar/UrlbarPrefs.sys.mjs",
 });
 
 /**
  * @import {SearchEngine} from "moz-src:///toolkit/components/search/SearchEngine.sys.mjs"
  */
 
-const MAX_LOCAL_SUGGESTIONS = 3;
-const MAX_SUGGESTIONS = 6;
 const SEARCH_ENGINE_PLACEHOLDER_ICON =
   "chrome://browser/skin/search-engine-placeholder.png";
 
@@ -36,28 +28,14 @@ let gContentSearchActors = new Set();
 /**
  * Inbound messages have the following types:
  *
- *   AddFormHistoryEntry
- *     Adds an entry to the search form history.
- *     data: the entry, a string
- *   GetSuggestions
- *     Retrieves an array of search suggestions given a search string.
- *     data: { engineName, searchString }
  *   GetState
  *     Retrieves the current search engine state.
- *     data: null
- *   GetStrings
- *     Retrieves localized search UI strings.
  *     data: null
  *   ManageEngines
  *     Opens the search engine management window.
  *     data: null
- *   RemoveFormHistoryEntry
- *     Removes an entry from the search form history.
- *     data: the entry, a string
  *   Search
  *     Performs a search.
- *     Any GetSuggestions messages in the queue from the same target will be
- *     cancelled.
  *     data: { engineName, searchString, healthReportKey, searchPurpose }
  *   SetCurrentEngine
  *     Sets the current engine.
@@ -77,16 +55,6 @@ let gContentSearchActors = new Set();
  *   State
  *     Sent in reply to GetState.
  *     data: see currentStateObj
- *   Strings
- *     Sent in reply to GetStrings
- *     data: Object containing string names and values for the current locale.
- *   Suggestions
- *     Sent in reply to GetSuggestions.
- *     data: see _onMessageGetSuggestions
- *   SuggestionsCancelled
- *     Sent in reply to GetSuggestions when pending GetSuggestions events are
- *     cancelled.
- *     data: null
  */
 
 export let ContentSearch = {
@@ -98,47 +66,16 @@ export let ContentSearch = {
   _eventQueue: [],
   _currentEventPromise: null,
 
-  // This is used to handle search suggestions.  It maps xul:browsers to objects
-  // { controller, previousFormHistoryResults }.  See _onMessageGetSuggestions.
-  _suggestionMap: new WeakMap(),
-
   // Resolved when we finish shutting down.
   _destroyedPromise: null,
-
-  // The current controller and browser in _onMessageGetSuggestions.  Allows
-  // fetch cancellation from _cancelSuggestions.
-  _currentSuggestion: null,
 
   init() {
     if (!this.initialized) {
       Services.obs.addObserver(this, "browser-search-engine-modified");
       Services.obs.addObserver(this, "shutdown-leaks-before-check");
-      lazy.UrlbarPrefs.addObserver(this);
 
       this.initialized = true;
     }
-  },
-
-  get searchSuggestionUIStrings() {
-    if (this._searchSuggestionUIStrings) {
-      return this._searchSuggestionUIStrings;
-    }
-    this._searchSuggestionUIStrings = {};
-    let searchBundle = Services.strings.createBundle(
-      "chrome://browser/locale/search.properties"
-    );
-    let stringNames = [
-      "searchHeader",
-      "searchForSomethingWith2",
-      "searchWithHeader",
-      "searchSettings",
-    ];
-
-    for (let name of stringNames) {
-      this._searchSuggestionUIStrings[name] =
-        searchBundle.GetStringFromName(name);
-    }
-    return this._searchSuggestionUIStrings;
   },
 
   destroy() {
@@ -176,40 +113,6 @@ export let ContentSearch = {
     }
   },
 
-  /**
-   * Observes changes in prefs tracked by UrlbarPrefs.
-   *
-   * @param {string} pref
-   *   The name of the pref, relative to `browser.urlbar.` if the pref is
-   *   in that branch.
-   */
-  onPrefChanged(pref) {
-    if (lazy.UrlbarPrefs.shouldHandOffToSearchModePrefs.includes(pref)) {
-      this._eventQueue.push({
-        type: "Observe",
-        data: "shouldHandOffToSearchMode",
-      });
-      this._processEventQueue();
-    }
-  },
-
-  removeFormHistoryEntry(browser, entry) {
-    let browserData = this._suggestionDataForBrowser(browser);
-    if (browserData?.previousFormHistoryResults) {
-      let result = browserData.previousFormHistoryResults.find(
-        e => e.text == entry
-      );
-      lazy.FormHistory.update({
-        op: "remove",
-        fieldname: lazy.DEFAULT_FORM_HISTORY_PARAM,
-        value: entry,
-        guid: result.guid,
-      }).catch(err =>
-        console.error("Error removing form history entry: ", err)
-      );
-    }
-  },
-
   performSearch(actor, browser, data) {
     this._ensureDataHasProperties(data, [
       "engineName",
@@ -217,7 +120,10 @@ export let ContentSearch = {
       "healthReportKey",
     ]);
     let engine = lazy.SearchService.getEngineByName(data.engineName);
-    let submission = engine.getSubmission(data.searchString, "");
+    let submission = engine?.getSubmission(data.searchString, "");
+    if (!submission) {
+      return;
+    }
     let win = browser.documentGlobal;
     if (!win) {
       // The browser may have been closed between the time its content sent the
@@ -261,86 +167,6 @@ export let ContentSearch = {
         selection: data.selection,
       }
     );
-  },
-
-  async getSuggestions(engineName, searchString, browser) {
-    let engine = lazy.SearchService.getEngineByName(engineName);
-    if (!engine) {
-      throw new Error("Unknown engine name: " + engineName);
-    }
-
-    let browserData = this._suggestionDataForBrowser(browser, true);
-    let { controller } = browserData;
-    let ok = lazy.SearchSuggestionController.engineOffersSuggestions(engine);
-    let maxLocalResults = ok ? MAX_LOCAL_SUGGESTIONS : MAX_SUGGESTIONS;
-    let maxRemoteResults = ok ? MAX_SUGGESTIONS : 0;
-    // fetch() rejects its promise if there's a pending request, but since we
-    // process our event queue serially, there's never a pending request.
-    this._currentSuggestion = { controller, browser };
-    let suggestions = await controller.fetch({
-      searchString,
-      inPrivateBrowsing: lazy.PrivateBrowsingUtils.isBrowserPrivate(browser),
-      engine,
-      maxLocalResults,
-      maxRemoteResults,
-    });
-
-    // Simplify results since we do not support rich results in this component.
-    suggestions.local = suggestions.local.map(e => e.value);
-    // We shouldn't show tail suggestions in their full-text form.
-    let nonTailEntries = suggestions.remote.filter(
-      e => !e.matchPrefix && !e.tail
-    );
-    suggestions.remote = nonTailEntries.map(e => e.value);
-
-    this._currentSuggestion = null;
-
-    // suggestions will be null if the request was cancelled
-    let result = {};
-    if (!suggestions) {
-      return result;
-    }
-
-    // Keep the form history results so RemoveFormHistoryEntry can remove entries
-    // from it.  Keeping only one result isn't foolproof because the client may
-    // try to remove an entry from one set of suggestions after it has requested
-    // more but before it's received them.  In that case, the entry may not
-    // appear in the new suggestions.  But that should happen rarely.
-    browserData.previousFormHistoryResults = suggestions.formHistoryResults;
-    result = {
-      engineName,
-      term: suggestions.term,
-      local: suggestions.local,
-      remote: suggestions.remote,
-    };
-    return result;
-  },
-
-  async addFormHistoryEntry(browser, entry = null) {
-    let isPrivate = false;
-    try {
-      // isBrowserPrivate assumes that the passed-in browser has all the normal
-      // properties, which won't be true if the browser has been destroyed.
-      // That may be the case here due to the asynchronous nature of messaging.
-      isPrivate = lazy.PrivateBrowsingUtils.isBrowserPrivate(browser);
-    } catch (err) {
-      return false;
-    }
-    if (
-      isPrivate ||
-      !entry ||
-      entry.value.length >
-        lazy.SearchSuggestionController.SEARCH_HISTORY_MAX_VALUE_LENGTH
-    ) {
-      return false;
-    }
-    lazy.FormHistory.update({
-      op: "bump",
-      fieldname: lazy.DEFAULT_FORM_HISTORY_PARAM,
-      value: entry.value,
-      source: entry.engineName,
-    }).catch(err => console.error("Error adding form history entry: ", err));
-    return true;
   },
 
   /**
@@ -387,30 +213,6 @@ export let ContentSearch = {
     })();
   },
 
-  _cancelSuggestions({ actor, browser }) {
-    let cancelled = false;
-    // cancel active suggestion request
-    if (
-      this._currentSuggestion &&
-      this._currentSuggestion.browser === browser
-    ) {
-      this._currentSuggestion.controller.stop();
-      cancelled = true;
-    }
-    // cancel queued suggestion requests
-    for (let i = 0; i < this._eventQueue.length; i++) {
-      let m = this._eventQueue[i];
-      if (actor === m.actor && m.name === "GetSuggestions") {
-        this._eventQueue.splice(i, 1);
-        cancelled = true;
-        i--;
-      }
-    }
-    if (cancelled) {
-      this._reply(actor, "SuggestionsCancelled");
-    }
-  },
-
   async _onMessage(eventItem) {
     let methodName = "_onMessage" + eventItem.name;
     if (methodName in this) {
@@ -436,18 +238,6 @@ export let ContentSearch = {
     });
   },
 
-  _onMessageGetHandoffSearchModePrefs({ actor }) {
-    this._reply(
-      actor,
-      "HandoffSearchModePrefs",
-      lazy.UrlbarPrefs.get("shouldHandOffToSearchMode")
-    );
-  },
-
-  _onMessageGetStrings({ actor }) {
-    this._reply(actor, "Strings", this.searchSuggestionUIStrings);
-  },
-
   _onMessageSearch({ actor, browser, data }) {
     this.performSearch(actor, browser, data);
   },
@@ -461,31 +251,6 @@ export let ContentSearch = {
 
   _onMessageManageEngines({ browser }) {
     browser.documentGlobal.openPreferences("paneSearch");
-  },
-
-  async _onMessageGetSuggestions({ actor, browser, data }) {
-    this._ensureDataHasProperties(data, ["engineName", "searchString"]);
-    let { engineName, searchString } = data;
-    let suggestions = await this.getSuggestions(
-      engineName,
-      searchString,
-      browser
-    );
-
-    this._reply(actor, "Suggestions", {
-      engineName: data.engineName,
-      searchString: suggestions.term,
-      formHistory: suggestions.local,
-      remote: suggestions.remote,
-    });
-  },
-
-  async _onMessageAddFormHistoryEntry({ browser, data: entry }) {
-    await this.addFormHistoryEntry(browser, entry);
-  },
-
-  _onMessageRemoveFormHistoryEntry({ browser, data: entry }) {
-    this.removeFormHistoryEntry(browser, entry);
   },
 
   _onMessageSpeculativeConnect({ browser, data: engineName }) {
@@ -597,32 +362,12 @@ export let ContentSearch = {
         engine = await this._currentEngineObj(true);
         this._broadcast("CurrentPrivateEngine", engine);
         break;
-      case "shouldHandOffToSearchMode":
-        this._broadcast(
-          "HandoffSearchModePrefs",
-          lazy.UrlbarPrefs.get("shouldHandOffToSearchMode")
-        );
-        break;
       default: {
         let state = await this.currentStateObj();
         this._broadcast("CurrentState", state);
         break;
       }
     }
-  },
-
-  _suggestionDataForBrowser(browser, create = false) {
-    let data = this._suggestionMap.get(browser);
-    if (!data && create) {
-      // Since one SearchSuggestionController instance is meant to be used per
-      // autocomplete widget, this means that we assume each xul:browser has at
-      // most one such widget.
-      data = {
-        controller: new lazy.SearchSuggestionController(),
-      };
-      this._suggestionMap.set(browser, data);
-    }
-    return data;
   },
 
   _reply(actor, type, data) {
@@ -746,23 +491,12 @@ export class ContentSearchParent extends JSWindowActorParent {
       browser,
       actor: this,
       handleEvent: event => {
-        let browserData = ContentSearch._suggestionMap.get(eventItem.browser);
-        if (browserData) {
-          ContentSearch._suggestionMap.delete(eventItem.browser);
-          ContentSearch._suggestionMap.set(event.detail, browserData);
-        }
         browser.removeEventListener("SwapDocShells", eventItem, true);
         eventItem.browser = event.detail;
         eventItem.browser.addEventListener("SwapDocShells", eventItem, true);
       },
     };
     browser.addEventListener("SwapDocShells", eventItem, true);
-
-    // Search requests cause cancellation of all Suggestion requests from the
-    // same browser.
-    if (msg.name === "Search") {
-      ContentSearch._cancelSuggestions(eventItem);
-    }
 
     ContentSearch._eventQueue.push(eventItem);
     ContentSearch._processEventQueue();

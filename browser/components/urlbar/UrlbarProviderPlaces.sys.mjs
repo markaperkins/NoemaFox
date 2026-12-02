@@ -696,7 +696,6 @@ class Search {
     if (this.#trimmedOriginalSearchString) {
       // If the user typed the search restriction char or we're in
       // search-restriction mode, then we're done.
-      // UrlbarProviderSearchSuggestions will handle suggestions, if any.
       let emptySearchRestriction =
         this.#trimmedOriginalSearchString.length <= 3 &&
         this.#leadingRestrictionToken ==

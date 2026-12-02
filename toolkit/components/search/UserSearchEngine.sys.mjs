@@ -37,8 +37,6 @@ const lazy = XPCOMUtils.declareLazy({
  *   The HTTP method. Defaults to GET.
  * @property {string} [alias]
  *   An engine keyword.
- * @property {string} [suggestUrl]
- *   The url template for suggestions.
  */
 
 /**
@@ -93,14 +91,6 @@ export class UserSearchEngine extends SearchEngine {
       );
     }
     this._urls.push(url);
-
-    if (formInfo.suggestUrl) {
-      let suggestUrl = new EngineURL({
-        type: lazy.SearchUtils.URL_TYPE.SUGGEST_JSON,
-        template: formInfo.suggestUrl,
-      });
-      this._urls.push(suggestUrl);
-    }
 
     if (formInfo.charset) {
       this._queryCharset = formInfo.charset;

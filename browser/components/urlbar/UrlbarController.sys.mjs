@@ -553,7 +553,6 @@ export class UrlbarController {
    * Speculative connections are only supported for a subset of all the results.
    *
    * Speculative connect to:
-   *  - Search engine heuristic results
    *  - autofill results
    *  - http/https results
    *
@@ -574,22 +573,7 @@ export class UrlbarController {
           (result == context.results[0] && result.heuristic) ||
           result.autofill
         ) {
-          if (result.type == lazy.UrlbarUtils.RESULT_TYPE.SEARCH) {
-            // Speculative connect only if search suggestions are enabled.
-            if (
-              (lazy.UrlbarPrefs.get("suggest.searches") ||
-                context.sapName == "searchbar") &&
-              lazy.UrlbarPrefs.get("browser.search.suggest.enabled")
-            ) {
-              let engine = lazy.SearchService.getEngineByName(
-                result.payload.engine
-              );
-              lazy.UrlbarUtils.setupSpeculativeConnection(
-                engine,
-                this.browserWindow
-              );
-            }
-          } else if (result.autofill) {
+          if (result.autofill) {
             const { url } = lazy.UrlbarUtils.getUrlFromResult(result);
             if (!url) {
               return;

@@ -15,10 +15,7 @@
     BrowserSearchTelemetry:
       "moz-src:///browser/components/search/BrowserSearchTelemetry.sys.mjs",
     BrowserUtils: "resource://gre/modules/BrowserUtils.sys.mjs",
-    FormHistory: "resource://gre/modules/FormHistory.sys.mjs",
     SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
-    SearchSuggestionController:
-      "moz-src:///toolkit/components/search/SearchSuggestionController.sys.mjs",
   });
 
   /**
@@ -44,7 +41,7 @@
           <image class="searchbar-search-icon"></image>
           <image class="searchbar-search-icon-overlay"></image>
         </hbox>
-        <html:input class="searchbar-textbox" is="autocomplete-input" type="search" data-l10n-id="searchbar-input" autocompletepopup="PopupSearchAutoComplete" autocompletesearch="search-autocomplete" autocompletesearchparam="searchbar-history" maxrows="10" completeselectedindex="true" minresultsforpopup="0"/>
+        <html:input class="searchbar-textbox" is="autocomplete-input" type="search" data-l10n-id="searchbar-input" autocompletepopup="PopupSearchAutoComplete" autocomplete="off"/>
         <menupopup class="textbox-contextmenu"></menupopup>
         <hbox class="search-go-container" align="center">
           <image class="search-go-button urlbar-icon" role="button" keyNav="false" hidden="true" data-l10n-id="searchbar-submit"></image>
@@ -93,7 +90,6 @@
 
       this._ignoreFocus = false;
       this._engines = null;
-      this.telemetrySelectedIndex = -1;
     }
 
     connectedCallback() {
@@ -292,22 +288,12 @@
       this.querySelector(".search-go-button").hidden = !this._textbox.value;
     }
 
-    openSuggestionsPanel(aShowOnlySettingsIfEmpty) {
-      if (this._textbox.open) {
+    openEnginePicker(showSettingsOnly = false) {
+      if (this.textbox.popupOpen) {
         return;
       }
-
-      this._textbox.showHistoryPopup();
-      let searchIcon = document.querySelector(".searchbar-search-button");
-      searchIcon.setAttribute("aria-expanded", "true");
-
-      if (this._textbox.value) {
-        // showHistoryPopup does a startSearch("") call, ensure the
-        // controller handles the text from the input box instead:
-        this._textbox.mController.handleText();
-      } else if (aShowOnlySettingsIfEmpty) {
-        this.setAttribute("showonlysettings", "true");
-      }
+      this.toggleAttribute("showonlysettings", showSettingsOnly && !this.value);
+      this.textbox.openPopup();
     }
 
     async selectEngine(aEvent, isNextEngine) {
@@ -336,7 +322,7 @@
 
       this.currentEngine = engines[newIndex];
 
-      this.openSuggestionsPanel();
+      this.openEnginePicker();
     }
 
     handleSearchCommand(aEvent, aEngine, aForceNewTab) {
@@ -355,18 +341,8 @@
       let textBox = this._textbox;
       let textValue = textBox.value;
 
-      let selectedIndex = this.telemetrySelectedIndex;
-      let isOneOff = false;
-
-      lazy.BrowserSearchTelemetry.recordSearchSuggestionSelectionMethod(
-        aEvent,
-        selectedIndex
-      );
-
-      if (selectedIndex == -1) {
-        isOneOff =
-          this.textbox.popup.oneOffButtons.eventTargetIsAOneOff(aEvent);
-      }
+      const isOneOff =
+        this.textbox.popup.oneOffButtons.eventTargetIsAOneOff(aEvent);
 
       if (aWhere === "tab" && !!aParams.inBackground) {
         // Keep the focus in the search bar.
@@ -385,36 +361,11 @@
     }
 
     doSearch(aData, aWhere, aEngine, aParams, isOneOff = false) {
-      let textBox = this._textbox;
       let engine = aEngine || this.currentEngine;
-
-      // Save the current value in the form history
-      if (
-        aData &&
-        !PrivateBrowsingUtils.isWindowPrivate(window) &&
-        lazy.FormHistory.enabled &&
-        aData.length <=
-          lazy.SearchSuggestionController.SEARCH_HISTORY_MAX_VALUE_LENGTH
-      ) {
-        lazy.FormHistory.update({
-          op: "bump",
-          fieldname: textBox.getAttribute("autocompletesearchparam"),
-          value: aData,
-          source: engine.name,
-        }).catch(error =>
-          console.error("Saving search to form history failed:", error)
-        );
-      }
 
       let submission = engine.getSubmission(aData, null);
 
-      // If we hit here, we come either from a one-off, a plain search or a suggestion.
-      const details = {
-        isOneOff,
-        isSuggestion: !isOneOff && this.telemetrySelectedIndex != -1,
-      };
-
-      this.telemetrySelectedIndex = -1;
+      const details = { isOneOff };
 
       // Record when the user uses the search bar
       Services.prefs.setStringPref(
@@ -612,8 +563,7 @@
       this.addEventListener(
         "focus",
         () => {
-          // Speculatively connect to the current engine's search URI (and
-          // suggest URI, if different) to reduce request latency
+          // Speculatively connect to the current engine's search URI.
           this.currentEngine.speculativeConnect({
             window,
             originAttributes: gBrowser.contentPrincipal.originAttributes,
@@ -639,7 +589,7 @@
             return;
           }
 
-          this.openSuggestionsPanel();
+          this.openEnginePicker();
         },
         true
       );
@@ -671,9 +621,8 @@
           let searchIcon = document.querySelector(".searchbar-search-button");
           searchIcon.setAttribute("aria-expanded", "false");
         } else if (isIconClick || this._textbox.value) {
-          // Open the suggestions whenever clicking on the search icon or if there
-          // is text in the textbox.
-          this.openSuggestionsPanel(true);
+          // Open the engine picker on icon clicks or when the field has text.
+          this.openEnginePicker(true);
         }
       });
     }
@@ -702,7 +651,7 @@
         if (data) {
           event.preventDefault();
           this.textbox.value = data;
-          this.openSuggestionsPanel();
+          this.openEnginePicker();
         }
       });
 
@@ -745,24 +694,6 @@
 
       this.setAttribute("role", "combobox");
       this.setAttribute("aria-owns", this.textbox.popup.id);
-
-      // This overrides the searchParam property in autocomplete.xml. We're
-      // hijacking this property as a vehicle for delivering the privacy
-      // information about the window into the guts of nsSearchSuggestions.
-      // Note that the setter is the same as the parent. We were not sure whether
-      // we can override just the getter. If that proves to be the case, the setter
-      // can be removed.
-      Object.defineProperty(this.textbox, "searchParam", {
-        get() {
-          return (
-            this.getAttribute("autocompletesearchparam") +
-            (PrivateBrowsingUtils.isWindowPrivate(window) ? "|private" : "")
-          );
-        },
-        set(val) {
-          this.setAttribute("autocompletesearchparam", val);
-        },
-      });
 
       Object.defineProperty(this.textbox, "selectedButton", {
         get() {
@@ -813,9 +744,7 @@
         let searchIcon = document.querySelector(".searchbar-search-button");
         searchIcon.setAttribute("aria-expanded", popup.popupOpen);
         if (popup.popupOpen) {
-          let suggestionsHidden = popup.richlistbox.hasAttribute("collapsed");
-          let numItems = suggestionsHidden ? 0 : popup.matchCount;
-          return popup.oneOffButtons.handleKeyDown(aEvent, numItems, true);
+          return popup.oneOffButtons.handleKeyDown(aEvent, 0, true);
         } else if (aEvent.keyCode == KeyEvent.DOM_VK_ESCAPE) {
           if (this.textbox.editor.canUndo) {
             this.textbox.editor.undoAll();
@@ -879,7 +808,7 @@
 
       this.textbox.openSearch = () => {
         if (!this.textbox.popupOpen) {
-          this.openSuggestionsPanel();
+          this.openEnginePicker();
           return false;
         }
         return true;
@@ -934,10 +863,6 @@
           }
           engine = oneOff.engine;
         }
-        if (this.textbox.popupSelectedIndex != -1) {
-          this.telemetrySelectedIndex = this.textbox.popupSelectedIndex;
-          this.textbox.popupSelectedIndex = -1;
-        }
         this.handleSearchCommand(event, engine);
       };
 
@@ -971,8 +896,6 @@
         <menuitem class="searchbar-paste-and-search"/>
         <menuitem data-l10n-id="text-action-delete" cmd="cmd_delete"/>
         <menuitem data-l10n-id="text-action-select-all" cmd="cmd_selectAll"/>
-        <menuseparator/>
-        <menuitem class="searchbar-clear-history"/>
       `;
 
       this._menupopup = this.querySelector(".textbox-contextmenu");
@@ -988,16 +911,6 @@
         this._stringBundle.getString("cmd_pasteAndSearch")
       );
 
-      let clearHistoryItem = frag.querySelector(".searchbar-clear-history");
-      clearHistoryItem.setAttribute(
-        "label",
-        this._stringBundle.getString("cmd_clearHistory")
-      );
-      clearHistoryItem.setAttribute(
-        "accesskey",
-        this._stringBundle.getString("cmd_clearHistory_accesskey")
-      );
-
       this._menupopup.appendChild(frag);
 
       this._menupopup.addEventListener("command", event => {
@@ -1007,12 +920,6 @@
             goDoCommand("cmd_paste");
             this.handleSearchCommand(event);
             break;
-          case clearHistoryItem: {
-            let param = this.textbox.getAttribute("autocompletesearchparam");
-            lazy.FormHistory.update({ op: "remove", fieldname: param });
-            this.textbox.value = "";
-            break;
-          }
           default: {
             let cmd = event.originalTarget.getAttribute("cmd");
             if (cmd) {

@@ -1,4 +1,3 @@
-import { GlobalOverrider } from "test/unit/utils";
 import { shallow } from "enzyme";
 import React from "react";
 import { Search } from "content-src/components/Search/Search";
@@ -6,18 +5,6 @@ import { Logo } from "content-src/components/Logo/Logo";
 import { ExternalComponentWrapper } from "content-src/components/ExternalComponentWrapper/ExternalComponentWrapper";
 
 describe("<Search>", () => {
-  let globals;
-  let sandbox;
-  beforeEach(() => {
-    globals = new GlobalOverrider();
-    sandbox = globals.sandbox;
-
-    global.ContentSearchUIController.prototype = { search: sandbox.spy() };
-  });
-  afterEach(() => {
-    globals.restore();
-  });
-
   it("should render a Search element", () => {
     const wrapper = shallow(<Search />);
     assert.ok(wrapper.exists());

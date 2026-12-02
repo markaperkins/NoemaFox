@@ -375,7 +375,6 @@ const CONFIG_PANES = Object.freeze({
     groupIds: [
       "defaultEngine",
       "searchShortcuts",
-      "searchSuggestions",
       "firefoxSuggest",
     ],
     iconSrc: "chrome://browser/skin/preferences/category-search.svg",

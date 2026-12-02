@@ -18,8 +18,6 @@ const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   BrowserTestUtils: "resource://testing-common/BrowserTestUtils.sys.mjs",
   BrowserUIUtils: "resource:///modules/BrowserUIUtils.sys.mjs",
-  DEFAULT_FORM_HISTORY_PARAM:
-    "moz-src:///toolkit/components/search/SearchSuggestionController.sys.mjs",
   ExperimentAPI: "resource://nimbus/ExperimentAPI.sys.mjs",
   FormHistoryTestUtils:
     "resource://testing-common/FormHistoryTestUtils.sys.mjs",
@@ -1832,7 +1830,7 @@ UrlbarInputTestUtils.prototype.formHistory = {
    */
   add(values = []) {
     return lazy.FormHistoryTestUtils.add(
-      lazy.DEFAULT_FORM_HISTORY_PARAM,
+      "searchbar-history",
       values
     );
   },
@@ -1847,7 +1845,7 @@ UrlbarInputTestUtils.prototype.formHistory = {
    */
   remove(values = []) {
     return lazy.FormHistoryTestUtils.remove(
-      lazy.DEFAULT_FORM_HISTORY_PARAM,
+      "searchbar-history",
       values
     );
   },
@@ -1859,7 +1857,7 @@ UrlbarInputTestUtils.prototype.formHistory = {
    * @returns {Promise} resolved once the operation is complete.
    */
   clear() {
-    return lazy.FormHistoryTestUtils.clear(lazy.DEFAULT_FORM_HISTORY_PARAM);
+    return lazy.FormHistoryTestUtils.clear("searchbar-history");
   },
 
   /**
@@ -1872,7 +1870,7 @@ UrlbarInputTestUtils.prototype.formHistory = {
    */
   search(criteria = {}) {
     return lazy.FormHistoryTestUtils.search(
-      lazy.DEFAULT_FORM_HISTORY_PARAM,
+      "searchbar-history",
       criteria
     );
   },

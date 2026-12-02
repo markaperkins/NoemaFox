@@ -828,12 +828,6 @@ export class SearchEngine {
    *   The search url parameters for use with the GET method.
    * @param {string} [details.search_url_post_params]
    *   The search url parameters for use with the POST method.
-   * @param {string} [details.suggest_url]
-   *   The suggestion url template for the engine.
-   * @param {string} [details.suggest_url_get_params]
-   *   The suggestion url parameters for use with the GET method.
-   * @param {string} [details.suggest_url_post_params]
-   *   The suggestion url parameters for use with the POST method.
    * @param {string} [details.encoding]
    *   The encoding to use for the engine.
    */
@@ -871,12 +865,6 @@ export class SearchEngine {
    *   The search url parameters for use with the GET method.
    * @param {string} [details.search_url_post_params]
    *   The search url parameters for use with the POST method.
-   * @param {string} [details.suggest_url]
-   *   The suggestion url template for the engine.
-   * @param {string} [details.suggest_url_get_params]
-   *   The suggestion url parameters for use with the GET method.
-   * @param {string} [details.suggest_url_post_params]
-   *   The suggestion url parameters for use with the POST method.
    * @param {string} [details.encoding]
    *   The encoding to use for the engine.
    */
@@ -892,22 +880,6 @@ export class SearchEngine {
     });
 
     this._urls.push(url);
-
-    if (details.suggest_url) {
-      let suggestPostParams = details.suggest_url_post_params || "";
-      url = this._getEngineURLFromMetaData(
-        lazy.SearchUtils.URL_TYPE.SUGGEST_JSON,
-        {
-          method: (suggestPostParams && "POST") || "GET",
-          // suggest_url doesn't currently get encoded.
-          template: details.suggest_url,
-          getParams: details.suggest_url_get_params || "",
-          postParams: suggestPostParams,
-        }
-      );
-
-      this._urls.push(url);
-    }
 
     if (details.encoding) {
       this._queryCharset = details.encoding;
@@ -1059,10 +1031,15 @@ export class SearchEngine {
 
     for (let i = 0; i < json._urls.length; ++i) {
       let url = json._urls[i];
-      let engineURL = new EngineURL({
-        ...url,
-        type: url.type || lazy.SearchUtils.URL_TYPE.SEARCH,
-      });
+      const type = url.type || lazy.SearchUtils.URL_TYPE.SEARCH;
+      if (
+        type !== lazy.SearchUtils.URL_TYPE.SEARCH &&
+        type !== lazy.SearchUtils.URL_TYPE.SEARCH_FORM &&
+        type !== lazy.SearchUtils.URL_TYPE.VISUAL_SEARCH
+      ) {
+        continue;
+      }
+      let engineURL = new EngineURL({ ...url, type });
       engineURL._initWithJSON(url);
       this._urls.push(engineURL);
     }
@@ -1357,11 +1334,7 @@ export class SearchEngine {
       return null;
     }
 
-    if (
-      !searchTerms &&
-      (responseType == lazy.SearchUtils.URL_TYPE.SEARCH ||
-        responseType == lazy.SearchUtils.URL_TYPE.SUGGEST_JSON)
-    ) {
+    if (!searchTerms && responseType == lazy.SearchUtils.URL_TYPE.SEARCH) {
       lazy.logConsole.warn("getSubmission: searchTerms is empty!");
     }
 
@@ -1595,7 +1568,7 @@ export class SearchEngine {
 
   /**
    * Opens a speculative connection to the engine's search URI
-   * (and suggest URI, if different) to reduce request latency
+   * to reduce request latency
    *
    * @param {object} options
    *   The options object
@@ -1642,20 +1615,6 @@ export class SearchEngine {
       console.error(e);
     }
 
-    if (this.supportsResponseType(lazy.SearchUtils.URL_TYPE.SUGGEST_JSON)) {
-      let suggestURI = this.getSubmission(
-        "dummy",
-        lazy.SearchUtils.URL_TYPE.SUGGEST_JSON
-      ).uri;
-      if (suggestURI.prePath != searchURI.prePath) {
-        try {
-          connector.speculativeConnect(suggestURI, principal, callbacks, false);
-        } catch (e) {
-          // Can't setup speculative connection for this url, just ignore it.
-          console.error(e);
-        }
-      }
-    }
   }
 
   /**

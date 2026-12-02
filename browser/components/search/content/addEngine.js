@@ -67,7 +67,6 @@ class EngineDialog {
     this._alias = document.getElementById("engineAlias");
     this._url = document.getElementById("engineUrl");
     this._postData = document.getElementById("enginePostData");
-    this._suggestUrl = document.getElementById("suggestUrl");
 
     this._form.addEventListener("input", e => this.validateInput(e.target));
     document.addEventListener("dialogaccept", this.onAccept.bind(this));
@@ -160,32 +159,6 @@ class EngineDialog {
     this.setValidity(this._postData, null);
   }
 
-  validateSuggestUrlInput() {
-    let urlString = this._suggestUrl.value.trim();
-    if (!urlString) {
-      this.setValidity(this._suggestUrl, null);
-      return;
-    }
-
-    let url = URL.parse(urlString);
-    if (!url) {
-      this.setValidity(this._suggestUrl, "add-engine-invalid-url");
-      return;
-    }
-
-    if (url.protocol != "http:" && url.protocol != "https:") {
-      this.setValidity(this._suggestUrl, "add-engine-invalid-protocol");
-      return;
-    }
-
-    if (!urlString.includes("%s")) {
-      this.setValidity(this._suggestUrl, "add-engine-missing-terms-url");
-      return;
-    }
-
-    this.setValidity(this._suggestUrl, null);
-  }
-
   /**
    * Validates the passed input element and updates error messages.
    *
@@ -206,9 +179,6 @@ class EngineDialog {
         // contain %s, we need to update both inputs here.
         this.validateUrlInput();
         this.validatePostDataInput();
-        break;
-      case this._suggestUrl.id:
-        this.validateSuggestUrlInput();
         break;
     }
   }
@@ -291,7 +261,6 @@ class NewEngineDialog extends EngineDialog {
       url,
       method: params.size ? "POST" : "GET",
       params,
-      suggestUrl: this._suggestUrl.value.trim().replace(/%s/, "{searchTerms}"),
       alias: this._alias.value.trim(),
     });
   }
@@ -343,14 +312,7 @@ class EditEngineDialog extends EngineDialog {
       return;
     }
 
-    let [suggestUrl] = this.getSubmissionTemplate(
-      lazy.SearchUtils.URL_TYPE.SUGGEST_JSON
-    );
-    if (suggestUrl) {
-      this._suggestUrl.value = suggestUrl;
-    }
-
-    if (postData || suggestUrl) {
+    if (postData) {
       this.showAdvanced(false);
     }
 
@@ -384,18 +346,6 @@ class EditEngineDialog extends EngineDialog {
           lazy.SearchUtils.URL_TYPE.SEARCH,
           newURL.replace(/%s/, "{searchTerms}"),
           newPostData?.replace(/%s/, "{searchTerms}")
-        );
-      }
-
-      let newSuggestURL = this._suggestUrl.value.trim() || null;
-      let [prevSuggestUrl] = this.getSubmissionTemplate(
-        lazy.SearchUtils.URL_TYPE.SUGGEST_JSON
-      );
-      if (newSuggestURL != prevSuggestUrl) {
-        this.#engine.changeUrl(
-          lazy.SearchUtils.URL_TYPE.SUGGEST_JSON,
-          newSuggestURL?.replace(/%s/, "{searchTerms}"),
-          null
         );
       }
 
@@ -469,8 +419,6 @@ class NewEngineFromFormDialog extends EngineDialog {
     super();
     document.getElementById("engineUrlRow").remove();
     this._url = null;
-    document.getElementById("suggestUrlRow").remove();
-    this._suggestUrl = null;
     document.getElementById("enginePostDataRow").remove();
     this._postData = null;
     this._dialog.getButton("extra1").hidden = true;

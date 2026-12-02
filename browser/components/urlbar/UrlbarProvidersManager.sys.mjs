@@ -141,12 +141,6 @@ var localProviderModules = [
     supportedSAPs: ["urlbar"],
   },
   {
-    name: "UrlbarProviderRecentSearches",
-    module:
-      "moz-src:///browser/components/urlbar/UrlbarProviderRecentSearches.sys.mjs",
-    supportedSAPs: ["searchbar", "urlbar"],
-  },
-  {
     name: "UrlbarProviderRemoteTabs",
     module:
       "moz-src:///browser/components/urlbar/UrlbarProviderRemoteTabs.sys.mjs",
@@ -169,12 +163,6 @@ var localProviderModules = [
     module:
       "moz-src:///browser/components/urlbar/UrlbarProviderSearchTips.sys.mjs",
     supportedSAPs: ["urlbar"],
-  },
-  {
-    name: "UrlbarProviderSearchSuggestions",
-    module:
-      "moz-src:///browser/components/urlbar/UrlbarProviderSearchSuggestions.sys.mjs",
-    supportedSAPs: ["searchbar", "urlbar"],
   },
   {
     name: "UrlbarProviderTabToSearch",

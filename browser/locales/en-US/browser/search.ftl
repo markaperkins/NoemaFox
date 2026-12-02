@@ -72,7 +72,6 @@ add-engine-url2 = URL with %s in place of search term
 add-engine-keyword2 = Keyword (optional)
 # POST and GET refer to the HTTP methods.
 add-engine-post-data = POST data with %s in place of search term (leave empty for GET)
-add-engine-suggest-url = Suggestions URL with %s in place of search term (optional)
 
 ## The following placeholders are shown in the inputs when adding a new engine.
 

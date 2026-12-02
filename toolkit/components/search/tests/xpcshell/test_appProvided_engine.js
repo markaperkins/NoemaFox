@@ -152,35 +152,6 @@ add_task(async function test_engine_with_all_params_set() {
   );
   Assert.ok(!submission.postData, "Should not have postData for a GET url");
 
-  let suggestSubmission = engine.getSubmission(
-    "test",
-    SearchUtils.URL_TYPE.SUGGEST_JSON
-  );
-  Assert.equal(
-    suggestSubmission.uri.spec,
-    "https://example.com/2",
-    "Should have the correct suggestion URL"
-  );
-  Assert.equal(
-    suggestSubmission.postData.data.data,
-    "suggestions=test",
-    "Should have the correct postData for a POST URL"
-  );
-
-  let trendingSubmission = engine.getSubmission(
-    "",
-    SearchUtils.URL_TYPE.TRENDING_JSON
-  );
-  Assert.equal(
-    trendingSubmission.uri.spec,
-    "https://example.com/3?trending=",
-    "Should have the correct trending URL with search term parameter."
-  );
-  Assert.ok(
-    !trendingSubmission.postData,
-    "Should not have postData for a GET url"
-  );
-
   let visualSearchSubmission = engine.getSubmission(
     "https://example.com/test.jpg",
     SearchUtils.URL_TYPE.VISUAL_SEARCH
@@ -251,21 +222,6 @@ add_task(async function test_engine_with_some_params_set() {
     "https://example.com/1?search=test",
     "Should have the correct search URL"
   );
-  Assert.equal(
-    engine.getSubmission("test", SearchUtils.URL_TYPE.SUGGEST_JSON),
-    null,
-    "Should not have a suggestions URL"
-  );
-  let trendingSubmission = engine.getSubmission(
-    "",
-    SearchUtils.URL_TYPE.TRENDING_JSON
-  );
-  Assert.equal(
-    trendingSubmission.uri.spec,
-    "https://example.com/3",
-    "Should have the correct trending URL without search term parameter."
-  );
-
   checkUrlOfType(engine);
 });
 
@@ -325,7 +281,6 @@ add_task(async function test_displayName() {
 
   let supportedTypesWithoutNames = [
     SearchUtils.URL_TYPE.SEARCH,
-    SearchUtils.URL_TYPE.SUGGEST_JSON,
   ];
   for (let type of supportedTypesWithoutNames) {
     Assert.ok(type, "Sanity check: The type exists");
@@ -373,8 +328,7 @@ add_task(async function test_displayName() {
 });
 
 add_task(async function test_isNew_urlOnly() {
-  // This engine has `isNewUntil` defined for its trending and visual search
-  // URLs, but the trending date is in the past.
+  // Only the visual search URL is marked new.
   let engine = SearchService.getEngineById("testEngine");
   Assert.ok(
     !engine.isNew(),
@@ -385,12 +339,6 @@ add_task(async function test_isNew_urlOnly() {
   Assert.ok(
     !engine.getURLOfType(SearchUtils.URL_TYPE.SEARCH).isNew(),
     "isNew should return false for SEARCH"
-  );
-
-  // In the past
-  Assert.ok(
-    !engine.getURLOfType(SearchUtils.URL_TYPE.TRENDING_JSON).isNew(),
-    "isNew should return false for TRENDING_JSON"
   );
 
   // In the future

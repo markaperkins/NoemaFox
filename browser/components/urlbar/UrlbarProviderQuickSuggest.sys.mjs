@@ -413,24 +413,6 @@ export class UrlbarProviderQuickSuggest extends UrlbarProvider {
           result.suggestedIndex = lazy.UrlbarPrefs.get(
             "quickSuggestNonSponsoredIndex"
           );
-        } else if (
-          lazy.UrlbarPrefs.get("showSearchSuggestionsFirst") &&
-          (await this.queryInstance
-            .getProvider("UrlbarProviderSearchSuggestions")
-            ?.isActive(queryContext, this.queryInstance.controller)) &&
-          lazy.UrlbarSearchUtils.getDefaultEngine(
-            queryContext.isPrivate
-          ).supportsResponseType(lazy.SearchUtils.URL_TYPE.SUGGEST_JSON)
-        ) {
-          // Allow sponsored suggestions to be shown somewhere other than the
-          // bottom of the Suggest section (-1, the `else` branch below) only if
-          // search suggestions are shown first, the search suggestions provider
-          // is active for the current context (it will not be active if search
-          // suggestions are disabled, among other reasons), and the default
-          // engine supports suggestions.
-          result.suggestedIndex = lazy.UrlbarPrefs.get(
-            "quickSuggestSponsoredIndex"
-          );
         } else {
           result.suggestedIndex = -1;
         }

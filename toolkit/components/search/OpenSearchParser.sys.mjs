@@ -25,7 +25,6 @@ const OPENSEARCH_LOCALNAME = "OpenSearchDescription";
 const MOZSEARCH_NS_10 = "http://www.mozilla.org/2006/browser/search/";
 const MOZSEARCH_LOCALNAME = "SearchPlugin";
 
-const URL_TYPE_SUGGEST_JSON = "application/x-suggestions+json";
 const URL_TYPE_SEARCH = "text/html";
 
 /**
@@ -190,11 +189,6 @@ function parseURL(element) {
   let rels = [];
   if (element.hasAttribute("rel")) {
     rels = element.getAttribute("rel").toLowerCase().split(/\s+/);
-  }
-
-  // Support an alternate suggestion type, see bug 1425827 for details.
-  if (type == "application/json" && rels.includes("suggestions")) {
-    type = URL_TYPE_SUGGEST_JSON;
   }
 
   let url = {

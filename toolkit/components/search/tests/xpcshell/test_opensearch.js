@@ -32,14 +32,12 @@ const tests = [
     description: "A small engine with suggestions",
     queryCharset: "windows-1252",
     searchUrl: "https://example.com/search?q=foo",
-    suggestUrl: "https://example.com/suggest?suggestion=foo",
   },
   {
     file: "suggestion-alternate.xml",
     name: "suggestion-alternate",
     description: "A small engine with suggestions",
     searchUrl: "https://example.com/search?q=foo",
-    suggestUrl: "https://example.com/suggest?suggestion=foo",
   },
   {
     file: "mozilla-ns.xml",
@@ -107,16 +105,6 @@ for (const test of tests) {
       );
     }
 
-    submission = engine.getSubmission("foo", SearchUtils.URL_TYPE.SUGGEST_JSON);
-    if (test.suggestUrl) {
-      Assert.equal(
-        submission.uri.spec,
-        test.suggestUrl,
-        "Should have the correct suggest url"
-      );
-    } else {
-      Assert.equal(submission, null, "Should not have a suggestion url");
-    }
   });
 }
 

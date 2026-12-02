@@ -1621,9 +1621,6 @@
               },
               "PostData": {
                 "type": "string"
-              },
-              "SuggestURLTemplate": {
-                "type": "string"
               }
             }
           }
@@ -1644,10 +1641,6 @@
           }
         }
       }
-    },
-
-    "SearchSuggestEnabled": {
-      "type": "boolean"
     },
 
     "SecurityDevices": {

@@ -98,7 +98,6 @@ add_task(async function test_enterprise_policy_engine_id() {
             IconURL: "data:image/gif;base64,R0lGODl",
             Alias: "p",
             URLTemplate: "https://example.com?q={searchTerms}",
-            SuggestURLTemplate: "https://example.com/suggest/?q={searchTerms}",
           },
         ],
       },

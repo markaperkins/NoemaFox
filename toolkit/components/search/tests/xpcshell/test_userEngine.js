@@ -26,7 +26,6 @@ add_task(async function test_user_engine() {
   await SearchService.addUserEngine({
     name: "user",
     url: "https://example.com/user?q={searchTerms}",
-    suggestUrl: "https://example.com/suggest?q={searchTerms}",
     alias: "u",
   });
   await promiseEngineAdded;
@@ -43,13 +42,6 @@ add_task(async function test_user_engine() {
     submission.uri.spec,
     "https://example.com/user?q=foo",
     "Should have the correct search url"
-  );
-
-  submission = engine.getSubmission("foo", SearchUtils.URL_TYPE.SUGGEST_JSON);
-  Assert.equal(
-    submission.uri.spec,
-    "https://example.com/suggest?q=foo",
-    "Should have the correct suggest url"
   );
 
   await SearchService.setDefault(engine, SearchService.CHANGE_REASON.UNKNOWN);
@@ -166,26 +158,6 @@ add_task(async function test_changeUrl() {
     "Submission URL was changed."
   );
   Assert.ok(submission.postData, "Has post data.");
-
-  submission = engine.getSubmission("foo", SearchUtils.URL_TYPE.SUGGEST_JSON);
-  Assert.ok(!submission, "No suggest URL yet.");
-
-  engine.changeUrl(
-    SearchUtils.URL_TYPE.SUGGEST_JSON,
-    "https://example.com/suggest?query={searchTerms}",
-    null
-  );
-  submission = engine.getSubmission("foo", SearchUtils.URL_TYPE.SUGGEST_JSON);
-  Assert.equal(
-    submission.uri.spec,
-    "https://example.com/suggest?query=foo",
-    "Suggest URL was changed."
-  );
-  Assert.equal(submission.postData, null, "Suggest URL uses GET");
-
-  engine.changeUrl(SearchUtils.URL_TYPE.SUGGEST_JSON, null);
-  submission = engine.getSubmission("foo", SearchUtils.URL_TYPE.SUGGEST_JSON);
-  Assert.ok(!submission, "Suggest URL was removed");
 
   await SearchService.removeEngine(engine);
 });

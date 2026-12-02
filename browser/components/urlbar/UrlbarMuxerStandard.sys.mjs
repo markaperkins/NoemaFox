@@ -116,7 +116,7 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
     };
 
     // Determine the result groups to use for this sort.
-    let rootGroup = lazy.UrlbarPrefs.getResultGroups({ context });
+    let rootGroup = lazy.UrlbarPrefs.getResultGroups();
     lazy.logger.debug("Root groups", rootGroup);
 
     // We must do a first pass over the result to reorder some groups.
@@ -673,20 +673,6 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
       usedLimits[key] = 0;
     }
 
-    // For form history, maxHistoricalSearchSuggestions == 0 implies the user
-    // has opted out of form history completely, so we override the max result
-    // count here in that case. Other values of maxHistoricalSearchSuggestions
-    // are ignored and we use the flex defined on the form history group.
-    if (
-      groupConst == UrlbarUtils.RESULT_GROUP.FORM_HISTORY &&
-      !lazy.UrlbarPrefs.get("maxHistoricalSearchSuggestions")
-    ) {
-      // Create a new `limits` object so we don't modify the caller's.
-      limits = { ...limits };
-      limits.maxResultCount = 0;
-    }
-
-    let addedResults = [];
     let groupResults = state.resultsByGroup.get(groupConst);
     while (
       groupResults?.length &&

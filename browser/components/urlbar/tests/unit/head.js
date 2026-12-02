@@ -26,8 +26,6 @@ ChromeUtils.defineESModuleGetters(this, {
   UrlbarShared: "chrome://browser/content/urlbar/UrlbarShared.mjs",
   UrlbarProviderOpenTabs:
     "moz-src:///browser/components/urlbar/UrlbarProviderOpenTabs.sys.mjs",
-  UrlbarProviderSearchSuggestions:
-    "moz-src:///browser/components/urlbar/UrlbarProviderSearchSuggestions.sys.mjs",
   ProvidersManager:
     "moz-src:///browser/components/urlbar/UrlbarProvidersManager.sys.mjs",
   UrlbarResult: "chrome://browser/content/urlbar/UrlbarResult.mjs",
@@ -812,7 +810,7 @@ function makeSearchResult(
   if (isRichSuggestion) {
     payload.icon = UrlbarUtils.getRemoteIconUrl(
       "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==",
-      UrlbarProviderSearchSuggestions.RICH_ICON_SIZE
+      32
     );
     payload.description = "description";
   }

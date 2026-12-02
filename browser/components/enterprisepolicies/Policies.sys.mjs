@@ -3079,13 +3079,6 @@ export var Policies = {
     },
   },
 
-  SearchSuggestEnabled: {
-    onBeforeAddons(manager, param) {
-      setAndLockPref("browser.urlbar.suggest.searches", param);
-      setAndLockPref("browser.search.suggest.enabled", param);
-    },
-  },
-
   SecurityDevices: {
     async _onProfileAfterChangeImpl(manager, param) {
       let pkcs11db = Cc["@mozilla.org/security/pkcs11moduledb;1"].getService(

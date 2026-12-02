@@ -192,14 +192,6 @@ support-files = [
   "opensearch/suggestion.xml",
 ]
 
-["test_searchSuggest.js"]
-
-["test_searchSuggest_cookies.js"]
-
-["test_searchSuggest_extraParams.js"]
-
-["test_searchSuggest_private.js"]
-
 ["test_searchTermFromResult.js"]
 
 ["test_searchUrlDomain.js"]

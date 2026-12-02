@@ -38,7 +38,7 @@ export class UrlbarProviderTokenAliasEngines extends UrlbarProvider {
   }
 
   static get PRIORITY() {
-    // Beats UrlbarProviderSearchSuggestions and UrlbarProviderPlaces.
+    // Beats UrlbarProviderPlaces.
     return 1;
   }
 
@@ -57,8 +57,7 @@ export class UrlbarProviderTokenAliasEngines extends UrlbarProvider {
     // It is an object with values { result: UrlbarResult, instance: Query }.
     this._autofillData = null;
 
-    // Once the user starts typing a search string after the token, we hand off
-    // suggestions to UrlbarProviderSearchSuggestions.
+    // Complete an engine alias when the user has typed only the alias.
     if (
       !queryContext.searchString.startsWith("@") ||
       queryContext.tokens.length != 1

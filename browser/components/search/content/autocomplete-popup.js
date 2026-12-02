@@ -8,9 +8,6 @@
 {
   const lazy = {};
   ChromeUtils.defineESModuleGetters(lazy, {
-    BrowserSearchTelemetry:
-      "moz-src:///browser/components/search/BrowserSearchTelemetry.sys.mjs",
-    BrowserUtils: "resource://gre/modules/BrowserUtils.sys.mjs",
     SearchOneOffs: "moz-src:///browser/components/search/SearchOneOffs.sys.mjs",
     SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
   });
@@ -30,24 +27,12 @@
       super();
 
       this.addEventListener("popupshowing", () => {
-        // First handle deciding if we are showing the reduced version of the
-        // popup containing only the preferences button. We do this if the
-        // glass icon has been clicked if the text field is empty.
-        if (this.searchbar.hasAttribute("showonlysettings")) {
-          this.searchbar.removeAttribute("showonlysettings");
-          this.setAttribute("showonlysettings", "true");
-
-          // Setting this with an xbl-inherited attribute gets overridden the
-          // second time the user clicks the glass icon for some reason...
-          this.richlistbox.collapsed = true;
-        } else {
-          this.removeAttribute("showonlysettings");
-          // Uncollapse as long as we have a view which has >= 1 row.
-          // The autocomplete binding itself will take care of uncollapsing later,
-          // if we currently have no rows but end up having some in the future
-          // when the search string changes
-          this.richlistbox.collapsed = this.matchCount == 0;
-        }
+        this.toggleAttribute(
+          "showonlysettings",
+          this.searchbar.hasAttribute("showonlysettings")
+        );
+        this.searchbar.removeAttribute("showonlysettings");
+        this.richlistbox.collapsed = true;
 
         // Show the current default engine in the top header of the panel.
         this.updateHeader().catch(console.error);
@@ -178,65 +163,6 @@
 
       // this method is defined on the base binding
       this._openAutocompletePopup(aInput, aElement);
-    }
-
-    onPopupClick(aEvent) {
-      // Ignore all right-clicks
-      if (aEvent.button == 2) {
-        return;
-      }
-
-      this.searchbar.telemetrySelectedIndex = this.selectedIndex;
-
-      // Check for unmodified left-click, and use default behavior
-      if (
-        aEvent.button == 0 &&
-        !aEvent.shiftKey &&
-        !aEvent.ctrlKey &&
-        !aEvent.altKey &&
-        !aEvent.metaKey
-      ) {
-        this.input.controller.handleEnter(true, aEvent);
-        return;
-      }
-
-      // Check for middle-click or modified clicks on the search bar
-      lazy.BrowserSearchTelemetry.recordSearchSuggestionSelectionMethod(
-        aEvent,
-        this.selectedIndex
-      );
-
-      // Handle search bar popup clicks
-      let search = this.input.controller.getValueAt(this.selectedIndex);
-
-      // open the search results according to the clicking subtlety
-      let where = lazy.BrowserUtils.whereToOpenLink(aEvent, false, true);
-      let params = {};
-
-      // But open ctrl/cmd clicks on autocomplete items in a new background tab.
-      let modifier =
-        AppConstants.platform == "macosx" ? aEvent.metaKey : aEvent.ctrlKey;
-      if (
-        where == "tab" &&
-        MouseEvent.isInstance(aEvent) &&
-        (aEvent.button == 1 || modifier)
-      ) {
-        params.inBackground = true;
-      }
-
-      // leave the popup open for background tab loads
-      if (!(where == "tab" && params.inBackground)) {
-        // close the autocomplete popup and revert the entered search term
-        this.closePopup();
-        this.input.controller.handleEscape();
-      }
-
-      this.searchbar.doSearch(search, where, null, params);
-      if (where == "tab" && params.inBackground) {
-        this.searchbar.focus();
-      } else {
-        this.searchbar.value = search;
-      }
     }
 
     /**

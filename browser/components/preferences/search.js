@@ -49,7 +49,6 @@ var gSearchPane = {
 
   init() {
     initSettingGroup("defaultEngine");
-    initSettingGroup("searchSuggestions");
     initSettingGroup("firefoxSuggest");
     this._engineStore = new EngineStore();
     gEngineView = new EngineView(this._engineStore);

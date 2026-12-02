@@ -28,7 +28,6 @@ ChromeUtils.defineESModuleGetters(this, {
 const GLOBAL_SCOPE = this;
 const TEST_DEBUG = Services.env.get("TEST_DEBUG");
 
-const URLTYPE_SUGGEST_JSON = "application/x-suggestions+json";
 const URLTYPE_SEARCH_HTML = "text/html";
 
 const ENGINES_URLS = {
@@ -511,20 +510,6 @@ class SearchConfigTest {
        Got "${submission.uri.host}", expected to end with "${rules.domain}".`
     );
 
-    submission = engine.getSubmission("test", URLTYPE_SUGGEST_JSON);
-    if (testDetails.noSuggestionsURL || rules.noSuggestionsURL) {
-      this.assertOk(!submission, "Should not have a submission url");
-    } else if (testDetails.suggestionUrlBase) {
-      this.assertEqual(
-        submission.uri.prePath + submission.uri.filePath,
-        testDetails.suggestionUrlBase,
-        `Should have the correct domain for type: ${URLTYPE_SUGGEST_JSON} ${location}.`
-      );
-      this.assertOk(
-        submission.uri.query.includes(rules.suggestUrlCode),
-        `Should have the code in the uri`
-      );
-    }
   }
 
   /**
@@ -550,13 +535,6 @@ class SearchConfigTest {
       this.assertOk(
         !submission.uri.query.includes(rule.searchUrlParamNotInQuery),
         `Expected "${rule.searchUrlParamNotInQuery}" should not be in search url "${submission.uri.spec}"`
-      );
-    }
-    if (rule.suggestUrlCode) {
-      const submission = engine.getSubmission("test", URLTYPE_SUGGEST_JSON);
-      this.assertOk(
-        submission.uri.query.split("&").includes(rule.suggestUrlCode),
-        `Expected "${rule.suggestUrlCode}" in suggestion url "${submission.uri.spec}"`
       );
     }
   }

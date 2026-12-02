@@ -267,13 +267,6 @@ support-files = [
   "searchSuggestionEngine.sjs",
 ]
 
-["browser_oneOffs_searchSuggestions.js"]
-support-files = [
-  "searchSuggestionEngine.xml",
-  "searchSuggestionEngine.sjs",
-  "searchSuggestionEngine2.xml",
-]
-
 ["browser_oneOffs_settings.js"]
 
 ["browser_pasteAndGo.js"]
@@ -308,8 +301,6 @@ support-files = [
 ["browser_raceWithTabs.js"]
 
 ["browser_readOnly.js"]
-
-["browser_recentsearches.js"]
 
 ["browser_redirect_error.js"]
 support-files = ["redirect_error.sjs"]
@@ -357,18 +348,10 @@ support-files = ["dummy_page.html"]
 
 ["browser_searchFunction.js"]
 
-["browser_searchHistoryLimit.js"]
-
 ["browser_searchSettings.js"]
 
 ["browser_searchSingleWordNotification.js"]
 https_first_disabled = true
-
-["browser_searchSuggestions.js"]
-support-files = [
-  "searchSuggestionEngine.xml",
-  "searchSuggestionEngine.sjs",
-]
 
 ["browser_searchTelemetry.js"]
 support-files = [
@@ -377,9 +360,6 @@ support-files = [
 ]
 
 ["browser_search_bookmarks_from_bookmarks_menu.js"]
-
-["browser_search_continuation.js"]
-support-files = ["../../../search/test/browser/trendingSuggestionEngine.sjs"]
 
 ["browser_search_history_from_history_panel.js"]
 

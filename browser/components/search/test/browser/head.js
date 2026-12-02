@@ -123,21 +123,13 @@ async function searchInSearchbar(
 ) {
   await new Promise(r => waitForFocus(r, win));
   let sb = win.document.getElementById("searchbar");
-  // Write the search query in the searchbar.
   sb.focus();
   sb.value = inputText;
-  sb.textbox.controller.startSearch(inputText);
   if (!popupAlreadyOpen) {
-    // Wait for the popup to show.
-    await BrowserTestUtils.waitForEvent(sb.textbox.popup, "popupshown");
+    const shown = BrowserTestUtils.waitForEvent(sb.textbox.popup, "popupshown");
+    sb.openEnginePicker();
+    await shown;
   }
-  // And then for the search to complete.
-  await TestUtils.waitForCondition(
-    () =>
-      sb.textbox.controller.searchStatus >=
-      Ci.nsIAutoCompleteController.STATUS_COMPLETE_NO_MATCH,
-    "The search in the searchbar must complete."
-  );
   return sb.textbox.popup;
 }
 

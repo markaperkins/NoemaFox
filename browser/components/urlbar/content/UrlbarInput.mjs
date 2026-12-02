@@ -18,7 +18,6 @@ import { UrlbarShared } from "chrome://browser/content/urlbar/UrlbarShared.mjs";
 /**
  * @import { UrlbarSearchOneOffs } from "moz-src:///browser/components/urlbar/UrlbarSearchOneOffs.sys.mjs"
  * @import { SearchEngine } from "moz-src:///toolkit/components/search/SearchEngine.sys.mjs"
- * @import { SuggestBackendMerino } from "moz-src:///browser/components/urlbar/private/SuggestBackendMerino.sys.mjs"
  */
 
 /**
@@ -46,8 +45,6 @@ import { UrlbarShared } from "chrome://browser/content/urlbar/UrlbarShared.mjs";
 
 const lazy = XPCOMUtils.declareLazy({
   ASRouter: "resource:///modules/asrouter/ASRouter.sys.mjs",
-  AppProvidedConfigEngine:
-    "moz-src:///toolkit/components/search/ConfigSearchEngine.sys.mjs",
   BrowserSearchTelemetry:
     "moz-src:///browser/components/search/BrowserSearchTelemetry.sys.mjs",
   BrowserUIUtils: "resource:///modules/BrowserUIUtils.sys.mjs",
@@ -62,7 +59,6 @@ const lazy = XPCOMUtils.declareLazy({
   ObjectUtils: "resource://gre/modules/ObjectUtils.sys.mjs",
   PartnerLinkAttribution: "resource:///modules/PartnerLinkAttribution.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
-  QuickSuggest: "moz-src:///browser/components/urlbar/QuickSuggest.sys.mjs",
   ReaderMode: "moz-src:///toolkit/components/reader/ReaderMode.sys.mjs",
   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
   SharingUtils: "resource:///modules/SharingUtils.sys.mjs",
@@ -628,9 +624,6 @@ ${
     this._initPasteAndGo();
     if (this.#isAddressbar && AppConstants.platform == "macosx") {
       this.#initShareURL();
-    }
-    if (this.sapName == "searchbar") {
-      this.#initClearSearchHistory();
     }
   }
 
@@ -1264,11 +1257,6 @@ ${
         this._recordSearch(oneOffParams.engine, event);
       }
 
-      lazy.UrlbarUtils.addToFormHistory(
-        this,
-        searchString,
-        oneOffParams.engine.name
-      ).catch(console.error);
     } else {
       // Use the current value if we don't have a UrlbarResult e.g. because the
       // view is closed.
@@ -1457,7 +1445,7 @@ ${
   handoff(searchString, searchEngine, newtabSessionId) {
     this._isHandoffSession = true;
     this._handoffSession = newtabSessionId;
-    if (lazy.UrlbarPrefs.get("shouldHandOffToSearchMode") && searchEngine) {
+    if (searchEngine) {
       this.search(searchString, {
         searchEngine,
         searchModeEntry: "handoff",
@@ -1850,48 +1838,6 @@ ${
           this._recordSearch(engine, event, actionDetails);
         }
 
-        if (
-          this.#isAddressbar &&
-          !actionDetails.isFormHistory &&
-          !result.payload.inPrivateWindow &&
-          !this.isPrivate &&
-          engine instanceof lazy.AppProvidedConfigEngine &&
-          engine.id == lazy.SearchService.defaultEngine.id
-        ) {
-          let merinoBackend = /** @type {?SuggestBackendMerino} */ (
-            lazy.QuickSuggest.getFeature("SuggestBackendMerino")
-          );
-          if (merinoBackend?.isEnabled) {
-            let selection = (
-              result.payload.suggestion || result.payload.query
-            )?.trim();
-            // Don't record an empty selection, or one that looks like an origin
-            // (e.g. "facebook.com"), which `allowRemoteResults` would otherwise
-            // allow.
-            if (
-              selection &&
-              lazy.UrlUtils.looksLikeOrigin(selection) ==
-                lazy.UrlUtils.LOOKS_LIKE_ORIGIN.NONE
-            ) {
-              // Build a context around the selection so all of
-              // `allowRemoteResults`'s checks apply to it rather than to the
-              // originally typed string.
-              let context = this.#makeQueryContext({ searchString: selection });
-              context.tokens = lazy.UrlbarTokenizer.tokenize(context);
-              merinoBackend
-                .query(selection, { queryContext: context })
-                .catch(console.error);
-            }
-          }
-        }
-
-        if (!result.payload.inPrivateWindow) {
-          lazy.UrlbarUtils.addToFormHistory(
-            this,
-            result.payload.suggestion || result.payload.query,
-            engine.name
-          ).catch(console.error);
-        }
         break;
       }
       case lazy.UrlbarUtils.RESULT_TYPE.TIP: {
@@ -4724,27 +4670,6 @@ ${
           separator
         );
       }
-    });
-  }
-
-  /**
-   * Initializes the clear search history context menu item.
-   * This is only shown on the searchbar.
-   */
-  #initClearSearchHistory() {
-    let insertLocation = this.#findMenuItemLocation("cmd_selectAll");
-
-    let separator = this.document.createXULElement("menuseparator");
-    insertLocation.after(separator);
-
-    let clearHistory = this.document.createXULElement("menuitem");
-    separator.after(clearHistory);
-
-    clearHistory.setAttribute("anonid", "clear-search-history");
-    this.document.l10n.setAttributes(clearHistory, "clear-search-history");
-    clearHistory.addEventListener("command", () => {
-      lazy.UrlbarUtils.clearFormHistory();
-      this.handleRevert();
     });
   }
 

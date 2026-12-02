@@ -88,7 +88,6 @@ add_task(async function test_addEnginePost() {
   setUrl("https://bugzilla.mozilla.org/buglist.cgi", dialogWin);
   await setAlias("bz", dialogWin);
   setPostData("quicksearch=%s&list_id=17442621", dialogWin);
-  setSuggestUrl("https://bugzilla.mozilla.org/suggest?q=%s", dialogWin);
 
   let promiseAdded = SearchTestUtils.promiseSearchNotification(
     SearchUtils.MODIFIED_TYPE.ADDED,
@@ -111,11 +110,6 @@ add_task(async function test_addEnginePost() {
     decodePostData(submission.postData),
     "quicksearch=f%C3%B6%C3%B6&list_id=17442621",
     "Post Data is correct and encodes search terms using utf-8."
-  );
-  Assert.equal(
-    engine.getSubmission("föö", SearchUtils.URL_TYPE.SUGGEST_JSON).uri.spec,
-    "https://bugzilla.mozilla.org/suggest?q=f%C3%B6%C3%B6",
-    "Suggest URL is correct and encodes search terms using utf-8."
   );
   Assert.equal(engine.alias, "bz", "Alias is correct.");
 
@@ -143,7 +137,6 @@ add_task(async function test_validation() {
   let name = dialogWin.document.getElementById("engineName");
   let url = dialogWin.document.getElementById("engineUrl");
   let alias = dialogWin.document.getElementById("engineAlias");
-  let suggestUrl = dialogWin.document.getElementById("suggestUrl");
   let postData = dialogWin.document.getElementById("enginePostData");
 
   Assert.ok(
@@ -154,12 +147,10 @@ add_task(async function test_validation() {
   await assertError(name, "add-engine-no-name");
   await assertError(url, "add-engine-no-url");
   await assertError(alias, null);
-  await assertError(suggestUrl, null);
 
   setName("Example", dialogWin);
   setUrl("https://example.com/search?q=%s", dialogWin);
   await setAlias("abc", dialogWin);
-  setSuggestUrl("https://example.com/search?q=%s", dialogWin);
   Assert.ok(!accept.disabled, "Button is enabled when everything is there.");
 
   info("Checking name.");
@@ -214,22 +205,6 @@ add_task(async function test_validation() {
   Assert.ok(!accept.disabled, "Good alias enables the button.");
 
   advanced.click();
-  info("Checking suggest URL.");
-  setSuggestUrl("javascript://%s", dialogWin);
-  await assertError(suggestUrl, "add-engine-invalid-protocol");
-  Assert.ok(accept.disabled, "Javascript URLs are not allowed.");
-
-  setSuggestUrl("not a url", dialogWin);
-  await assertError(suggestUrl, "add-engine-invalid-url");
-  Assert.ok(accept.disabled, "Invalid URLs are not allowed.");
-
-  setSuggestUrl("https://example.com/search?q=kitten", dialogWin);
-  await assertError(suggestUrl, "add-engine-missing-terms-url");
-  Assert.ok(accept.disabled, "URLs without %s are not allowed.");
-
-  setSuggestUrl("https://example.com/search?q=%s", dialogWin);
-  await assertError(suggestUrl, null);
-  Assert.ok(!accept.disabled, "Good URL enables the button.");
 
   info("Checking post data.");
   setUrl("https://example.com/search", dialogWin);
@@ -263,11 +238,6 @@ add_task(async function test_editGetEngine() {
     url: "https://example.com/user?q={searchTerms}&b=ff",
     alias: "u",
   });
-  engine.changeUrl(
-    SearchUtils.URL_TYPE.SUGGEST_JSON,
-    "https://example.com/suggest?query={searchTerms}",
-    null
-  );
   await TestUtils.waitForTick();
 
   // Check if engine list contains new engine without reloading.
@@ -312,11 +282,6 @@ add_task(async function test_editGetEngine() {
     "Post data input is empty."
   );
   Assert.equal(
-    dialogWin.document.getElementById("suggestUrl").value,
-    "https://example.com/suggest?query=%s",
-    "Suggest URL in dialog is correct"
-  );
-  Assert.equal(
     dialogWin.document.getElementById("engineAlias").value,
     "u",
     "Alias in dialog is correct."
@@ -326,7 +291,6 @@ add_task(async function test_editGetEngine() {
   setName("Searchfox", dialogWin);
   setUrl("https://searchfox.org/mozilla-central/search", dialogWin);
   await setAlias("sf", dialogWin);
-  setSuggestUrl("", dialogWin);
 
   dialogWin.document.querySelector("dialog").getButton("extra1").click();
   setPostData("q=%s&path=&case=false&regexp=false", dialogWin);
@@ -367,11 +331,6 @@ add_task(async function test_editGetEngine() {
     "q=%s&path=&case=false&regexp=false",
     "Post data reflects changes"
   );
-  Assert.equal(
-    dialogWin.document.getElementById("suggestUrl").value,
-    "",
-    "Suggest URL in dialog was removed"
-  );
 
   // Check search engine object.
   let submission = engine.getSubmission("foo");
@@ -385,8 +344,6 @@ add_task(async function test_editGetEngine() {
     "q=foo&path=&case=false&regexp=false",
     "Engine was converted into a POST engine."
   );
-  submission = engine.getSubmission("foo", SearchUtils.URL_TYPE.SUGGEST_JSON);
-  Assert.ok(!submission, "Suggest URL was removed");
 
   // Clean up.
   BrowserTestUtils.removeTab(gBrowser.selectedTab);
@@ -444,11 +401,6 @@ add_task(async function test_editPostEngine() {
     "Post data in dialog is correct."
   );
   Assert.equal(
-    dialogWin.document.getElementById("suggestUrl").value,
-    "",
-    "Suggest URL in dialog is empty."
-  );
-  Assert.equal(
     dialogWin.document.getElementById("engineAlias").value,
     "u",
     "Alias in dialog is correct."
@@ -458,7 +410,6 @@ add_task(async function test_editPostEngine() {
   setName("Searchfox", dialogWin);
   setUrl("https://searchfox.org/mozilla-central/search", dialogWin);
   setPostData("q=%s&path=&case=false&regexp=false", dialogWin);
-  setSuggestUrl("https://searchfox.org/suggest/%s", dialogWin);
   await setAlias("sf", dialogWin);
 
   // Save changes to engine.
@@ -489,11 +440,6 @@ add_task(async function test_editPostEngine() {
     "Post data in dialog reflects changes."
   );
   Assert.equal(
-    dialogWin.document.getElementById("suggestUrl").value,
-    "https://searchfox.org/suggest/%s",
-    "Suggest URL in dialog reflects changes."
-  );
-  Assert.equal(
     dialogWin.document.getElementById("engineAlias").value,
     "sf",
     "Alias in dialog reflects changes."
@@ -515,12 +461,6 @@ add_task(async function test_editPostEngine() {
     decodePostData(submission.postData),
     "q=foo&path=&case=false&regexp=false",
     "Submission post data reflects changes"
-  );
-  submission = engine.getSubmission("foo", SearchUtils.URL_TYPE.SUGGEST_JSON);
-  Assert.equal(
-    submission.uri.spec,
-    "https://searchfox.org/suggest/foo",
-    "Submission URL reflects changes."
   );
   Assert.equal(submission.postData, null, "Submission URL is still GET.");
   Assert.equal(
@@ -633,10 +573,6 @@ function setName(value, win) {
 
 function setUrl(value, win) {
   fillTextField("engineUrl", value, win);
-}
-
-function setSuggestUrl(value, win) {
-  fillTextField("suggestUrl", value, win);
 }
 
 function setPostData(value, win) {

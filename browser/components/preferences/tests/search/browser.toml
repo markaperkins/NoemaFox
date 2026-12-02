@@ -28,8 +28,6 @@ skip-if = [
 support-files = [
   "head.js","!/gfx/layers/apz/test/mochitest/apz_test_native_event_utils.js"]
 
-["browser_searchShowSuggestionsFirst.js"]
-
 ["browser_search_engineList.js"]
 fail-if = [
   "a11y_checks", # Bug 1854636 clicked treechildren#engineChildren may not be focusable

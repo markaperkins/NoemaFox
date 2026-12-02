@@ -19,10 +19,7 @@ const lazy = XPCOMUtils.declareLazy({
   BrowserUIUtils: "resource:///modules/BrowserUIUtils.sys.mjs",
   ContextualIdentityService:
     "resource://gre/modules/ContextualIdentityService.sys.mjs",
-  DEFAULT_FORM_HISTORY_PARAM:
-    "moz-src:///toolkit/components/search/SearchSuggestionController.sys.mjs",
   FaviconUtils: "moz-src:///toolkit/modules/FaviconUtils.sys.mjs",
-  FormHistory: "resource://gre/modules/FormHistory.sys.mjs",
   KeywordUtils: "resource://gre/modules/KeywordUtils.sys.mjs",
   parserUtils: {
     service: "@mozilla.org/parserutils;1",
@@ -33,8 +30,6 @@ const lazy = XPCOMUtils.declareLazy({
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
   SearchEngine: "moz-src:///toolkit/components/search/SearchEngine.sys.mjs",
   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
-  SearchSuggestionController:
-    "moz-src:///toolkit/components/search/SearchSuggestionController.sys.mjs",
   UrlbarPrefs: "moz-src:///browser/components/urlbar/UrlbarPrefs.sys.mjs",
   UrlbarShared: "chrome://browser/content/urlbar/UrlbarShared.mjs",
   UrlbarProviderInterventions:
@@ -1694,50 +1689,6 @@ export var UrlbarUtils = {
       }
     }
     return this._resultSourceNamesBySource.get(source);
-  },
-
-  /**
-   * Add the search to form history.  This also updates any existing form
-   * history for the search.
-   *
-   * @param {UrlbarInput} input The UrlbarInput object requesting the addition.
-   * @param {string} value The value to add.
-   * @param {string} [source] The source of the addition, usually
-   *        the name of the engine the search was made with.
-   * @returns {Promise<void>} resolved once the operation is complete
-   */
-  addToFormHistory(input, value, source) {
-    // If the user types a search engine alias without a search string,
-    // we have an empty search string and we can't bump it.
-    // We also don't want to add history in private browsing mode.
-    // Finally we don't want to store extremely long strings that would not be
-    // particularly useful to the user.
-    if (
-      !value ||
-      input.isPrivate ||
-      value.length >
-        lazy.SearchSuggestionController.SEARCH_HISTORY_MAX_VALUE_LENGTH
-    ) {
-      return Promise.resolve();
-    }
-    return lazy.FormHistory.update({
-      op: "bump",
-      fieldname: lazy.DEFAULT_FORM_HISTORY_PARAM,
-      value,
-      source,
-    });
-  },
-
-  /**
-   * Clears the form history for all search engines.
-   *
-   * @returns {Promise<void>}
-   */
-  clearFormHistory() {
-    return lazy.FormHistory.update({
-      op: "remove",
-      fieldname: lazy.DEFAULT_FORM_HISTORY_PARAM,
-    });
   },
 
   /**

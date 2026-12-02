@@ -2857,17 +2857,6 @@ export class UrlbarView {
     let engineName =
       row.result.payload.engine || lazy.SearchService.defaultEngine.name;
 
-    if (row.result.payload.trending) {
-      return {
-        id: "urlbar-group-trending",
-        args: { engine: engineName },
-      };
-    }
-
-    if (row.result.providerName == "UrlbarProviderRecentSearches") {
-      return { id: "urlbar-group-recent-searches" };
-    }
-
     if (row.result.providerName == lazy.UrlbarProviderQuickSuggest.name) {
       return row.result.isBestMatch
         ? null

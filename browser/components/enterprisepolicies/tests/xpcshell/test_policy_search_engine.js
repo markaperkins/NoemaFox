@@ -349,44 +349,6 @@ add_task(async function test_install_and_update() {
   EnterprisePolicyTesting.resetRunOnceState();
 });
 
-add_task(async function test_install_with_suggest() {
-  // Make sure we are starting in an expected state to avoid false positive
-  // test results.
-  Assert.equal(
-    SearchService.getEngineByName("Suggest"),
-    null,
-    'Engine "Suggest" should not be present when test starts'
-  );
-
-  await setupPolicyEngineWithJsonForSearch({
-    policies: {
-      SearchEngines: {
-        Add: [
-          {
-            Name: "Suggest",
-            URLTemplate: "http://example.com/?q={searchTerms}",
-            SuggestURLTemplate: "http://suggest.example.com/?q={searchTerms}",
-          },
-        ],
-      },
-    },
-  });
-  // Get in line, because the Search policy callbacks are async.
-  await TestUtils.waitForTick();
-
-  let engine = SearchService.getEngineByName("Suggest");
-
-  Assert.equal(
-    engine.getSubmission("test", "application/x-suggestions+json").uri.spec,
-    "http://suggest.example.com/?q=test",
-    "Updated Submission URL should be correct."
-  );
-
-  // Clean up
-  await setupPolicyEngineWithJsonForSearch({});
-  EnterprisePolicyTesting.resetRunOnceState();
-});
-
 add_task(async function test_install_and_restart_keeps_settings() {
   // Make sure we are starting in an expected state to avoid false positive
   // test results.

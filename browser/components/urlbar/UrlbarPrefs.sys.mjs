@@ -215,9 +215,6 @@ const PREF_URLBAR_DEFAULTS = /** @type {PreferenceDefinition[]} */ ([
   // indicates search suggestions, but this is used for all remote results.
   ["maxCharsForSearchSuggestions", 100],
 
-  // The maximum number of form history results to include.
-  ["maxHistoricalSearchSuggestions", 0],
-
   // The maximum number of results in the urlbar popup.
   ["maxRichResults", 10],
 
@@ -400,21 +397,6 @@ const PREF_URLBAR_DEFAULTS = /** @type {PreferenceDefinition[]} */ ([
   // `QuickSuggest.SETTINGS_UI` for values.
   ["quicksuggest.settingsUi", 0],
 
-  // We only show recent searches within the past 3 days by default.
-  // Stored as a string as some code handle timestamp sized int's.
-  ["recentsearches.expirationMs", (1000 * 60 * 60 * 24 * 3).toString()],
-
-  // Feature gate pref for recent searches being shown in the urlbar.
-  ["recentsearches.featureGate", true],
-
-  // Store the time the last default engine changed so we can only show
-  // recent searches since then.
-  // Stored as a string as some code handle timestamp sized int's.
-  ["recentsearches.lastDefaultChanged", "-1"],
-
-  // The maximum number of recent searches we will show.
-  ["recentsearches.maxResults", 5],
-
   // When true, URLs in the user's history that look like search result pages
   // are styled to look like search engine results instead of the usual history
   // results.
@@ -425,12 +407,6 @@ const PREF_URLBAR_DEFAULTS = /** @type {PreferenceDefinition[]} */ ([
 
   // Timeout in milliseconds before stale rows are removed from the view.
   ["removeStaleRowsTimeout", 400],
-
-  // Feature gate pref for rich suggestions being shown in the urlbar.
-  ["richSuggestions.featureGate", true],
-
-  // If true, we show tail suggestions when available.
-  ["richSuggestions.tail", true],
 
   // Disable the urlbar OneOff panel from being shown.
   ["scotchBonnet.disableOneOffs", false],
@@ -472,9 +448,6 @@ const PREF_URLBAR_DEFAULTS = /** @type {PreferenceDefinition[]} */ ([
   // configuration. For the control branch of an experiment this would be
   // false and true for the treatment.
   ["showExposureResults", false],
-
-  // Whether to show search suggestions before general results.
-  ["showSearchSuggestionsFirst", true],
 
   // If true, show the search term in the Urlbar while on
   // a default search engine results page.
@@ -556,26 +529,15 @@ const PREF_URLBAR_DEFAULTS = /** @type {PreferenceDefinition[]} */ ([
   // Whether results will include Realtime suggestion opt-in result.
   ["suggest.realtimeOptIn", true],
 
-  // If `browser.urlbar.recentsearches.featureGate` is true, this controls whether
-  // recentsearches are turned on.
-  ["suggest.recentsearches", true],
-
   // Whether results will include synced tab results. The syncing of open tabs
   // must also be enabled, from Sync preferences.
   ["suggest.remotetab", true],
-
-  // Whether results will include search suggestions.
-  ["suggest.searches", false],
 
   // Whether results will include realtime sports suggestions.
   ["suggest.sports", true],
 
   // Whether results will include top sites and the view will open on focus.
   ["suggest.topsites", true],
-
-  // If `browser.urlbar.trending.featureGate` is true, this controls whether
-  // trending suggestions are turned on.
-  ["suggest.trending", true],
 
   // If `browser.urlbar.weather.featureGate` is true, this controls whether
   // weather suggestions are turned on.
@@ -616,20 +578,6 @@ const PREF_URLBAR_DEFAULTS = /** @type {PreferenceDefinition[]} */ ([
 
   // The number of times the user has been shown the redirect search tip.
   ["tipShownCount.searchTip_redirect", 0],
-
-  // Feature gate pref for trending suggestions in the urlbar.
-  ["trending.featureGate", true],
-
-  // The maximum number of trending results to show while not in search mode.
-  ["trending.maxResultsNoSearchMode", 10],
-
-  // The maximum number of trending results to show in search mode.
-  ["trending.maxResultsSearchMode", 10],
-
-  // Whether to only show trending results when the urlbar is in search
-  // mode or when the user initially opens the urlbar without selecting
-  // an engine.
-  ["trending.requireSearchMode", false],
 
   // Remove 'https://' from url when urlbar is focused.
   ["trimHttps", false],
@@ -720,8 +668,6 @@ const PREF_OTHER_DEFAULTS = /** @type {PreferenceDefinition[]} */ ([
   ["browser.fixup.dns_first_for_single_words", false],
   ["browser.ml.enable", false],
   ["browser.search.openintab", false],
-  ["browser.search.suggest.enabled", true],
-  ["browser.search.suggest.enabled.private", false],
   ["browser.search.widget.new", true],
   ["keyword.enabled", true],
   ["security.insecure_connection_text.enabled", true],
@@ -751,7 +697,6 @@ const SUGGEST_PREF_TO_BEHAVIOR = {
   history: "history",
   bookmark: "bookmark",
   openpage: "openpage",
-  searches: "search",
 };
 
 const PREF_TYPES = new Map([
@@ -795,11 +740,8 @@ const PREF_TYPES = new Map([
  * @property {string} [orderBy]
  *     Results should be ordered descending by this payload property.
  *
- * @param {object} options
- * @param {boolean} options.showSearchSuggestionsFirst
- *   If true, the suggestions group will come before the general group.
  */
-function makeDefaultResultGroups({ showSearchSuggestionsFirst }) {
+function makeDefaultResultGroups() {
   /**
    * @type {ResultGroup}
    */
@@ -838,78 +780,32 @@ function makeDefaultResultGroups({ showSearchSuggestionsFirst }) {
     orderBy: "frecency",
   };
 
-  // Prepare the parent group for suggestions and general.
-  let mainGroup = {
-    flexChildren: true,
+  rootGroup.children.push({
+    group: lazy.UrlbarUtils.RESULT_GROUP.GENERAL_PARENT,
     children: [
-      // suggestions
       {
+        availableSpan: 3,
+        group: lazy.UrlbarUtils.RESULT_GROUP.INPUT_HISTORY,
+      },
+      {
+        flexChildren: true,
         children: [
+          { flex: 1, group: lazy.UrlbarUtils.RESULT_GROUP.REMOTE_TAB },
+          generalChild,
           {
-            flexChildren: true,
-            children: [
-              {
-                // If `maxHistoricalSearchSuggestions` == 0, the muxer forces
-                // `maxResultCount` to be zero and flex is ignored, per query.
-                flex: 2,
-                group: lazy.UrlbarUtils.RESULT_GROUP.FORM_HISTORY,
-              },
-              {
-                flex: 99,
-                group: lazy.UrlbarUtils.RESULT_GROUP.RECENT_SEARCH,
-              },
-              {
-                flex: 4,
-                group: lazy.UrlbarUtils.RESULT_GROUP.REMOTE_SUGGESTION,
-              },
-            ],
+            // These results only appear when a query starts with "about:".
+            flex: 2,
+            group: lazy.UrlbarUtils.RESULT_GROUP.ABOUT_PAGES,
           },
           {
-            group: lazy.UrlbarUtils.RESULT_GROUP.TAIL_SUGGESTION,
+            flex: 99,
+            group: lazy.UrlbarUtils.RESULT_GROUP.RESTRICT_SEARCH_KEYWORD,
           },
         ],
       },
-      // general
-      {
-        group: lazy.UrlbarUtils.RESULT_GROUP.GENERAL_PARENT,
-        children: [
-          {
-            availableSpan: 3,
-            group: lazy.UrlbarUtils.RESULT_GROUP.INPUT_HISTORY,
-          },
-          {
-            flexChildren: true,
-            children: [
-              {
-                flex: 1,
-                group: lazy.UrlbarUtils.RESULT_GROUP.REMOTE_TAB,
-              },
-              generalChild,
-              {
-                // We show relatively many about-page results because they're
-                // only added for queries starting with "about:".
-                flex: 2,
-                group: lazy.UrlbarUtils.RESULT_GROUP.ABOUT_PAGES,
-              },
-              {
-                flex: 99,
-                group: lazy.UrlbarUtils.RESULT_GROUP.RESTRICT_SEARCH_KEYWORD,
-              },
-            ],
-          },
-          {
-            group: lazy.UrlbarUtils.RESULT_GROUP.INPUT_HISTORY,
-          },
-        ],
-      },
+      { group: lazy.UrlbarUtils.RESULT_GROUP.INPUT_HISTORY },
     ],
-  };
-  if (!showSearchSuggestionsFirst) {
-    mainGroup.children.reverse();
-  }
-  mainGroup.children[0].flex = 2;
-  mainGroup.children[1].flex = 1;
-  rootGroup.children.push(mainGroup);
+  });
 
   return rootGroup;
 }
@@ -934,14 +830,6 @@ class Preferences {
     }
     this._observerWeakRefs = [];
     this.addObserver(this);
-
-    // These prefs control the value of the shouldHandOffToSearchMode pref. They
-    // are exposed as a class variable so UrlbarPrefs observers can watch for
-    // changes in these prefs.
-    this.shouldHandOffToSearchModePrefs = [
-      "keyword.enabled",
-      "suggest.searches",
-    ];
 
     lazy.NimbusFeatures.urlbar.onUpdate(() => this._onNimbusUpdate());
   }
@@ -1042,49 +930,10 @@ class Preferences {
     return this.get("scotchBonnet.enableOverride") || this.get(pref);
   }
 
-  #getShowSearchSuggestionsFirst(context) {
-    let showSearchSuggestionsFirst =
-      context.searchString ||
-      (!this.get("suggest.trending") && !this.get("suggest.recentsearches"));
+  #resultGroups;
 
-    let inSearchEngineMode = !!context.searchMode?.engineName;
-
-    // If we're in a case were search suggestions would be shown first, but not
-    // in search engine mode, then just use the user preference.
-    if (!inSearchEngineMode && showSearchSuggestionsFirst) {
-      showSearchSuggestionsFirst = this.get("showSearchSuggestionsFirst");
-    }
-    return showSearchSuggestionsFirst;
-  }
-
-  getResultGroups({ context }) {
-    // We try to cache result groups so we don't have to rebuild them each time.
-    // This key may be modified per each SAP, and will track the cached groups,
-    // any additionally used condition must be added to the key.
-    let key = context.sapName;
-    switch (context.sapName) {
-      case "urlbar": {
-        let showSearchSuggestionsFirst =
-          this.#getShowSearchSuggestionsFirst(context);
-        key += showSearchSuggestionsFirst;
-        return this.#getOrCacheResultGroups(key, () =>
-          makeDefaultResultGroups({
-            showSearchSuggestionsFirst,
-          })
-        );
-      }
-      case "searchbar": {
-        // This is a temporary placeholder until searchbar gets its own config.
-        return this.#getOrCacheResultGroups(key, () =>
-          makeDefaultResultGroups({
-            showSearchSuggestionsFirst: true,
-          })
-        );
-      }
-      default: {
-        throw new Error(`Unknown SAP name: ${context.sapName}`);
-      }
-    }
+  getResultGroups() {
+    return (this.#resultGroups ??= makeDefaultResultGroups());
   }
 
   /**
@@ -1155,17 +1004,10 @@ class Preferences {
       case "autoFill.adaptiveHistory.useCountThreshold":
         this._map.delete("autoFillAdaptiveHistoryUseCountThreshold");
         return;
-      case "showSearchSuggestionsFirst":
-        this.#cachedResultGroups.clear();
-        return;
     }
 
     if (pref.startsWith("suggest.")) {
       this._map.delete("defaultBehavior");
-    }
-
-    if (this.shouldHandOffToSearchModePrefs.includes(pref)) {
-      this._map.delete("shouldHandOffToSearchMode");
     }
   }
 
@@ -1260,10 +1102,6 @@ class Preferences {
         }
         return val;
       }
-      case "shouldHandOffToSearchMode":
-        return this.shouldHandOffToSearchModePrefs.some(
-          prefName => !this.get(prefName)
-        );
       case "autoFillAdaptiveHistoryUseCountThreshold": {
         const nimbusValue =
           this._nimbus.autoFillAdaptiveHistoryUseCountThreshold;
@@ -1375,20 +1213,6 @@ class Preferences {
       this.get("showSearchTerms.enabled") &&
       !lazy.CustomizableUI.getPlacementOfWidget("search-container")
     );
-  }
-
-  /**
-   * @type {Map<string, ResultGroup>}
-   * Result groups cached by search access point and params used to build them.
-   */
-  #cachedResultGroups = new Map();
-  #getOrCacheResultGroups(key, builder) {
-    let groups = this.#cachedResultGroups.get(key);
-    if (!groups) {
-      groups = builder();
-      this.#cachedResultGroups.set(key, groups);
-    }
-    return groups;
   }
 
   #notifyObservers(method, changed, ...rest) {

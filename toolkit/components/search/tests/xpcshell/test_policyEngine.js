@@ -40,7 +40,6 @@ add_task(async function test_enterprise_policy_engine() {
             IconURL: "data:image/gif;base64,R0lGODl",
             Alias: "p",
             URLTemplate: "https://example.com?q={searchTerms}",
-            SuggestURLTemplate: "https://example.com/suggest/?q={searchTerms}",
           },
         ],
       },
@@ -58,13 +57,6 @@ add_task(async function test_enterprise_policy_engine() {
     submission.uri.spec,
     "https://example.com/?q=foo",
     "Should have the correct search url"
-  );
-
-  submission = engine.getSubmission("foo", SearchUtils.URL_TYPE.SUGGEST_JSON);
-  Assert.equal(
-    submission.uri.spec,
-    "https://example.com/suggest/?q=foo",
-    "Should have the correct suggest url"
   );
 
   await SearchService.setDefault(engine, SearchService.CHANGE_REASON.UNKNOWN);
@@ -103,7 +95,6 @@ add_task(async function test_enterprise_policy_engine_hidden_persisted() {
             IconURL: "data:image/gif;base64,R0lGODl",
             Alias: "p",
             URLTemplate: "https://example.com?q={searchTerms}",
-            SuggestURLTemplate: "https://example.com/suggest/?q={searchTerms}",
           },
         ],
       },

@@ -218,10 +218,8 @@ export var SearchUtils = {
    * @readonly
    */
   URL_TYPE: Object.freeze({
-    SUGGEST_JSON: "application/x-suggestions+json",
     SEARCH: "text/html",
     OPENSEARCH: "application/opensearchdescription+xml",
-    TRENDING_JSON: "application/x-trending+json",
     SEARCH_FORM: "searchform",
     VISUAL_SEARCH: "application/x-visual-search+html",
   }),

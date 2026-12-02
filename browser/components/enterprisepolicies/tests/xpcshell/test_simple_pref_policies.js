@@ -610,17 +610,6 @@ const POLICIES_TESTS = [
     },
   },
 
-  // POLICY: SearchSuggestEnabled
-  {
-    policies: {
-      SearchSuggestEnabled: false,
-    },
-    lockedPrefs: {
-      "browser.urlbar.suggest.searches": false,
-      "browser.search.suggest.enabled": false,
-    },
-  },
-
   // POLICY: FirefoxHome
   {
     policies: {
