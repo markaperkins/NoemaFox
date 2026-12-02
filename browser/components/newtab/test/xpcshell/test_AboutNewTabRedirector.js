@@ -40,6 +40,8 @@ add_task(async function test_newtab_uses_bundled_resources() {
       resourceProtocol.resolveURI(uri).includes("/builtin-addons/newtab/"),
       "The old update preference cannot change the packaged resource mapping"
     );
+    const stylesheet = await fetch("chrome://newtab/content/css/activity-stream.css");
+    Assert.ok(stylesheet.ok, "The bundled New Tab stylesheet resolves");
     const addons = await fetch("chrome://browser/content/built_in_addons.json").then(
       response => response.json()
     );

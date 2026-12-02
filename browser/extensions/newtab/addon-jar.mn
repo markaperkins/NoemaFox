@@ -4,7 +4,7 @@
 
 browser.jar:
 % resource newtab %builtin-addons/newtab/ contentaccessible=yes
-% content newtab %builtin-addons/newtab/data/content/ contentaccessible=yes
+% content newtab %builtin-addons/newtab/data/ contentaccessible=yes
   builtin-addons/newtab/lib/ (./lib/*)
   builtin-addons/newtab/common/ (./common/*)
 * builtin-addons/newtab/data/content/abouthomecache/page.html.template (./data/content/abouthomecache/page.html.template)

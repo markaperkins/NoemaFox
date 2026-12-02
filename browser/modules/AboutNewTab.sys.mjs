@@ -77,7 +77,10 @@ export const AboutNewTab = {
 
     this.toggleActivityStream(true);
     this.initialized = true;
+  },
 
+  start() {
+    this.init();
     Services.tm.dispatchToMainThread(() => {
       if (this.initialized) {
         this.onBrowserReady().catch(console.error);
