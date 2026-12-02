@@ -5564,7 +5564,7 @@ nsresult XREMain::XRE_mainRun() {
             nsCString storeID;
             gResetOldProfile->GetStoreID(storeID);
             if (!storeID.IsVoid()) {
-              aKey = "firefox-selectable-profile";
+              aKey = MOZ_APP_NAME "-selectable-profile";
               // In the case that Firefox is launched with --reset-profile,
               // the storeID and path env variables won't be set, so we set
               // them here if we are in a profile with a storeID.

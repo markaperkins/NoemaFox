@@ -43,9 +43,9 @@ function getL10n() {
   return gL10n;
 }
 
-const FIREFOX_REFRESH_MIGRATOR_KEYS = new Set([
-  "firefox",
-  "firefox-selectable-profile",
+const REFRESH_MIGRATOR_KEYS = new Set([
+  AppConstants.MOZ_APP_NAME,
+  `${AppConstants.MOZ_APP_NAME}-selectable-profile`,
 ]);
 
 const MIGRATOR_MODULES = Object.freeze({
@@ -537,7 +537,7 @@ class MigrationUtils {
       console.error("Could not detect default browser: ", ex);
     }
 
-    return key;
+    return this.migratorExists(key) ? key : "";
   }
 
   /**
@@ -752,7 +752,7 @@ class MigrationUtils {
     let isRefresh =
       migrator &&
       skipSourceSelection &&
-      FIREFOX_REFRESH_MIGRATOR_KEYS.has(migratorKey);
+      REFRESH_MIGRATOR_KEYS.has(migratorKey);
 
     let entrypoint = this.MIGRATION_ENTRYPOINTS.FIRSTRUN;
     if (isRefresh) {

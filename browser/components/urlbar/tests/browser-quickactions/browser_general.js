@@ -250,6 +250,7 @@ add_task(async function test_refresh() {
 
   // Make this a named profile so we can refresh
   await makeProfileResettable();
+  Assert.ok(ResetProfile.resetSupported(), "The named profile can be refreshed");
 
   await doAlertDialogTest({
     input: "refresh",

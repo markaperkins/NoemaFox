@@ -99,6 +99,8 @@ The Windows r6 updater and the upstream ESR updater each rejected the other prod
 
 NoemaFox help now covers Privacy Protections, local-network permissions, saved-password alerts, PDF editing, and default-browser setup on Windows. Address-bar Help opens the project’s issue tracker, and local backup archives use the NoemaFox release URL. The Windows and Linux packages resolved the same help destinations, and GitHub rendered each topic anchor. [NoemaFox browser help](tools/noemafox/browser-help.md)
 
+Profile Refresh uses the current application identity to find the active profile’s migration path. Its confirmation dialog links to the NoemaFox refresh instructions.
+
 ## Upstream references
 
 - [Firefox branding documentation](https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html)

@@ -105,3 +105,5 @@ The r6 package audit checked 6,818 Windows entries and 6,765 Linux entries. Both
 The follow-up audit removed the search-results tracking actors, the ad and results metrics, the categorization ping and provider list, and the code that stored classification data. The profile upgrade removes the old categorization database and cached telemetry collections. Explicit searches still use the existing search engine configuration.
 
 The address bar no longer offers a Labs shortcut to the retired experiments pane. The Windows protocol chooser still falls back to Default apps when the picker fails. Its former usage counters and delayed check of the user’s choice were removed.
+
+Profile Refresh reads the current NoemaFox profile and restores local browser data. Its old account, Sync, and telemetry-state migration paths were removed. The refresh tests use synthetic retired account data and check that it stays out of the refreshed profile.

@@ -3,12 +3,13 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /*
- * Migrates from a Firefox profile in a lossy manner in order to clean up a
+ * Migrates from a profile of the current browser in order to clean up a
  * user's profile.  Data is only migrated where the benefits outweigh the
  * potential problems caused by importing undesired/invalid configurations
  * from the source profile.
  */
 
+import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
 import { MigrationUtils } from "resource:///modules/MigrationUtils.sys.mjs";
 
 import { MigratorBase } from "resource:///modules/MigratorBase.sys.mjs";
@@ -16,7 +17,6 @@ import { MigratorBase } from "resource:///modules/MigratorBase.sys.mjs";
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  FileUtils: "resource://gre/modules/FileUtils.sys.mjs",
   PlacesBackups: "resource://gre/modules/PlacesBackups.sys.mjs",
   ProfileAge: "resource://gre/modules/ProfileAge.sys.mjs",
   SessionMigration: "resource:///modules/sessionstore/SessionMigration.sys.mjs",
@@ -32,11 +32,11 @@ ChromeUtils.defineESModuleGetters(lazy, {
  */
 export class FirefoxProfileMigrator extends MigratorBase {
   static get key() {
-    return "firefox";
+    return AppConstants.MOZ_APP_NAME;
   }
 
   static get displayNameL10nID() {
-    return "migration-wizard-migrator-display-name-firefox";
+    return "migration-wizard-migrator-display-name-current-browser";
   }
 
   static get brandImage() {
@@ -44,7 +44,7 @@ export class FirefoxProfileMigrator extends MigratorBase {
   }
 
   /**
-   * Return a map of all migratable Firefox profiles.
+   * Return a map of the current browser's migratable profiles.
    *
    * Subclasses can override this to provide profiles from different sources
    * (e.g. selectable profiles instead of toolkit profiles).
@@ -184,20 +184,6 @@ export class FirefoxProfileMigrator extends MigratorBase {
       };
     };
 
-    let _oldRawPrefsMemoized = null;
-    async function readOldPrefs() {
-      if (!_oldRawPrefsMemoized) {
-        let prefsPath = PathUtils.join(sourceProfileDir.path, "prefs.js");
-        if (await IOUtils.exists(prefsPath)) {
-          _oldRawPrefsMemoized = await IOUtils.readUTF8(prefsPath, {
-            encoding: "utf-8",
-          });
-        }
-      }
-
-      return _oldRawPrefsMemoized;
-    }
-
     function savePrefs() {
       // If we've used the pref service to write prefs for the new profile, it's too
       // early in startup for the service to have a profile directory, so we have to
@@ -315,56 +301,7 @@ export class FirefoxProfileMigrator extends MigratorBase {
       savePrefs();
     }
 
-    // Sync/FxA related data
-    let sync = {
-      name: "sync", // name is used only by tests.
-      type: types.OTHERDATA,
-      migrate: async aCallback => {
-        // Try and parse a signedInUser.json file from the source directory and
-        // if we can, copy it to the new profile and set sync's username pref
-        // (which acts as a de-facto flag to indicate if sync is configured)
-        try {
-          let oldPath = PathUtils.join(
-            sourceProfileDir.path,
-            "signedInUser.json"
-          );
-          let exists = await IOUtils.exists(oldPath);
-          if (exists) {
-            let data = await IOUtils.readJSON(oldPath);
-            if (data && data.accountData && data.accountData.email) {
-              let username = data.accountData.email;
-              // copy the file itself.
-              await IOUtils.copy(
-                oldPath,
-                PathUtils.join(currentProfileDir.path, "signedInUser.json")
-              );
-              // Now we need to know whether Sync is actually configured for this
-              // user. The only way we know is by looking at the prefs file from
-              // the old profile. We avoid trying to do a full parse of the prefs
-              // file and even avoid parsing the single string value we care
-              // about.
-              let oldRawPrefs = await readOldPrefs();
-              if (/^user_pref\("services\.sync\.username"/m.test(oldRawPrefs)) {
-                // sync's configured in the source profile - ensure it is in the
-                // new profile too.
-                // Write it to prefs.js and flush the file.
-                Services.prefs.setStringPref(
-                  "services.sync.username",
-                  username
-                );
-                savePrefs();
-              }
-            }
-          }
-        } catch (ex) {
-          aCallback(false);
-          return;
-        }
-        aCallback(true);
-      },
-    };
-
-    // Telemetry related migrations.
+    // Preserve local profile dates and record the reset.
     let times = {
       name: "times", // name is used only by tests.
       type: types.OTHERDATA,
@@ -387,63 +324,6 @@ export class FirefoxProfileMigrator extends MigratorBase {
         recordMigration();
       },
     };
-    let telemetry = {
-      name: "telemetry", // name is used only by tests...
-      type: types.OTHERDATA,
-      migrate: async aCallback => {
-        let createSubDir = name => {
-          let dir = currentProfileDir.clone();
-          dir.append(name);
-          dir.create(Ci.nsIFile.DIRECTORY_TYPE, lazy.FileUtils.PERMS_DIRECTORY);
-          return dir;
-        };
-
-        // If the 'datareporting' directory exists we migrate files from it.
-        let dataReportingDir = this._getFileObject(
-          sourceProfileDir,
-          "datareporting"
-        );
-        if (dataReportingDir && dataReportingDir.isDirectory()) {
-          // Copy only specific files.
-          let toCopy = ["state.json", "session-state.json"];
-
-          let dest = createSubDir("datareporting");
-          let enumerator = dataReportingDir.directoryEntries;
-          while (enumerator.hasMoreElements()) {
-            let file = enumerator.nextFile;
-            if (file.isDirectory() || !toCopy.includes(file.leafName)) {
-              continue;
-            }
-            file.copyTo(dest, "");
-          }
-        }
-
-        try {
-          let oldRawPrefs = await readOldPrefs();
-          let writePrefs = false;
-          const PREFS = ["bookmarks", "csvpasswords", "history", "passwords"];
-
-          for (let pref of PREFS) {
-            let fullPref = `browser\.migrate\.interactions\.${pref}`;
-            let regex = new RegExp('^user_pref\\("' + fullPref, "m");
-            if (regex.test(oldRawPrefs)) {
-              Services.prefs.setBoolPref(fullPref, true);
-              writePrefs = true;
-            }
-          }
-
-          if (writePrefs) {
-            savePrefs();
-          }
-        } catch (e) {
-          aCallback(false);
-          return;
-        }
-
-        aCallback(true);
-      },
-    };
-
     return [
       places,
       cookies,
@@ -452,9 +332,7 @@ export class FirefoxProfileMigrator extends MigratorBase {
       dictionary,
       bookmarksBackups,
       session,
-      sync,
       times,
-      telemetry,
       favicons,
     ].filter(r => r);
   }

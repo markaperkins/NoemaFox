@@ -114,7 +114,7 @@ export var ResetProfile = {
 
     if (params.learnMore) {
       win.openTrustedLinkIn(
-        "https://support.mozilla.org/kb/refresh-firefox-reset-add-ons-and-settings",
+        "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#refresh-a-profile",
         "tab"
       );
       return;

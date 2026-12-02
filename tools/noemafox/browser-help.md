@@ -45,3 +45,7 @@ Use the PDF viewer’s comment controls to attach a note to a supported annotati
 ## Default browser on Windows
 
 In NoemaFox, open **Settings → General** and choose **Make Default**. If Windows opens **Default apps**, select **NoemaFox** and choose **Set default**. Windows also lets you choose NoemaFox for individual file or link types.
+
+## Refresh a profile
+
+Open **Help → More Troubleshooting Information** and choose **Refresh NoemaFox** to repair a profile. Refresh creates a new profile, brings over essential data such as bookmarks and saved logins, and resets extensions and custom settings. Review the confirmation dialog before continuing.

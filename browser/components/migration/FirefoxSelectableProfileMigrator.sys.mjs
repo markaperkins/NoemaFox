@@ -24,7 +24,7 @@ import { FirefoxProfileMigrator } from "resource:///modules/FirefoxProfileMigrat
  */
 export class FirefoxSelectableProfileMigrator extends FirefoxProfileMigrator {
   static get key() {
-    return "firefox-selectable-profile";
+    return `${super.key}-selectable-profile`;
   }
 
   /**

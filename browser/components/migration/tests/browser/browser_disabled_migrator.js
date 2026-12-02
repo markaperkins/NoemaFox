@@ -108,7 +108,7 @@ class FakeMigrator extends MigratorBase {
   }
 
   static get displayNameL10nID() {
-    return "migration-wizard-migrator-display-name-firefox";
+    return "migration-wizard-migrator-display-name-current-browser";
   }
 
   // We will create a single MigratorResource for each resource type that

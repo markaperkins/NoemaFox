@@ -15,23 +15,23 @@ class PendingCleanup:
         self.profile_name_to_remove = profile_name_to_remove
 
 
-class TestFirefoxRefresh(MarionetteTestCase):
-    _sandbox = "firefox-refresh"
+class TestProfileRefresh(MarionetteTestCase):
+    _sandbox = "profile-refresh"
 
     _username = "marionette-test-login"
     _password = "marionette-test-password"
     _bookmarkURL = "about:mozilla"
     _bookmarkText = "Some bookmark from Marionette"
 
-    _cookieHost = "firefox-refresh.marionette-test.mozilla.org"
+    _cookieHost = "profile-refresh.marionette-test.mozilla.org"
     _cookiePath = "some/cookie/path"
     _cookieName = "somecookie"
     _cookieValue = "some cookie value"
 
-    _historyURL = "http://firefox-refresh.marionette-test.mozilla.org/"
-    _historyTitle = "Test visit for Firefox Reset"
+    _historyURL = "http://profile-refresh.marionette-test.mozilla.org/"
+    _historyTitle = "Test visit for Profile Reset"
 
-    _formHistoryFieldName = "some-very-unique-marionette-only-firefox-reset-field"
+    _formHistoryFieldName = "some-very-unique-marionette-only-profile-reset-field"
     _formHistoryValue = "special-pumpkin-value"
 
     _formAutofillAvailable = False
@@ -277,31 +277,6 @@ class TestFirefoxRefresh(MarionetteTestCase):
             "Correct number of groups were saved",
         )
 
-    def createFxa(self):
-        # This script will write an entry to the login manager and create
-        # a signedInUser.json in the profile dir.
-        self.runAsyncCode(
-            """
-          let resolve = arguments[arguments.length - 1];
-          let { FxAccountsStorageManager } = ChromeUtils.importESModule(
-            "resource://gre/modules/FxAccountsStorage.sys.mjs"
-          );
-          let storage = new FxAccountsStorageManager();
-          let data = {email: "test@test.com", uid: "uid", keyFetchToken: "top-secret"};
-          storage.initialize(data);
-          storage.finalize().then(resolve);
-        """
-        )
-
-    def createSync(self):
-        # This script will write the canonical preference which indicates a user
-        # is signed into sync.
-        self.marionette.execute_script(
-            """
-            Services.prefs.setStringPref("services.sync.username", "test@test.com");
-        """
-        )
-
     def checkPassword(self):
         loginInfo = self.runAsyncCode(
             """
@@ -322,8 +297,7 @@ class TestFirefoxRefresh(MarionetteTestCase):
           Services.logins.getAllLogins().then(logins => resolve(logins.length));
         """
         )
-        # Note that we expect 2 logins - one from us, one from sync.
-        self.assertEqual(loginCount, 2, "No other logins are present")
+        self.assertEqual(loginCount, 1, "No other logins are present")
 
     def checkBookmarkInMenu(self):
         titleInBookmarks = self.runAsyncCode(
@@ -528,42 +502,6 @@ class TestFirefoxRefresh(MarionetteTestCase):
         )
         self.assertSequenceEqual(savedGroupIDs, self._expectedSavedGroups)
 
-    def checkFxA(self):
-        result = self.runAsyncCode(
-            """
-          let { FxAccountsStorageManager } = ChromeUtils.importESModule(
-            "resource://gre/modules/FxAccountsStorage.sys.mjs"
-          );
-          let resolve = arguments[arguments.length - 1];
-          let storage = new FxAccountsStorageManager();
-          let result = {};
-          storage.initialize();
-          storage.getAccountData().then(data => {
-            result.accountData = data;
-            return storage.finalize();
-          }).then(() => {
-            resolve(result);
-          }).catch(err => {
-            resolve(err.toString());
-          });
-        """
-        )
-        if type(result) is not dict:
-            self.fail(result)
-            return
-        self.assertEqual(result["accountData"]["email"], "test@test.com")
-        self.assertEqual(result["accountData"]["uid"], "uid")
-        self.assertEqual(result["accountData"]["keyFetchToken"], "top-secret")
-
-    def checkSync(self, expect_sync_user):
-        pref_value = self.marionette.execute_script(
-            """
-            return Services.prefs.getStringPref("services.sync.username", null);
-        """
-        )
-        expected_value = "test@test.com" if expect_sync_user else None
-        self.assertEqual(pref_value, expected_value)
-
     def checkStartupMigrationStateCleared(self):
         result = self.runCode(
             """
@@ -595,15 +533,13 @@ class TestFirefoxRefresh(MarionetteTestCase):
         )
         self.assertEqual(result, expected_source)
 
-    def checkProfile(self, has_migrated=False, expect_sync_user=True):
+    def checkProfile(self, has_migrated=False):
         self.checkPassword()
         self.checkBookmarkInMenu()
         self.checkHistory()
         self.checkFormHistory()
         self.checkFormAutofill()
         self.checkCookie()
-        self.checkFxA()
-        self.checkSync(expect_sync_user)
         self.checkProfileSource("reset" if has_migrated else "pre-reset")
         if has_migrated:
             self.checkBookmarkToolbarVisibility()
@@ -621,8 +557,6 @@ class TestFirefoxRefresh(MarionetteTestCase):
         self.createFormAutofill()
         self.createCookie()
         self.createSession()
-        self.createFxa()
-        self.createSync()
 
     def setProfileSource(self):
         self.runAsyncCode(
@@ -798,33 +732,45 @@ class TestFirefoxRefresh(MarionetteTestCase):
         self.assertIn(cleanup.profile_name_to_remove, cleanup.reset_profile_path)
         return cleanup
 
+    def seedRetiredAccountState(self):
+        self.assertTrue(
+            self.runAsyncCode(
+                """
+            const [done] = arguments;
+            Services.prefs.setStringPref("services.sync.username", "retired@example.invalid");
+            Services.prefs.savePrefFile(null);
+            IOUtils.writeJSON(PathUtils.join(PathUtils.profileDir, "signedInUser.json"), {
+              accountData: { email: "retired@example.invalid" },
+            }).then(() => done(true), () => done(false));
+            """
+            )
+        )
+
     def testResetEverything(self):
         self.createProfileData()
 
-        self.checkProfile(expect_sync_user=True)
+        self.checkProfile()
+        self.seedRetiredAccountState()
 
         this_cleanup = self.doReset()
         self.cleanups.append(this_cleanup)
 
         # Now check that we're doing OK...
-        self.checkProfile(has_migrated=True, expect_sync_user=True)
-
-    def testFxANoSync(self):
-        # This test doesn't need to repeat all the non-sync tests...
-        # Setup FxA but *not* sync
-        self.createFxa()
-
-        self.checkFxA()
-        self.checkSync(False)
-
-        this_cleanup = self.doReset()
-        self.cleanups.append(this_cleanup)
-
-        self.checkFxA()
-        self.checkSync(False)
+        self.checkProfile(has_migrated=True)
+        self.assertFalse(
+            self.runAsyncCode(
+                """
+            const [done] = arguments;
+            const prefExists = Services.prefs.prefHasUserValue("services.sync.username");
+            IOUtils.exists(PathUtils.join(PathUtils.profileDir, "signedInUser.json"))
+              .then(fileExists => done(prefExists || fileExists), () => done(true));
+            """
+            ),
+            "Refresh did not copy retired account state",
+        )
 
 
-class TestSelectableProfileFirefoxRefresh(TestFirefoxRefresh):
+class TestSelectableProfileRefresh(TestProfileRefresh):
     def runAsync(self, script, *args, **kwargs):
         wrappedScript = """
             let args = Array.from(arguments);
@@ -997,15 +943,13 @@ class TestSelectableProfileFirefoxRefresh(TestFirefoxRefresh):
         self.assertIn(cleanup.profile_name_to_remove, cleanup.reset_profile_path)
         return cleanup
 
-    def checkProfile(self, has_migrated=False, expect_sync_user=True):
+    def checkProfile(self, has_migrated=False):
         self.checkPassword()
         self.checkBookmarkInMenu()
         self.checkHistory()
         self.checkFormHistory()
         self.checkFormAutofill()
         self.checkCookie()
-        self.checkFxA()
-        self.checkSync(expect_sync_user)
         if has_migrated:
             self.checkBookmarkToolbarVisibility()
             self.checkSession()
