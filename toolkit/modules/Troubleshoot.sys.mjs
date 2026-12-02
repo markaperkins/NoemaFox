@@ -1000,64 +1000,6 @@ var dataProviders = {
     });
   },
 
-  async normandy(done) {
-    if (!AppConstants.MOZ_NORMANDY) {
-      done();
-      return;
-    }
-
-    const { PreferenceExperiments: NormandyPreferenceStudies } =
-      ChromeUtils.importESModule(
-        "resource://normandy/lib/PreferenceExperiments.sys.mjs"
-      );
-    const { AddonStudies: NormandyAddonStudies } = ChromeUtils.importESModule(
-      "resource://normandy/lib/AddonStudies.sys.mjs"
-    );
-    const { PreferenceRollouts: NormandyPreferenceRollouts } =
-      ChromeUtils.importESModule(
-        "resource://normandy/lib/PreferenceRollouts.sys.mjs"
-      );
-    const { ExperimentAPI } = ChromeUtils.importESModule(
-      "resource://nimbus/ExperimentAPI.sys.mjs"
-    );
-
-    // Get Normandy data in parallel, and sort each group by slug.
-    const [
-      addonStudies,
-      prefRollouts,
-      prefStudies,
-      nimbusExperiments,
-      nimbusRollouts,
-    ] = await Promise.all(
-      [
-        NormandyAddonStudies.getAllActive(),
-        NormandyPreferenceRollouts.getAllActive(),
-        NormandyPreferenceStudies.getAllActive(),
-        ExperimentAPI.manager.store
-          .ready()
-          .then(() => ExperimentAPI.manager.store.getAllActiveExperiments()),
-        ExperimentAPI.manager.store
-          .ready()
-          .then(() => ExperimentAPI.manager.store.getAllActiveRollouts()),
-      ].map(promise =>
-        promise
-          .catch(error => {
-            console.error(error);
-            return [];
-          })
-          .then(items => items.sort((a, b) => a.slug.localeCompare(b.slug)))
-      )
-    );
-
-    done({
-      addonStudies,
-      prefRollouts,
-      prefStudies,
-      nimbusExperiments,
-      nimbusRollouts,
-    });
-  },
-
   async remoteSettings(done) {
     const { RemoteSettings } = ChromeUtils.importESModule(
       "resource://services-settings/remote-settings.sys.mjs"

@@ -20,6 +20,102 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 export let ProfileDataUpgrader = {
+  async removeRetiredExperiments() {
+    const prefs = Services.prefs;
+    const defaults = prefs.getDefaultBranch("");
+    function restore(name, applied, previous) {
+      if (
+        prefs.prefIsLocked(name) ||
+        !prefs.prefHasUserValue(name) ||
+        defaults.getPrefType(name) === prefs.PREF_INVALID
+      ) {
+        return;
+      }
+
+      if (applied && typeof applied === "object") {
+        applied = JSON.stringify(applied);
+      }
+      const accessors = {
+        boolean: ["getBoolPref", "setBoolPref"],
+        number: ["getIntPref", "setIntPref"],
+        string: ["getStringPref", "setStringPref"],
+      }[typeof applied];
+      if (!accessors || prefs[accessors[0]](name) !== applied) {
+        return;
+      }
+      if (previous == null) {
+        prefs.clearUserPref(name);
+      } else if (typeof previous === typeof applied) {
+        prefs[accessors[1]](name, previous);
+      }
+    }
+
+    const experimentPath = PathUtils.join(PathUtils.profileDir, "ExperimentStoreData.json");
+    if (await IOUtils.exists(experimentPath)) {
+      const experiments = await IOUtils.readJSON(experimentPath).catch(() => null);
+      for (const experiment of Object.values(experiments ?? {})) {
+        if (!experiment?.active) {
+          continue;
+        }
+        const features = experiment.branch?.features ?? [];
+        for (const pref of experiment.prefs ?? []) {
+          if (pref.branch === "user") {
+            const feature = features.find(entry => entry.featureId === pref.featureId);
+            restore(pref.name, feature?.value?.[pref.variable], pref.originalValue);
+          }
+        }
+
+        const prefFlips = features.find(entry => entry.featureId === "prefFlips");
+        for (const [name, pref] of Object.entries(prefFlips?.value?.prefs ?? {})) {
+          if (pref.branch === "user") {
+            restore(name, pref.value, experiment.prefFlips?.originalValues?.[name]);
+          }
+        }
+      }
+    }
+
+    const shieldPath = PathUtils.join(PathUtils.profileDir, "shield-preference-experiments.json");
+    if (await IOUtils.exists(shieldPath)) {
+      const data = await IOUtils.readJSON(shieldPath).catch(() => null);
+      for (const experiment of Object.values(data?.experiments ?? {})) {
+        if (!experiment?.expired) {
+          for (const [name, pref] of Object.entries(experiment?.preferences ?? {})) {
+            if (pref.preferenceBranchType === "user" && !pref.overridden) {
+              restore(name, pref.preferenceValue, pref.previousPreferenceValue);
+            }
+          }
+        }
+      }
+    }
+
+    for (const prefix of [
+      "app.normandy.",
+      "app.shield.",
+      "browser.aboutwelcome.experimentsGate.",
+      "browser.newtabpage.activity-stream.remote-renderer.",
+      "browser.newtabpage.activity-stream.asrouter.providers.",
+      "messaging-system.rsexperimentloader.",
+      "nimbus.syncdatastore.",
+      "nimbus.syncdefaultsstore.",
+    ]) {
+      for (const name of prefs.getChildList(prefix)) {
+        if (!prefs.prefIsLocked(name)) {
+          prefs.clearUserPref(name);
+        }
+      }
+    }
+
+    for (const name of ["nimbus.debug", "nimbus.rollouts.enabled"]) {
+      prefs.clearUserPref(name);
+    }
+    const paths = [
+      experimentPath,
+      shieldPath,
+      PathUtils.join(PathUtils.profileDir, "targeting.snapshot.json"),
+    ];
+    await Promise.all(paths.map(path => IOUtils.remove(path, { ignoreAbsent: true })));
+  },
+
   async removeAccountData() {
     for (const branch of [
       "identity.fxaccounts.",

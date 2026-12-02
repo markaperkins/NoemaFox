@@ -150,9 +150,6 @@ export class AboutWelcomeChild extends JSWindowActorChild {
       defineAs: "RPMGetFormatURLPref",
     });
 
-    Cu.exportFunction(this.AWWaitForNimbus.bind(this), window, {
-      defineAs: "AWWaitForNimbus",
-    });
   }
 
   /**
@@ -375,10 +372,6 @@ export class AboutWelcomeChild extends JSWindowActorChild {
     return this.sendQueryAndCloneForContent(
       "AWPage:GET_UNHANDLED_CAMPAIGN_ACTION"
     );
-  }
-
-  AWWaitForNimbus() {
-    return this.wrapPromise(this.sendQuery("AWPage:WAIT_FOR_NIMBUS"));
   }
 
   RPMGetFormatURLPref(formatURL) {

@@ -8,7 +8,6 @@ import { BackupResource } from "resource:///modules/backup/BackupResource.sys.mj
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  ExperimentAPI: "resource://nimbus/ExperimentAPI.sys.mjs",
   SearchUtils: "moz-src:///toolkit/components/search/SearchUtils.sys.mjs",
   SelectableProfileService:
     "resource:///modules/profiles/SelectableProfileService.sys.mjs",
@@ -168,16 +167,13 @@ export class PreferencesBackupResource extends BackupResource {
     let prefsDestPath = PathUtils.join(stagingPath, "prefs.js");
     let prefsDestFile = await IOUtils.getFile(prefsDestPath);
 
-    // NB: withUpdateLock() will throw if it is not able to acquire the lock
-    // before shutdown begins.
-    await lazy.ExperimentAPI._rsLoader.withUpdateLock(async () => {
-      await Services.prefs.backupPrefFile(
-        prefsDestFile,
-        PreferencesBackupResource.addPrefsToIgnoreInBackup(
-          lazy.ExperimentAPI.manager.store.getOriginalPrefValuesForAllActiveEnrollments()
-        )
-      );
-    });
+    const overrides = Cc["@mozilla.org/pref-override-map;1"].createInstance(
+      Ci.nsIPrefOverrideMap
+    );
+    await Services.prefs.backupPrefFile(
+      prefsDestFile,
+      PreferencesBackupResource.addPrefsToIgnoreInBackup(overrides)
+    );
 
     // During recovery, we need to recompute verification hashes for any
     // custom engines, but only for engines that were originally passing

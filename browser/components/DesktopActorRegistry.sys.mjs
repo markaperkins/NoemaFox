@@ -684,22 +684,6 @@ let JSWINDOWACTORS = {
     matches: ["https://*/*"],
   },
 
-  ShieldFrame: {
-    parent: {
-      esModuleURI: "resource://normandy-content/ShieldFrameParent.sys.mjs",
-    },
-    child: {
-      esModuleURI: "resource://normandy-content/ShieldFrameChild.sys.mjs",
-      events: {
-        pageshow: {},
-        pagehide: {},
-        ShieldPageEvent: { wantUntrusted: true },
-      },
-    },
-    matches: ["about:studies*"],
-    remoteTypes: ["privilegedabout"],
-  },
-
   SpeechDispatcher: {
     parent: {
       esModuleURI: "resource:///actors/SpeechDispatcherParent.sys.mjs",

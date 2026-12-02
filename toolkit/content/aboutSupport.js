@@ -1635,49 +1635,6 @@ var snapshotFormatters = {
     );
   },
 
-  normandy(data) {
-    if (!data) {
-      return;
-    }
-
-    const {
-      prefStudies,
-      addonStudies,
-      prefRollouts,
-      nimbusExperiments,
-      nimbusRollouts,
-    } = data;
-    $.append(
-      $("remote-features-tbody"),
-      prefRollouts.map(({ slug, state }) =>
-        $.new("tr", [
-          $.new("td", [document.createTextNode(slug)]),
-          $.new("td", [document.createTextNode(state)]),
-        ])
-      )
-    );
-
-    $.append(
-      $("remote-features-tbody"),
-      nimbusRollouts.map(({ userFacingName, branch }) =>
-        $.new("tr", [
-          $.new("td", [document.createTextNode(userFacingName)]),
-          $.new("td", [document.createTextNode(`(${branch.slug})`)]),
-        ])
-      )
-    );
-    $.append(
-      $("remote-experiments-tbody"),
-      [addonStudies, prefStudies, nimbusExperiments]
-        .flat()
-        .map(({ userFacingName, branch }) =>
-          $.new("tr", [
-            $.new("td", [document.createTextNode(userFacingName)]),
-            $.new("td", [document.createTextNode(branch?.slug || branch)]),
-          ])
-        )
-    );
-  },
 };
 
 var $ = document.getElementById.bind(document);

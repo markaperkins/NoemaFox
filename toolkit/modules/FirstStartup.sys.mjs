@@ -8,8 +8,6 @@ const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
   BrowserUtils: "resource://gre/modules/BrowserUtils.sys.mjs",
-  ExperimentAPI: "resource://nimbus/ExperimentAPI.sys.mjs",
-  Normandy: "resource://normandy/Normandy.sys.mjs",
   TaskScheduler: "resource://gre/modules/TaskScheduler.sys.mjs",
 });
 
@@ -66,17 +64,6 @@ export var FirstStartup = {
 
     let promises = [];
 
-    let normandyInitEndTime = null;
-    let normandyInitPromise = null;
-    if (AppConstants.MOZ_NORMANDY) {
-      normandyInitPromise = lazy.Normandy.init({ runAsync: false }).finally(
-        () => {
-          normandyInitEndTime = ChromeUtils.now();
-        }
-      );
-      promises.push(normandyInitPromise);
-    }
-
     let deleteTasksEndTime = null;
     if (AppConstants.MOZ_UPDATE_AGENT) {
       // It's technically possible for a previous installation to leave an old
@@ -105,16 +92,14 @@ export var FirstStartup = {
       false
     );
     let categoryTasksEndTime = null;
-    if (CATEGORY_TASKS_ENABLED && AppConstants.MOZ_NORMANDY) {
+    if (CATEGORY_TASKS_ENABLED) {
       promises.push(
-        normandyInitPromise.finally(() => {
-          return lazy.BrowserUtils.callModulesFromCategory({
-            categoryName: CATEGORY_NAME,
-            profileMarker: "first-startup-new-profile-tasks",
-            idleDispatch: false,
-          }).finally(() => {
-            categoryTasksEndTime = ChromeUtils.now();
-          });
+        lazy.BrowserUtils.callModulesFromCategory({
+          categoryName: CATEGORY_NAME,
+          profileMarker: "first-startup-new-profile-tasks",
+          idleDispatch: false,
+        }).finally(() => {
+          categoryTasksEndTime = ChromeUtils.now();
         })
       );
     }
@@ -136,39 +121,6 @@ export var FirstStartup = {
       });
     } else {
       this._state = this.UNSUPPORTED;
-    }
-
-    if (AppConstants.MOZ_NORMANDY) {
-      Glean.firstStartup.normandyInitTime.set(
-        Math.ceil(normandyInitEndTime || ChromeUtils.now() - startingTime)
-      );
-
-      const nimbusTimestamps =
-        lazy.ExperimentAPI.getAndClearFirstStartupTimestamps();
-
-      Glean.firstStartup.nimbusStoreInitTime.set(
-        Math.ceil(
-          nimbusTimestamps?.storeInitEnd ?? ChromeUtils.now() - startingTime
-        )
-      );
-
-      Glean.firstStartup.nimbusManagerInitTime.set(
-        Math.ceil(
-          nimbusTimestamps?.managerInitEnd ?? ChromeUtils.now() - startingTime
-        )
-      );
-
-      Glean.firstStartup.nimbusLoaderInitTime.set(
-        Math.ceil(
-          nimbusTimestamps?.loaderInitEnd ?? ChromeUtils.now() - startingTime
-        )
-      );
-
-      Glean.firstStartup.nimbusInitTime.set(
-        Math.ceil(
-          nimbusTimestamps?.nimbusInitEnd ?? ChromeUtils.now() - startingTime
-        )
-      );
     }
 
     if (AppConstants.MOZ_UPDATE_AGENT) {

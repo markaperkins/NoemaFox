@@ -11,24 +11,8 @@ UNIFIED_SOURCES += [
     "lib/NimbusFeatures.cpp",
 ]
 
-# We expose NimbusFeatures to Android to make it easier to
-# import everywhere but the tests will fail to run
-if CONFIG["OS_TARGET"] != "Android":
-    TEST_DIRS += [
-        "test/gtest",
-    ]
-
-BROWSER_CHROME_MANIFESTS += [
-    "test/browser/browser.toml",
-]
-
 PYTHON_UNITTEST_MANIFESTS += [
     "test/python/python.toml",
-]
-
-XPCSHELL_TESTS_MANIFESTS += [
-    "test/unit/shutdown/xpcshell.toml",
-    "test/unit/xpcshell.toml",
 ]
 
 SPHINX_TREES["docs"] = "docs"

@@ -14,8 +14,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
     // eslint-disable-next-line mozilla/no-browser-refs-in-toolkit
     "resource:///modules/asrouter/ASRouterTargeting.sys.mjs",
   BackgroundTasksUtils: "resource://gre/modules/BackgroundTasksUtils.sys.mjs",
-  ExperimentAPI: "resource://nimbus/ExperimentAPI.sys.mjs",
-  JSONFile: "resource://gre/modules/JSONFile.sys.mjs",
   TaskScheduler: "resource://gre/modules/TaskScheduler.sys.mjs",
   UpdateUtils: "resource://gre/modules/UpdateUtils.sys.mjs",
   NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
@@ -436,19 +434,6 @@ export var BackgroundUpdate = {
   observe(subject, topic, data) {
     let whatChanged;
     switch (topic) {
-      case "idle-daily":
-        this._snapshot.saveSoon();
-        return;
-
-      case "user-interaction-active":
-        this._startTargetingSnapshottingTimer();
-        Services.obs.removeObserver(this, "idle-daily");
-        Services.obs.removeObserver(this, "user-interaction-active");
-        lazy.log.debug(
-          `observe: ${topic}; started targeting snapshotting timer`
-        );
-        return;
-
       case "nsPref:changed":
         whatChanged = `per-profile pref ${data}`;
         break;
@@ -752,242 +737,6 @@ export var BackgroundUpdate = {
   },
 
   /**
-   * Schedule periodic snapshotting of the Firefox Messaging System
-   * targeting configuration.
-   *
-   * The background update task will target messages based on the
-   * latest snapshot of the default profile's targeting configuration.
-   */
-  async scheduleFirefoxMessagingSystemTargetingSnapshotting() {
-    let SLUG = "scheduleFirefoxMessagingSystemTargetingSnapshotting";
-    let path = PathUtils.join(PathUtils.profileDir, "targeting.snapshot.json");
-
-    let snapshot = new lazy.JSONFile({
-      beforeSave: async () => {
-        if (Services.startup.shuttingDown) {
-          // Collecting targeting information can be slow and cause shutdown
-          // crashes.  Just write what we have in that case.  During shutdown,
-          // the regular log apparatus is not available, so use `dump`.
-          if (lazy.log.shouldLog("debug")) {
-            dump(
-              `${SLUG}: shutting down, so not updating Firefox Messaging System targeting information from beforeSave\n`
-            );
-          }
-          return;
-        }
-
-        lazy.log.debug(
-          `${SLUG}: preparing to write Firefox Messaging System targeting information to ${path}`
-        );
-
-        // Merge latest data into existing data.  This data may be partial, due
-        // to runtime errors and abbreviated collections, especially when
-        // shutting down.  We accept the risk of incomplete or even internally
-        // inconsistent data: it's generally better to have stale data (and
-        // potentially target a user as they appeared in the past) than to block
-        // shutdown for more accurate results.  An alternate approach would be
-        // to restrict the targeting data collected, but it's hard to
-        // distinguish expensive collection operations and the system loses
-        // flexibility when restrictions of this type are added.
-        let latestData = await lazy.ASRouterTargeting.getEnvironmentSnapshot({
-          targets: [
-            lazy.ExperimentAPI.manager.createTargetingContext(),
-            lazy.ASRouterTargeting.Environment,
-          ],
-        });
-        // We expect to always have data, but: belt-and-braces.
-        if (snapshot?.data?.environment) {
-          Object.assign(snapshot.data.environment, latestData.environment);
-        } else {
-          snapshot.data = latestData;
-        }
-      },
-      path,
-    });
-
-    // We don't `load`, since we don't care about reading existing (now stale)
-    // data.
-    snapshot.data = await lazy.ASRouterTargeting.getEnvironmentSnapshot(
-      lazy.ASRouterTargeting.Environment,
-      lazy.ExperimentAPI.manager.createTargetingContext()
-    );
-
-    // Persist.
-    snapshot.saveSoon();
-
-    this._snapshot = snapshot;
-
-    // Continue persisting periodically.  `JSONFile.sys.mjs` will also persist one
-    // last time before shutdown.
-    // Hold a reference to prevent GC.
-    this._targetingSnapshottingTimer = Cc[
-      "@mozilla.org/timer;1"
-    ].createInstance(Ci.nsITimer);
-    // By default, snapshot Firefox Messaging System targeting for use by the
-    // background update task every 60 minutes.
-    this._targetingSnapshottingTimerIntervalSec = Services.prefs.getIntPref(
-      "app.update.background.messaging.targeting.snapshot.intervalSec",
-      3600
-    );
-    this._startTargetingSnapshottingTimer();
-  },
-
-  // nsITimerCallback
-  notify() {
-    const SLUG = "_targetingSnapshottingTimerCallback";
-
-    if (Services.startup.shuttingDown) {
-      // Collecting targeting information can be slow and cause shutdown
-      // crashes, so if we're shutting down, don't try to collect.  During
-      // shutdown, the regular log apparatus is not available, so use `dump`.
-      if (lazy.log.shouldLog("debug")) {
-        dump(
-          `${SLUG}: shutting down, so not updating Firefox Messaging System targeting information from timer\n`
-        );
-      }
-      return;
-    }
-
-    this._snapshot.saveSoon();
-
-    if (
-      lazy.idleService.idleTime >
-      this._targetingSnapshottingTimerIntervalSec * 1000
-    ) {
-      lazy.log.debug(
-        `${SLUG}: idle time longer than interval, adding observers`
-      );
-      Services.obs.addObserver(this, "idle-daily");
-      Services.obs.addObserver(this, "user-interaction-active");
-    } else {
-      lazy.log.debug(`${SLUG}: restarting timer`);
-      this._startTargetingSnapshottingTimer();
-    }
-  },
-
-  _startTargetingSnapshottingTimer() {
-    this._targetingSnapshottingTimer.initWithCallback(
-      this,
-      this._targetingSnapshottingTimerIntervalSec * 1000,
-      Ci.nsITimer.TYPE_ONE_SHOT
-    );
-  },
-
-  /**
-   * Reads the snapshotted Firefox Messaging System targeting out of a profile.
-   * Collects background update specific telemetry.  Never throws.
-   *
-   * If no `lock` is given, the default profile is locked and the preferences
-   * read from it.  If `lock` is given, read from the given lock's directory.
-   *
-   * @param {nsIProfileLock} [lock] optional lock to use
-   * @returns {object} possibly empty targeting snapshot.
-   */
-  async readFirefoxMessagingSystemTargetingSnapshot(lock = null) {
-    let SLUG = "readFirefoxMessagingSystemTargetingSnapshot";
-
-    let defaultProfileTargetingSnapshot = {};
-
-    Glean.backgroundUpdate.targetingExists.set(false);
-    Glean.backgroundUpdate.targetingException.set(true);
-    try {
-      defaultProfileTargetingSnapshot =
-        await lazy.BackgroundTasksUtils.readFirefoxMessagingSystemTargetingSnapshot(
-          lock
-        );
-      Glean.backgroundUpdate.targetingExists.set(true);
-      Glean.backgroundUpdate.targetingException.set(false);
-
-      if (defaultProfileTargetingSnapshot?.version) {
-        Glean.backgroundUpdate.targetingVersion.set(
-          defaultProfileTargetingSnapshot.version
-        );
-      }
-
-      let environment = defaultProfileTargetingSnapshot?.environment;
-      if (environment) {
-        if (environment.firefoxVersion) {
-          Glean.backgroundUpdate.targetingEnvFirefoxVersion.set(
-            environment.firefoxVersion
-          );
-        }
-        if (environment.currentDate) {
-          Glean.backgroundUpdate.targetingEnvCurrentDate.set(
-            // Glean date times are provided in nanoseconds, `getTime()` yields
-            // milliseconds (after the Unix epoch).
-            new Date(environment.currentDate).getTime() * 1000
-          );
-        }
-        if (environment.profileAgeCreated) {
-          Glean.backgroundUpdate.targetingEnvProfileAge.set(
-            // Glean date times are provided in nanoseconds, `profileAgeCreated`
-            // is in milliseconds (after the Unix epoch).
-            environment.profileAgeCreated * 1000
-          );
-        }
-
-        // Experiment details.
-        let activeExperiments = (
-          environment.activeExperiments || []
-        ).toSorted();
-        let activeRollouts = (environment.activeRollouts || []).toSorted();
-        let previousExperiments = (
-          environment.previousExperiments || []
-        ).toSorted();
-        let previousRollouts = (environment.previousRollouts || []).toSorted();
-
-        // Add default profile experiments to background task profile Glean experiments.
-        for (let slug of Object.keys(environment.enrollmentsMap || [])) {
-          let branch = environment.enrollmentsMap[slug];
-          let source = "defaultProfile";
-
-          // Experiments have type "nimbus-nimbus", rollouts type "nimbus-rollout".
-          let type;
-          if (
-            activeExperiments.includes(slug) ||
-            previousExperiments.includes(slug)
-          ) {
-            type = "nimbus-nimbus";
-          } else if (
-            activeRollouts.includes(slug) ||
-            previousRollouts.includes(slug)
-          ) {
-            type = "nimbus-rollout";
-          } else {
-            // This shouldn't happen, but it's not worth failing.
-            lazy.log.warn(
-              `${SLUG}: enrollment not recognized as experiment or rollout: '${slug}'`
-            );
-            type = "nimbus-unexpected";
-          }
-
-          let extras = { type, source };
-          Services.fog.setExperimentActive(slug, branch, extras);
-
-          if (
-            previousExperiments.includes(slug) ||
-            previousRollouts.includes(slug)
-          ) {
-            Services.fog.setExperimentInactive(slug, branch, extras);
-          }
-        }
-      }
-    } catch (f) {
-      if (DOMException.isInstance(f) && f.name === "NotFoundError") {
-        Glean.backgroundUpdate.targetingException.set(false);
-        lazy.log.info(`${SLUG}: no default profile targeting snapshot exists`);
-      } else {
-        lazy.log.warn(
-          `${SLUG}: ignoring exception reading default profile targeting snapshot`,
-          f
-        );
-      }
-    }
-
-    return defaultProfileTargetingSnapshot;
-  },
-
-  /**
    * Local helper function to record all reasons why the background updater is
    * not used with Glean. This function will only track the first 20 reasons.
    *
@@ -1123,7 +872,6 @@ export var BackgroundUpdate = {
     let taskCompletedCallback = () => {};
 
     if (!debounced) {
-      actionSet.add(BackgroundUpdate.ACTION.EXPERIMENTER);
       actionSet.add(BackgroundUpdate.ACTION.SUBMIT_PING);
 
       // It's possible for the background update task to crash after this point.
@@ -1199,10 +947,6 @@ BackgroundUpdate.EXIT_CODE = {
 };
 
 BackgroundUpdate.ACTION = {
-  // Enables Nimbus and the Firefox Messaging System in order to potentially
-  // show a toast notification to the user.
-  EXPERIMENTER: "ACTION_EXPERIMENTER",
-  // Causes telemetry to be sent by this Background Update Task invocation.
   SUBMIT_PING: "ACTION_SUBMIT_PING",
   // This is basically the core action of the Background Update Task. This
   // action pumps the update loop. If an update is ready and the configuration

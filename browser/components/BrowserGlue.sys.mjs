@@ -1215,14 +1215,6 @@ BrowserGlue.prototype = {
             let { BackgroundUpdate } = ChromeUtils.importESModule(
               "resource://gre/modules/BackgroundUpdate.sys.mjs"
             );
-            try {
-              await BackgroundUpdate.scheduleFirefoxMessagingSystemTargetingSnapshotting();
-            } catch (e) {
-              console.error(
-                "There was an error scheduling Firefox Messaging System targeting snapshotting: ",
-                e
-              );
-            }
             await BackgroundUpdate.maybeScheduleBackgroundUpdateTask();
           }
         },
@@ -1598,6 +1590,13 @@ BrowserGlue.prototype = {
 
     if (AppConstants.MOZ_APP_NAME === "noemafox") {
       lazy.ProfileDataUpgrader.removeSidebarChatbotState();
+      const removedExperiments = "browser.migration.removedProductExperiments";
+      if (!Services.prefs.getBoolPref(removedExperiments, false)) {
+        lazy.ProfileDataUpgrader.removeRetiredExperiments()
+          .then(() => Services.prefs.setBoolPref(removedExperiments, true))
+          .catch(console.error);
+      }
+
       const removedAccountData = "browser.migration.removedAccountData";
       if (!Services.prefs.getBoolPref(removedAccountData, false)) {
         lazy.ProfileDataUpgrader.removeAccountData()

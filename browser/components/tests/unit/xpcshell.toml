@@ -49,6 +49,8 @@ skip-if = [
 
 ["test_profileDataUpgrade_removedTranslationData.js"]
 
+["test_profileDataUpgrade_removedProductExperiments.js"]
+
 ["test_profileDataUpgrade_removedSearchSuggestions.js"]
 
 ["test_startupTelemetry_launchMethod.js"]

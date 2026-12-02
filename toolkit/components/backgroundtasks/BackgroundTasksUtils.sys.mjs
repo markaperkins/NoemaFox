@@ -31,11 +31,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   ASRouter:
     // eslint-disable-next-line mozilla/no-browser-refs-in-toolkit
     "resource:///modules/asrouter/ASRouter.sys.mjs",
-  ASRouterDefaultConfig:
-    // eslint-disable-next-line mozilla/no-browser-refs-in-toolkit
-    "resource:///modules/asrouter/ASRouterDefaultConfig.sys.mjs",
 
-  ExperimentAPI: "resource://nimbus/ExperimentAPI.sys.mjs",
 });
 
 class CannotLockProfileError extends Error {
@@ -227,35 +223,6 @@ export var BackgroundTasksUtils = {
   },
 
   /**
-   * Reads the snapshotted Firefox Messaging System targeting out of a profile.
-   *
-   * If no `lock` is given, the default profile is locked and the preferences
-   * read from it.  If `lock` is given, read from the given lock's directory.
-   *
-   * @param {nsIProfileLock} [lock] optional lock to use
-   * @returns {object}
-   */
-  async readFirefoxMessagingSystemTargetingSnapshot(lock = null) {
-    if (!lock) {
-      return this.withProfileLock(profileLock =>
-        this.readFirefoxMessagingSystemTargetingSnapshot(profileLock)
-      );
-    }
-
-    this._throwIfNotLocked(lock);
-
-    let snapshotFile = lock.directory.clone();
-    snapshotFile.append("targeting.snapshot.json");
-
-    lazy.log.info(
-      `readFirefoxMessagingSystemTargetingSnapshot: will read Firefox Messaging ` +
-        `System targeting snapshot from ${snapshotFile.path}`
-    );
-
-    return IOUtils.readJSON(snapshotFile.path);
-  },
-
-  /**
    * Reads the Telemetry Client ID out of a profile.
    *
    * If no `lock` is given, the default profile is locked and the preferences
@@ -284,106 +251,5 @@ export var BackgroundTasksUtils = {
     let state = await IOUtils.readJSON(stateFile.path);
 
     return state.clientID;
-  },
-
-  /**
-   * Enable the Nimbus experimentation framework.
-   *
-   * @param {nsICommandLine} commandLine if given, accept command line parameters
-   *                                     like `--url about:studies?...` or
-   *                                     `--url file:path/to.json` to explicitly
-   *                                     opt-on to experiment branches.
-   * @param {object} defaultProfile      snapshot of Firefox Messaging System
-   *                                     targeting from default browsing profile.
-   */
-  async enableNimbus(commandLine, defaultProfile = {}) {
-    await lazy.ExperimentAPI.init({
-      forceSync: true,
-      extraContext: { defaultProfile },
-    });
-
-    // Allow manual explicit opt-in to experiment branches to facilitate testing.
-    //
-    // Process command line arguments, like
-    // `--url about:studies?optin_slug=nalexander-ms-test1&optin_branch=treatment-a&optin_collection=nimbus-preview`
-    // or
-    // `--url file:///Users/nalexander/Mozilla/gecko/experiment.json?optin_branch=treatment-a`.
-    let ar;
-    while ((ar = commandLine?.handleFlagWithParam("url", false))) {
-      let uri = commandLine.resolveURI(ar);
-      const params = new URLSearchParams(uri.query);
-
-      if (uri.schemeIs("about") && uri.filePath == "studies") {
-        // Allow explicit opt-in.  In the future, we might take this pref from
-        // the default browsing profile.
-        Services.prefs.setBoolPref("nimbus.debug", true);
-
-        const data = {
-          slug: params.get("optin_slug"),
-          branch: params.get("optin_branch"),
-          collection: params.get("optin_collection"),
-        };
-        await lazy.ExperimentAPI.optInToExperiment(data);
-        lazy.log.info(`Opted in to experiment: ${JSON.stringify(data)}`);
-      } else if (uri.schemeIs("file")) {
-        let branchSlug = params.get("optin_branch");
-        let path = decodeURIComponent(uri.filePath);
-        let response = await fetch(uri.spec);
-        let recipe = await response.json();
-        if (recipe.permissions) {
-          // Saved directly from Experimenter, there's a top-level `data`.  Hand
-          // written, that's not the norm.
-          recipe = recipe.data;
-        }
-
-        lazy.ExperimentAPI.manager.forceEnroll(recipe, branchSlug);
-        lazy.log.info(`Forced enrollment into: ${path}, branch: ${branchSlug}`);
-      }
-    }
-  },
-
-  /**
-   * Enable the Firefox Messaging System and, when successfully initialized,
-   * trigger a message with trigger id `backgroundTask`.
-   *
-   * @param {object} defaultProfile - snapshot of Firefox Messaging System
-   *                                  targeting from default browsing profile.
-   */
-  async enableFirefoxMessagingSystem(defaultProfile = {}) {
-    function logArgs(tag, ...args) {
-      lazy.log.debug(`FxMS invoked ${tag}: ${JSON.stringify(args)}`);
-    }
-
-    let { messageHandler, router, createStorage } =
-      lazy.ASRouterDefaultConfig();
-
-    if (!router.initialized) {
-      const storage = await createStorage();
-      await router.init({
-        storage,
-        // Background tasks never send legacy telemetry.
-        sendTelemetry: logArgs.bind(null, "sendTelemetry"),
-        dispatchCFRAction: messageHandler.handleCFRAction.bind(messageHandler),
-        // There's no child process involved in background tasks, so swallow all
-        // of these messages.
-        clearChildMessages: logArgs.bind(null, "clearChildMessages"),
-        clearChildProviders: logArgs.bind(null, "clearChildProviders"),
-        updateAdminState: () => {},
-      });
-    }
-
-    await lazy.ASRouter.waitForInitialized;
-
-    const triggerId = "backgroundTask";
-    await lazy.ASRouter.sendTriggerMessage({
-      browser: null,
-      id: triggerId,
-      context: {
-        defaultProfile,
-      },
-    });
-    lazy.log.info(
-      "Triggered Firefox Messaging System with trigger id 'backgroundTask'"
-    );
   },
 };

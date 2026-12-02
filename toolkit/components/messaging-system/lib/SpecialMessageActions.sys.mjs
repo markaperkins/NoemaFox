@@ -30,7 +30,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   // eslint-disable-next-line mozilla/no-browser-refs-in-toolkit
   CustomizableUI:
     "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
-  ExperimentAPI: "resource://nimbus/ExperimentAPI.sys.mjs",
   MigrationUtils: "resource:///modules/MigrationUtils.sys.mjs",
   PlacesTransactions: "resource://gre/modules/PlacesTransactions.sys.mjs",
   // eslint-disable-next-line mozilla/no-browser-refs-in-toolkit
@@ -506,30 +505,6 @@ export const SpecialMessageActions = {
     );
   },
 
-  async submitOnboardingOptOutPing() {
-    // `onboarding-opt-out` pings can always be sent.
-    GleanPings.onboardingOptOut.setEnabled(true);
-
-    // The `onboarding-opt-out` ping does not include any info sections, and
-    // therefore needs to capture experiments and rollouts independently.  This
-    // data layout agrees with the `nimbus-targeting-context` ping for ease of
-    // analysis.
-    let ctx = lazy.ExperimentAPI.manager.createTargetingContext();
-
-    Glean.onboardingOptOut.activeExperiments.set(await ctx.activeExperiments);
-    Glean.onboardingOptOut.activeRollouts.set(await ctx.activeRollouts);
-    Glean.onboardingOptOut.enrollmentsMap.set(
-      Object.entries(await ctx.enrollmentsMap).map(
-        ([experimentSlug, branchSlug]) => ({
-          experimentSlug,
-          branchSlug,
-        })
-      )
-    );
-
-    GleanPings.onboardingOptOut.submit("set_upload_enabled");
-  },
-
   async handleMultiAction(actions, browser, orderedExecution) {
     if (orderedExecution) {
       let hasFailed = false;
@@ -814,7 +789,6 @@ export const SpecialMessageActions = {
         this.createAndOpenProfile();
         break;
       case "SUBMIT_ONBOARDING_OPT_OUT_PING":
-        this.submitOnboardingOptOutPing();
         break;
       case "SET_SEARCH_MODE":
         window.gURLBar.searchMode = action.data;

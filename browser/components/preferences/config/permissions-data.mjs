@@ -33,8 +33,6 @@ const BACKUP_ENABLED_ON_PROFILES_PREF_NAME =
   "browser.backup.enabled_on.profiles";
 const PREF_UPLOAD_ENABLED = "datareporting.healthreport.uploadEnabled";
 const PREF_ADDON_RECOMMENDATIONS_ENABLED = "browser.discovery.enabled";
-const PREF_NORMANDY_ENABLED = "app.normandy.enabled";
-const PREF_OPT_OUT_STUDIES_ENABLED = "app.shield.optoutstudies.enabled";
 
 Preferences.addAll([
   // Local Network Access
@@ -55,11 +53,8 @@ Preferences.addAll([
   // Data Choices tab
   { id: "browser.crashReports.unsubmittedCheck.autoSubmit2", type: "bool" },
 
-  { id: PREF_NORMANDY_ENABLED, type: "bool" },
-  { id: "nimbus.rollouts.enabled", type: "bool" },
 
   // Preference instances for prefs that we need to monitor while the page is open.
-  { id: PREF_OPT_OUT_STUDIES_ENABLED, type: "bool" },
   { id: PREF_ADDON_RECOMMENDATIONS_ENABLED, type: "bool" },
   { id: PREF_UPLOAD_ENABLED, type: "bool" },
   { id: "datareporting.usage.uploadEnabled", type: "bool" },
@@ -367,68 +362,6 @@ Preferences.addSetting({
   },
 });
 Preferences.addSetting({
-  id: "normandyEnabled",
-  pref: PREF_NORMANDY_ENABLED,
-});
-
-Preferences.addSetting({
-  id: "optOutStudiesEnabled",
-  visible: () => lazy.AppConstants.MOZ_NORMANDY,
-  pref: PREF_OPT_OUT_STUDIES_ENABLED,
-  deps: ["submitHealthReportBox", "normandyEnabled"],
-  disabled: ({ submitHealthReportBox, normandyEnabled }) => {
-    /**
-    *  The checkbox should be disabled if any of the below are true. This
-    prevents the user from changing the value in the box.
-    * 2. telemetry upload is disabled
-    * 3. Normandy is disabled
-    */
-    const allowedByPolicy = Services.policies.isAllowed("Shield");
-    return (
-      !allowedByPolicy || !submitHealthReportBox.value || !normandyEnabled.value
-    );
-  },
-  get: (value, { submitHealthReportBox, normandyEnabled }) => {
-    /**
-     * The checkbox should match the value of the preference only if all the below are true:
-     *
-     * 1. the policy allows Shield
-     * 2. telemetry upload is enabled
-     * 3. Normandy is enabled
-     *
-     * Otherwise, the checkbox should remain unchecked. This
-     * is because in these situations, Shield studies are always disabled, and
-     * so showing a checkbox would be confusing.
-     */
-    const allowedByPolicy = Services.policies.isAllowed("Shield");
-
-    if (
-      !allowedByPolicy ||
-      !submitHealthReportBox.value ||
-      !normandyEnabled.value
-    ) {
-      return false;
-    }
-    return value;
-  },
-});
-Preferences.addSetting({
-  id: "viewShieldStudies",
-});
-Preferences.addSetting({
-  id: "enableNimbusRollouts",
-  pref: "nimbus.rollouts.enabled",
-  visible: () =>
-    lazy.AppConstants.MOZ_DATA_REPORTING && lazy.AppConstants.MOZ_NORMANDY,
-  disabled: () => !Services.policies.isAllowed("NimbusRollouts"),
-  get: value => {
-    if (!Services.policies.isAllowed("NimbusRollouts")) {
-      return false;
-    }
-    return value;
-  },
-});
-Preferences.addSetting({
   id: "submitUsagePingBox",
   pref: "datareporting.usage.uploadEnabled",
   visible: () => lazy.AppConstants.MOZ_DATA_REPORTING,
@@ -445,7 +378,6 @@ Preferences.addSetting(
     _originalStateOfDataCollectionPrefs: new Map(),
     deps: [
       "addonRecommendationEnabled",
-      "optOutStudiesEnabled",
       "submitHealthReportBox",
       "submitUsagePingBox",
       "automaticallySubmitCrashesBox",
@@ -717,28 +649,9 @@ SettingGroupManager.registerGroups({
                 l10nId: "addon-recommendations3",
                 supportPage: "personalized-addons",
               },
-              {
-                id: "optOutStudiesEnabled",
-                l10nId: "data-collection-run-studies",
-                items: [
-                  {
-                    id: "viewShieldStudies",
-                    control: "moz-box-link",
-                    l10nId: "data-collection-studies-link",
-                    controlAttrs: {
-                      href: "about:studies",
-                    },
-                  },
-                ],
-              },
             ],
           },
 
-          {
-            id: "enableNimbusRollouts",
-            l10nId: "nimbus-rollouts",
-            supportPage: "remote-improvements",
-          },
           {
             id: "submitUsagePingBox",
             l10nId: "data-collection-usage-ping",

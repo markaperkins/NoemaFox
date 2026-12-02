@@ -243,19 +243,6 @@ export var Actions = {
     lazy.log.info(`${SLUG}: submitted "background-update" ping`);
   },
 
-  async enableNimbusAndFirefoxMessagingSystem(
-    commandLine,
-    defaultProfileTargetingSnapshot
-  ) {
-    await lazy.BackgroundTasksUtils.enableNimbus(
-      commandLine,
-      defaultProfileTargetingSnapshot.environment
-    );
-
-    await lazy.BackgroundTasksUtils.enableFirefoxMessagingSystem(
-      defaultProfileTargetingSnapshot.environment
-    );
-  },
 };
 
 /**
@@ -339,33 +326,6 @@ export async function runActions(
       lazy.log.info(`${SLUG}: not attempting background update`);
     }
 
-    if (actionSet.has(ACTION.EXPERIMENTER)) {
-      try {
-        // Now that we've pumped the update loop (if we are going to pump the
-        // update loop), we can start Nimbus and the Firefox Messaging System and
-        // see if we should message the user.  This minimizes the risk of
-        // messaging impacting the function of the background update system.
-        lazy.log.info(
-          `${SLUG}: enabling Nimbus and the Firefox Messaging System`
-        );
-
-        await Actions.enableNimbusAndFirefoxMessagingSystem(
-          commandLine,
-          defaultProfileTargetingSnapshot
-        );
-      } catch (f) {
-        // Try to make it easy to witness errors in this system.  We can pass through any exception
-        // without disrupting (future) background updates.
-        //
-        // Most meaningful issues with the Nimbus/experiments system will be reported via Glean
-        // events.
-        lazy.log.warn(
-          `${SLUG}: exception raised from Nimbus/Firefox Messaging System`,
-          f
-        );
-        throw f;
-      }
-    }
   } catch (e) {
     // TODO: in the future, we might want to classify failures into transient and persistent and
     // backoff the update task in the face of continuous persistent errors.
@@ -483,7 +443,7 @@ export async function runBackgroundTask(commandLine) {
   // `app.update.BITS.enabled` and `app.update.service.enabled`) is difficult: see Bug 1657533.
   //
   // We also read any Nimbus targeting snapshot from the default profile.
-  let defaultProfileTargetingSnapshot = {};
+  const defaultProfileTargetingSnapshot = {};
   try {
     let defaultProfilePrefs;
     await lazy.BackgroundTasksUtils.withProfileLock(async lock => {
@@ -509,11 +469,6 @@ export async function runBackgroundTask(commandLine) {
         await lazy.BackgroundTasksUtils.readTelemetryClientID(lock);
       Glean.backgroundUpdate.clientId.set(telemetryClientID);
 
-      // Read targeting snapshot, collect background update specific telemetry.  Never throws.
-      defaultProfileTargetingSnapshot =
-        await BackgroundUpdate.readFirefoxMessagingSystemTargetingSnapshot(
-          lock
-        );
     });
 
     for (let [name, value] of Object.entries(defaultProfilePrefs)) {

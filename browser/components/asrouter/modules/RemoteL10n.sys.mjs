@@ -2,135 +2,6 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/**
- * The downloaded Fluent file is located in this sub-directory of the local
- * profile directory.
- */
-const USE_REMOTE_L10N_PREF =
-  "browser.newtabpage.activity-stream.asrouter.useRemoteL10n";
-
-/**
- * All supported locales for remote l10n
- *
- * This is used by ASRouter.sys.mjs to check if the locale is supported before
- * issuing the request for remote fluent files to RemoteSettings.
- *
- * Note:
- *   * this is generated based on "browser/locales/all-locales" as l10n doesn't
- *     provide an API to fetch that list
- *
- *   * this list doesn't include "en-US", though "en-US" is well supported and
- *     `_RemoteL10n.isLocaleSupported()` will handle it properly
- */
-const ALL_LOCALES = new Set([
-  "ach",
-  "af",
-  "an",
-  "ar",
-  "ast",
-  "az",
-  "be",
-  "bg",
-  "bn",
-  "bo",
-  "br",
-  "brx",
-  "bs",
-  "ca",
-  "ca-valencia",
-  "cak",
-  "ckb",
-  "cs",
-  "cy",
-  "da",
-  "de",
-  "dsb",
-  "el",
-  "en-CA",
-  "en-GB",
-  "eo",
-  "es-AR",
-  "es-CL",
-  "es-ES",
-  "es-MX",
-  "et",
-  "eu",
-  "fa",
-  "ff",
-  "fi",
-  "fr",
-  "fy-NL",
-  "ga-IE",
-  "gd",
-  "gl",
-  "gn",
-  "gu-IN",
-  "he",
-  "hi-IN",
-  "hr",
-  "hsb",
-  "hu",
-  "hy-AM",
-  "hye",
-  "ia",
-  "id",
-  "is",
-  "it",
-  "ja",
-  "ja-JP-mac",
-  "ka",
-  "kab",
-  "kk",
-  "km",
-  "kn",
-  "ko",
-  "lij",
-  "lo",
-  "lt",
-  "ltg",
-  "lv",
-  "meh",
-  "mk",
-  "mr",
-  "ms",
-  "my",
-  "nb-NO",
-  "ne-NP",
-  "nl",
-  "nn-NO",
-  "oc",
-  "pa-IN",
-  "pl",
-  "pt-BR",
-  "pt-PT",
-  "rm",
-  "ro",
-  "ru",
-  "scn",
-  "si",
-  "sk",
-  "sl",
-  "son",
-  "sq",
-  "sr",
-  "sv-SE",
-  "szl",
-  "ta",
-  "te",
-  "th",
-  "tl",
-  "tr",
-  "trs",
-  "uk",
-  "ur",
-  "uz",
-  "vi",
-  "wo",
-  "xh",
-  "zh-CN",
-  "zh-TW",
-]);
-
 export class _RemoteL10n {
   constructor() {
     this._l10n = null;
@@ -165,53 +36,7 @@ export class _RemoteL10n {
     }
   }
 
-  get cfrFluentFileDir() {
-    return PathUtils.join(
-      Services.dirsvc.get("ProfLD", Ci.nsIFile).path,
-      "settings",
-      "main",
-      "ms-language-packs"
-    );
-  }
-
-  get cfrFluentFilePath() {
-    return PathUtils.join(
-      this.cfrFluentFileDir,
-      "browser",
-      "newtab",
-      "asrouter.ftl"
-    );
-  }
-
-  /**
-   * Creates a new DOMLocalization instance with the Fluent file from Remote Settings.
-   *
-   * Note: it will use the local Fluent file in any of following cases:
-   *   * the remote Fluent file is not available
-   *   * it was told to use the local Fluent file
-   */
   _createDOML10n() {
-    /* istanbul ignore next */
-    let useRemoteL10n = Services.prefs.getBoolPref(USE_REMOTE_L10N_PREF, true);
-    if (useRemoteL10n && !L10nRegistry.getInstance().hasSource("cfr")) {
-      const appLocale = Services.locale.appLocaleAsBCP47;
-      let cfrIndexedFileSource = new L10nFileSource(
-        "cfr",
-        "app",
-        [appLocale],
-        `${PathUtils.toFileURI(this.cfrFluentFileDir)}/`,
-        {
-          addResourceOptions: {
-            allowOverrides: true,
-          },
-        },
-        [PathUtils.toFileURI(this.cfrFluentFilePath)]
-      );
-      L10nRegistry.getInstance().registerSources([cfrIndexedFileSource]);
-    } else if (!useRemoteL10n && L10nRegistry.getInstance().hasSource("cfr")) {
-      L10nRegistry.getInstance().removeSources(["cfr"]);
-    }
-
     return new DOMLocalization(
       [
         "branding/brand.ftl",
@@ -235,10 +60,6 @@ export class _RemoteL10n {
 
   reloadL10n() {
     this._l10n = null;
-  }
-
-  isLocaleSupported(locale) {
-    return locale === "en-US" || ALL_LOCALES.has(locale);
   }
 
   /**
