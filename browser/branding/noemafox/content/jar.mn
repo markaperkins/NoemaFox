@@ -23,7 +23,7 @@ browser.jar:
   content/branding/noema-fonts.css
   content/branding/noema-wallpaper.webp
   content/branding/noema-wallpaper-thumb.webp
-  content/branding/fonts/Inter.ttf
-  content/branding/fonts/Inter-OFL.txt
-  content/branding/fonts/DMMono-Regular.ttf
-  content/branding/fonts/DMMono-OFL.txt
+  content/branding/fonts/Inter.ttf              (fonts/Inter.ttf)
+  content/branding/fonts/Inter-OFL.txt          (fonts/Inter-OFL.txt)
+  content/branding/fonts/DMMono-Regular.ttf     (fonts/DMMono-Regular.ttf)
+  content/branding/fonts/DMMono-OFL.txt         (fonts/DMMono-OFL.txt)
