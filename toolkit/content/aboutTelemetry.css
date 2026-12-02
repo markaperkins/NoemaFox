@@ -212,12 +212,6 @@ section:not(.active) {
   opacity: 0.5;
 }
 
-.stack-title {
-  font-size: medium;
-  font-weight: var(--font-weight-bold);
-  text-decoration: underline;
-}
-
 #histograms {
   overflow: hidden;
 }

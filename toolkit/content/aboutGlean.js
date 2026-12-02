@@ -10,10 +10,6 @@ Services.scriptloader.loadSubScript(
 );
 const d3 = this.d3;
 
-const { AppConstants } = ChromeUtils.importESModule(
-  "resource://gre/modules/AppConstants.sys.mjs"
-);
-
 const METRIC_DATA = {};
 let MAPPED_METRIC_DATA = [];
 let FILTERED_METRIC_DATA = [];
@@ -34,145 +30,6 @@ const SIMPLE_TYPES = {
 };
 const SELECTED_METRICS = [];
 let DOCUMENT_BODY_SEL = undefined;
-
-function updatePrefsAndDefines() {
-  let upload = Services.prefs.getBoolPref(
-    "datareporting.healthreport.uploadEnabled"
-  );
-  document.l10n.setAttributes(
-    document.querySelector("[data-l10n-id='about-glean-data-upload']"),
-    "about-glean-data-upload",
-    {
-      "data-upload-pref-value": upload,
-    }
-  );
-  let port = Services.prefs.getIntPref("telemetry.fog.test.localhost_port");
-  document.l10n.setAttributes(
-    document.querySelector("[data-l10n-id='about-glean-local-port']"),
-    "about-glean-local-port",
-    {
-      "local-port-pref-value": port,
-    }
-  );
-  document.l10n.setAttributes(
-    document.querySelector("[data-l10n-id='about-glean-glean-android']"),
-    "about-glean-glean-android",
-    { "glean-android-define-value": AppConstants.MOZ_GLEAN_ANDROID }
-  );
-  document.l10n.setAttributes(
-    document.querySelector("[data-l10n-id='about-glean-moz-official']"),
-    "about-glean-moz-official",
-    { "moz-official-define-value": AppConstants.MOZILLA_OFFICIAL }
-  );
-
-  // Knowing what we know, and copying logic from viaduct_uploader.rs,
-  // (which is documented in Preferences and Defines),
-  // tell the fine user whether and why upload is disabled.
-  let uploadMessageEl = document.getElementById("upload-status");
-  let uploadL10nId = "about-glean-upload-enabled";
-  if (!upload) {
-    uploadL10nId = "about-glean-upload-disabled";
-  } else if (port < 0 || (port == 0 && !AppConstants.MOZILLA_OFFICIAL)) {
-    uploadL10nId = "about-glean-upload-fake-enabled";
-    // This message has a link to the Glean Debug Ping Viewer in it.
-    // We must add the anchor element now so that Fluent can match it.
-    let a = document.createElement("a");
-    a.href = "https://debug-ping-preview.firebaseapp.com/";
-    a.setAttribute("data-l10n-name", "glean-debug-ping-viewer");
-    uploadMessageEl.appendChild(a);
-  } else if (port > 0) {
-    uploadL10nId = "about-glean-upload-enabled-local";
-  }
-  document.l10n.setAttributes(uploadMessageEl, uploadL10nId);
-}
-
-function camelToKebab(str) {
-  let out = "";
-  for (let i = 0; i < str.length; i++) {
-    let c = str.charAt(i);
-    if (c == c.toUpperCase()) {
-      out += "-";
-      c = c.toLowerCase();
-    }
-    out += c;
-  }
-  return out;
-}
-
-// I'm consciously omitting "deletion-request" until someone can come up with
-// a use-case for sending it via about:glean.
-const GLEAN_BUILTIN_PINGS = ["metrics", "events", "baseline"];
-const NO_PING = "(don't submit any ping)";
-
-function refillPingNames() {
-  const builtInGroup = document.getElementById("builtin-pings");
-  const customGroup = document.getElementById("custom-pings");
-
-  // Add built-in ping options to the dropdown.
-  GLEAN_BUILTIN_PINGS.forEach(id => {
-    const option = document.createElement("option");
-    option.value = id;
-    option.textContent = camelToKebab(id);
-    builtInGroup.appendChild(option);
-  });
-
-  // Add "(don't submit any ping)" as last built-in option in the dropdown.
-  const noPingOption = document.createElement("option");
-  noPingOption.value = NO_PING;
-  document.l10n.setAttributes(noPingOption, "about-glean-no-ping-label");
-  builtInGroup.appendChild(noPingOption);
-
-  // Add alpha sorted custom ping options to the dropdown.
-  Object.keys(GleanPings)
-    .map(id => ({ id, label: camelToKebab(id) }))
-    .sort((a, b) => a.label.localeCompare(b.label))
-    .forEach(({ label }) => {
-      const option = document.createElement("option");
-      option.textContent = label;
-      customGroup.appendChild(option);
-    });
-}
-
-// If there's been a previous tag, use it.
-// If not, be _slightly_ clever and derive a default one from the profile dir.
-function fillDebugTag() {
-  const DEBUG_TAG_PREF = "telemetry.fog.aboutGlean.debugTag";
-  let debugTag;
-  if (Services.prefs.prefHasUserValue(DEBUG_TAG_PREF)) {
-    debugTag = Services.prefs.getStringPref(DEBUG_TAG_PREF);
-  } else {
-    const debugTagPrefix = "about-glean-";
-    const profileDir = Services.dirsvc.get("ProfD", Ci.nsIFile).path;
-    let charSum = Array.from(profileDir).reduce(
-      (prev, cur) => prev + cur.charCodeAt(0),
-      0
-    );
-
-    debugTag = debugTagPrefix + (charSum % 1000);
-  }
-
-  let tagInput = document.getElementById("tag-pings");
-  tagInput.value = debugTag;
-  const updateDebugTagValues = () => {
-    document.l10n.setAttributes(
-      document.querySelector(
-        "[data-l10n-id='about-glean-label-for-controls-submit']"
-      ),
-      "about-glean-label-for-controls-submit",
-      { "debug-tag": tagInput.value }
-    );
-    const GDPV_ROOT = "https://debug-ping-preview.firebaseapp.com/pings/";
-    let gdpvLink = document.querySelector(
-      "[data-l10n-name='gdpv-tagged-pings-link']"
-    );
-    gdpvLink.href = GDPV_ROOT + tagInput.value;
-  };
-  tagInput.addEventListener("change", () => {
-    Services.prefs.setStringPref(DEBUG_TAG_PREF, tagInput.value);
-    updateDebugTagValues();
-  });
-  updateDebugTagValues();
-}
 
 function showTab(button) {
   let current_tab = document.querySelector(".active");
@@ -266,37 +123,6 @@ function onLoad() {
     }
   });
   showTab(document.getElementById("category-about-glean"));
-
-  updatePrefsAndDefines();
-  refillPingNames();
-  fillDebugTag();
-  document.getElementById("controls-submit").addEventListener("click", () => {
-    let tag = document.getElementById("tag-pings").value;
-    let log = document.getElementById("log-pings").checked;
-    let ping = document.getElementById("ping-names").value;
-    let feedbackToast = document.getElementById("feedback");
-
-    Services.fog.setLogPings(log);
-    Services.fog.setTagPings(tag);
-
-    if (ping != NO_PING) {
-      Services.fog.sendPing(ping);
-      feedbackToast.setAttribute(
-        "data-l10n-id",
-        "about-glean-feedback-settings-and-ping"
-      );
-    } else {
-      feedbackToast.setAttribute(
-        "data-l10n-id",
-        "about-glean-feedback-settings-only"
-      );
-    }
-
-    feedbackToast.style.visibility = "visible";
-    setTimeout(() => {
-      feedbackToast.style.visibility = "hidden";
-    }, 3000);
-  });
 
   handleRedesign();
 
@@ -904,28 +730,6 @@ function prettyPrint(jsonValue) {
   return pretty;
 }
 
-function getDocsURL(datum) {
-  const upperRegExp = /[A-Z]/;
-  const app = "firefox_desktop";
-  let category = datum.category;
-  let index = category.search(upperRegExp);
-  while (index != -1) {
-    category = category.replace(
-      upperRegExp,
-      "_" + category[index].toLowerCase()
-    );
-    index = category.search(upperRegExp);
-  }
-
-  let name = datum.name;
-  index = name.search(upperRegExp);
-  while (index != -1) {
-    name = name.replace(upperRegExp, "_" + name[index].toLowerCase());
-    index = name.search(upperRegExp);
-  }
-  return `https://dictionary.telemetry.mozilla.org/apps/${app}/metrics/${category}_${name}`;
-}
-
 /**
  * Updates the `about:glean` metrics table body based on the data points in FILTERED_METRIC_DATA.
  */
@@ -986,17 +790,6 @@ function updateTable() {
     .append("button")
     .attr("data-l10n-id", "about-glean-button-load-value")
     .on("click", datum => updateDatum(datum));
-  actions
-    .append("button")
-    .attr("data-l10n-id", "about-glean-button-dictionary-link")
-    .classed({ primary: true })
-    // On click, rewrite the metric category+name to snake-case, so we can link to the Glean dictionary.
-    // TODO: add canonical_name field to metrics https://bugzilla.mozilla.org/show_bug.cgi?id=1983630
-    .on("click", datum => {
-      const url = getDocsURL(datum);
-      window.open(url, "_blank").focus();
-    });
-
   // Since `.enter` has been called on `rows` and we've handled new data points, everything
   // that touches `rows` from here on out will affect ALL elements, old and new.
 
@@ -1112,7 +905,6 @@ function exportData() {
       ...accumulator,
       {
         name: `${datum.fullName}`,
-        docs: getDocsURL(datum),
         value: datum.value,
       },
     ],

@@ -16,9 +16,6 @@ const { TelemetryController } = ChromeUtils.importESModule(
 const { TelemetryArchive } = ChromeUtils.importESModule(
   "resource://gre/modules/TelemetryArchive.sys.mjs"
 );
-const { AppConstants } = ChromeUtils.importESModule(
-  "resource://gre/modules/AppConstants.sys.mjs"
-);
 ChromeUtils.defineESModuleGetters(this, {
   ObjectUtils: "resource://gre/modules/ObjectUtils.sys.mjs",
 });
@@ -28,8 +25,6 @@ const Telemetry = Services.telemetry;
 // Maximum height of a histogram bar (in em for html, in chars for text)
 const MAX_BAR_HEIGHT = 8;
 const MAX_BAR_CHARS = 25;
-const PREF_TELEMETRY_SERVER_OWNER = "toolkit.telemetry.server_owner";
-const PREF_TELEMETRY_ENABLED = "toolkit.telemetry.enabled";
 const PREF_DEBUG_SLOW_SQL = "toolkit.telemetry.debugSlowSql";
 
 // ms idle before applying the filter (allow uninterrupted typing)
@@ -124,30 +119,6 @@ function sectionalizeObject(obj) {
 }
 
 /**
- * Obtain the main DOMWindow for the current context.
- */
-function getMainWindow() {
-  return window.browsingContext.topChromeWindow;
-}
-
-/**
- * Obtain the DOMWindow that can open a preferences pane.
- *
- * This is essentially "get the browser chrome window" with the added check
- * that the supposed browser chrome window is capable of opening a preferences
- * pane.
- *
- * This may return null if we can't find the browser chrome window.
- */
-function getMainWindowWithPreferencesPane() {
-  let mainWindow = getMainWindow();
-  if (mainWindow && "openPreferences" in mainWindow) {
-    return mainWindow;
-  }
-  return null;
-}
-
-/**
  * Remove all child nodes of a document node.
  */
 function removeAllChildNodes(node) {
@@ -155,49 +126,6 @@ function removeAllChildNodes(node) {
     node.removeChild(node.lastChild);
   }
 }
-
-var Settings = {
-  attachObservers() {
-    let elements = document.getElementsByClassName("change-data-choices-link");
-    for (let el of elements) {
-      el.parentElement.addEventListener("click", function (event) {
-        if (event.target.localName === "a") {
-          if (AppConstants.platform == "android") {
-            var { EventDispatcher } = ChromeUtils.importESModule(
-              "resource://gre/modules/Messaging.sys.mjs"
-            );
-            EventDispatcher.instance.sendRequest("Settings:Show", {
-              resource: "preferences_privacy",
-            });
-          } else {
-            // Show the data choices preferences on desktop.
-            let mainWindow = getMainWindowWithPreferencesPane();
-            mainWindow.openPreferences("privacy-reports");
-          }
-        }
-      });
-    }
-  },
-
-  /**
-   * Updates the button & text at the top of the page to reflect Telemetry state.
-   */
-  render() {
-    let settingsExplanation = document.getElementById("settings-explanation");
-    let extendedEnabled = Services.telemetry.canRecordExtended;
-
-    let channel = extendedEnabled ? "prerelease" : "release";
-    const uploadcase = "disabled";
-
-    document.l10n.setAttributes(
-      settingsExplanation,
-      "about-telemetry-settings-explanation",
-      { channel, uploadcase }
-    );
-
-    this.attachObservers();
-  },
-};
 
 var PingPicker = {
   viewCurrentPingData: null,
@@ -292,7 +220,7 @@ var PingPicker = {
       pingType.textContent = pingTypeText;
       document.l10n.setAttributes(
         pingExplanation,
-        "about-telemetry-ping-details",
+        "about-telemetry-local-snapshot-details",
         { timestamp: pingTypeText, name: pingName }
       );
     } else {
@@ -305,7 +233,7 @@ var PingPicker = {
       // Change home page text.
       document.l10n.setAttributes(
         pingExplanation,
-        "about-telemetry-data-details-current"
+        "about-telemetry-current-local-snapshot"
       );
     }
 
@@ -846,109 +774,6 @@ var SlowSQL = {
   },
 };
 
-var StackRenderer = {
-  /**
-   * Outputs the memory map associated with this hang report
-   *
-   * @param aDiv Output div
-   */
-  renderMemoryMap: async function StackRenderer_renderMemoryMap(
-    aDiv,
-    memoryMap
-  ) {
-    let memoryMapTitleElement = document.createElement("span");
-    document.l10n.setAttributes(
-      memoryMapTitleElement,
-      "about-telemetry-memory-map-title"
-    );
-    aDiv.appendChild(memoryMapTitleElement);
-    aDiv.appendChild(document.createElement("br"));
-
-    for (let currentModule of memoryMap) {
-      aDiv.appendChild(document.createTextNode(currentModule.join(" ")));
-      aDiv.appendChild(document.createElement("br"));
-    }
-
-    aDiv.appendChild(document.createElement("br"));
-  },
-
-  /**
-   * Outputs the raw PCs from the hang's stack
-   *
-   * @param aDiv Output div
-   * @param aStack Array of PCs from the hang stack
-   */
-  renderStack: function StackRenderer_renderStack(aDiv, aStack) {
-    let stackTitleElement = document.createElement("span");
-    document.l10n.setAttributes(
-      stackTitleElement,
-      "about-telemetry-stack-title"
-    );
-    aDiv.appendChild(stackTitleElement);
-    let stackText = " " + aStack.join(" ");
-    aDiv.appendChild(document.createTextNode(stackText));
-
-    aDiv.appendChild(document.createElement("br"));
-    aDiv.appendChild(document.createElement("br"));
-  },
-  renderStacks: function StackRenderer_renderStacks(
-    aPrefix,
-    aStacks,
-    aMemoryMap,
-    aRenderHeader
-  ) {
-    let div = document.getElementById(aPrefix);
-    removeAllChildNodes(div);
-
-    let fetchE = document.getElementById(aPrefix + "-fetch-symbols");
-    if (fetchE) {
-      fetchE.hidden = false;
-    }
-    let hideE = document.getElementById(aPrefix + "-hide-symbols");
-    if (hideE) {
-      hideE.hidden = true;
-    }
-
-    if (!aStacks.length) {
-      return;
-    }
-
-    setHasData(aPrefix + "-section", true);
-
-    this.renderMemoryMap(div, aMemoryMap);
-
-    for (let i = 0; i < aStacks.length; ++i) {
-      let stack = aStacks[i];
-      aRenderHeader(i);
-      this.renderStack(div, stack);
-    }
-  },
-
-  /**
-   * Renders the title of the stack: e.g. "Late Write #1" or
-   * "Hang Report #1 (6 seconds)".
-   *
-   * @param aDivId The id of the div to append the header to.
-   * @param aL10nId The l10n id of the message to use for the title.
-   * @param aL10nArgs The l10n args for the provided message id.
-   */
-  renderHeader: function StackRenderer_renderHeader(
-    aDivId,
-    aL10nId,
-    aL10nArgs
-  ) {
-    let div = document.getElementById(aDivId);
-
-    let titleElement = document.createElement("span");
-    titleElement.className = "stack-title";
-
-    document.l10n.setAttributes(titleElement, aL10nId, aL10nArgs);
-
-    div.appendChild(titleElement);
-    div.appendChild(document.createElement("br"));
-  },
-};
-
 var RawPayloadData = {
   /**
    * Renders the raw pyaload.
@@ -1151,7 +976,7 @@ var Search = {
   HASH_SEARCH: "search=",
 
   // A list of ids of sections that do not support search.
-  blacklist: ["late-writes-section", "raw-payload-section"],
+  blacklist: ["raw-payload-section"],
 
   // Pass if: all non-empty array items match (case-sensitive)
   isPassText(subject, filter) {
@@ -1895,24 +1720,6 @@ function setHasData(aSectionID, aHasData) {
 }
 
 /**
- * Sets l10n attributes based on the Telemetry Server Owner pref.
- */
-function setupServerOwnerBranding() {
-  let serverOwner = Services.prefs.getStringPref(
-    PREF_TELEMETRY_SERVER_OWNER,
-    "Mozilla"
-  );
-  const elements = [
-    [document.getElementById("page-subtitle"), "about-telemetry-page-subtitle"],
-  ];
-  for (const [elt, l10nName] of elements) {
-    document.l10n.setAttributes(elt, l10nName, {
-      telemetryServerOwner: serverOwner,
-    });
-  }
-}
-
-/**
  * Display the store selector if we are on one
  * of the whitelisted sections
  */
@@ -2101,7 +1908,6 @@ function showSubSection(selected) {
  * Initializes load/unload, pref change and mouse-click listeners
  */
 function setupListeners() {
-  Settings.attachObservers();
   PingPicker.attachObservers();
   RawPayloadData.attachObservers();
 
@@ -2164,14 +1970,9 @@ function openJsonInViewer(json) {
 
 function onLoad() {
   window.removeEventListener("load", onLoad);
-  // Set the text in the page header and elsewhere that needs the server owner.
-  setupServerOwnerBranding();
 
   // Set up event listeners
   setupListeners();
-
-  // Render settings.
-  Settings.render();
 
   adjustHeaderState();
 

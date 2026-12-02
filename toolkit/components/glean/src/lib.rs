@@ -20,7 +20,7 @@
 #[cfg(target_os = "android")]
 use firefox_on_glean::pings;
 use firefox_on_glean::{ipc, metrics};
-use nserror::{nsresult, NS_ERROR_FAILURE, NS_OK};
+use nserror::{nsresult, NS_OK};
 use nsstring::{nsACString, nsAString, nsCString};
 use std::cell::UnsafeCell;
 use std::ffi::{c_char, CStr};
@@ -154,33 +154,13 @@ pub unsafe extern "C" fn fog_use_ipc_buf(buf: *const u8, buf_len: usize) {
     }
 }
 
-/// Sets the debug tag for pings assembled in the future.
-/// Returns an error result if the provided value is not a valid tag.
-#[no_mangle]
-pub extern "C" fn fog_set_debug_view_tag(value: &nsACString) -> nsresult {
-    let result = glean::set_debug_view_tag(&value.to_string());
-    if result {
-        NS_OK
-    } else {
-        NS_ERROR_FAILURE
-    }
-}
-
-/// Submits a ping by name.
+/// Submits a ping by name for the native Glean tests.
 #[no_mangle]
 pub extern "C" fn fog_submit_ping(ping_name: &nsACString) -> nsresult {
     let ping_name = ping_name.to_string();
     #[cfg(feature = "with_gecko")]
     firefox_on_glean::pings::record_profiler_ping_marker(&ping_name);
     glean::submit_ping_by_name(&ping_name, None);
-    NS_OK
-}
-
-/// Turns ping logging on or off.
-/// Returns an error if the logging failed to be configured.
-#[no_mangle]
-pub extern "C" fn fog_set_log_pings(value: bool) -> nsresult {
-    glean::set_log_pings(value);
     NS_OK
 }
 

@@ -207,36 +207,6 @@ FOG::RegisterCustomPings() {
 }
 
 NS_IMETHODIMP
-FOG::SetLogPings(bool aEnableLogPings) {
-#ifdef MOZ_GLEAN_ANDROID
-  return NS_OK;
-#else
-  MOZ_ASSERT(XRE_IsParentProcess());
-  return glean::impl::fog_set_log_pings(aEnableLogPings);
-#endif
-}
-
-NS_IMETHODIMP
-FOG::SetTagPings(const nsACString& aDebugTag) {
-#ifdef MOZ_GLEAN_ANDROID
-  return NS_OK;
-#else
-  MOZ_ASSERT(XRE_IsParentProcess());
-  return glean::impl::fog_set_debug_view_tag(&aDebugTag);
-#endif
-}
-
-NS_IMETHODIMP
-FOG::SendPing(const nsACString& aPingName) {
-#ifdef MOZ_GLEAN_ANDROID
-  return NS_OK;
-#else
-  MOZ_ASSERT(XRE_IsParentProcess());
-  return glean::impl::fog_submit_ping(&aPingName);
-#endif
-}
-
-NS_IMETHODIMP
 FOG::SetExperimentActive(const nsACString& aExperimentId,
                          const nsACString& aBranch, JS::HandleValue aExtra,
                          JSContext* aCx) {

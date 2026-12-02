@@ -16,11 +16,6 @@ about-telemetry-previous-ping = <<
 about-telemetry-next-ping = >>
 about-telemetry-page-title = Telemetry Data
 about-telemetry-current-store = Current Store:
-about-telemetry-more-information = Looking for more information?
-about-telemetry-firefox-data-doc = The <a data-l10n-name="data-doc-link">Gecko telemetry documentation</a> contains guides about how to work with our data tools.
-about-telemetry-telemetry-client-doc = The <a data-l10n-name="client-doc-link">Gecko telemetry client documentation</a> includes definitions for concepts, API documentation and data references.
-about-telemetry-telemetry-dashboard = The <a data-l10n-name="dashboard-link">Telemetry dashboards</a> allow you to visualize the data Mozilla receives via Telemetry.
-about-telemetry-telemetry-probe-dictionary = The <a data-l10n-name="probe-dictionary-link">Probe Dictionary</a> provides details and descriptions for the probes collected by Telemetry.
 about-telemetry-show-in-json-viewer = Open in the JSON viewer
 about-telemetry-home-section = Home
 about-telemetry-general-data-section = General Data
@@ -34,28 +29,9 @@ about-telemetry-events-section = Events
 about-telemetry-simple-measurements-section = Simple Measurements
 about-telemetry-slow-sql-section = Slow SQL Statements
 about-telemetry-addon-details-section = Add-on Details
-about-telemetry-late-writes-section = Late Writes
 about-telemetry-raw-payload-section = Raw Payload
 about-telemetry-raw = Raw JSON
-about-telemetry-full-sql-warning = NOTE: Slow SQL debugging is enabled. Full SQL strings may be displayed below but they will not be submitted to Telemetry.
-about-telemetry-fetch-stack-symbols = Fetch function names for stacks
-about-telemetry-hide-stack-symbols = Show raw stack data
-# Selects the correct release version
-# Variables:
-#   $channel (string) - Represents the corresponding release data string
-about-telemetry-data-type =
-    { $channel ->
-        [release] release data
-       *[prerelease] pre-release data
-    }
-# Selects the correct upload string
-# Variables:
-#   $uploadcase (string) - Represents a corresponding upload string
-about-telemetry-upload-type =
-    { $uploadcase ->
-        [enabled] enabled
-       *[disabled] disabled
-    }
+about-telemetry-full-sql-warning = Slow SQL debugging is enabled. This page may display full SQL statements.
 # Example Output: 1 sample, average = 0, sum = 0
 # Variables:
 #   $sampleCount (number) - Amount of histogram samples
@@ -66,15 +42,12 @@ about-telemetry-histogram-stats =
         [one] { $sampleCount } sample, average = { $prettyAverage }, sum = { $sum }
        *[other] { $sampleCount } samples, average = { $prettyAverage }, sum = { $sum }
     }
+about-telemetry-local-page-subtitle = This page shows local { -brand-full-name } data about performance, hardware, usage, and customizations.
 # Variables:
-#   $telemetryServerOwner (string) - the value of the toolkit.telemetry.server_owner preference. Typically "Mozilla"
-about-telemetry-page-subtitle = This page shows the information about performance, hardware, usage and customizations collected by Telemetry. This information is submitted to { $telemetryServerOwner } to help improve { -brand-full-name }.
-about-telemetry-settings-explanation = Telemetry is collecting { about-telemetry-data-type } and upload is <a data-l10n-name="upload-link">{ about-telemetry-upload-type }</a>.
-# Variables:
-#   $name (string) - Ping name, e.g. “saved-session”
-#   $timestamp (string) - Ping localized timestamp, e.g. “2017/07/08 10:40:46”
-about-telemetry-ping-details = Each piece of information is sent bundled into “<a data-l10n-name="ping-link">pings</a>”. You are looking at the { $name }, { $timestamp } ping.
-about-telemetry-data-details-current = Each piece of information is sent bundled into “<a data-l10n-name="ping-link">pings</a>“. You are looking at the current data.
+#   $name (string) - Snapshot name, e.g. “saved-session”
+#   $timestamp (string) - Localized snapshot timestamp, e.g. “2017/07/08 10:40:46”
+about-telemetry-local-snapshot-details = You are viewing the archived { $name } snapshot from { $timestamp }.
+about-telemetry-current-local-snapshot = You are viewing the current snapshot.
 # string used as a placeholder for the search field
 # More info about it can be found here:
 # https://firefox-source-docs.mozilla.org/toolkit/components/telemetry/telemetry/data/main-ping.html
@@ -120,12 +93,6 @@ about-telemetry-addon-provider = { $addonProvider } Provider
 about-telemetry-keys-header = Property
 about-telemetry-names-header = Name
 about-telemetry-values-header = Value
-# Variables:
-#   $lateWriteCount (number) - The number of the late writes
-about-telemetry-late-writes-title = Late Write #{ $lateWriteCount }
-about-telemetry-stack-title = Stack:
-about-telemetry-memory-map-title = Memory map:
-about-telemetry-error-fetching-symbols = An error occurred while fetching symbols. Check that you are connected to the Internet and try again.
 about-telemetry-time-stamp-header = timestamp
 about-telemetry-category-header = category
 about-telemetry-method-header = method

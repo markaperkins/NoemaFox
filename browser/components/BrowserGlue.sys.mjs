@@ -1567,6 +1567,10 @@ BrowserGlue.prototype = {
 
     if (AppConstants.MOZ_APP_NAME === "noemafox") {
       lazy.ProfileDataUpgrader.removeSidebarChatbotState();
+      const gleanDebugTag = "telemetry.fog.aboutGlean.debugTag";
+      if (!Services.prefs.prefIsLocked(gleanDebugTag)) {
+        Services.prefs.clearUserPref(gleanDebugTag);
+      }
       const removedTelemetryQueue = "browser.migration.removedTelemetryQueue";
       if (!Services.prefs.getBoolPref(removedTelemetryQueue, false)) {
         lazy.ProfileDataUpgrader.removeTelemetryQueue()
