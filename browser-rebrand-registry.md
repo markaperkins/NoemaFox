@@ -163,6 +163,8 @@ The r20 packages point the location and virtual-reality permission prompts to th
 
 Windows applied the signed r20 update from the default GitHub URL. The Windows update archives for NoemaFox and the upstream ESR release each passed verification with their own release key and were rejected by the other product’s trust store. [NoemaFox r20](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r20)
 
+The signed public APT archive offered r20 for an r19 installation and returned the exact Debian release package. A disposable Noema desktop guest applied the upgrade and opened test pages through the launcher and default browser handler. The public feed served r20 after redeploying the same signed package. [r20 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46972963719)
+
 ## Upstream references
 
 - [Firefox branding documentation](https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html)
