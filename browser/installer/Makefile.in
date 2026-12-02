@@ -115,8 +115,10 @@ clean-retired-noemafox-resources:
 	$(RM) "$(DIST)/bin/browser/chrome/browser/content/browser/firefoxview/"*
 	$(RM) "$(DIST)/bin/chrome/toolkit/content/global/megalist/icons/cpm-fox-illustration.svg" \
 	  "$(DIST)/bin/browser/chrome/browser/content/browser/preferences/config/about-firefox.mjs" \
+	  "$(DIST)/bin/browser/modules/asrouter/BookmarksBarButton.sys.mjs" \
 	  "$(DIST)/bin/browser/chrome/browser/skin/classic/browser/firefox-view.svg" \
 	  "$(DIST)/bin/browser/localization/$(AB_CD)/browser/firefoxView.ftl" \
+	  "$(DIST)/bin/browser/localization/$(AB_CD)/browser/preonboarding.ftl" \
 	  "$(DIST)/bin/browser/chrome/browser/skin/classic/browser/sidebar/firefox.svg" \
 	  "$(DIST)/bin/browser/chrome/browser/skin/classic/browser/sidebar/foxy.svg" \
 	  "$(DIST)/bin/browser/chrome/browser/content/activity-stream/data/content/assets/mr-gratitude.svg" \

@@ -2620,19 +2620,17 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _TextAreaTile__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(21);
 /* harmony import */ var _EmbeddedMigrationWizard__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(22);
 /* harmony import */ var _EmbeddedFxBackupOptIn__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(23);
-/* harmony import */ var _ActionChecklist__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(24);
-/* harmony import */ var _EmbeddedBrowser__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(25);
-/* harmony import */ var _ConfirmationChecklist__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(26);
-/* harmony import */ var _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(3);
-/* harmony import */ var _EmbeddedBackupRestore__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(27);
-/* harmony import */ var _PinnableSitesList__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(28);
-/* harmony import */ var _ContentToggle__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(29);
-/* harmony import */ var _TextBoxTile__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(30);
+/* harmony import */ var _EmbeddedBrowser__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(24);
+/* harmony import */ var _ConfirmationChecklist__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(25);
+/* harmony import */ var _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(3);
+/* harmony import */ var _EmbeddedBackupRestore__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(26);
+/* harmony import */ var _PinnableSitesList__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(27);
+/* harmony import */ var _ContentToggle__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(28);
+/* harmony import */ var _TextBoxTile__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(29);
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
-
 
 
 
@@ -2780,7 +2778,7 @@ const ContentTiles = props => {
   }, []);
   const toggleTile = (index, tile) => {
     const tileId = `${tile.type}${tile.id ? "_" : ""}${tile.id ?? ""}_header`;
-    _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_11__.MultiStageUtils.sendActionTelemetry(props.messageId, tileId, "CLICK_BUTTON");
+    _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_10__.MultiStageUtils.sendActionTelemetry(props.messageId, tileId, "CLICK_BUTTON");
     if (tile.type === "link" && tile.action) {
       props.handleAction({
         currentTarget: {
@@ -2793,7 +2791,7 @@ const ContentTiles = props => {
   };
   const toggleTiles = () => {
     setTilesHeaderExpanded(prev => !prev);
-    _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_11__.MultiStageUtils.sendActionTelemetry(props.messageId, "content_tiles_header", "CLICK_BUTTON");
+    _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_10__.MultiStageUtils.sendActionTelemetry(props.messageId, "content_tiles_header", "CLICK_BUTTON");
   };
   function getTileMultiSelects(screenMultiSelects, index) {
     return screenMultiSelects?.[`tile-${index}`];
@@ -2818,12 +2816,12 @@ const ContentTiles = props => {
     return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("div", {
       key: index,
       className: `content-tile ${header ? "has-header" : ""}`,
-      style: _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_11__.MultiStageUtils.getTileStyle(tile, TILE_STYLES)
+      style: _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_10__.MultiStageUtils.getTileStyle(tile, TILE_STYLES)
     }, header?.title && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("button", _extends({
       className: "tile-header secondary",
       onClick: () => toggleTile(index, tile)
     }, tileHeaderProps, {
-      style: _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_11__.MultiStageUtils.getValidStyle(header.style, HEADER_STYLES)
+      style: _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_10__.MultiStageUtils.getValidStyle(header.style, HEADER_STYLES)
     }), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("div", {
       className: "header-text-container"
     }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_MSLocalized__WEBPACK_IMPORTED_MODULE_1__.Localized, {
@@ -2889,13 +2887,10 @@ const ContentTiles = props => {
       content: {
         tiles: tile
       }
-    }), tile.type === "action_checklist" && tile.data && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_ActionChecklist__WEBPACK_IMPORTED_MODULE_8__.ActionChecklist, {
-      content: content,
-      message_id: props.messageId
-    }), tile.type === "embedded_browser" && tile.data?.url && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_EmbeddedBrowser__WEBPACK_IMPORTED_MODULE_9__.EmbeddedBrowser, {
+    }), tile.type === "embedded_browser" && tile.data?.url && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_EmbeddedBrowser__WEBPACK_IMPORTED_MODULE_8__.EmbeddedBrowser, {
       url: tile.data.url,
       style: tile.data.style
-    }), tile.type === "backup_restore" && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_EmbeddedBackupRestore__WEBPACK_IMPORTED_MODULE_12__.EmbeddedBackupRestore, {
+    }), tile.type === "backup_restore" && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_EmbeddedBackupRestore__WEBPACK_IMPORTED_MODULE_11__.EmbeddedBackupRestore, {
       handleAction: props.handleAction,
       content: {
         tiles: tile
@@ -2911,20 +2906,20 @@ const ContentTiles = props => {
       isEncryptedBackup: content.isEncryptedBackup,
       options: tile.options,
       messageId: props.messageId
-    }), tile.type === "confirmation-checklist" && tile.data && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_ConfirmationChecklist__WEBPACK_IMPORTED_MODULE_10__.ConfirmationChecklist, {
+    }), tile.type === "confirmation-checklist" && tile.data && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_ConfirmationChecklist__WEBPACK_IMPORTED_MODULE_9__.ConfirmationChecklist, {
       content: tile.data,
       handleAction: props.handleAction
-    }), tile.type === "pinnable_sites" && tile.data && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_PinnableSitesList__WEBPACK_IMPORTED_MODULE_13__.PinnableSitesList, {
+    }), tile.type === "pinnable_sites" && tile.data && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_PinnableSitesList__WEBPACK_IMPORTED_MODULE_12__.PinnableSitesList, {
       tile: tile,
       messageId: props.messageId,
       handleAction: props.handleAction
-    }), tile.type === "content-toggle" && tile.data && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_ContentToggle__WEBPACK_IMPORTED_MODULE_14__.ContentToggle, {
+    }), tile.type === "content-toggle" && tile.data && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_ContentToggle__WEBPACK_IMPORTED_MODULE_13__.ContentToggle, {
       content: {
         tiles: tile
       },
       toggled: props.contentToggleChecked,
       onToggle: props.setContentToggleChecked
-    }), tile.type === "textbox" && tile.data && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_TextBoxTile__WEBPACK_IMPORTED_MODULE_15__.TextBoxTile, {
+    }), tile.type === "textbox" && tile.data && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_TextBoxTile__WEBPACK_IMPORTED_MODULE_14__.TextBoxTile, {
       content: {
         tiles: tile
       },
@@ -2936,7 +2931,7 @@ const ContentTiles = props => {
       const containerStyle = content?.tiles_container?.style;
       return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("div", {
         id: "content-tiles-container",
-        style: _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_11__.MultiStageUtils.getValidStyle(containerStyle, CONTAINER_STYLES)
+        style: _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_10__.MultiStageUtils.getValidStyle(containerStyle, CONTAINER_STYLES)
       }, tiles.map((tile, index) => renderContentTile(tile, index)));
     }
     // If tiles is not an array render the tile alone without a container
@@ -3921,164 +3916,6 @@ const EmbeddedFxBackupOptIn = ({
 
 __webpack_require__.r(__webpack_exports__);
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   ActionChecklist: () => (/* binding */ ActionChecklist),
-/* harmony export */   ActionChecklistItem: () => (/* binding */ ActionChecklistItem),
-/* harmony export */   ActionChecklistProgressBar: () => (/* binding */ ActionChecklistProgressBar)
-/* harmony export */ });
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(1);
-/* harmony import */ var react__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(react__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var _MSLocalized__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(5);
-/* harmony import */ var _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(3);
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this file,
- * You can obtain one at http://mozilla.org/MPL/2.0/. */
-
-
-
-
-async function evaluateTargeting(targeting) {
-  return await window.AWEvaluateAttributeTargeting(targeting);
-}
-const ActionChecklistItem = ({
-  item,
-  index,
-  handleAction,
-  showExternalLinkIcon
-}) => {
-  const [actionTargeting, setActionTargeting] = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(true);
-  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
-    const setInitialTargetingValue = async () => {
-      setActionTargeting(await evaluateTargeting(item.targeting));
-    };
-    setInitialTargetingValue();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  function onButtonClick(event) {
-    // Immediately set targeting to true to disable the button.
-    // It will re-evaluate its targeting on the next load.
-    setActionTargeting(true);
-    handleAction(event);
-  }
-  return (
-    /*#__PURE__*/
-    // if actionTargeting is false, we want the button to be enabled
-    // because it signifies that the action is not yet complete.
-    // If it is true, the action has been completed, so we can disable the button.
-    react__WEBPACK_IMPORTED_MODULE_0___default().createElement("button", {
-      id: item.id,
-      value: index,
-      key: item.id,
-      disabled: actionTargeting,
-      onClick: onButtonClick
-    }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("div", {
-      className: "action-checklist-label-container"
-    }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("div", {
-      className: "check-icon-container"
-    }, actionTargeting ? /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("div", {
-      className: "check-filled"
-    }) : /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("div", {
-      className: "check-empty"
-    })), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_MSLocalized__WEBPACK_IMPORTED_MODULE_1__.Localized, {
-      text: item.label
-    }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("span", null))), !actionTargeting && showExternalLinkIcon && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("div", {
-      className: "external-link-icon-container"
-    }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("div", {
-      className: "external-link-icon"
-    })))
-  );
-};
-const ActionChecklistProgressBar = ({
-  progress
-}) => {
-  return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("div", {
-    className: "action-checklist-progress-bar"
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("progress", {
-    className: "sr-only",
-    value: progress || 0,
-    max: "100"
-  }), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("div", {
-    className: "indicator",
-    role: "presentation",
-    style: {
-      "--action-checklist-progress-bar-progress": `${progress || 0}%`
-    }
-  }));
-};
-const ActionChecklist = ({
-  content,
-  message_id
-}) => {
-  const tiles = content.tiles.data;
-  const [progressValue, setProgressValue] = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(0);
-  const [numberOfCompletedActions, setNumberOfCompletedActions] = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(0);
-  function determineProgressValue() {
-    let newValue = numberOfCompletedActions / tiles.length * 100;
-    setProgressValue(newValue);
-  }
-
-  // This instance of useEffect is to evaluate the targeting of each individual action
-  // when the component is initially loaded so that we can accurately populate the progress bar.
-  // We're doing the heavy lifting here once on load, and keeping the rest of the information
-  // regarding how many actions are complete handy in state for quick access,
-  // and a lesser performance hit.
-  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
-    let evaluateAllActionsTargeting = async () => {
-      let completedActions = await Promise.all(tiles.map(async item => await evaluateTargeting(item.targeting)));
-      let numCompletedActions = completedActions.filter(item => item).length;
-      setNumberOfCompletedActions(numCompletedActions);
-    };
-    evaluateAllActionsTargeting();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // This instance of useEffect is to initially update the progress bar,
-  // and to also update the progress bar each time an action is completed.
-  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
-    determineProgressValue();
-  }, [numberOfCompletedActions]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  function handleAction(event) {
-    let {
-      action,
-      source_id
-    } = content.tiles.data[event.currentTarget.value];
-    let {
-      type,
-      data
-    } = action;
-    setNumberOfCompletedActions(numberOfCompletedActions + 1);
-    _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_2__.MultiStageUtils.handleUserAction({
-      type,
-      data
-    });
-    _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_2__.MultiStageUtils.sendActionTelemetry(message_id, source_id, "CLICK_BUTTON");
-  }
-  return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("div", {
-    className: "action-checklist"
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("hr", {
-    className: "action-checklist-divider"
-  }), content.action_checklist_subtitle && /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(_MSLocalized__WEBPACK_IMPORTED_MODULE_1__.Localized, {
-    text: content.action_checklist_subtitle
-  }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("p", {
-    className: "action-checklist-subtitle"
-  })), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(ActionChecklistProgressBar, {
-    progress: progressValue
-  }), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement("div", {
-    className: "action-checklist-items"
-  }, tiles.map((item, index) => /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_0___default().createElement(ActionChecklistItem, {
-    key: item.id,
-    index: index,
-    item: item,
-    handleAction: handleAction,
-    showExternalLinkIcon: item.showExternalLinkIcon
-  }))));
-};
-
-/***/ }),
-/* 25 */
-/***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
 /* harmony export */   EmbeddedBrowser: () => (/* binding */ EmbeddedBrowser),
 /* harmony export */   "default": () => (__WEBPACK_DEFAULT_EXPORT__)
 /* harmony export */ });
@@ -4141,7 +3978,7 @@ const EmbeddedBrowserInner = ({
 /* harmony default export */ const __WEBPACK_DEFAULT_EXPORT__ = (EmbeddedBrowser);
 
 /***/ }),
-/* 26 */
+/* 25 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -4203,7 +4040,7 @@ const ConfirmationChecklist = props => {
 };
 
 /***/ }),
-/* 27 */
+/* 26 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -4283,7 +4120,7 @@ const EmbeddedBackupRestore = ({
 };
 
 /***/ }),
-/* 28 */
+/* 27 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -4384,7 +4221,7 @@ const PinnableSitesList = ({
 };
 
 /***/ }),
-/* 29 */
+/* 28 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);
@@ -4424,7 +4261,7 @@ const ContentToggle = ({
 };
 
 /***/ }),
-/* 30 */
+/* 29 */
 /***/ ((__unused_webpack_module, __webpack_exports__, __webpack_require__) => {
 
 __webpack_require__.r(__webpack_exports__);

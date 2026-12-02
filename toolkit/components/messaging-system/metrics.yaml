@@ -147,22 +147,6 @@ messaging_experiments:
     extra_keys: *messaging_experiments_reach_extra
     telemetry_mirror: Messaging_experiments_Reach_Featurecallout
 
-  reach_fxms_bmb_button:
-    type: event
-    description: >
-      This records whether a branch's targeting is satisfied for Messaging
-      System experiments. All qualified branch ID(s) will be recorded in
-      the 'extra_keys' for each active experiment, and the event 'value'
-      will be the experiment ID
-      This event was generated to correspond to the Legacy Telemetry event
-      messaging_experiments.reach#fxms_bmb_button.
-    bugs: *messaging_experiments_reach_bugs
-    data_reviews: *messaging_experiments_reach_data_reviews
-    notification_emails: *messaging_experiments_reach_emails
-    expires: never
-    extra_keys: *messaging_experiments_reach_extra
-    telemetry_mirror: Messaging_experiments_Reach_FxmsBmbButton
-
   reach_fxms_message:
     type: event
     description: >

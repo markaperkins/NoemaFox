@@ -1487,14 +1487,6 @@ file-picker-crashed-show-in-folder =
     .label = Show in Folder
     .accessKey = F
 
-## Onboarding Finish Setup checklist
-
-onboarding-aw-finish-setup-button =
-    .label = Finish setup
-    .tooltiptext = Finish setting up { -brand-short-name }
-
-onboarding-checklist-button-label = Finish setup
-
 ## The urlbar trust icon & panel
 
 # LOCALIZATION NOTE (trustpanel-urlbar-notsecure-label):

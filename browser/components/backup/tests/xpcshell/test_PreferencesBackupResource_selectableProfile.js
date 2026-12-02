@@ -15,10 +15,12 @@ ChromeUtils.defineESModuleGetters(lazy, {
 
 const STORE_ID_PREF = "toolkit.profiles.storeID";
 
-add_task(async function test_backup_excludes_retired_recommendation_preferences() {
+add_task(async function test_backup_excludes_retired_feature_preferences() {
   const prefs = [
     "browser.discovery.enabled",
     "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons",
+    "messaging-system-action.easyChecklist.open",
+    "messaging-system-action.hasOpenedExtensions",
     "browser.newtabpage.activity-stream.mobileDownloadModal.enabled",
     "browser.newtabpage.activity-stream.mobileDownloadModal.variant-a",
     "browser.newtabpage.activity-stream.mobileDownloadModal.variant-b",
@@ -26,7 +28,7 @@ add_task(async function test_backup_excludes_retired_recommendation_preferences(
   ];
   const dir = await IOUtils.createUniqueDirectory(
     PathUtils.tempDir,
-    "BackupRetiredRecommendationPrefs"
+    "BackupRetiredFeaturePrefs"
   );
   try {
     for (const pref of prefs) {

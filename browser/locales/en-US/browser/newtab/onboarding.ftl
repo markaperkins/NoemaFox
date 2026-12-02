@@ -404,16 +404,6 @@ onboarding-horizontal-tabs-tooltip =
 onboarding-horizontal-tabs-description =
     .aria-description = A browser window displaying tabs along the top.
 
-## New user onboarding checklist
-
-onboarding-checklist-title = Finish setting up { -brand-short-name }
-onboarding-checklist-subtitle = Complete these steps to get the most out of your browsing experience.
-onboarding-checklist-set-default = Set { -brand-short-name } as default browser
-onboarding-checklist-pin = Pin { -brand-short-name } to taskbar
-onboarding-checklist-import = Import from previous browser
-onboarding-checklist-extension = Add an extension
-onboarding-checklist-sign-up = Sign up or sign in to your account
-
 ## Tab Groups feature onboarding strings
 
 tab-groups-onboarding-feature-callout-title = Try tab groups for less clutter, more focus

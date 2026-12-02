@@ -889,47 +889,6 @@ const MESSAGES = () => [
     },
   },
   {
-    id: "TEST_BMB_BUTTON",
-    groups: [],
-    template: "bookmarks_bar_button",
-    content: {
-      label: {
-        raw: "Getting Started",
-        tooltiptext: "Getting started with NoemaFox",
-      },
-      logo: {
-        imageURL: "chrome://branding/content/about-logo.svg",
-      },
-      action: {
-        type: "MULTI_ACTION",
-        navigate: true,
-        data: {
-          actions: [
-            {
-              type: "SET_PREF",
-              data: {
-                pref: {
-                  name: "testpref.test.test",
-                  value: true,
-                },
-              },
-            },
-            {
-              type: "OPEN_URL",
-              data: {
-                args: "https://www.mozilla.org",
-                where: "tab",
-              },
-            },
-          ],
-        },
-      },
-    },
-    frequency: { lifetime: 100 },
-    trigger: { id: "defaultBrowserCheck" },
-    targeting: "true",
-  },
-  {
     id: "MULTISTAGE_SPOTLIGHT_MESSAGE",
     groups: ["panel-test-provider"],
     template: "spotlight",
@@ -2311,8 +2270,7 @@ const MESSAGES = () => [
           id: "TEST_CONTENT_ANCHOR_SCREEN",
           anchors: [
             {
-              selector:
-                "#sidebar::%document% :root",
+              selector: "#sidebar::%document% :root",
               panel_position: {
                 anchor_attachment: "bottomcenter",
                 callout_attachment: "topright",

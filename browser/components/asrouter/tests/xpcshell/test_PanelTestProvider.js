@@ -25,7 +25,6 @@ add_task(async function test_PanelTestProvider() {
     spotlight: 8,
     feature_callout: 15,
     toast_notification: 6,
-    bookmarks_bar_button: 1,
     menu_message: 1,
     newtab_message: 6,
     infobar: 1,

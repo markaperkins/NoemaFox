@@ -7,10 +7,7 @@ import { JsonSchema } from "resource://gre/modules/JsonSchema.sys.mjs";
 
 const lazy = XPCOMUtils.declareLazy({
   AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
-  BookmarksBarButton: "resource:///modules/asrouter/BookmarksBarButton.sys.mjs",
   CFRPageActions: "resource:///modules/asrouter/CFRPageActions.sys.mjs",
-  CustomizableUI:
-    "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
   FeatureCalloutBroker:
     "resource:///modules/asrouter/FeatureCalloutBroker.sys.mjs",
   InfoBar: "resource:///modules/asrouter/InfoBar.sys.mjs",
@@ -108,16 +105,6 @@ const MESSAGE_HANDLERS = Object.freeze({
       await lazy.FeatureCalloutBroker.showFeatureCallout(browser, message);
     }
   },
-
-  bookmarks_bar_button: (message, browser) => {
-    // Ensure the bookmarks bar is open and then send the message.
-    lazy.CustomizableUI.setToolbarVisibility(
-      lazy.CustomizableUI.AREA_BOOKMARKS,
-      true
-    );
-    lazy.BookmarksBarButton.showBookmarksBarButton(browser, message);
-  },
-
 });
 
 export class AboutMessagePreviewParent extends JSWindowActorParent {

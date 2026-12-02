@@ -1,7 +1,6 @@
 import React from "react";
 import { shallow, mount } from "enzyme";
 import { ContentTiles } from "content-src/components/ContentTiles";
-import { ActionChecklist } from "content-src/components/ActionChecklist";
 import { EmbeddedBackupRestore } from "content-src/components/EmbeddedBackupRestore";
 import { EmbeddedMigrationWizard } from "content-src/components/EmbeddedMigrationWizard";
 import { TextBoxTile } from "content-src/components/TextBoxTile";
@@ -17,33 +16,16 @@ describe("ContentTiles component", () => {
   let setActiveSingleSelectSelection;
   let globals;
 
-  const CHECKLIST_TILE = {
-    type: "action_checklist",
+  const OPTIONS_TILE = {
+    type: "backup_restore",
+    id: "backup-options",
     header: {
-      title: "Checklist Header",
-      subtitle: "Checklist Subtitle",
+      title: "Backup Options",
+      subtitle: "Options Subtitle",
       style: {
         border: "1px solid #ccc",
       },
     },
-    data: [
-      {
-        id: "action-checklist-test",
-        targeting: "false",
-        label: {
-          raw: "Test label",
-        },
-        action: {
-          data: {
-            pref: {
-              name: "messaging-system-action.test1",
-              value: "false",
-            },
-          },
-          type: "SET_PREF",
-        },
-      },
-    ],
   };
 
   const RESTORE_TILE = {
@@ -64,7 +46,7 @@ describe("ContentTiles component", () => {
   };
 
   const TEST_CONTENT = {
-    tiles: [CHECKLIST_TILE, RESTORE_TILE],
+    tiles: [OPTIONS_TILE, RESTORE_TILE],
   };
 
   const EMBEDDED_BACKUP_RESTORE_TILE = {
@@ -148,7 +130,7 @@ describe("ContentTiles component", () => {
 
   it("should toggle all tiles and send telemetry when the tiles header is clicked", () => {
     const TEST_CONTENT_HEADER = {
-      tiles: [CHECKLIST_TILE, RESTORE_TILE],
+      tiles: [OPTIONS_TILE, RESTORE_TILE],
       tiles_header: {
         title: "Toggle Tiles Header",
       },
@@ -222,33 +204,6 @@ describe("ContentTiles component", () => {
     mountedWrapper.unmount();
   });
 
-  it("should render ActionChecklist for 'action_checklist' tile type", () => {
-    const firstTileButton = wrapper.find(".tile-header").at(0);
-    assert.ok(firstTileButton.exists(), "Tile header button should exist");
-    firstTileButton.simulate("click");
-
-    const actionChecklist = wrapper.find(ActionChecklist);
-    assert.ok(actionChecklist.exists());
-    assert.deepEqual(actionChecklist.prop("content").tiles[0].data, [
-      {
-        id: "action-checklist-test",
-        targeting: "false",
-        label: {
-          raw: "Test label",
-        },
-        action: {
-          data: {
-            pref: {
-              name: "messaging-system-action.test1",
-              value: "false",
-            },
-          },
-          type: "SET_PREF",
-        },
-      },
-    ]);
-  });
-
   it("should render EmbeddedBackupRestore for 'backup_restore' tile type", () => {
     const TEST_CONTENT_WITH_EMBEDDED_BACKUP_RESTORE = {
       tiles: [EMBEDDED_BACKUP_RESTORE_TILE],
@@ -273,52 +228,11 @@ describe("ContentTiles component", () => {
   });
 
   it("should handle a single tile object", () => {
-    wrapper.setProps({
-      content: {
-        tiles: {
-          type: "action_checklist",
-          data: [
-            {
-              id: "action-checklist-single",
-              targeting: "false",
-              label: {
-                raw: "Single tile label",
-              },
-              action: {
-                data: {
-                  pref: {
-                    name: "messaging-system-action.single",
-                    value: "false",
-                  },
-                },
-                type: "SET_PREF",
-              },
-            },
-          ],
-        },
-      },
-    });
+    wrapper.setProps({ content: { tiles: TITLE_TILE } });
 
-    const actionChecklist = wrapper.find(ActionChecklist);
-    assert.ok(actionChecklist.exists());
-    assert.deepEqual(actionChecklist.prop("content").tiles.data, [
-      {
-        id: "action-checklist-single",
-        targeting: "false",
-        label: {
-          raw: "Single tile label",
-        },
-        action: {
-          data: {
-            pref: {
-              name: "messaging-system-action.single",
-              value: "false",
-            },
-          },
-          type: "SET_PREF",
-        },
-      },
-    ]);
+    const restore = wrapper.find(EmbeddedBackupRestore);
+    assert.ok(restore.exists());
+    assert.deepEqual(restore.prop("content").tiles, TITLE_TILE);
   });
 
   it("should prefill activeMultiSelect for a MultiSelect tile based on default values", () => {

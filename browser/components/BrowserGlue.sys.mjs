@@ -1577,6 +1577,8 @@ BrowserGlue.prototype = {
         "browser.newtabpage.activity-stream.mobileDownloadModal.variant-a",
         "browser.newtabpage.activity-stream.mobileDownloadModal.variant-b",
         "browser.newtabpage.activity-stream.mobileDownloadModal.variant-c",
+        "messaging-system-action.easyChecklist.open",
+        "messaging-system-action.hasOpenedExtensions",
       ]) {
         if (!Services.prefs.prefIsLocked(pref)) {
           Services.prefs.clearUserPref(pref);

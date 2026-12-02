@@ -30,7 +30,6 @@ export const MESSAGING_EXPERIMENTS_DEFAULT_FEATURES = [
   "setToDefaultPrompt",
   "spotlight",
   "featureCallout",
-  "fxms_bmb_button",
   "fxms-message",
   "fxms-message-1",
   "fxms-message-2",

@@ -10,7 +10,6 @@ import { MultiSelect } from "./MultiSelect";
 import { TextAreaTile } from "./TextAreaTile";
 import { EmbeddedMigrationWizard } from "./EmbeddedMigrationWizard";
 import { EmbeddedFxBackupOptIn } from "./EmbeddedFxBackupOptIn";
-import { ActionChecklist } from "./ActionChecklist";
 import { EmbeddedBrowser } from "./EmbeddedBrowser";
 import { ConfirmationChecklist } from "./ConfirmationChecklist";
 import { MultiStageUtils } from "../lib/multistage-utils.mjs";
@@ -345,9 +344,6 @@ export const ContentTiles = props => {
                 handleAction={props.handleAction}
                 content={{ tiles: tile }}
               />
-            )}
-            {tile.type === "action_checklist" && tile.data && (
-              <ActionChecklist content={content} message_id={props.messageId} />
             )}
             {tile.type === "embedded_browser" && tile.data?.url && (
               <EmbeddedBrowser url={tile.data.url} style={tile.data.style} />

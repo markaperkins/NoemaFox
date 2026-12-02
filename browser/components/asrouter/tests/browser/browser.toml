@@ -69,8 +69,6 @@ skip-if = [
 
 ["browser_backup_restore_spotlight.js"]
 
-["browser_bookmarks_bar_button.js"]
-
 ["browser_coenrolling_messaging_features.js"]
 tags = "remote-settings"
 

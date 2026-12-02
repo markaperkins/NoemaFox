@@ -3469,6 +3469,27 @@ var CustomizableUIInternal = {
     }
 
     gSeenWidgets = new Set(gSavedState.seen || []);
+    if (AppConstants.MOZ_APP_NAME === "noemafox") {
+      const retiredWidget = "fxms-bmb-button";
+      let removed = gSeenWidgets.delete(retiredWidget);
+      for (const [area, placements] of Object.entries(
+        gSavedState.placements || {}
+      )) {
+        if (Array.isArray(placements) && placements.includes(retiredWidget)) {
+          gSavedState.placements[area] = placements.filter(
+            id => id !== retiredWidget
+          );
+          removed = true;
+        }
+      }
+      if (removed && !Services.prefs.prefIsLocked(kPrefCustomizationState)) {
+        gSavedState.seen = [...gSeenWidgets];
+        Services.prefs.setCharPref(
+          kPrefCustomizationState,
+          JSON.stringify(gSavedState)
+        );
+      }
+    }
     gDirtyAreaCache = new Set(gSavedState.dirtyAreaCache || []);
     gNewElementCount = gSavedState.newElementCount || 0;
   },

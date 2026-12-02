@@ -28,7 +28,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   ASRouterTargeting: "resource:///modules/asrouter/ASRouterTargeting.sys.mjs",
   ASRouterTriggerListeners:
     "resource:///modules/asrouter/ASRouterTriggerListeners.sys.mjs",
-  BookmarksBarButton: "resource:///modules/asrouter/BookmarksBarButton.sys.mjs",
   UnstoredDownloader: "resource://services-settings/Attachments.sys.mjs",
   FeatureCalloutBroker:
     "resource:///modules/asrouter/FeatureCalloutBroker.sys.mjs",
@@ -1184,9 +1183,6 @@ export class _ASRouter {
           message,
           this.dispatchCFRAction
         );
-        break;
-      case "bookmarks_bar_button":
-        lazy.BookmarksBarButton.showBookmarksBarButton(browser, message);
         break;
       case "menu_message":
         lazy.MenuMessage.showMenuMessage(browser, message, trigger, force);

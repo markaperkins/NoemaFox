@@ -24,7 +24,6 @@ EXTRA_JS_MODULES.asrouter += [
     "modules/ASRouterTargeting.sys.mjs",
     "modules/ASRouterTelemetry.sys.mjs",
     "modules/ASRouterTriggerListeners.sys.mjs",
-    "modules/BookmarksBarButton.sys.mjs",
     "modules/CFRMessageProvider.sys.mjs",
     "modules/CFRPageActions.sys.mjs",
     "modules/FeatureCallout.sys.mjs",
@@ -47,7 +46,6 @@ MOCHITEST_CHROME_MANIFESTS += ["tests/chrome/chrome.toml"]
 
 BROWSER_CHROME_MANIFESTS += [
     "tests/browser/browser.toml",
-    "tests/browser/messages/browser.toml",
 ]
 
 XPCSHELL_TESTS_MANIFESTS += [
@@ -59,7 +57,6 @@ TESTING_JS_MODULES += [
     "content-src/templates/CFR/templates/CFRUrlbarChiclet.schema.json",
     "content-src/templates/CFR/templates/ExtensionDoorhanger.schema.json",
     "content-src/templates/CFR/templates/InfoBar.schema.json",
-    "content-src/templates/OnboardingMessage/BookmarksBarButton.schema.json",
     "content-src/templates/OnboardingMessage/MenuMessage.schema.json",
     "content-src/templates/OnboardingMessage/NewtabMessage.schema.json",
     "content-src/templates/OnboardingMessage/Spotlight.schema.json",

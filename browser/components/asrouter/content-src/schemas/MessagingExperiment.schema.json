@@ -69,50 +69,6 @@
         "targeting"
       ]
     },
-    "BookmarksBarButton": {
-      "$schema": "https://json-schema.org/draft/2019-09/schema",
-      "$id": "file:///BookmarksBarButton.schema.json",
-      "title": "BookmarksBarButton",
-      "description": "A template with a label and a special message action (currently only supports OPEN_URL)",
-      "allOf": [
-        {
-          "$ref": "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json#/$defs/Message"
-        }
-      ],
-      "type": "object",
-      "properties": {
-        "template": {
-          "type": "string",
-          "const": "bookmarks_bar_button"
-        },
-        "content": {
-          "type": "object",
-          "properties": {
-            "action": {
-              "type": "object",
-              "properties": {
-                "type": {
-                  "type": "string",
-                  "description": "Action dispatched by the button."
-                },
-                "data": {
-                  "type": "object"
-                }
-              },
-              "required": [
-                "type"
-              ],
-              "additionalProperties": true
-            }
-          },
-          "additionalProperties": true
-        }
-      },
-      "additionalProperties": true,
-      "required": [
-        "targeting"
-      ]
-    },
     "CFRUrlbarChiclet": {
       "$schema": "https://json-schema.org/draft/2019-09/schema",
       "$id": "file:///CFRUrlbarChiclet.schema.json",
@@ -198,7 +154,7 @@
       "$schema": "https://json-schema.org/draft/2019-09/schema",
       "$id": "file:///ExtensionDoorhanger.schema.json",
       "title": "ExtensionDoorhanger",
-      "description": "A template with a heading, addon icon, title and description. No markup allowed.",
+      "description": "A template with an icon, heading and description. No markup allowed.",
       "allOf": [
         {
           "$ref": "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json#/$defs/Message"
@@ -1443,7 +1399,6 @@
           "description": "Which messaging template this message is using.",
           "enum": [
             "action_only",
-            "bookmarks_bar_button",
             "cfr_urlbar_chiclet",
             "cfr_doorhanger",
             "milestone_message",
@@ -1597,25 +1552,6 @@
           },
           "then": {
             "$ref": "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json#/$defs/ActionOnlyMessage"
-          }
-        },
-        {
-          "if": {
-            "type": "object",
-            "properties": {
-              "template": {
-                "type": "string",
-                "enum": [
-                  "bookmarks_bar_button"
-                ]
-              }
-            },
-            "required": [
-              "template"
-            ]
-          },
-          "then": {
-            "$ref": "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json#/$defs/BookmarksBarButton"
           }
         },
         {

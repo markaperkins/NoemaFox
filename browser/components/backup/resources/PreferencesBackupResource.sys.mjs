@@ -58,6 +58,8 @@ export class PreferencesBackupResource extends BackupResource {
       "app.normandy.user_id",
       "browser.discovery.enabled",
       "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons",
+      "messaging-system-action.easyChecklist.open",
+      "messaging-system-action.hasOpenedExtensions",
       "toolkit.telemetry.cachedClientID",
       "toolkit.telemetry.cachedProfileGroupID",
       // We don't want any recovered profiles to manage the original profile's shortcut.

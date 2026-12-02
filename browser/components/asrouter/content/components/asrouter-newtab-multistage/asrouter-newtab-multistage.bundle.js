@@ -1783,150 +1783,6 @@ const EmbeddedFxBackupOptIn = ({
     "turn-on-backup-cancel-btn-l10n-id": turn_on_backup_cancel_btn_label
   });
 };
-;// ./content-src/components/ActionChecklist.jsx
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this file,
- * You can obtain one at http://mozilla.org/MPL/2.0/. */
-
-
-
-
-async function evaluateTargeting(targeting) {
-  return await window.AWEvaluateAttributeTargeting(targeting);
-}
-const ActionChecklistItem = ({
-  item,
-  index,
-  handleAction,
-  showExternalLinkIcon
-}) => {
-  const [actionTargeting, setActionTargeting] = (0,external_React_namespaceObject.useState)(true);
-  (0,external_React_namespaceObject.useEffect)(() => {
-    const setInitialTargetingValue = async () => {
-      setActionTargeting(await evaluateTargeting(item.targeting));
-    };
-    setInitialTargetingValue();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  function onButtonClick(event) {
-    // Immediately set targeting to true to disable the button.
-    // It will re-evaluate its targeting on the next load.
-    setActionTargeting(true);
-    handleAction(event);
-  }
-  return (
-    /*#__PURE__*/
-    // if actionTargeting is false, we want the button to be enabled
-    // because it signifies that the action is not yet complete.
-    // If it is true, the action has been completed, so we can disable the button.
-    external_React_default().createElement("button", {
-      id: item.id,
-      value: index,
-      key: item.id,
-      disabled: actionTargeting,
-      onClick: onButtonClick
-    }, /*#__PURE__*/external_React_default().createElement("div", {
-      className: "action-checklist-label-container"
-    }, /*#__PURE__*/external_React_default().createElement("div", {
-      className: "check-icon-container"
-    }, actionTargeting ? /*#__PURE__*/external_React_default().createElement("div", {
-      className: "check-filled"
-    }) : /*#__PURE__*/external_React_default().createElement("div", {
-      className: "check-empty"
-    })), /*#__PURE__*/external_React_default().createElement(Localized, {
-      text: item.label
-    }, /*#__PURE__*/external_React_default().createElement("span", null))), !actionTargeting && showExternalLinkIcon && /*#__PURE__*/external_React_default().createElement("div", {
-      className: "external-link-icon-container"
-    }, /*#__PURE__*/external_React_default().createElement("div", {
-      className: "external-link-icon"
-    })))
-  );
-};
-const ActionChecklistProgressBar = ({
-  progress
-}) => {
-  return /*#__PURE__*/external_React_default().createElement("div", {
-    className: "action-checklist-progress-bar"
-  }, /*#__PURE__*/external_React_default().createElement("progress", {
-    className: "sr-only",
-    value: progress || 0,
-    max: "100"
-  }), /*#__PURE__*/external_React_default().createElement("div", {
-    className: "indicator",
-    role: "presentation",
-    style: {
-      "--action-checklist-progress-bar-progress": `${progress || 0}%`
-    }
-  }));
-};
-const ActionChecklist = ({
-  content,
-  message_id
-}) => {
-  const tiles = content.tiles.data;
-  const [progressValue, setProgressValue] = (0,external_React_namespaceObject.useState)(0);
-  const [numberOfCompletedActions, setNumberOfCompletedActions] = (0,external_React_namespaceObject.useState)(0);
-  function determineProgressValue() {
-    let newValue = numberOfCompletedActions / tiles.length * 100;
-    setProgressValue(newValue);
-  }
-
-  // This instance of useEffect is to evaluate the targeting of each individual action
-  // when the component is initially loaded so that we can accurately populate the progress bar.
-  // We're doing the heavy lifting here once on load, and keeping the rest of the information
-  // regarding how many actions are complete handy in state for quick access,
-  // and a lesser performance hit.
-  (0,external_React_namespaceObject.useEffect)(() => {
-    let evaluateAllActionsTargeting = async () => {
-      let completedActions = await Promise.all(tiles.map(async item => await evaluateTargeting(item.targeting)));
-      let numCompletedActions = completedActions.filter(item => item).length;
-      setNumberOfCompletedActions(numCompletedActions);
-    };
-    evaluateAllActionsTargeting();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // This instance of useEffect is to initially update the progress bar,
-  // and to also update the progress bar each time an action is completed.
-  (0,external_React_namespaceObject.useEffect)(() => {
-    determineProgressValue();
-  }, [numberOfCompletedActions]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  function handleAction(event) {
-    let {
-      action,
-      source_id
-    } = content.tiles.data[event.currentTarget.value];
-    let {
-      type,
-      data
-    } = action;
-    setNumberOfCompletedActions(numberOfCompletedActions + 1);
-    MultiStageUtils.handleUserAction({
-      type,
-      data
-    });
-    MultiStageUtils.sendActionTelemetry(message_id, source_id, "CLICK_BUTTON");
-  }
-  return /*#__PURE__*/external_React_default().createElement("div", {
-    className: "action-checklist"
-  }, /*#__PURE__*/external_React_default().createElement("hr", {
-    className: "action-checklist-divider"
-  }), content.action_checklist_subtitle && /*#__PURE__*/external_React_default().createElement(Localized, {
-    text: content.action_checklist_subtitle
-  }, /*#__PURE__*/external_React_default().createElement("p", {
-    className: "action-checklist-subtitle"
-  })), /*#__PURE__*/external_React_default().createElement(ActionChecklistProgressBar, {
-    progress: progressValue
-  }), /*#__PURE__*/external_React_default().createElement("div", {
-    className: "action-checklist-items"
-  }, tiles.map((item, index) => /*#__PURE__*/external_React_default().createElement(ActionChecklistItem, {
-    key: item.id,
-    index: index,
-    item: item,
-    handleAction: handleAction,
-    showExternalLinkIcon: item.showExternalLinkIcon
-  }))));
-};
 ;// ./content-src/components/EmbeddedBrowser.jsx
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
@@ -2261,7 +2117,6 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
 
 
 
-
 const HEADER_STYLES = ["backgroundColor", "border", "padding", "margin", "width", "height"];
 const ContentTiles_TILE_STYLES = ["marginBlock", "marginInline", "paddingBlock", "paddingInline"];
 const CONTAINER_STYLES = ["padding", "margin", "marginBlock", "marginInline", "paddingBlock", "paddingInline", "flexDirection", "flexWrap", "flexFlow", "flexGrow", "flexShrink", "justifyContent", "alignItems", "gap"];
@@ -2502,9 +2357,6 @@ const ContentTiles = props => {
       content: {
         tiles: tile
       }
-    }), tile.type === "action_checklist" && tile.data && /*#__PURE__*/external_React_default().createElement(ActionChecklist, {
-      content: content,
-      message_id: props.messageId
     }), tile.type === "embedded_browser" && tile.data?.url && /*#__PURE__*/external_React_default().createElement(EmbeddedBrowser, {
       url: tile.data.url,
       style: tile.data.style
