@@ -30,7 +30,6 @@
 
   --gear-icon-fill: oklch(from var(--color-gray-100) l c h / 60%);
   --hover-grey-link: var(--color-gray-80);
-
 }
 
 body {
