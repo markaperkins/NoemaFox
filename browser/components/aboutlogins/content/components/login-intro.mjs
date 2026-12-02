@@ -38,18 +38,8 @@ export default class LoginIntro extends HTMLElement {
   }
 
   updateState() {
-    let l10nId = "about-logins-login-intro-heading-message";
-    document.l10n.setAttributes(
-      this.shadowRoot.querySelector(".heading"),
-      l10nId
-    );
-
-    let supportURL =
-      window.AboutLoginsUtils.supportBaseURL +
-      "password-manager-remember-delete-edit-logins";
-    this.shadowRoot
-      .querySelector(".intro-help-link")
-      .setAttribute("href", supportURL);
+    this.shadowRoot.querySelector(".intro-help-link").href =
+      window.AboutLoginsUtils.supportURL;
 
     let importText = this.shadowRoot.querySelector(
       ".intro-import-text.file-import"

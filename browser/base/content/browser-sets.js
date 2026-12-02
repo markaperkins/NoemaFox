@@ -320,7 +320,7 @@ document.addEventListener(
           break;
 
         case "key_openHelpMac":
-          openHelpLink("firefox-osxkey");
+          openHelpLink();
           break;
       }
     });

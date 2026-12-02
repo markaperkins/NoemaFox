@@ -63,7 +63,6 @@ let patterns: string[];
 - [`onSearch`](#onsearch)
 - [`sidebarToolOpened`](#sidebartoolopened)
 - [`elementClicked`](#elementclicked)
-- [`selectableProfilesUpdated`](#selectableprofilesupdated)
 
 ### `openArticleURL`
 
@@ -426,18 +425,6 @@ The `elementId` string context variable is also available in targeting, and will
     params: ["element1-id", "element2-id"]
   },
   targeting: "elementId == 'element1-id'"
-}
-```
-
-### `selectableProfilesUpdated`
-
-Fires to keep multi-profile feature users informed of changes to data collection settings. Within a profile group, any update to these shared profile settings triggers this event for all other running remote profile instances.
-
-```js
-{
-  trigger: { id: "selectableProfilesUpdated" },
-  template: "infobar",
-  frequency: { lifetime: 1 }
 }
 ```
 

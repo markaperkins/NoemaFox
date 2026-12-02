@@ -57,3 +57,23 @@ Open **Help → More Troubleshooting Information** and choose **Refresh NoemaFox
 On your old device, find **Backup** in NoemaFox Settings, turn it on, and choose **Backup now**. Enable encryption if you want the backup to include saved passwords or payment methods. Store the encryption password somewhere you can access from the new device.
 
 Copy the backup file to the new device. In NoemaFox Settings, find **Backup**, choose **Restore your data**, then select the file. Enter the encryption password if prompted. Review the profile options, then choose **Restore and restart**.
+
+## Unsafe website warnings
+
+NoemaFox can warn you before opening a site reported for phishing, malware, or unwanted software. Use **Go back** to leave the site. The details section explains why the page was blocked and may let you report an incorrect detection to the provider.
+
+## Links blocked from add-ons
+
+NoemaFox can block a site an extension tried to open when the destination is listed as unsafe. Use **Go back**, then open **Add-ons and themes → Extensions** to check which extensions you have installed. Disable or remove any extension you no longer trust.
+
+## Picture-in-Picture
+
+Picture-in-Picture opens a playing video in a separate window. Some sites recommend keeping the video in the original tab because captions, controls, or other features may depend on the page. You can return the video to its tab from the floating window.
+
+## Media playback on Windows
+
+Some video and protected media require Windows Media Foundation. If you use a Windows N edition, look for the Media Feature Pack under **Settings → Optional features**. Restart Windows after adding it, then reopen the media in NoemaFox. [Microsoft installation instructions](https://support.microsoft.com/en-us/windows/experience/platform-variants/media-feature-pack-for-windows-n)
+
+## Audio playback on Linux
+
+Check that the intended output is selected in your system sound settings. On systems that use PulseAudio or PipeWire, check that your distribution’s audio service is running, then reopen NoemaFox.

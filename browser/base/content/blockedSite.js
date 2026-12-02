@@ -99,28 +99,28 @@ function initPage() {
       innerDescOverride: "safeb-blocked-malware-page-error-desc-override-sumo",
       innerDescNoOverride:
         "safeb-blocked-malware-page-error-desc-no-override-sumo",
-      learnMore: "safeb-blocked-malware-page-learn-more-sumo",
+      learnMore: "safeb-blocked-malware-page-help",
     },
     phishing: {
       title: "safeb-blocked-phishing-page-title",
       shortDesc: "safeb-blocked-phishing-page-short-desc",
       innerDescOverride: "safeb-blocked-phishing-page-error-desc-override",
       innerDescNoOverride: "safeb-blocked-phishing-page-error-desc-no-override",
-      learnMore: "safeb-blocked-phishing-page-learn-more",
+      learnMore: "safeb-blocked-phishing-page-help",
     },
     unwanted: {
       title: "safeb-blocked-unwanted-page-title",
       shortDesc: "safeb-blocked-unwanted-page-short-desc",
       innerDescOverride: "safeb-blocked-unwanted-page-error-desc-override",
       innerDescNoOverride: "safeb-blocked-unwanted-page-error-desc-no-override",
-      learnMore: "safeb-blocked-unwanted-page-learn-more",
+      learnMore: "safeb-blocked-unwanted-page-help",
     },
     harmful: {
       title: "safeb-blocked-harmful-page-title",
       shortDesc: "safeb-blocked-harmful-page-short-desc",
       innerDescOverride: "safeb-blocked-harmful-page-error-desc-override",
       innerDescNoOverride: "safeb-blocked-harmful-page-error-desc-no-override",
-      learnMore: "safeb-blocked-harmful-page-learn-more",
+      learnMore: "safeb-blocked-harmful-page-help",
     },
     addon: {
       title: "safeb-blocked-addon-page-title",
@@ -139,7 +139,7 @@ function initPage() {
         "safeb-blocked-addon-page-error-desc3-override",
         "safeb-blocked-addon-page-error-desc4-override",
       ],
-      learnMore: "safeb-blocked-addon-page-learn-more3",
+      learnMore: "safeb-blocked-addon-page-help",
     },
   };
 

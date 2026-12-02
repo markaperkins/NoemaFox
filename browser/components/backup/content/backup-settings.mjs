@@ -392,7 +392,6 @@ export default class BackupSettings extends MozLitElement {
             is="moz-support-link"
             support-page="firefox-backup"
             data-l10n-id="settings-data-toggle-encryption-support-link"
-            utm-content="encryption"
           ></a>
           <moz-box-button
             id="backup-change-password-button"
@@ -431,7 +430,6 @@ export default class BackupSettings extends MozLitElement {
           is="moz-support-link"
           support-page="firefox-backup"
           data-l10n-id="settings-data-toggle-encryption-support-link"
-          utm-content="backup-error"
         ></a>
       </moz-message-bar>
     `;

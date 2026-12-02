@@ -11,13 +11,12 @@ window.MozXULElement?.insertFTLIfNeeded("toolkit/global/mozSupportLink.ftl");
  *
  * @tagname moz-support-link
  * @attribute {string} support-page - Short-hand string from SUMO to the specific support page.
- * @attribute {string} utm-content - UTM parameter for a URL, if it is an AMO URL.
  * @attribute {string} data-l10n-id - Fluent ID used to generate the text content.
  */
 export default class MozSupportLink extends HTMLAnchorElement {
   static SUPPORT_URL = "https://www.mozilla.org/";
   static get observedAttributes() {
-    return ["support-page", "utm-content"];
+    return ["support-page"];
   }
 
   /**
@@ -95,47 +94,14 @@ export default class MozSupportLink extends HTMLAnchorElement {
   }
 
   attributeChangedCallback(attrName) {
-    if (attrName === "support-page" || attrName === "utm-content") {
+    if (attrName === "support-page") {
       this.#setHref();
     }
   }
 
   #setHref() {
     let supportPage = this.getAttribute("support-page") ?? "";
-    let base = MozSupportLink.SUPPORT_URL + supportPage;
-    this.href = this.hasAttribute("utm-content")
-      ? formatUTMParams(this.getAttribute("utm-content"), base)
-      : base;
+    this.href = MozSupportLink.SUPPORT_URL + supportPage;
   }
 }
 customElements.define("moz-support-link", MozSupportLink, { extends: "a" });
-
-/**
- * Adds UTM parameters to a given URL, if it is an AMO URL.
- *
- * @param {string} contentAttribute
- *        Identifies the part of the UI with which the link is associated.
- * @param {string} url
- * @returns {string}
- *          The url with UTM parameters if it is an AMO URL.
- *          Otherwise the url in unmodified form.
- */
-export function formatUTMParams(contentAttribute, url) {
-  if (!contentAttribute) {
-    return url;
-  }
-  let parsedUrl = new URL(url);
-  let domain = `.${parsedUrl.hostname}`;
-  if (
-    !domain.endsWith(".mozilla.org") &&
-    // For testing: addons-dev.allizom.org and addons.allizom.org
-    !domain.endsWith(".allizom.org")
-  ) {
-    return url;
-  }
-
-  parsedUrl.searchParams.set("utm_source", "firefox-browser");
-  parsedUrl.searchParams.set("utm_medium", "firefox-browser");
-  parsedUrl.searchParams.set("utm_content", contentAttribute);
-  return parsedUrl.href;
-}

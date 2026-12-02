@@ -1003,6 +1003,7 @@ picture-in-picture-urlbar-button-close =
 picture-in-picture-panel-header = Picture-in-Picture
 picture-in-picture-panel-headline = This website does not recommend Picture-in-Picture
 picture-in-picture-panel-body = Videos might not display as the developer intended while Picture-in-Picture is enabled.
+picture-in-picture-panel-help = Learn about Picture-in-Picture
 picture-in-picture-enable-toggle =
   .label = Enable anyway
 

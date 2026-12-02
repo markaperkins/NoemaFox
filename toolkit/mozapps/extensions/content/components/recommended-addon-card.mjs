@@ -4,7 +4,6 @@
 
 import {
   AboutAddonsElementMixin,
-  formatUTMParams,
   getScreenshotUrlForAddon,
 } from "../aboutaddons-utils.mjs";
 import { gViewController } from "../view-controller.mjs";
@@ -180,10 +179,7 @@ class RecommendedAddonCard extends HTMLElement {
       });
       // This is intentionally a link to the add-on listing instead of the
       // author page, because the add-on listing provides more relevant info.
-      authorInfo.querySelector("a").href = formatUTMParams(
-        "discopane-entry-link",
-        addon.amoListingUrl
-      );
+      authorInfo.querySelector("a").href = addon.amoListingUrl;
       authorInfo.hidden = false;
     }
   }

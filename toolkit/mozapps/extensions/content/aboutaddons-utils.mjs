@@ -751,33 +751,6 @@ export function getScreenshotUrlForAddon(addon) {
   return screenshot.url;
 }
 
-/**
- * Adds UTM parameters to a given URL, if it is an AMO URL.
- *
- * @param {string} contentAttribute
- *        Identifies the part of the UI with which the link is associated.
- * @param {string} url
- * @returns {string}
- *          The url with UTM parameters if it is an AMO URL.
- *          Otherwise the url in unmodified form.
- */
-export function formatUTMParams(contentAttribute, url) {
-  let parsedUrl = new URL(url);
-  let domain = `.${parsedUrl.hostname}`;
-  if (
-    !domain.endsWith(".mozilla.org") &&
-    // For testing: addons-dev.allizom.org and addons.allizom.org
-    !domain.endsWith(".allizom.org")
-  ) {
-    return url;
-  }
-
-  parsedUrl.searchParams.set("utm_source", "firefox-browser");
-  parsedUrl.searchParams.set("utm_medium", "firefox-browser");
-  parsedUrl.searchParams.set("utm_content", contentAttribute);
-  return parsedUrl.href;
-}
-
 // A wrapper around an item from the "results" array from AMO's discovery API.
 // See https://addons-server.readthedocs.io/en/latest/topics/api/discovery.html
 export class DiscoAddonWrapper {
@@ -850,7 +823,6 @@ export function openAmoInTab(el, path) {
     amoUrl += path;
   }
 
-  amoUrl = formatUTMParams("find-more-link-bottom", amoUrl);
   window.windowRoot.window.openTrustedLinkIn(amoUrl, "tab");
 }
 

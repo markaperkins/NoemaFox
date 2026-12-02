@@ -1072,22 +1072,6 @@ export var Policies = {
     },
   },
 
-  DisableFirefoxStudies: {
-    onBeforeAddons(manager, param) {
-      if (param) {
-        manager.disallowFeature("Shield");
-        setAndLockPref(
-          "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons",
-          false
-        );
-        setAndLockPref(
-          "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features",
-          false
-        );
-      }
-    },
-  },
-
   DisableForgetButton: {
     onProfileAfterChange(manager, param) {
       if (param) {

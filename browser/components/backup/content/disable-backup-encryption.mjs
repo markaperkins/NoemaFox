@@ -89,7 +89,6 @@ export default class DisableBackupEncryption extends MozLitElement {
               is="moz-support-link"
               support-page="firefox-backup"
               data-l10n-id="disable-backup-encryption-support-link"
-              utm-content="remove-password"
             ></a>
           </div>
           ${this.disableEncryptionErrorCode ? this.errorTemplate() : null}

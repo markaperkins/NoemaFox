@@ -128,17 +128,6 @@ async function doTest({
   await cleanup();
 }
 
-add_task(async function testDisableStudiesPolicy() {
-  await doTest({
-    policies: { DisableFirefoxStudies: true },
-    labsEnabled: true,
-    rolloutsEnabled: true,
-    studiesEnabled: false,
-    expectedEnrollments: ["rollout"],
-    expectedOptIns: ["optin"],
-  });
-});
-
 add_task(async function testDisableLabsPolicy() {
   await doTest({
     policies: { UserMessaging: { FirefoxLabs: false } },
@@ -154,7 +143,6 @@ add_task(async function testNimbusDisabled() {
   await doTest({
     policies: {
       DisableRemoteImprovements: true,
-      DisableFirefoxStudies: true,
       UserMessaging: { FirefoxLabs: false },
     },
     labsEnabled: false,

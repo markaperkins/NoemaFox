@@ -142,7 +142,6 @@ export default class EnableBackupEncryption extends MozLitElement {
           is="moz-support-link"
           support-page="firefox-backup"
           data-l10n-id="enable-backup-encryption-support-link"
-          utm-content="add-password"
         ></a>
       </div>
     `;

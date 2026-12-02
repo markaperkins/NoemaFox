@@ -289,9 +289,9 @@ export class AboutLoginsChild extends JSWindowActorChild {
     utils.primaryPasswordEnabled = data.primaryPasswordEnabled;
     utils.passwordRevealVisible = data.passwordRevealVisible;
     utils.importVisible = data.importVisible;
-    utils.supportBaseURL = Services.urlFormatter.formatURLPref(
-      "app.support.baseURL"
-    );
+    utils.supportURL =
+      Services.urlFormatter.formatURLPref("app.support.helpURL") +
+      "#saved-password-alerts";
     this.sendToContent("Setup", data);
   }
 

@@ -4,7 +4,6 @@
 
 import {
   AboutAddonsHTMLElement,
-  formatUTMParams,
   getOptionsType,
   getUpdateInstall,
   hasPermission,
@@ -535,10 +534,7 @@ export class AddonDetails extends AboutAddonsHTMLElement {
       if (link.hidden) {
         creatorRow.appendChild(new Text(addon.creator.name));
       } else {
-        link.href = formatUTMParams(
-          "addons-manager-user-profile-link",
-          addon.creator.url
-        );
+        link.href = addon.creator.url;
         link.target = "_blank";
         link.textContent = addon.creator.name;
       }
@@ -582,10 +578,7 @@ export class AddonDetails extends AboutAddonsHTMLElement {
     if (addon.reviewURL) {
       ratingRow.querySelector("moz-five-star").rating = addon.averageRating;
       let reviews = ratingRow.querySelector("a");
-      reviews.href = formatUTMParams(
-        "addons-manager-reviews-link",
-        addon.reviewURL
-      );
+      reviews.href = addon.reviewURL;
       document.l10n.setAttributes(reviews, "addon-detail-reviews-link", {
         numberOfReviews: addon.reviewCount,
       });

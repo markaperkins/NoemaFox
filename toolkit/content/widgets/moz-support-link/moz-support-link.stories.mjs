@@ -31,16 +31,11 @@ moz-support-link-text = Learn more
   },
 };
 
-const Template = ({
-  l10nId,
-  "support-page": supportPage,
-  "utm-content": utmContent,
-}) => html`
+const Template = ({ l10nId, "support-page": supportPage }) => html`
   <a
     is="moz-support-link"
     data-l10n-id=${ifDefined(l10nId)}
     support-page=${ifDefined(supportPage)}
-    utm-content=${ifDefined(utmContent)}
   >
   </a>
 `;
@@ -49,11 +44,9 @@ export const withAMOUrl = Template.bind({});
 withAMOUrl.args = {
   l10nId: "moz-support-link-text-amo",
   "support-page": "addons",
-  "utm-content": "promoted-addon-badge",
 };
 
 export const Primary = Template.bind({});
 Primary.args = {
   "support-page": "preferences",
-  "utm-content": "",
 };

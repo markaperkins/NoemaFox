@@ -65,15 +65,15 @@ export class DecoderDoctorParent extends JSWindowActorParent {
     return "";
   }
 
-  getSumoForLearnHowButton({ type, decoderDoctorReportId }) {
+  getHelpTopic({ type, decoderDoctorReportId }) {
     if (
       type == "platform-decoder-not-found" &&
       decoderDoctorReportId == "MediaWMFNeeded"
     ) {
-      return "fix-video-audio-problems-firefox-windows";
+      return "media-playback-on-windows";
     }
     if (type == "cannot-initialize-pulseaudio") {
-      return "fix-common-audio-and-video-issues";
+      return "audio-playback-on-linux";
     }
     return "";
   }
@@ -196,14 +196,14 @@ export class DecoderDoctorParent extends JSWindowActorParent {
       }
 
       let buttons = [];
-      let sumo = this.getSumoForLearnHowButton({ type, decoderDoctorReportId });
-      if (sumo) {
-        LOG_DD(`sumo=${sumo}`);
+      const helpTopic = this.getHelpTopic({ type, decoderDoctorReportId });
+      if (helpTopic) {
+        const helpURL = Services.urlFormatter.formatURLPref("app.support.helpURL");
         buttons.push({
           label: lazy.gNavigatorBundle.GetStringFromName(
             "decoder.noCodecs.button"
           ),
-          supportPage: sumo,
+          link: `${helpURL}#${helpTopic}`,
           callback() {
             let clickedInPref = Services.prefs.getBoolPref(
               buttonClickedPref,

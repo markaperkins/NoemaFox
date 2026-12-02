@@ -281,8 +281,8 @@ add_task(async function discopane_with_real_api_data() {
 
     let amoListingLink = card.querySelector(".disco-addon-author a");
     ok(
-      amoListingLink.search.includes("utm_source=firefox-browser"),
-      `Listing link should have attribution parameter, url=${amoListingLink}`
+      !amoListingLink.search.includes("utm_"),
+      `Listing link should omit publisher attribution, url=${amoListingLink}`
     );
 
     let actions = getVisibleActions(card);

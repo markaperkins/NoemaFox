@@ -66,8 +66,6 @@ https_first_disabled = true
 
 ["browser_policy_disable_feedback_commands.js"]
 
-["browser_policy_disable_fxaccounts.js"]
-
 ["browser_policy_disable_masterpassword.js"]
 
 ["browser_policy_disable_password_reveal.js"]
@@ -89,8 +87,6 @@ support-files = [
 ["browser_policy_disable_remote_settings.js"]
 
 ["browser_policy_disable_safemode.js"]
-
-["browser_policy_disable_shield.js"]
 
 ["browser_policy_disable_telemetry.js"]
 

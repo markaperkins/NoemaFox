@@ -122,14 +122,6 @@ async function checkQuarantinedDomainsUserAllowedRows(card, rows) {
   }
 }
 
-function formatUrl(contentAttribute, url) {
-  let parsedUrl = new URL(url);
-  parsedUrl.searchParams.set("utm_source", "firefox-browser");
-  parsedUrl.searchParams.set("utm_medium", "firefox-browser");
-  parsedUrl.searchParams.set("utm_content", contentAttribute);
-  return parsedUrl.href;
-}
-
 function checkLink(link, url, text = url) {
   ok(link, "There is a link");
   is(link.href, url, "The link goes to the URL");
@@ -619,10 +611,7 @@ add_task(async function testFullDetails() {
   row = rows.shift();
   await checkLabel(row, "author");
   let link = row.querySelector("a");
-  let authorLink = formatUrl(
-    "addons-manager-user-profile-link",
-    "http://addons.mozilla.org/me"
-  );
+  let authorLink = "http://addons.mozilla.org/me";
   checkLink(link, authorLink, "The creator");
 
   // Version.
@@ -659,10 +648,7 @@ add_task(async function testFullDetails() {
   let fullAttrs = stars.map(star => star.getAttribute("fill")).join(",");
   is(fullAttrs, "full,full,full,full,half", "Four and a half stars are full");
   link = rating.querySelector("a");
-  let reviewsLink = formatUrl(
-    "addons-manager-reviews-link",
-    "http://addons.mozilla.org/reviews"
-  );
+  let reviewsLink = "http://addons.mozilla.org/reviews";
   checkLink(link, reviewsLink, {
     id: "addon-detail-reviews-link",
     args: { numberOfReviews: 5 },
@@ -1673,10 +1659,7 @@ add_task(async function testRatingsElementVisibleIfReviewURLExists() {
   let fullAttrs = stars.map(star => star.getAttribute("fill")).join(",");
   is(fullAttrs, "empty,empty,empty,empty,empty", "All stars are empty");
   let link = rating.querySelector("a");
-  let reviewsLink = formatUrl(
-    "addons-manager-reviews-link",
-    "http://addons.mozilla.org/reviews"
-  );
+  let reviewsLink = "http://addons.mozilla.org/reviews";
   checkLink(link, reviewsLink, {
     id: "addon-detail-reviews-link",
     args: { numberOfReviews: 0 },

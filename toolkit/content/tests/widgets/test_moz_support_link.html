@@ -32,7 +32,6 @@
         is="moz-support-link"
         data-l10n-id="test2"
         support-page="support-test"
-        utm-content="utmcontent-test"
         >testElement2</a
       >
 
@@ -67,7 +66,7 @@
     <script>
       function assertBasicProperties(
         link,
-        { l10nId, l10nName, supportPage, supportUrl, utmContent }
+        { l10nId, l10nName, supportPage, supportUrl }
       ) {
         is(link.localName, "a", "Check that it is an anchor");
         is(
@@ -89,30 +88,7 @@
             "Check data-l10n-name is correct"
           );
         }
-        if (supportPage && utmContent) {
-          is(
-            link.getAttribute("utm-content"),
-            utmContent,
-            "Check utm-correct is correct"
-          );
-          is(
-            link.getAttribute("support-page"),
-            supportPage,
-            "Check support-page is correct"
-          );
-          is(
-            link.supportPage,
-            supportPage,
-            "supportPage property matches attribute"
-          );
-          is(link.target, "_blank", "support link should open a new window");
-          let expectedHref = `${supportUrl}${supportPage}?utm_source=firefox-browser&utm_medium=firefox-browser&utm_content=${utmContent}`;
-          is(
-            link.href,
-            expectedHref,
-            "href should be generated correctly when using utm-content"
-          );
-        } else if (supportPage) {
+        if (supportPage) {
           is(
             link.getAttribute("support-page"),
             supportPage,
@@ -150,7 +126,6 @@
           l10nId: "test2",
           supportPage,
           supportUrl,
-          utmContent: "utmcontent-test",
         });
 
         // Ensure data-l10n-name is not overwritten by the component
@@ -198,29 +173,22 @@
         let supportUrl = mozSupportLink.SUPPORT_URL;
         let l10nId = "constructedElement";
         let content = document.getElementById("content");
-        let utmSupportLink = document.createElement("a", {
+        let dynamicSupportLink = document.createElement("a", {
           is: "moz-support-link",
         });
-        utmSupportLink.id = l10nId;
-        utmSupportLink.innerText = l10nId;
-        document.l10n.setAttributes(utmSupportLink, l10nId);
-        content.appendChild(utmSupportLink);
-        assertBasicProperties(utmSupportLink, { supportUrl, l10nId });
+        dynamicSupportLink.id = l10nId;
+        dynamicSupportLink.innerText = l10nId;
+        document.l10n.setAttributes(dynamicSupportLink, l10nId);
+        content.appendChild(dynamicSupportLink);
+        assertBasicProperties(dynamicSupportLink, { supportUrl, l10nId });
 
         // Set href via "support-page" after creating the element
-        utmSupportLink.setAttribute("support-page", "created-page");
-        assertBasicProperties(utmSupportLink, {
+        dynamicSupportLink.setAttribute("support-page", "created-page");
+        assertBasicProperties(dynamicSupportLink, {
           supportUrl,
           supportPage: "created-page",
         });
 
-        // Set href via "utm-content"
-        utmSupportLink.setAttribute("utm-content", "created-content");
-        assertBasicProperties(utmSupportLink, {
-          supportUrl,
-          supportPage: "created-page",
-          utmContent: "created-content",
-        });
       });
     </script>
   </body>

@@ -65,23 +65,19 @@ add_task(async function test_no_logins_class() {
           loginIntro.shadowRoot.querySelector(".heading")
         ).id,
         "about-logins-login-intro-heading-message",
-        "The default message should be the non-logged-in message"
+        "The introduction should show the local password manager heading"
       );
       Assert.ok(
         loginIntro.shadowRoot
           .querySelector("a.intro-help-link")
-          .href.includes("password-manager-remember-delete-edit-logins"),
-        "Check support href populated"
+          .href.endsWith("#saved-password-alerts"),
+        "The introduction should link to the password alerts guide"
       );
-
-      loginIntro.updateState(Cu.cloneInto({ loggedIn: true }, content));
-
-      Assert.equal(
-        content.document.l10n.getAttributes(
-          loginIntro.shadowRoot.querySelector(".heading")
-        ).id,
-        "about-logins-login-intro-heading-message",
-        "When logged in the message should update"
+      Assert.ok(
+        !loginIntro.shadowRoot.querySelector(
+          '[data-l10n-id*="instructions-fxa"]'
+        ),
+        "The local password manager should have no account or Sync instructions"
       );
 
       const importClass = ".intro-import-text.file-import";

@@ -589,17 +589,6 @@ const POLICIES_TESTS = [
     },
   },
 
-  // POLICY: DisableShield
-  {
-    policies: {
-      DisableFirefoxStudies: true,
-    },
-    lockedPrefs: {
-      "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons": false,
-      "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features": false,
-    },
-  },
-
   // POLICY: NewTabPage
   {
     policies: {
@@ -1176,16 +1165,6 @@ const POLICIES_TESTS = [
     },
   },
 
-  // Bug 1772503
-  {
-    policies: {
-      DisableFirefoxStudies: true,
-    },
-    lockedPrefs: {
-      "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons": false,
-      "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features": false,
-    },
-  },
   {
     policies: {
       Preferences: {

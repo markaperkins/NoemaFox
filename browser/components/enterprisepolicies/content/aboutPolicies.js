@@ -404,7 +404,6 @@ function generateDocumentation() {
   let string_mapping = {
     BackgroundAppUpdate: "BackgroundAppUpdate2",
     Certificates: "CertificatesDescription",
-    DisableFirefoxAccounts: "DisableFirefoxAccounts1",
     DisableMasterPasswordCreation: "DisablePrimaryPasswordCreation",
     DisablePasswordReveal: "DisablePasswordReveal2",
     DisableSetDesktopBackground: "DisableSetAsDesktopBackground",

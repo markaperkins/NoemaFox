@@ -71,7 +71,6 @@ export default class TurnOffScheduledBackups extends MozLitElement {
               is="moz-support-link"
               support-page="firefox-backup"
               data-l10n-id="turn-off-scheduled-backups-support-link"
-              utm-content="turn-off-backup"
             ></a>
           </div>
         </main>

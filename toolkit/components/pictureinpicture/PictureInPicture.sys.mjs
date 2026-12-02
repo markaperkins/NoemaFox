@@ -289,6 +289,9 @@ export var PictureInPicture = {
       template.replaceWith(clone);
 
       panel = this.getPanelForBrowser(browser);
+      panel.querySelector("#pip-learn-more-link").href =
+        Services.urlFormatter.formatURLPref("app.support.helpURL") +
+        "#picture-in-picture";
       this._attachEventListeners(panel);
     }
     return panel;

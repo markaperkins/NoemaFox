@@ -92,22 +92,14 @@ export class BlockedSiteChild extends JSWindowActorChild {
         break;
     }
 
-    // Set the firefox support url.
+    const helpURL = Services.urlFormatter.formatURLPref("app.support.helpURL");
     doc
-      .getElementById("firefox_support")
-      .setAttribute(
-        "href",
-        Services.urlFormatter.formatURLPref("app.support.baseURL") +
-          "phishing-malware"
-      );
+      .getElementById("blocked-site-help")
+      .setAttribute("href", helpURL + "#unsafe-website-warnings");
 
     doc
-      .getElementById("firefox_support_harmful_addons")
-      .setAttribute(
-        "href",
-        Services.urlFormatter.formatURLPref("app.support.baseURL") +
-          "harmful-add-protection"
-      );
+      .getElementById("blocked-addon-help")
+      .setAttribute("href", helpURL + "#links-blocked-from-add-ons");
 
     // Show safe browsing details on load if the pref is set to true.
     let showDetails = Services.prefs.getBoolPref(

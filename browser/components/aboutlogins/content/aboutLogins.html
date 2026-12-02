@@ -6,7 +6,7 @@
 <html>
   <head>
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; object-src 'none'; script-src resource: chrome:; img-src data: blob: https://firefoxusercontent.com https://profile.accounts.firefox.com;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; object-src 'none'; script-src resource: chrome:; img-src data: blob:;">
     <meta name="color-scheme" content="light dark">
     <title data-l10n-id="about-logins-page-title-name"></title>
     <link rel="localization" href="branding/brand.ftl">
@@ -222,15 +222,8 @@
       <h1 class="heading" data-l10n-id="about-logins-login-intro-heading-message"></h1>
       <section>
         <p class="description" data-l10n-id="login-intro-description2">
-          <a data-l10n-name="breach-alert-link" href="https://support.mozilla.org/kb/firefox-password-manager-alerts-breached-websites" target="_blank" rel="noreferrer"></a>
+          <a data-l10n-name="breach-alert-link" class="intro-help-link" target="_blank" rel="noreferrer"></a>
         </p>
-        <ul>
-          <li data-l10n-id="login-intro-instructions-fxa2"></li>
-          <li data-l10n-id="login-intro-instructions-fxa-settings"></li>
-          <li data-l10n-id="login-intro-instructions-fxa-passwords-help">
-            <a data-l10n-name="passwords-help-link" class="intro-help-link" target="_blank" rel="noreferrer"></a>
-          </li>
-        </ul>
         <p class="description intro-import-text file-import" hidden data-l10n-id="about-logins-intro-import3">
           <a data-l10n-name="import-browser-link" href="#"></a>
           <a data-l10n-name="import-file-link" href="#"></a>

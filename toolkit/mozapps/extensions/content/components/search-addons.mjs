@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-import { formatUTMParams, getBrowserElement } from "../aboutaddons-utils.mjs";
+import { getBrowserElement } from "../aboutaddons-utils.mjs";
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
@@ -55,10 +55,7 @@ class SearchAddons extends HTMLElement {
       return;
     }
 
-    let url = formatUTMParams(
-      "addons-manager-search",
-      lazy.AddonRepository.getSearchURL(query)
-    );
+    let url = lazy.AddonRepository.getSearchURL(query);
 
     let browser = getBrowserElement();
     let chromewin = browser.documentGlobal;

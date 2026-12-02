@@ -118,7 +118,6 @@ export class AddonCard extends AboutAddonsHTMLElement {
                   class="addon-badge addon-badge-recommended"
                   is="moz-support-link"
                   support-page="add-on-badges"
-                  utm-content="promoted-addon-badge"
                   data-l10n-id="addon-badge-recommended4"
                   hidden
                 >
@@ -127,7 +126,6 @@ export class AddonCard extends AboutAddonsHTMLElement {
                   class="addon-badge addon-badge-line"
                   is="moz-support-link"
                   support-page="add-on-badges"
-                  utm-content="promoted-addon-badge"
                   data-l10n-id="addon-badge-line4"
                   hidden
                 >
@@ -136,7 +134,6 @@ export class AddonCard extends AboutAddonsHTMLElement {
                   class="addon-badge addon-badge-verified"
                   is="moz-support-link"
                   support-page="add-on-badges"
-                  utm-content="promoted-addon-badge"
                   data-l10n-id="addon-badge-verified4"
                   hidden
                 >

@@ -81,12 +81,10 @@ policy-DisableEncryptedClientHello = Disable use of the TLS feature Encrypted Cl
 policy-DisableFeedbackCommands = Disable commands to send feedback from the Help menu (Submit Feedback and Report Deceptive Site).
 
 # This string is in the process of being deprecated in favor of policy-DisableAccounts.
-policy-DisableFirefoxAccounts1 = Disable account-based services, including sync.
 
 # browser screenshots is the name of the feature, and should not be translated.
 policy-DisableFirefoxScreenshots = Disable the browser screenshots feature.
 
-policy-DisableFirefoxStudies = Prevent { -brand-short-name } from running studies.
 
 policy-DisableForgetButton = Prevent access to the Forget button.
 
