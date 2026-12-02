@@ -390,22 +390,6 @@ fxa_avatar_menu:
     no_lint:
       - COMMON_PREFIX
 
-  click_vpn_cta:
-    type: event
-    description: >
-      This is recorded on interactions with the FxA avatar menu on the
-      toolbar
-      This event was generated to correspond to the Legacy Telemetry event
-      fxa_avatar_menu.click#vpn_cta.
-    bugs: *fxa_avatar_menu_click_bugs
-    data_reviews: *fxa_avatar_menu_click_data_reviews
-    notification_emails: *fxa_avatar_menu_click_emails
-    expires: never
-    extra_keys: *fxa_avatar_menu_click_extra
-    telemetry_mirror: Fxa_avatar_menu_Click_VpnCta
-    no_lint:
-      - COMMON_PREFIX
-
   click_sync_cta:
     type: event
     description: >
@@ -740,22 +724,6 @@ fxa_app_menu:
     expires: never
     extra_keys: *fxa_app_menu_click_extra
     telemetry_mirror: Fxa_app_menu_Click_RelayCta
-    no_lint:
-      - COMMON_PREFIX
-
-  click_vpn_cta:
-    type: event
-    description: >
-      This is recorded on interactions with the FxA menu in the app
-      (hamburger) menu
-      This event was generated to correspond to the Legacy Telemetry event
-      fxa_app_menu.click#vpn_cta.
-    bugs: *fxa_app_menu_click_bugs
-    data_reviews: *fxa_app_menu_click_data_reviews
-    notification_emails: *fxa_app_menu_click_emails
-    expires: never
-    extra_keys: *fxa_app_menu_click_extra
-    telemetry_mirror: Fxa_app_menu_Click_VpnCta
     no_lint:
       - COMMON_PREFIX
 
