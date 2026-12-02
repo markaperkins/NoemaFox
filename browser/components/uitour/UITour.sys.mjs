@@ -1661,10 +1661,6 @@ export var UITour = {
             "browser.ai.control.pdfjsAltText",
             "default"
           ),
-          smartTabGroups: Services.prefs.getStringPref(
-            "browser.ai.control.smartTabGroups",
-            "default"
-          ),
           linkPreviewKeyPoints: Services.prefs.getStringPref(
             "browser.ai.control.linkPreviewKeyPoints",
             "default"

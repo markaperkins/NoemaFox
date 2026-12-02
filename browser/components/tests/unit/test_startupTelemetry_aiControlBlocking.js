@@ -12,7 +12,6 @@ const AI_CONTROL_PREFS = {
   [GLOBAL_AI_PREF]: "default",
   "browser.ai.control.translations": "translations",
   "browser.ai.control.pdfjsAltText": "pdfjsAltText",
-  "browser.ai.control.smartTabGroups": "smartTabGroups",
   "browser.ai.control.linkPreviewKeyPoints": "linkPreviewKeyPoints",
   "browser.ai.control.sidebarChatbot": "sidebarChatbot",
   "browser.ai.control.smartWindow": "smartWindow",
@@ -61,7 +60,6 @@ add_task(function test_defaults_no_prefs_set() {
   assertFeatureMetrics({
     translations: false,
     pdfjsAltText: false,
-    smartTabGroups: false,
     linkPreviewKeyPoints: false,
     sidebarChatbot: false,
     smartWindow: false,
@@ -82,7 +80,6 @@ add_task(function test_global_blocked_features_default() {
   assertFeatureMetrics({
     translations: true,
     pdfjsAltText: true,
-    smartTabGroups: true,
     linkPreviewKeyPoints: true,
     sidebarChatbot: true,
     smartWindow: true,
@@ -104,7 +101,6 @@ add_task(function test_global_available_one_feature_blocked() {
   assertFeatureMetrics({
     translations: true,
     pdfjsAltText: false,
-    smartTabGroups: false,
     linkPreviewKeyPoints: false,
     sidebarChatbot: false,
     smartWindow: false,
@@ -115,7 +111,7 @@ add_task(function test_global_blocked_one_feature_enabled() {
   Services.fog.testResetFOG();
   resetPrefs({
     default: "blocked",
-    smartTabGroups: "enabled",
+    linkPreviewKeyPoints: "enabled",
   });
 
   Assert.equal(
@@ -126,8 +122,7 @@ add_task(function test_global_blocked_one_feature_enabled() {
   assertFeatureMetrics({
     translations: true,
     pdfjsAltText: true,
-    smartTabGroups: false,
-    linkPreviewKeyPoints: true,
+    linkPreviewKeyPoints: false,
     sidebarChatbot: true,
     smartWindow: true,
   });
@@ -147,7 +142,6 @@ add_task(function test_pref_observer_global_change() {
   assertFeatureMetrics({
     translations: false,
     pdfjsAltText: false,
-    smartTabGroups: false,
     linkPreviewKeyPoints: false,
     sidebarChatbot: false,
     smartWindow: false,
@@ -163,7 +157,6 @@ add_task(function test_pref_observer_global_change() {
   assertFeatureMetrics({
     translations: true,
     pdfjsAltText: true,
-    smartTabGroups: true,
     linkPreviewKeyPoints: true,
     sidebarChatbot: true,
     smartWindow: true,

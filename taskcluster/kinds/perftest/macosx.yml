@@ -642,59 +642,6 @@ tr8ns-perf-base:
             --output $MOZ_FETCHES_DIR/../artifacts
             browser/components/translations/tests/browser/browser_translations_perf_base.js
 
-ml-perf-smart-tab:
-    fetches:
-        fetch:
-            - ort.jsep.wasm
-            - mozilla-smart-tab-topic
-            - mozilla-smart-tab-emb
-    description: Run ML Smart Tab Model
-    treeherder:
-        symbol: perftest(ml-perf-smart-tab)
-        tier: 2
-    attributes:
-        batch: false
-        cron: false
-    run-on-projects: [autoland, mozilla-central]
-    run:
-        command: >-
-            mkdir -p $MOZ_FETCHES_DIR/../artifacts &&
-            cd $MOZ_FETCHES_DIR &&
-            python3 python/mozperftest/mozperftest/runner.py
-            --mochitest-binary ${MOZ_FETCHES_DIR}/target.dmg
-            --flavor mochitest
-            --output $MOZ_FETCHES_DIR/../artifacts
-            --hooks toolkit/components/ml/tests/tools/hooks_local_hub.py
-            toolkit/components/ml/tests/browser/browser_ml_smart_tab_perf.js
-
-ml-perf-smart-tab-cluster:
-    fetches:
-        fetch:
-            - ort.jsep.wasm
-            - mozilla-smart-tab-topic
-            - mozilla-smart-tab-emb
-    description: Run ML Smart Tab Clustering
-    treeherder:
-        symbol: perftest(ml-perf-stg-cluster)
-        tier: 2
-    worker:
-        max-run-time: 900
-    attributes:
-        batch: false
-        cron: false
-    run-on-projects: [autoland, mozilla-central]
-    run:
-        command: >-
-            mkdir -p $MOZ_FETCHES_DIR/../artifacts &&
-            cd $MOZ_FETCHES_DIR &&
-            python3 python/mozperftest/mozperftest/runner.py
-            --mochitest-binary ${MOZ_FETCHES_DIR}/target.dmg
-            --flavor mochitest
-            --output $MOZ_FETCHES_DIR/../artifacts
-            --hooks toolkit/components/ml/tests/tools/hooks_local_hub.py
-            --mochitest-name-change
-            toolkit/components/ml/tests/browser/browser_ml_smart_tab_clustering_perf.js
-
 ml-perf-speecht5-tts:
     fetches:
         fetch:

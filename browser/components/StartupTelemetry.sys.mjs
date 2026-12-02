@@ -368,7 +368,6 @@ export let StartupTelemetry = {
     const AI_CONTROL_FEATURES = {
       "browser.ai.control.translations": "translations",
       "browser.ai.control.pdfjsAltText": "pdfjsAltText",
-      "browser.ai.control.smartTabGroups": "smartTabGroups",
       "browser.ai.control.linkPreviewKeyPoints": "linkPreviewKeyPoints",
       "browser.ai.control.sidebarChatbot": "sidebarChatbot",
       "browser.ai.control.smartWindow": "smartWindow",

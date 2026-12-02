@@ -137,24 +137,24 @@ describe("settings ai features", () => {
         "Telemetry recorded blocked=true"
       );
 
-      // Enable STG to confirm it stays enabled on un-block
-      let stgSetting = win.Preferences.getSetting(
-        "aiControlSmartTabGroupsSelect"
+      // Enable PDF alt text to confirm it stays enabled on un-block
+      let pdfAltTextSetting = win.Preferences.getSetting(
+        "aiControlPdfjsAltTextSelect"
       );
       Assert.equal(
-        stgSetting.value,
+        pdfAltTextSetting.value,
         "blocked",
-        "STG is blocked after global block"
+        "PDF alt text is blocked after global block"
       );
       await waitForAnimationFrame();
-      const stgControl = doc.getElementById("aiControlSmartTabGroupsSelect");
-      stgControl.focus();
+      const pdfAltTextControl = doc.getElementById("aiControlPdfjsAltTextSelect");
+      pdfAltTextControl.focus();
       let pickerOpened = BrowserTestUtils.waitForSelectPopupShown(
         win.docShell.chromeEventHandler.documentGlobal
       );
       EventUtils.sendKey("space");
       const selectPopup = await pickerOpened;
-      await waitForSettingChange(stgSetting, () => {
+      await waitForSettingChange(pdfAltTextSetting, () => {
         if (selectPopup.isNativeMenu) {
           selectPopup.activateItem(selectPopup.childNodes[1]);
         } else {
@@ -162,9 +162,9 @@ describe("settings ai features", () => {
           EventUtils.sendKey("return");
         }
       });
-      Assert.equal(stgSetting.value, "enabled", "STG is now enabled");
+      Assert.equal(pdfAltTextSetting.value, "enabled", "PDF alt text is now enabled");
 
-      // Unblock to confirm reset to available and STG is still enabled
+      // Unblock to confirm reset to available and PDF alt text is still enabled
       toggle.buttonEl.scrollIntoView();
       await waitForAnimationFrame();
       await waitForSettingChange(defaultSetting, () =>
@@ -185,7 +185,7 @@ describe("settings ai features", () => {
         "available",
         "Translations are now available"
       );
-      Assert.equal(stgSetting.value, "enabled", "STG stayed enabled");
+      Assert.equal(pdfAltTextSetting.value, "enabled", "PDF alt text stayed enabled");
       telemetryEvents = Glean.browser.globalAiControlToggled.testGetValue();
       Assert.equal(telemetryEvents.length, 2, "Two telemetry events recorded");
       Assert.equal(

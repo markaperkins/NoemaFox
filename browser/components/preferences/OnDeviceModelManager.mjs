@@ -16,8 +16,6 @@ const lazy = XPCOMUtils.declareLazy({
   GenAI: "resource:///modules/GenAI.sys.mjs",
   LinkPreview: "moz-src:///browser/components/genai/LinkPreview.sys.mjs",
   PdfJsGuessAltTextFeature: "resource://pdf.js/PdfJsAIFeature.sys.mjs",
-  SmartTabGroupingManager:
-    "moz-src:///browser/components/tabbrowser/SmartTabGrouping.sys.mjs",
   TranslationsFeature:
     "chrome://global/content/translations/TranslationsFeature.sys.mjs",
 });
@@ -26,7 +24,6 @@ const lazy = XPCOMUtils.declareLazy({
  * Features that support on-device AI models.
  */
 const OnDeviceModelFeatures = Object.freeze({
-  TabGroups: "smartTabGroups",
   KeyPoints: "linkPreviewKeyPoints",
   PdfAltText: "pdfjsAltText",
   Translations: "translations",
@@ -44,12 +41,6 @@ const FeaturePrefs = Object.freeze({
   [OnDeviceModelFeatures.KeyPoints]: [
     "browser.ml.linkPreview.enabled",
     "browser.ml.linkPreview.optin",
-  ],
-  [OnDeviceModelFeatures.TabGroups]: [
-    "browser.tabs.groups.enabled",
-    "browser.tabs.groups.smart.enabled",
-    "browser.tabs.groups.smart.userEnabled",
-    "browser.tabs.groups.smart.optin",
   ],
   [OnDeviceModelFeatures.Translations]: ["browser.translations.enable"],
   [OnDeviceModelFeatures.SidebarChatbot]: [
@@ -126,9 +117,6 @@ export const OnDeviceModelManager = {
         return lazy.LinkPreview;
       case OnDeviceModelFeatures.PdfAltText:
         return lazy.PdfJsGuessAltTextFeature;
-      case OnDeviceModelFeatures.TabGroups:
-        // @ts-expect-error: SmartTabGroupingManager implements more than AIFeature
-        return lazy.SmartTabGroupingManager;
       case OnDeviceModelFeatures.Translations:
         return lazy.TranslationsFeature;
       case OnDeviceModelFeatures.SidebarChatbot:
@@ -151,8 +139,6 @@ export const OnDeviceModelManager = {
         return "browser.ai.control.linkPreviewKeyPoints";
       case OnDeviceModelFeatures.PdfAltText:
         return "browser.ai.control.pdfjsAltText";
-      case OnDeviceModelFeatures.TabGroups:
-        return "browser.ai.control.smartTabGroups";
       case OnDeviceModelFeatures.Translations:
         return "browser.ai.control.translations";
       case OnDeviceModelFeatures.SidebarChatbot:

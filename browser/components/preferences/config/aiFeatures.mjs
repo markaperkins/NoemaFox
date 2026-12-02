@@ -66,7 +66,6 @@ Preferences.addSetting({
   deps: [
     "aiControlTranslationsSelect",
     "aiControlPdfjsAltTextSelect",
-    "aiControlSmartTabGroupsSelect",
     "aiControlLinkPreviewKeyPointsSelect",
   ],
   getControlConfig(config, deps) {
@@ -199,9 +198,6 @@ class BlockAiConfirmationDialog extends MozLitElement {
         ></li>
         <li
           data-l10n-id="preferences-ai-controls-block-confirmation-pdfjs"
-        ></li>
-        <li
-          data-l10n-id="preferences-ai-controls-block-confirmation-tab-group-suggestions"
         ></li>
         <li
           data-l10n-id="preferences-ai-controls-block-confirmation-key-points"
@@ -492,11 +488,6 @@ makeAiControlSetting({
   id: "aiControlPdfjsAltTextSelect",
   pref: "browser.ai.control.pdfjsAltText",
   feature: OnDeviceModelManager.features.PdfAltText,
-});
-makeAiControlSetting({
-  id: "aiControlSmartTabGroupsSelect",
-  pref: "browser.ai.control.smartTabGroups",
-  feature: OnDeviceModelManager.features.TabGroups,
 });
 makeAiControlSetting({
   id: "aiControlLinkPreviewKeyPointsSelect",
@@ -1343,22 +1334,6 @@ SettingGroupManager.registerGroups({
                       inputlayout: "inline-end",
                     },
                     supportPage: "pdf-alt-text",
-                    options: [...AI_CONTROL_OPTIONS],
-                  },
-                ],
-              },
-              {
-                control: "moz-box-item",
-                items: [
-                  {
-                    id: "aiControlSmartTabGroupsSelect",
-                    l10nId:
-                      "preferences-ai-controls-tab-group-suggestions-control",
-                    control: "moz-select",
-                    controlAttrs: {
-                      inputlayout: "inline-end",
-                    },
-                    supportPage: "how-use-ai-enhanced-tab-groups",
                     options: [...AI_CONTROL_OPTIONS],
                   },
                 ],

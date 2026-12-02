@@ -12,7 +12,6 @@ add_setup(async function setupPrefs() {
       ["browser.ai.control.default", "available"],
       ["browser.ai.control.translations", "default"],
       ["browser.ai.control.pdfjsAltText", "default"],
-      ["browser.ai.control.smartTabGroups", "default"],
       ["browser.ai.control.linkPreviewKeyPoints", "default"],
       ["browser.ai.control.sidebarChatbot", "default"],
       ["browser.ai.control.smartWindow", "default"],
@@ -46,12 +45,6 @@ describe("settings ai features", () => {
 
     it("disables based on enterprise policies", async () => {
       await withPrefsPane("ai", async doc => {
-        await runPolicyTest(
-          doc,
-          "Smart Tab Groups",
-          "browser.tabs.groups.smart.userEnabled",
-          "aiControlSmartTabGroupsSelect"
-        );
         await runPolicyTest(
           doc,
           "Link Preview",

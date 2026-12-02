@@ -5,7 +5,6 @@
 # For the vendored lib, see https://bugzilla.mozilla.org/show_bug.cgi?id=1890946
 toolkit.jar:
     content/global/ml/AIFeature.sys.mjs                   (AIFeature.sys.mjs)
-    content/global/ml/ClusterAlgos.sys.mjs                (content/ClusterAlgos.sys.mjs)
     content/global/ml/EngineProcess.sys.mjs     	        (content/EngineProcess.sys.mjs)
     content/global/ml/MLEngine.worker.mjs       	        (content/MLEngine.worker.mjs)
     content/global/ml/ModelHub.sys.mjs          	        (content/ModelHub.sys.mjs)
@@ -15,7 +14,6 @@ toolkit.jar:
     content/global/ml/Utils.sys.mjs             	        (content/Utils.sys.mjs)
     content/global/ml/BlockWords.sys.mjs                  (content/BlockWords.sys.mjs)
     content/global/ml/EmbeddingsGenerator.sys.mjs         (content/nlp/EmbeddingsGenerator.sys.mjs)
-    content/global/ml/StopWords.sys.mjs                   (content/nlp/StopWords.sys.mjs)
     content/global/ml/NLPUtils.sys.mjs                    (content/nlp/Utils.sys.mjs)
     content/global/ml/OPFS.sys.mjs             	          (content/OPFS.sys.mjs)
     content/global/ml/ort.webgpu.mjs            	        (vendor/ort.webgpu.mjs)

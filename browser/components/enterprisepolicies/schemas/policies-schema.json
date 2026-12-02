@@ -69,18 +69,6 @@
             }
           }
         },
-        "SmartTabGroups": {
-          "type": "object",
-          "properties": {
-            "Value": {
-              "type": "string",
-              "enum": ["available", "blocked"]
-            },
-            "Locked": {
-              "type": "boolean"
-            }
-          }
-        },
         "LinkPreviewKeyPoints": {
           "type": "object",
           "properties": {
@@ -1087,9 +1075,6 @@
           "type": "boolean"
         },
         "LinkPreviews": {
-          "type": "boolean"
-        },
-        "TabGroups": {
           "type": "boolean"
         },
         "Enabled": {

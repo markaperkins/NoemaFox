@@ -44,6 +44,8 @@ Keep ordinary address-bar matches from local bookmarks, browsing history, and op
 
 The built-in VPN, its bundled activation extension, and the separate Mozilla VPN promotions have been removed from source. The source audit covered build and startup registrations, settings and policy, messaging and experiment hooks, metrics, error handling, localization, artwork, and tests. Package and runtime verification are pending.
 
+Smart tab grouping has been removed from source, including tab-name and related-tab suggestions, model downloads and registrations, feature controls, and the clustering and keyword extraction code it used. The manual tab-group editor remains. Package, upgrade-fixture, and runtime verification are pending.
+
 The Page Assist prototype has been removed from source, including its actors, sidebar registration, localization, and tests. The source audit found no remaining feature references in `browser`, `toolkit`, or `services`. Package and runtime verification are pending.
 
 ## Upstream references

@@ -1105,17 +1105,7 @@ pref("browser.tabs.groups.enabled", true);
 pref("browser.tabs.groups.hoverPreview.enabled", true);
 pref("browser.tabs.groups.alternateMenu", false);
 
-pref("browser.tabs.groups.smart.enabled", true);
-
 pref("browser.tabs.notes.enabled", false);
-
-// KMEANS_WITH_ANCHOR or NEAREST_NEIGHBOR or LOGISTIC_REGRESSION
-pref("browser.tabs.groups.smart.suggestOtherTabsMethod", "LOGISTIC_REGRESSION");
-pref("browser.tabs.groups.smart.topicModelRevision", "latest");
-pref("browser.tabs.groups.smart.embeddingModelRevision", "latest");
-// value should be <= 1000 to be correctly converted (275 -> 0.275)
-pref("browser.tabs.groups.smart.nearestNeighborThresholdInt", 275);
-pref("browser.tabs.groups.smart.optin", false);
 
 pref("browser.tabs.dragDrop.createGroup.enabled", true);
 pref("browser.tabs.dragDrop.createGroup.delayMS", 240);
@@ -1125,11 +1115,6 @@ pref("browser.tabs.dragDrop.pinInteractionCue.delayMS", 500);
 pref("browser.tabs.dragDrop.moveOverThresholdPercent", 80);
 
 pref("browser.tabs.firefox-view.logLevel", "Warn");
-
-// Special case to use search term when making a group from a single page search
-pref("browser.tabs.groups.smart.searchTopicEnabled", true);
-
-pref("browser.tabs.groups.smart.userEnabled", true);
 
 pref("security.allow_parent_unrestricted_js_loads", false);
 

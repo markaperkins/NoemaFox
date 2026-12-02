@@ -151,11 +151,6 @@ export var Policies = {
           ["browser.ml.linkPreview.enabled"],
           "browser.ai.control.linkPreviewKeyPoints",
         ],
-        [
-          "SmartTabGroups",
-          ["browser.tabs.groups.smart.userEnabled"],
-          "browser.ai.control.smartTabGroups",
-        ],
         ["SmartWindow", [], "browser.ai.control.smartWindow"],
       ];
 
@@ -1974,11 +1969,6 @@ export var Policies = {
           "SmartWindow",
           ["browser.smartwindow.enabled"],
           "browser.ai.control.smartWindow",
-        ],
-        [
-          "TabGroups",
-          ["browser.tabs.groups.smart.userEnabled"],
-          "browser.ai.control.smartTabGroups",
         ],
       ];
 

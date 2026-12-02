@@ -446,8 +446,6 @@ existing_tasks:
   fetch-mozilla-intent: R5eCuhjjQmaa_C0YvIItTg
   fetch-mozilla-ner: Jukmia-3Qf2KZmUVu5lAxw
   fetch-mozilla-pdf.js: Y_Z2yLroR7697QOfaoz_xA
-  fetch-mozilla-smart-tab-emb: cwWKSe3cT9mcKbYRo8zdmQ
-  fetch-mozilla-smart-tab-topic: ClX63QBaSt2oqV82MiJb7g
   fetch-mpc-1.0.3: T0upvpCbRU-SAfCbGEk4ew
   fetch-mpfr-3.1.4: KWesIGhCTUeKYPWkLu75vQ
   fetch-msix-packaging: ctbF9MK6TYiNw22cwLfARw
@@ -586,8 +584,6 @@ existing_tasks:
   perftest-linux-ml-multi-perf: KKjU3aeZRhCM-URMSsrwpA
   perftest-linux-ml-perf: SUw_7-puQGGQliP_nLoOaw
   perftest-linux-ml-perf-autofill: dwAPLpF1SeafTtNQYQY0_Q
-  perftest-linux-ml-perf-smart-tab: cjWMrOXdRLOBOYbenUy1BA
-  perftest-linux-ml-perf-smart-tab-cluster: GFdN9G3wTRyUrAi93Dmc8w
   perftest-linux-ml-perf-speecht5-tts: FC2Y7jDmRsCIg8H5KVKcfQ
   perftest-linux-ml-perf-suggest-ft: fcpICjL5SWWJabJC-Dg79w
   perftest-linux-ml-summarizer-perf: HiejqkyUQG2nwAfLfams-A
@@ -603,8 +599,6 @@ existing_tasks:
   perftest-macosx-ml-perf: Fvlb1cCNT7O58OC-Gytl7g
   perftest-macosx-ml-perf-autofill: G5m0ob49Rf-ZWotXuhw9LQ
   perftest-macosx-ml-perf-semantic-ft: CxUnFUTvQnORx7vjtwhjYA
-  perftest-macosx-ml-perf-smart-tab: Lespj2mGSOy0mt1sU0EwdA
-  perftest-macosx-ml-perf-smart-tab-cluster: OE6HO-mQTV2NqhxfRIIKcg
   perftest-macosx-ml-perf-speecht5-tts: KN3GXgWsRFO02Q4zi46Y-g
   perftest-macosx-ml-perf-suggest-ft: XZly_d5WRVGXqDHqLQWOag
   perftest-macosx-ml-summarizer-perf: W_P9nax0TC-0nxpU6y-YCA
@@ -620,8 +614,6 @@ existing_tasks:
   perftest-windows11-24h2-ml-perf: aa3FLW8cSYKRZMZzBGqhSA
   perftest-windows11-24h2-ml-perf-autofill: f4jB4I7ERc25mP_fdmqPdA
   perftest-windows11-24h2-ml-perf-semantic-ft: BxuA9PEkQnmV199AtjLydw
-  perftest-windows11-24h2-ml-perf-smart-tab: AnaKlpX1SyWGaph3bFBEow
-  perftest-windows11-24h2-ml-perf-smart-tab-cluster: G0pVJ5j9QtmX5CMs-gS9yQ
   perftest-windows11-24h2-ml-perf-speecht5-tts: YC-i5HF3T0umqa_HLcjUSw
   perftest-windows11-24h2-ml-perf-suggest-ft: F5PKWgJQRkGXBbSQRFmsYw
   perftest-windows11-24h2-ml-summarizer-perf: Te-jUk-sTiSd2DT1NQxG9Q
@@ -631,8 +623,6 @@ existing_tasks:
   perftest-windows11-24h2-ref-ml-perf: Wi4Nd8u-SJWy8RTVLoTFnQ
   perftest-windows11-24h2-ref-ml-perf-autofill: UOQqoG5JQIeHCcPmKJRBdg
   perftest-windows11-24h2-ref-ml-perf-semantic-ft: PHObboA-RJmi4Vy05m7jxA
-  perftest-windows11-24h2-ref-ml-perf-smart-tab: BJjHvVmITzKf0_ep08tcRg
-  perftest-windows11-24h2-ref-ml-perf-smart-tab-cluster: VBDs0P_6TW6yTNxkZaBJdg
   perftest-windows11-24h2-ref-ml-perf-speecht5-tts: ToPahghNSe-ixsOpsUqwDQ
   perftest-windows11-24h2-ref-ml-perf-suggest-ft: I4QEgyXbSQiDpuAxKqgn_g
   perftest-windows11-24h2-ref-ml-summarizer-perf: edsRo-qiSf2gByoyyM6p1A

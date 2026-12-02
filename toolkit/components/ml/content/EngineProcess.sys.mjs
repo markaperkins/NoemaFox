@@ -156,16 +156,6 @@ export const FEATURES = {
     engineId: "about-inference",
     fluentId: "mlmodel-about-inference",
   },
-  // see browser/components/tabbrowser/SmartTabGrouping.sys.mjs,
-  "smart-tab-embedding": {
-    engineId: "smart-tab-embedding-engine",
-    fluentId: "mlmodel-smart-tab-embedding-engine",
-  },
-  // see browser/components/tabbrowser/SmartTabGrouping.sys.mjs
-  "smart-tab-topic": {
-    engineId: "smart-tab-topic-engine",
-    fluentId: "mlmodel-smart-tab-topic-engine",
-  },
   // see toolkit/components/formautofill/shared/FormAutofillML.sys.mjs
   "formfill-classification": {
     engineId: "formfill-classification-engine",
