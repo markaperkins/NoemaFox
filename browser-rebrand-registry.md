@@ -149,6 +149,10 @@ The exact r16 installer displayed the NoemaFox icon, welcome artwork, and Setup 
 
 Windows upgraded from r15 through the public update URL. The signed APT feed selected r16 and served the exact release package after the GitHub Pages retry. A disposable Noema desktop guest installed that update and opened test pages through the launcher and default browser handler. [r16 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46954742350)
 
+The r17 packages give Tab Overview and the Settings update panel new internal resource paths. Both package audits confirmed that the previous paths and their stored resources are absent. The packaged browsers opened Tab Overview and Settings and registered the standard close-tab shortcut. [NoemaFox r17](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r17)
+
+Windows applied the signed r17 package through the public update URL after the new manifest reached the endpoint. The signed APT feed returned the exact r17 package, and a Noema desktop guest upgraded from r16 and opened test pages through its launcher and default handler. [r17 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46957816521)
+
 ## Upstream references
 
 - [Firefox branding documentation](https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html)
