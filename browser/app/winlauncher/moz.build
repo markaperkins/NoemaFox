@@ -49,7 +49,13 @@ if CONFIG["MOZ_LAUNCHER_PROCESS"]:
         "/toolkit/xre/LauncherRegistryInfo.cpp",
     ]
 
-for var in ("MOZ_APP_BASENAME", "MOZ_APP_VENDOR", "MOZ_APP_DISPLAYNAME"):
+for var in (
+    "MOZ_APP_BASENAME",
+    "MOZ_APP_VENDOR",
+    "MOZ_APP_DISPLAYNAME",
+    "MOZ_WINDOWS_UPDATE_ROOT_NAME",
+    "MOZ_WINDOWS_LEGACY_UPDATE_ROOT_NAME",
+):
     DEFINES[var] = '"%s"' % CONFIG[var]
 
 DEFINES["MOZ_USE_LAUNCHER_ERROR"] = 1
