@@ -26,14 +26,14 @@ let preSteps = [
 add_task(async function test() {
   const downloadURL = "https://example.com/noemafox/download";
   await SpecialPowers.pushPrefEnv({
-    set: [
-      ["browser.urlbar.suggest.quickactions", false],
-      ["app.update.url.manual", downloadURL],
-    ],
+    set: [["browser.urlbar.suggest.quickactions", false]],
   });
 
   // Set up the "unsupported update" update state.
   await initUpdate(params);
+  await SpecialPowers.pushPrefEnv({
+    set: [["app.update.url.manual", downloadURL]],
+  });
   UrlbarProviderInterventions.checkForBrowserUpdate(true);
   await processUpdateSteps(preSteps);
 

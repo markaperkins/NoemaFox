@@ -23,20 +23,20 @@ https_first_disabled = true
 
 ["browser_updateAsk.js"]
 run-if = [
-  "!msix", # Updater is disabled in MSIX builds
+  "updater && !msix",
 ]
 
 ["browser_updateRefresh.js"]
 run-if = [
-  "!msix", # Updater is disabled in MSIX builds
+  "updater && !msix",
 ]
 
 ["browser_updateRestart.js"]
 run-if = [
-  "!msix", # Updater is disabled in MSIX builds
+  "updater && !msix",
 ]
 
 ["browser_updateWeb.js"]
 run-if = [
-  "!msix", # Updater is disabled in MSIX builds
+  "updater && !msix",
 ]

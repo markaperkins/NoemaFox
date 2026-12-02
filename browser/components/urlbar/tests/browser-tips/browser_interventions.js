@@ -223,11 +223,14 @@ add_task(async function pickHelp() {
       gBrowser,
       result.payload.helpUrl
     );
-    await UrlbarTestUtils.openResultMenuAndPressAccesskey(window, "h", {
+    let helpItem = await UrlbarTestUtils.openResultMenuAndGetItem({
+      command: "help",
       openByMouse: true,
       resultIndex: 1,
+      window,
     });
-    info("Waiting for help URL to load in the current tab");
+    EventUtils.synthesizeMouseAtCenter(helpItem, {}, window);
+    info("Waiting for the browser guide to open in a new tab");
     let newTab = await newTabOpened;
     await BrowserTestUtils.removeTab(newTab);
 
