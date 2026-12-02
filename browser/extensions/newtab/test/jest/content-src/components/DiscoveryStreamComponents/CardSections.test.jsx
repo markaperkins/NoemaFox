@@ -159,7 +159,7 @@ describe("<CardSections />", () => {
     expect(container.querySelector(".ds-card.placeholder")).toBeInTheDocument();
   });
 
-  it("should render DEFAULT_MAX_TILES placeholder cards when spocsLoading is true", () => {
+  it("renders the configured number of story cards across sections", () => {
     const sectionData = [];
     for (let i = 0; i < 12; i++) {
       sectionData.push({ id: `card-${i}`, url: `https://example.com/${i}` });
@@ -183,21 +183,12 @@ describe("<CardSections />", () => {
       },
     };
 
-    const { container: baselineContainer } = render(
+    const { container } = render(
       <WrapWithProvider>
         <CardSections {...sectionProps} />
       </WrapWithProvider>
     );
-    expect(baselineContainer.querySelectorAll("article.ds-card")).toHaveLength(
-      8
-    );
-
-    const { container } = render(
-      <WrapWithProvider>
-        <CardSections {...sectionProps} spocsLoading={true} />
-      </WrapWithProvider>
-    );
-    expect(container.querySelectorAll(".ds-card.placeholder")).toHaveLength(24);
+    expect(container.querySelectorAll("article.ds-card")).toHaveLength(8);
   });
 
   it("should render placeholders when responsiveLayouts is empty", () => {

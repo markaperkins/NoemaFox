@@ -35,17 +35,11 @@ add_task(async function () {
   const { store } = inspector;
 
   info("Check initial state");
-  ok(
-    panel.querySelector(GECKO_ICON),
-    "Firefox browsers are the target"
-  );
+  ok(panel.querySelector(GECKO_ICON), "Firefox browsers are the target");
 
   info("Make Firefox browsers out of target");
   await updateTargetBrowsers(panel, store, id => !id.includes("firefox"));
-  ok(
-    !panel.querySelector(GECKO_ICON),
-    "Firefox browsers are not the target"
-  );
+  ok(!panel.querySelector(GECKO_ICON), "Firefox browsers are not the target");
 
   info("Make all browsers out of target");
   await updateTargetBrowsers(panel, store, () => false);
@@ -56,10 +50,7 @@ add_task(async function () {
 
   info("Make Firefox browsers target");
   await updateTargetBrowsers(panel, store, id => id.includes("firefox"));
-  ok(
-    panel.querySelector(GECKO_ICON),
-    "Firefox browsers are the target now"
-  );
+  ok(panel.querySelector(GECKO_ICON), "Firefox browsers are the target now");
 });
 
 async function updateTargetBrowsers(panel, store, isTargetBrowserFunc) {

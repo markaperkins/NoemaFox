@@ -143,6 +143,12 @@ Publishing r15 triggered the APT deployment. The public APT index verified again
 
 The packaged localization audit found no old product display names in active strings in either release. Upstream attribution, service URLs for Mozilla Add-ons and the Profiler, and compatibility identifiers still include references to the upstream browser. The elevated Windows installer preview at 150% and authenticated LastPass sign-in and autofill on both platforms remain open.
 
+The r16 DevTools debugger uses the NoemaFox mark for the local runtime and separate connection icons for USB and network devices. The compatibility panel uses a neutral icon for Gecko-based targets. Both packages omit the eight inherited DevTools graphics. Debugging setup and widget help open the NoemaFox guide. Four focused browser tests passed on Windows and Ubuntu, including local branding, USB runtime details, and compatibility settings. [NoemaFox r16](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r16)
+
+The exact r16 installer displayed the NoemaFox icon, welcome artwork, and Setup Type header in an elevated offline guest at 96 DPI. After a fresh guest sign-in, Windows still reported 96 DPI with the guest's 150% preference set. The elevated 150% check still needs a session that reports 144 DPI.
+
+Windows upgraded from r15 through the public update URL. The signed APT feed selected r16 and served the exact release package after the GitHub Pages retry. A disposable Noema desktop guest installed that update and opened test pages through the launcher and default browser handler. [r16 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46954742350)
+
 ## Upstream references
 
 - [Firefox branding documentation](https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html)

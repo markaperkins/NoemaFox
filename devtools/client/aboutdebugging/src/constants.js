@@ -135,9 +135,11 @@ const RUNTIMES = {
 };
 
 const RUNTIME_ICONS = {
-  [RUNTIMES.NETWORK]: "chrome://devtools/skin/images/aboutdebugging-globe-icon.svg",
+  [RUNTIMES.NETWORK]:
+    "chrome://devtools/skin/images/aboutdebugging-globe-icon.svg",
   [RUNTIMES.THIS_FIREFOX]: "chrome://branding/content/about-logo.svg",
-  [RUNTIMES.USB]: "chrome://devtools/skin/images/aboutdebugging-connect-icon.svg",
+  [RUNTIMES.USB]:
+    "chrome://devtools/skin/images/aboutdebugging-connect-icon.svg",
 };
 
 const DEBUGGING_HELP_URL =
