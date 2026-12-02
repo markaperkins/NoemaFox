@@ -809,7 +809,7 @@ const MESSAGES = () => {
               position: "callout",
               logo: {
                 imageURL:
-                  "chrome://browser/content/asrouter/assets/fox-with-profiles.svg",
+                  "chrome://browser/content/asrouter/assets/noemafox-profile-illustration.svg",
                 height: "100%",
                 width: "100%",
               },

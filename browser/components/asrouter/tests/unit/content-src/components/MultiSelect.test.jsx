@@ -15,12 +15,8 @@ describe("MultiSelect component", () => {
       id: "multiselect-screen",
       content: {
         position: "split",
-        split_narrow_bkg_position: "-60px",
-        image_alt_text: {
-          string_id: "mr2022-onboarding-default-image-alt",
-        },
         background:
-          "url('chrome://activity-stream/content/data/content/assets/mr-settodefault.svg') var(--mr-secondary-position) no-repeat var(--mr-screen-background-color)",
+          "url('chrome://branding/content/noema-wallpaper.webp') center / cover no-repeat #10171d",
         progress_bar: true,
         logo: {},
         title: "Test Title",

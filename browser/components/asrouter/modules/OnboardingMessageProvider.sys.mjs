@@ -39,6 +39,8 @@ const L10N = new Localization([
   "toolkit/branding/brandings.ftl",
 ]);
 
+const NOEMA_PROMPT_BACKDROP =
+  "url('chrome://branding/content/noema-wallpaper.webp') center / cover no-repeat #10171d";
 const HOMEPAGE_PREF = "browser.startup.homepage";
 const NEWTAB_PREF = "browser.newtabpage.enabled";
 const FOURTEEN_DAYS_IN_MS = 14 * 24 * 60 * 60 * 1000;
@@ -54,7 +56,7 @@ const BASE_MESSAGES = () => [
     content: {
       messageType: "default_cta",
       imageURL:
-        "chrome://browser/content/asrouter/assets/fox-with-checkmark.svg",
+        "chrome://browser/content/asrouter/assets/noemafox-default-illustration.svg",
       imageWidth: 68,
       primaryText: {
         string_id: "set-default-menu-message-row-layout-title",
@@ -103,7 +105,7 @@ const BASE_MESSAGES = () => [
     layout: "column",
     content: {
       imageURL:
-        "chrome://browser/content/asrouter/assets/fox-with-checkmark.svg",
+        "chrome://browser/content/asrouter/assets/noemafox-default-illustration.svg",
       imageWidth: 68,
       messageType: "default_cta",
       primaryText: {
@@ -211,13 +213,8 @@ const BASE_MESSAGES = () => [
           id: "UPGRADE_PIN_FIREFOX",
           content: {
             position: "split",
-            split_narrow_bkg_position: "-155px",
-            image_alt_text: {
-              string_id: "mr2022-onboarding-pin-image-alt",
-            },
             progress_bar: "true",
-            background:
-              "url('chrome://activity-stream/content/data/content/assets/mr-pintaskbar.svg') var(--mr-secondary-position) no-repeat var(--mr-screen-background-color)",
+            background: NOEMA_PROMPT_BACKDROP,
             logo: {},
             title: {
               string_id: "mr2022-onboarding-existing-pin-header",
@@ -287,13 +284,8 @@ const BASE_MESSAGES = () => [
           id: "UPGRADE_SET_DEFAULT",
           content: {
             position: "split",
-            split_narrow_bkg_position: "-60px",
-            image_alt_text: {
-              string_id: "mr2022-onboarding-default-image-alt",
-            },
             progress_bar: "true",
-            background:
-              "url('chrome://activity-stream/content/data/content/assets/mr-settodefault.svg') var(--mr-secondary-position) no-repeat var(--mr-screen-background-color)",
+            background: NOEMA_PROMPT_BACKDROP,
             logo: {},
             title: {
               string_id: "mr2022-onboarding-set-default-title",
@@ -326,12 +318,7 @@ const BASE_MESSAGES = () => [
           content: {
             tiles: { type: "migration-wizard" },
             position: "split",
-            split_narrow_bkg_position: "-42px",
-            image_alt_text: {
-              string_id: "mr2022-onboarding-import-image-alt",
-            },
-            background:
-              "url('chrome://activity-stream/content/data/content/assets/mr-import.svg') var(--mr-secondary-position) no-repeat var(--mr-screen-background-color)",
+            background: NOEMA_PROMPT_BACKDROP,
             progress_bar: true,
             hide_secondary_section: "responsive",
             migrate_start: {
@@ -357,13 +344,8 @@ const BASE_MESSAGES = () => [
           id: "UPGRADE_PIN_PRIVATE_WINDOW",
           content: {
             position: "split",
-            split_narrow_bkg_position: "-100px",
-            image_alt_text: {
-              string_id: "mr2022-onboarding-pin-private-image-alt",
-            },
             progress_bar: "true",
-            background:
-              "url('chrome://activity-stream/content/data/content/assets/mr-pinprivate.svg') var(--mr-secondary-position) no-repeat var(--mr-screen-background-color)",
+            background: NOEMA_PROMPT_BACKDROP,
             logo: {},
             title: {
               string_id: "mr2022-upgrade-onboarding-pin-private-window-header",
@@ -401,8 +383,7 @@ const BASE_MESSAGES = () => [
           content: {
             position: "split",
             progress_bar: "true",
-            background:
-              "url('chrome://branding/content/noema-wallpaper.webp') center / cover no-repeat #10171d",
+            background: NOEMA_PROMPT_BACKDROP,
             logo: {},
             title: {
               string_id: "mr2022-onboarding-gratitude-title",
@@ -635,8 +616,7 @@ const BASE_MESSAGES = () => [
           content: {
             position: "split",
             split_content_padding_block: "166px",
-            background:
-              "url('chrome://activity-stream/content/data/content/assets/fox-doodle-backup.svg') var(--mr-secondary-position) no-repeat var(--mr-screen-background-color)",
+            background: NOEMA_PROMPT_BACKDROP,
             logo: {},
             title: {
               string_id: "restored-from-backup-success-title",
@@ -680,8 +660,7 @@ const BASE_MESSAGES = () => [
           id: "RESTORE_FROM_BACKUP_NEED_DEFAULT_NEED_PIN_SCREEN",
           content: {
             position: "split",
-            background:
-              "url('chrome://activity-stream/content/data/content/assets/fox-doodle-backup.svg') var(--mr-secondary-position) no-repeat var(--mr-screen-background-color)",
+            background: NOEMA_PROMPT_BACKDROP,
             logo: {},
             title: {
               string_id: "restored-from-backup-success-title",
@@ -785,8 +764,7 @@ const BASE_MESSAGES = () => [
           id: "RESTORE_FROM_BACKUP_NEED_DEFAULT_SCREEN",
           content: {
             position: "split",
-            background:
-              "url('chrome://activity-stream/content/data/content/assets/fox-doodle-backup.svg') var(--mr-secondary-position) no-repeat var(--mr-screen-background-color)",
+            background: NOEMA_PROMPT_BACKDROP,
             logo: {},
             title: {
               string_id: "restored-from-backup-success-title",
@@ -868,8 +846,7 @@ const BASE_MESSAGES = () => [
           id: "RESTORE_FROM_BACKUP_NEED_PIN_SCREEN",
           content: {
             position: "split",
-            background:
-              "url('chrome://activity-stream/content/data/content/assets/fox-doodle-backup.svg') var(--mr-secondary-position) no-repeat var(--mr-screen-background-color)",
+            background: NOEMA_PROMPT_BACKDROP,
             logo: {},
             title: {
               string_id: "restored-from-backup-success-title",

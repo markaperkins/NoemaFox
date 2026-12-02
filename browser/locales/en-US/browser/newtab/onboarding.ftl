@@ -283,16 +283,9 @@ onboarding-infrequent-import-primary-button = Import to { -brand-short-name }
 ## MR2022 Illustration alt tags
 ## Descriptive tags for illustrations used by screen readers and other assistive tech
 
-mr2022-onboarding-pin-image-alt =
-  .aria-label = Person working on a laptop surrounded by stars and flowers
-mr2022-onboarding-default-image-alt =
-  .aria-label = Person hugging the { -brand-product-name } logo
-mr2022-onboarding-import-image-alt =
-  .aria-label = Person riding a skateboard with a box of software icons
 mr2022-onboarding-mobile-download-image-alt =
   .aria-label = Frogs hopping across lily pads with a QR code to download { -brand-product-name } for mobile in the center
-mr2022-onboarding-pin-private-image-alt =
-  .aria-label = Magic wand makes { -brand-product-name } private browsing logo appear out of a hat
+
 ## Device migration onboarding
 
 onboarding-device-migration-image-alt =

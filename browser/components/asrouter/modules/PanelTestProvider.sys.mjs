@@ -814,7 +814,7 @@ const MESSAGES = () => [
             },
             logo: {
               imageURL:
-                "chrome://browser/content/asrouter/assets/fox-with-checkmark.svg",
+                "chrome://browser/content/asrouter/assets/noemafox-default-illustration.svg",
               height: "96px",
             },
             title: {
@@ -907,7 +907,7 @@ const MESSAGES = () => [
             },
             logo: {
               imageURL:
-                "chrome://browser/content/asrouter/assets/fox-with-checkmark.svg",
+                "chrome://browser/content/asrouter/assets/noemafox-default-illustration.svg",
               height: "96px",
             },
             title: {
@@ -1991,7 +1991,7 @@ const MESSAGES = () => [
       },
       body: "Body",
       image_url:
-        "chrome://browser/content/asrouter/assets/fox-with-profiles.svg",
+        "chrome://browser/content/asrouter/assets/noemafox-profile-illustration.svg",
       launch_url: "https://mozilla.org",
       requireInteraction: true,
       actions: [
@@ -2022,7 +2022,7 @@ const MESSAGES = () => [
       title: "Launch action on toast click and on action button click",
       body: "Body",
       image_url:
-        "chrome://browser/content/asrouter/assets/fox-with-profiles.svg",
+        "chrome://browser/content/asrouter/assets/noemafox-profile-illustration.svg",
       launch_action: {
         type: "OPEN_URL",
         data: { args: "https://mozilla.org", where: "window" },
@@ -2141,7 +2141,7 @@ const MESSAGES = () => [
         string_id: "mr2022-background-update-toast-text",
       },
       image_url:
-        "chrome://browser/content/asrouter/assets/fox-with-profiles.svg",
+        "chrome://browser/content/asrouter/assets/noemafox-profile-illustration.svg",
       requireInteraction: true,
       actions: [
         {
@@ -3393,7 +3393,7 @@ const MESSAGES = () => [
             },
             logo: {
               imageURL:
-                "chrome://browser/content/asrouter/assets/fox-with-checkmark.svg",
+                "chrome://browser/content/asrouter/assets/noemafox-default-illustration.svg",
               height: "96px",
             },
             title: {
@@ -3486,7 +3486,7 @@ const MESSAGES = () => [
             },
             logo: {
               imageURL:
-                "chrome://browser/content/asrouter/assets/fox-with-checkmark.svg",
+                "chrome://browser/content/asrouter/assets/noemafox-default-illustration.svg",
               height: "96px",
             },
             title: {

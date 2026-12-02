@@ -256,3 +256,35 @@ add_task(
     }
   }
 );
+
+add_task(async function test_retained_prompt_artwork() {
+  const messages = await OnboardingMessageProvider.getUntranslatedMessages();
+  const backdrop = "chrome://branding/content/noema-wallpaper.webp";
+  for (const message of messages.filter(
+    ({ id }) =>
+      id === "FX_MR_106_UPGRADE" || id.startsWith("RESTORE_FROM_BACKUP")
+  )) {
+    for (const { id, content } of message.content.screens) {
+      Assert.ok(content.background.includes(backdrop), `${id} uses Noema art`);
+      Assert.equal(
+        content.image_alt_text,
+        undefined,
+        `${id} has decorative art`
+      );
+    }
+  }
+  const defaultCard = messages.find(
+    ({ id }) => id === "MENU_MESSAGE_DEFAULT_CTA_ILLUSTRATION_LAYOUT"
+  );
+  Assert.ok(
+    defaultCard.content.imageURL.endsWith("/noemafox-default-illustration.svg")
+  );
+  const profileTour = messages.find(
+    ({ id }) => id === "NEW_PROFILE_APP_MENU_TOUR"
+  );
+  Assert.ok(
+    profileTour.content.screens[0].content.logo.imageURL.endsWith(
+      "/noemafox-profile-illustration.svg"
+    )
+  );
+});
