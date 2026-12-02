@@ -173,6 +173,10 @@ The r22 Windows installer and uninstaller preserve other browsers’ legacy URL 
 
 Windows upgraded from r21 to r22 through the default GitHub endpoint. The public APT archive verified with the NoemaFox signing key and served the exact release package. The Noema desktop guest upgraded through APT and opened pages through both its launcher and its default link handler. [NoemaFox r22](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r22) · [r22 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46986687943)
 
+In r23, searching for NoemaFox help about browsing data or profile refresh returns a tip linked to the matching topic in the NoemaFox browser guide. The update tips use the same guide, and the manual download action uses the configured NoemaFox release page. Direct tests checked the two search-triggered tips and the download action in the Windows and Ubuntu packages. All three guide topics resolved on GitHub. The Windows license page describes its DirectX libraries without the old product wording and links to the upstream license. The audit still found upstream names in licensing, compatibility code, and internal resource paths. [NoemaFox browser guide](tools/noemafox/browser-help.md)
+
+Windows applied the signed r23 update through the default GitHub URL. The signed APT archive served the exact r23 Debian package. A disposable Noema desktop guest upgraded from r22 and opened pages from its launcher and default link handler. [NoemaFox r23](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r23) · [r23 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46990043560)
+
 ## Upstream references
 
 - [Firefox branding documentation](https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html)
