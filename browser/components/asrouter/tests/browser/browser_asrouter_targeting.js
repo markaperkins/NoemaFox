@@ -1,23 +1,17 @@
 ChromeUtils.defineESModuleGetters(this, {
-  AboutNewTabResourceMapping:
-    "resource:///modules/AboutNewTabResourceMapping.sys.mjs",
   AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
   AddonTestUtils: "resource://testing-common/AddonTestUtils.sys.mjs",
   AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
   AppConstants: "resource://gre/modules/AppConstants.sys.mjs",
   ASRouterTargeting: "resource:///modules/asrouter/ASRouterTargeting.sys.mjs",
-  AttributionCode:
-    "moz-src:///browser/components/attribution/AttributionCode.sys.mjs",
   BrowserInitState: "resource:///modules/BrowserGlue.sys.mjs",
   BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
   BuiltInThemes: "resource:///modules/BuiltInThemes.sys.mjs",
   CFRMessageProvider: "resource:///modules/asrouter/CFRMessageProvider.sys.mjs",
   ClientID: "resource://gre/modules/ClientID.sys.mjs",
-  FxAccounts: "resource://gre/modules/FxAccounts.sys.mjs",
   HomePage: "resource:///modules/HomePage.sys.mjs",
   InfoBar: "resource:///modules/asrouter/InfoBar.sys.mjs",
   NewTabUtils: "resource://gre/modules/NewTabUtils.sys.mjs",
-  NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
   NimbusTestUtils: "resource://testing-common/NimbusTestUtils.sys.mjs",
   PlacesTestUtils: "resource://testing-common/PlacesTestUtils.sys.mjs",
   PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
@@ -36,7 +30,6 @@ ChromeUtils.defineESModuleGetters(this, {
   TaskbarTabs: "resource:///modules/taskbartabs/TaskbarTabs.sys.mjs",
   TaskbarTabsPin: "resource:///modules/taskbartabs/TaskbarTabsPin.sys.mjs",
   TelemetryEnvironment: "resource://gre/modules/TelemetryEnvironment.sys.mjs",
-  TelemetrySession: "resource://gre/modules/TelemetrySession.sys.mjs",
 });
 
 const { DefaultBrowserCheck } = ChromeUtils.importESModule(
@@ -368,106 +361,6 @@ add_task(async function check_hasSelectableProfiles() {
     message,
     "should select correct item by hasSelectableProfiles"
   );
-  await SpecialPowers.popPrefEnv();
-});
-
-add_task(async function check_usesFirefoxSync() {
-  await pushPrefs(["services.sync.username", "someone@foo.com"]);
-  is(
-    await ASRouterTargeting.Environment.usesFirefoxSync,
-    true,
-    "should return true if a fx account is set"
-  );
-
-  const message = { id: "foo", targeting: "usesFirefoxSync" };
-  is(
-    await ASRouterTargeting.findMatchingMessage({ messages: [message] }),
-    message,
-    "should select correct item by usesFirefoxSync"
-  );
-  await SpecialPowers.popPrefEnv();
-});
-
-add_task(async function check_isFxAEnabled() {
-  await pushPrefs(["identity.fxaccounts.enabled", false]);
-  is(
-    await ASRouterTargeting.Environment.isFxAEnabled,
-    false,
-    "should return false if fxa is disabled"
-  );
-
-  const message = { id: "foo", targeting: "isFxAEnabled" };
-  ok(
-    !(await ASRouterTargeting.findMatchingMessage({ messages: [message] })),
-    "should not select a message if fxa is disabled"
-  );
-  await SpecialPowers.popPrefEnv();
-});
-
-add_task(async function check_isFxAEnabled() {
-  await pushPrefs(["identity.fxaccounts.enabled", true]);
-  is(
-    await ASRouterTargeting.Environment.isFxAEnabled,
-    true,
-    "should return true if fxa is enabled"
-  );
-
-  const message = { id: "foo", targeting: "isFxAEnabled" };
-  is(
-    await ASRouterTargeting.findMatchingMessage({ messages: [message] }),
-    message,
-    "should select the correct message"
-  );
-  await SpecialPowers.popPrefEnv();
-});
-
-add_task(async function check_isFxASignedIn_false() {
-  await pushPrefs(
-    ["identity.fxaccounts.enabled", true],
-    ["services.sync.username", ""]
-  );
-  const sandbox = sinon.createSandbox();
-  registerCleanupFunction(async () => sandbox.restore());
-  sandbox.stub(FxAccounts.prototype, "getSignedInUser").resolves(null);
-  is(
-    await ASRouterTargeting.Environment.isFxASignedIn,
-    false,
-    "user should not appear signed in"
-  );
-
-  const message = { id: "foo", targeting: "isFxASignedIn" };
-  isnot(
-    await ASRouterTargeting.findMatchingMessage({ messages: [message] }),
-    message,
-    "should not select the message since user is not signed in"
-  );
-
-  sandbox.restore();
-  await SpecialPowers.popPrefEnv();
-});
-
-add_task(async function check_isFxASignedIn_true() {
-  await pushPrefs(
-    ["identity.fxaccounts.enabled", true],
-    ["services.sync.username", ""]
-  );
-  const sandbox = sinon.createSandbox();
-  registerCleanupFunction(async () => sandbox.restore());
-  sandbox.stub(FxAccounts.prototype, "getSignedInUser").resolves({});
-  is(
-    await ASRouterTargeting.Environment.isFxASignedIn,
-    true,
-    "user should appear signed in"
-  );
-
-  const message = { id: "foo", targeting: "isFxASignedIn" };
-  is(
-    await ASRouterTargeting.findMatchingMessage({ messages: [message] }),
-    message,
-    "should select the correct message"
-  );
-
-  sandbox.restore();
   await SpecialPowers.popPrefEnv();
 });
 
@@ -1013,24 +906,6 @@ add_task(async function check_browserSettings() {
   );
 });
 
-add_task(async function check_sync() {
-  is(
-    await ASRouterTargeting.Environment.sync.desktopDevices,
-    Services.prefs.getIntPref("services.sync.clients.devices.desktop", 0),
-    "should return correct desktopDevices info"
-  );
-  is(
-    await ASRouterTargeting.Environment.sync.mobileDevices,
-    Services.prefs.getIntPref("services.sync.clients.devices.mobile", 0),
-    "should return correct mobileDevices info"
-  );
-  is(
-    await ASRouterTargeting.Environment.sync.totalDevices,
-    Services.prefs.getIntPref("services.sync.numClients", 0),
-    "should return correct mobileDevices info"
-  );
-});
-
 add_task(async function check_provider_cohorts() {
   await pushPrefs([
     "browser.newtabpage.activity-stream.asrouter.providers.onboarding",
@@ -1268,23 +1143,6 @@ add_task(async function check_tabNotesCount() {
   await SpecialPowers.popPrefEnv();
 });
 
-add_task(async function check_hasAccessedFxAPanel() {
-  is(
-    await ASRouterTargeting.Environment.hasAccessedFxAPanel,
-    false,
-    "Not accessed yet"
-  );
-
-  await pushPrefs(["identity.fxaccounts.toolbar.accessed", true]);
-
-  is(
-    await ASRouterTargeting.Environment.hasAccessedFxAPanel,
-    true,
-    "Should detect panel access"
-  );
-  await SpecialPowers.popPrefEnv();
-});
-
 add_task(async function checkCFRFeaturesUserPref() {
   await pushPrefs([
     "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features",
@@ -1355,17 +1213,6 @@ add_task(async function checkPatternsValid() {
   for (const message of messages) {
     Assert.ok(new MatchPatternSet(message.trigger.patterns));
   }
-});
-
-add_task(async function check_userId() {
-  await SpecialPowers.pushPrefEnv({
-    set: [["app.normandy.user_id", "foo123"]],
-  });
-  is(
-    await ASRouterTargeting.Environment.userId,
-    "foo123",
-    "should read userID from normandy user id pref"
-  );
 });
 
 add_task(async function check_profileRestartCount() {
@@ -2297,31 +2144,6 @@ add_task(async function test_buildId() {
     await ASRouterTargeting.findMatchingMessage({ messages: [message] }),
     message,
     "should select correct item when filtering by build ID"
-  );
-});
-
-add_task(async function test_newtabAddonVersion() {
-  const FAKE_NEWTAB_VERSION = "145.0.2123.2131";
-  const sandbox = sinon.createSandbox();
-
-  sandbox
-    .stub(AboutNewTabResourceMapping, "addonVersion")
-    .get(() => FAKE_NEWTAB_VERSION);
-
-  is(
-    ASRouterTargeting.Environment.newtabAddonVersion,
-    FAKE_NEWTAB_VERSION,
-    "Should return the newtab addon version as reported by AboutNewTabResourceMapping"
-  );
-
-  const message = {
-    id: "foo",
-    targeting: `newtabAddonVersion|versionCompare('143.1.0') >= 0`,
-  };
-  is(
-    await ASRouterTargeting.findMatchingMessage({ messages: [message] }),
-    message,
-    "should select correct item when filtering by newtabAddonVersion"
   );
 });
 
