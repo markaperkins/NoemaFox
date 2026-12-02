@@ -5484,6 +5484,7 @@ name = "noemafox-minidump-analyzer"
 version = "0.1.0"
 dependencies = [
  "minidump-analyzer",
+ "mozilla-central-workspace-hack",
 ]
 
 [[package]]
