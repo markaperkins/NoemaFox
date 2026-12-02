@@ -24,7 +24,7 @@ with Files("Makefile.in"):
 
 with Files("profile/channel-prefs.js"):
     BUG_COMPONENT = ("Firefox", "Installer")
-with Files("profile/firefox.js"):
+with Files("profile/noemafox.js"):
     BUG_COMPONENT = ("Firefox", "General")
 
 DIRS += ["distribution"]

@@ -4,7 +4,7 @@
 
 // The prefs in this file are shipped with the GRE and should apply to all
 // embedding situations. Application-specific preferences belong somewhere
-// else, such as browser/app/profile/firefox.js or
+// else, such as browser/app/profile/noemafox.js or
 // mobile/android/app/geckoview-prefs.js.
 //
 // NOTE: Not all prefs should be defined in this (or any other) data file.

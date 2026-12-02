@@ -52,7 +52,7 @@ if CONFIG["MOZ_ARTIFACT_BUILDS"]:
 # These files are specified in this moz.build to pick up DIST_SUBDIR as set in
 # this directory, which is un-set in browser/app.
 JS_PREFERENCE_PP_FILES += [
-    "app/profile/firefox.js",
+    "app/profile/noemafox.js",
 ]
 FINAL_TARGET_FILES.defaults += ["app/permissions"]
 

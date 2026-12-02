@@ -52,7 +52,7 @@ These APIs are very similar for each preference type.
 
 Debugger-specific preferences should go in
 devtools/client/preferences/debugger.js. Beyond that, most new preferences
-should go in browser/app/profile/firefox.js, which is for desktop Firefox only.
+should go in browser/app/profile/noemafox.js, which is for the desktop browser.
 If a preference should be available even when the client for DevTools is not
 shipped (for instance on Fennec) it should go in modules/libpref/init/all.js,
 which is for preferences that go in all products.

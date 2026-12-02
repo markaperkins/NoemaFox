@@ -5,7 +5,9 @@
 
 @template
 def FirefoxBranding():
-    if CONFIG["MOZ_BRANDING_DIRECTORY"] == "browser/branding/official":
+    if CONFIG["MOZ_BRANDING_DIRECTORY"] == "browser/branding/noemafox":
+        JS_PREFERENCE_FILES += ["pref/noemafox-branding.js"]
+    elif CONFIG["MOZ_BRANDING_DIRECTORY"] == "browser/branding/official":
         JS_PREFERENCE_PP_FILES += [
             "pref/firefox-branding.js",
         ]

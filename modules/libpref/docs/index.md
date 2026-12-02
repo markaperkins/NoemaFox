@@ -194,7 +194,7 @@ Default pref values are initialized from various pref data files. Notable ones
 include:
 
 - `modules/libpref/init/all.js`, used by all products;
-- `browser/app/profile/firefox.js`, used by Firefox desktop;
+- `browser/app/profile/noemafox.js`, used by the desktop browser;
 - `mobile/android/app/geckoview-prefs.js`, used by GeckoView;
 - `mail/app/profile/all-thunderbird.js`, used by Thunderbird (in comm-central);
 - `suite/browser/browser-prefs.js`, used by SeaMonkey (in comm-central).

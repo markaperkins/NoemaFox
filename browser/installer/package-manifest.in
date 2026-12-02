@@ -274,8 +274,12 @@
 
 ; [Default Preferences]
 ; All the pref files must be part of base to prevent migration bugs
-@RESPATH@/browser/@PREF_DIR@/firefox.js
+@RESPATH@/browser/@PREF_DIR@/noemafox.js
+#ifdef NOEMAFOX_PACKAGE
+@RESPATH@/browser/@PREF_DIR@/noemafox-branding.js
+#else
 @RESPATH@/browser/@PREF_DIR@/firefox-branding.js
+#endif
 @RESPATH@/greprefs.js
 @RESPATH@/defaults/autoconfig/prefcalls.js
 @RESPATH@/browser/defaults/permissions
@@ -295,7 +299,7 @@
 #ifdef MOZ_BACKGROUNDTASKS
 ; These are in the GRE location since they apply to all tasks at this time.
 @RESPATH@/defaults/backgroundtasks/backgroundtasks.js
-; While these override browser-specific prefs in `firefox.js`.
+; These override browser-specific prefs in `noemafox.js`.
 @RESPATH@/browser/defaults/backgroundtasks/backgroundtasks_browser.js
 #endif
 

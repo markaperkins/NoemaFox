@@ -1140,11 +1140,7 @@ export class ASRouterAdminInner extends React.PureComponent {
           <React.Fragment>
             <h2>
               Message providers
-              <button
-                className="small"
-                title="Restore all provider settings that ship with Firefox"
-                onClick={this.resetPref}
-              >
+              <button className="small" onClick={this.resetPref}>
                 Restore default prefs
               </button>
             </h2>

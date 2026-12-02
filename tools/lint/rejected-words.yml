@@ -37,7 +37,7 @@ avoid-blacklist-and-whitelist:
     exclude:
         - eslint-rollouts.config.mjs
         - eslint-file-globals.config.mjs
-        - browser/app/profile/firefox.js
+        - browser/app/profile/noemafox.js
         - browser/app/winlauncher/LauncherProcessWin.cpp
         - browser/base/content/browser.js
         - browser/base/content/contentTheme.js
