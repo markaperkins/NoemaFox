@@ -16,6 +16,13 @@ const { PREFS_CONFIG } = ChromeUtils.importESModule(
   "resource://newtab/lib/ActivityStream.sys.mjs"
 );
 
+let cacheResultSpy;
+
+add_setup(() => {
+  cacheResultSpy = sinon.spy(AboutHomeStartupCache, "recordResult");
+  registerCleanupFunction(() => cacheResultSpy.restore());
+});
+
 /**
  * Utility function that loads about:home in the current window in a new tab, and waits
  * for the Discovery Stream cards to finish loading before running the taskFn function.
@@ -152,6 +159,7 @@ async function simulateRestart(
   });
   info("AboutHomeStartupCacheChild uninitted");
 
+  cacheResultSpy.resetHistory();
   AboutHomeStartupCache.init();
 
   if (AboutHomeStartupCache.initted) {
@@ -244,19 +252,20 @@ async function clearCache() {
 }
 
 /**
- * Checks that the browser.startup.abouthome_cache_result scalar was
- * recorded at a particular value.
+ * Checks the cache decision reported in the simulated session.
  *
- * @param cacheResultScalar (Number)
+ * @param expectedResult (Number)
  *   One of the AboutHomeStartupCache.CACHE_RESULT_SCALARS values.
  */
-async function assertCacheResultScalar(cacheResultScalar) {
-  await Services.fog.testFlushAllChildren();
+async function assertCacheResult(expectedResult) {
+  await TestUtils.waitForCondition(
+    () => cacheResultSpy.called,
+    "Waiting for the startup cache to report its decision."
+  );
   Assert.equal(
-    Glean.browserStartup.abouthomeCacheResult.testGetValue(),
-    cacheResultScalar,
-    "Expected the right value set to browser.startup.abouthome_cache_result " +
-      "scalar."
+    cacheResultSpy.lastCall.args[0],
+    expectedResult,
+    "The startup cache should report the expected decision."
   );
 }
 
@@ -301,7 +310,7 @@ async function ensureCachedAboutHome(browser) {
       "Should have found the Discovery Stream top sites."
     );
   });
-  await assertCacheResultScalar(
+  await assertCacheResult(
     AboutHomeStartupCache.CACHE_RESULT_SCALARS.VALID_AND_USED
   );
 }
@@ -320,14 +329,13 @@ async function ensureCachedAboutHome(browser) {
  *
  * @param browser (<xul:browser>)
  *   A <xul:browser> with about:home running in it.
- * @param expectedResultScalar (Number)
- *   One of the AboutHomeStartupCache.CACHE_RESULT_SCALARS values. It is
- *   asserted that the cache result Telemetry scalar will have been set
- *   to this value to explain why the dynamic about:home was used.
+ * @param expectedResult (Number)
+ *   One of the AboutHomeStartupCache.CACHE_RESULT_SCALARS values, which
+ *   describes why the dynamic about:home was used.
  * @returns {Promise<undefined>}
  *   Resolves once the cache entry has been destroyed.
  */
-async function ensureDynamicAboutHome(browser, expectedResultScalar) {
+async function ensureDynamicAboutHome(browser, expectedResult) {
   await SpecialPowers.spawn(browser, [], async () => {
     let jsCacheScript = content.document.querySelector(
       "script[src='about:home?jscache']"
@@ -353,5 +361,5 @@ async function ensureDynamicAboutHome(browser, expectedResultScalar) {
     );
   });
 
-  await assertCacheResultScalar(expectedResultScalar);
+  await assertCacheResult(expectedResult);
 }
