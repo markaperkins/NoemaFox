@@ -26,21 +26,17 @@ function getPendingDir() {
   return getCrashSubDir("pending");
 }
 
-function getSubmittedDir() {
-  return getCrashSubDir("submitted");
-}
-
 function getReportsRootDir() {
   return getCrashSubDir();
 }
 
 /**
  * Removes every file from the crash report directories used by this suite
- * (pending, submitted, and the root) without descending into siblings like
+ * (pending and the root) without descending into siblings like
  * `events/`.
  */
 async function clearAllCrashFiles() {
-  for (const dir of [getPendingDir(), getSubmittedDir(), getReportsRootDir()]) {
+  for (const dir of [getPendingDir(), getReportsRootDir()]) {
     if (!dir.exists() || !dir.isDirectory()) {
       continue;
     }
@@ -91,18 +87,6 @@ async function createPendingReport(uuid, mtime) {
   const dmp = await _createFile(dir, uuid + ".dmp", mtime);
   const extra = await _createFile(dir, uuid + ".extra", mtime);
   return { dmp, extra };
-}
-
-/**
- * Creates a stub `bp-<uuid>.txt` submitted-report record stamped with the
- * supplied mtime.
- *
- * @param {string} uuid
- * @param {Date|number} mtime
- * @returns {Promise<string>} the created file path
- */
-async function createSubmittedReport(uuid, mtime) {
-  return await _createFile(getSubmittedDir(), "bp-" + uuid + ".txt", mtime);
 }
 
 /**
@@ -167,21 +151,11 @@ add_task(async function test_pruneOldReports() {
   await clearAllCrashFiles();
 
   const now = Date.now();
-  const oldSubmittedId = newUuid();
   const oldPendingId = newUuid();
-  const recentSubmittedId = newUuid();
   const recentPendingId = newUuid();
   const oldFiles = await createPendingReport(oldPendingId, now - 200 * DAY);
-  oldFiles.submitted = await createSubmittedReport(
-    oldSubmittedId,
-    now - 200 * DAY
-  );
   const recentFiles = await createPendingReport(
     recentPendingId,
-    now - 10 * DAY
-  );
-  recentFiles.submitted = await createSubmittedReport(
-    recentSubmittedId,
     now - 10 * DAY
   );
 
@@ -195,7 +169,7 @@ add_task(async function test_pruneOldReports() {
   }
 });
 
-add_task(async function test_enforcePendingCap() {
+add_task(async function test_enforceReportCap() {
   await clearAllCrashFiles();
 
   const now = Date.now();
@@ -212,7 +186,7 @@ add_task(async function test_enforcePendingCap() {
     await createPendingReport(id, mtime);
   }
 
-  await CrashFileCleaner.enforcePendingCap();
+  await CrashFileCleaner.enforceReportCap();
 
   // The 30 newest should survive (the first 30 in `created`, since later
   // indices have older mtimes).

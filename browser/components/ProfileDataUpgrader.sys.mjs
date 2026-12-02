@@ -20,6 +20,20 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 export let ProfileDataUpgrader = {
+  removeCrashUploadPreferences() {
+    for (const prefix of [
+      "breakpad.reportURL",
+      "browser.tabs.crashReporting.",
+      "browser.crashReports.unsubmittedCheck.",
+    ]) {
+      for (const pref of Services.prefs.getChildList(prefix)) {
+        if (!Services.prefs.prefIsLocked(pref)) {
+          Services.prefs.clearUserPref(pref);
+        }
+      }
+    }
+  },
+
   async removeRetiredExperiments() {
     const prefs = Services.prefs;
     const defaults = prefs.getDefaultBranch("");

@@ -81,28 +81,6 @@ add_task(async function test_valid_process() {
   Assert.ok(m.isValidProcessType("main"));
 });
 
-add_task(async function test_process_ping() {
-  let m = await getManager();
-  Assert.ok(m, "CrashManager obtained.");
-
-  Assert.ok(!m.isPingAllowed(42));
-  Assert.ok(!m.isPingAllowed(null));
-  Assert.ok(!m.isPingAllowed("default"));
-  Assert.ok(!m.isPingAllowed("ipdlunittest"));
-  Assert.ok(!m.isPingAllowed("tab"));
-
-  Assert.ok(m.isPingAllowed("content"));
-  Assert.ok(m.isPingAllowed("forkserver"));
-  Assert.ok(m.isPingAllowed("gmplugin"));
-  Assert.ok(m.isPingAllowed("gpu"));
-  Assert.ok(m.isPingAllowed("main"));
-  Assert.ok(m.isPingAllowed("rdd"));
-  Assert.ok(m.isPingAllowed("socket"));
-  Assert.ok(m.isPingAllowed("utility"));
-  Assert.ok(m.isPingAllowed("vr"));
-});
-
-// Unsubmitted dump files on disk are detected properly.
 add_task(async function test_pending_dumps() {
   let m = await getManager();
   let now = Date.now();
@@ -265,7 +243,6 @@ add_task(async function test_schedule_maintenance() {
   let m = await getManager();
   // Make sure the cleanupPings() maintenance is run (though we can't test much
   // more about it).
-  m._disableGleanPing = false;
   await m.createEventsFile("1", "crash.main.3", DUMMY_DATE, "id1", "{}");
 
   let oldDate = new Date(
@@ -277,7 +254,6 @@ add_task(async function test_schedule_maintenance() {
   let crashes = await m.getCrashes();
   Assert.equal(crashes.length, 1);
   Assert.equal(crashes[0].id, "id1");
-  Assert.ok(m._cleanupPingsResult);
 });
 
 const crashId = "3cb67eba-0dc7-6f78-6a569a0e-172287ec";
@@ -298,7 +274,6 @@ add_task(async function test_main_crash_event_file() {
   theEnvironment.testValue = 'MyValue"';
 
   let m = await getManager();
-  m._disableGleanPing = false;
   const metadata = JSON.stringify({
     ProductName: productName,
     ProductID: productId,
@@ -332,7 +307,6 @@ add_task(async function test_main_crash_event_file() {
   Assert.equal(crashes[0].metadata.StackTraces, stackTraces);
   Assert.deepEqual(crashes[0].crashDate, DUMMY_DATE);
 
-  Assert.ok(m._gleanPingPromise, "ping submitted for found crash");
 
   count = await m.aggregateEventsFiles();
   Assert.equal(count, 0);
@@ -347,7 +321,6 @@ add_task(async function test_main_crash_event_file_noenv() {
   });
 
   let m = await getManager();
-  m._disableGleanPing = false;
   await m.createEventsFile(
     crashId,
     "crash.main.3",
@@ -369,59 +342,6 @@ add_task(async function test_main_crash_event_file_noenv() {
   });
   Assert.deepEqual(crashes[0].crashDate, DUMMY_DATE);
 
-  Assert.ok(m._gleanPingPromise, "ping submitted for found crash");
-
-  count = await m.aggregateEventsFiles();
-  Assert.equal(count, 0);
-});
-
-add_task(async function test_crash_submission_event_file() {
-  let m = await getManager();
-  await m.createEventsFile("1", "crash.main.3", DUMMY_DATE, "crash1", "{}");
-  await m.createEventsFile(
-    "1-submission",
-    "crash.submission.1",
-    DUMMY_DATE_2,
-    "crash1",
-    "false\n"
-  );
-
-  // The line below has been intentionally commented out to make sure that
-  // the crash record is created when one does not exist.
-  // yield m.createEventsFile("2", "crash.main.1", DUMMY_DATE, "crash2");
-  await m.createEventsFile(
-    "2-submission",
-    "crash.submission.1",
-    DUMMY_DATE_2,
-    "crash2",
-    "true\nbp-2"
-  );
-  let count = await m.aggregateEventsFiles();
-  Assert.equal(count, 3);
-
-  let crashes = await m.getCrashes();
-  Assert.equal(crashes.length, 2);
-
-  let map = new Map(crashes.map(crash => [crash.id, crash]));
-
-  let crash1 = map.get("crash1");
-  Assert.ok(!!crash1);
-  Assert.equal(crash1.remoteID, null);
-  let crash2 = map.get("crash2");
-  Assert.ok(!!crash2);
-  Assert.equal(crash2.remoteID, "bp-2");
-
-  Assert.equal(crash1.submissions.size, 1);
-  let submission = crash1.submissions.values().next().value;
-  Assert.equal(submission.result, m.SUBMISSION_RESULT_FAILED);
-  Assert.equal(submission.requestDate.getTime(), DUMMY_DATE_2.getTime());
-  Assert.equal(submission.responseDate.getTime(), DUMMY_DATE_2.getTime());
-
-  Assert.equal(crash2.submissions.size, 1);
-  submission = crash2.submissions.values().next().value;
-  Assert.equal(submission.result, m.SUBMISSION_RESULT_OK);
-  Assert.equal(submission.requestDate.getTime(), DUMMY_DATE_2.getTime());
-  Assert.equal(submission.responseDate.getTime(), DUMMY_DATE_2.getTime());
 
   count = await m.aggregateEventsFiles();
   Assert.equal(count, 0);
@@ -465,42 +385,6 @@ add_task(
     Assert.equal(store.crashesCount, store.HIGH_WATER_DAILY_THRESHOLD + 1);
   }
 );
-
-add_task(async function test_sendUnsubmittedPings() {
-  let m = await getManager();
-
-  let store = await m._getStore();
-  store.addCrash(
-    m.processTypes[Ci.nsIXULRuntime.PROCESS_TYPE_DEFAULT],
-    m.CRASH_TYPE_CRASH,
-    "unsubmitted-crash",
-    DUMMY_DATE,
-    {}
-  );
-  store.addCrash(
-    m.processTypes[Ci.nsIXULRuntime.PROCESS_TYPE_DEFAULT],
-    m.CRASH_TYPE_CRASH,
-    "submitted-crash",
-    DUMMY_DATE,
-    {}
-  );
-  Assert.ok(store.setPingSubmitted("submitted-crash"));
-
-  {
-    const crashes = store.crashesWithoutPingSubmissions();
-    Assert.equal(crashes.length, 1);
-    Assert.equal(crashes[0].id, "unsubmitted-crash");
-  }
-
-  m._disableGleanPing = false;
-
-  await m.sendUnsubmittedPings();
-
-  Assert.ok(m._gleanPingPromise);
-  await m._gleanPingPromise;
-
-  Assert.equal(store.crashesWithoutPingSubmissions().length, 0);
-});
 
 add_task(async function test_addCrash() {
   let m = await getManager();
@@ -736,52 +620,6 @@ add_task(async function test_addCrash() {
   );
 });
 
-add_task(async function test_glean_crash_ping() {
-  let m = await getManager();
-  m._disableGleanPing = false;
-
-  let id = await m.createDummyDump();
-
-  await m.addCrash(
-    m.processTypes[Ci.nsIXULRuntime.PROCESS_TYPE_CONTENT],
-    m.CRASH_TYPE_CRASH,
-    id,
-    DUMMY_DATE,
-    {}
-  );
-  Assert.ok(m._gleanPingPromise);
-  await m._gleanPingPromise;
-
-  // Tests for all fields are in the crashping crate. We forward the
-  // annotations directly to the crash reporter to submit using the crashping
-  // crate.
-});
-
-const TELEMETRY_ENABLE_PREF = "datareporting.healthreport.uploadEnabled";
-
-add_task(async function test_glean_crash_ping_disabled_by_telemetry_pref() {
-  let m = await getManager();
-  m._disableGleanPing = false;
-
-  const originalPref = Services.prefs.getBoolPref(TELEMETRY_ENABLE_PREF);
-  Services.prefs.setBoolPref(TELEMETRY_ENABLE_PREF, false);
-
-  try {
-    let id = await m.createDummyDump();
-
-    await m.addCrash(
-      m.processTypes[Ci.nsIXULRuntime.PROCESS_TYPE_CONTENT],
-      m.CRASH_TYPE_CRASH,
-      id,
-      DUMMY_DATE,
-      {}
-    );
-    Assert.equal(m._gleanPingPromise, null);
-  } finally {
-    Services.prefs.setBoolPref(TELEMETRY_ENABLE_PREF, originalPref);
-  }
-});
-
 add_task(async function test_generateSubmissionID() {
   let m = await getManager();
 
@@ -922,9 +760,7 @@ add_task(async function test_telemetryHistogram() {
 
   // Gather all process types
   for (let field in m.processTypes) {
-    if (m.isPingAllowed(m.processTypes[field])) {
-      processTypes.push(m.processTypes[field]);
-    }
+
   }
 
   // Gather all crash types
@@ -963,29 +799,4 @@ add_task(async function test_telemetryHistogram() {
     keys.sort(),
     "Some crash types do not match"
   );
-});
-
-add_task(async function start_shutdown() {
-  Services.startup.advanceShutdownPhase(
-    Services.startup.SHUTDOWN_PHASE_APPSHUTDOWNCONFIRMED
-  );
-});
-
-// NOTE: Any tests after this point will behave as if the browser is shutting
-// down.
-
-add_task(async function test_pings_not_submitted_during_shutdown() {
-  let m = await getManager();
-  await m.addCrash(
-    m.processTypes[Ci.nsIXULRuntime.PROCESS_TYPE_DEFAULT],
-    m.CRASH_TYPE_CRASH,
-    "shutdown-crash",
-    DUMMY_DATE,
-    {}
-  );
-
-  let store = await m._getStore();
-  const crashes = store.crashesWithoutPingSubmissions();
-  Assert.equal(crashes.length, 1);
-  Assert.equal(crashes[0].id, "shutdown-crash");
 });

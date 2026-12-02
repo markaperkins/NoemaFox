@@ -31,22 +31,8 @@ def gen_process_map():
     return (kIdentifier, crashManagerMap)
 
 
-def gen_process_pings():
-    kIdentifier = "/* SUBST: CRASH_MANAGER_PROCESS_PINGS */"
-    crashManagerPing = ""
-
-    for p in process_types:
-        crashManagerPing += """
-      "%(proctype)s": %(crashping)s,""" % {
-            "proctype": process_name(p.string_name),
-            "crashping": "true" if p.crash_ping else "false",
-        }
-
-    return (kIdentifier, crashManagerPing)
-
-
 def main(o, crashManager):
-    subst = [gen_process_map(), gen_process_pings()]
+    subst = [gen_process_map()]
     with open(crashManager) as src:
         for l in src.readlines():
             for id, value in subst:

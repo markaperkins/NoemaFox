@@ -1,103 +1,51 @@
-add_task(async function test() {
-  const appD = make_fake_appdir();
-  const crD = appD.clone();
-  crD.append("Crash Reports");
-  const crashes = add_fake_crashes(crD, 5);
-  // sanity check
-  const appDtest = Services.dirsvc.get("UAppData", Ci.nsIFile);
-  ok(appD.equals(appDtest), "directory service provider registered ok");
+/* Any copyright is dedicated to the Public Domain.
+ * http://creativecommons.org/publicdomain/zero/1.0/ */
+
+"use strict";
+
+add_task(async function local_crash_report_requires_review() {
+  await SpecialPowers.pushPrefEnv({
+    set: [["browser.crashReports.unsubmittedCheck.autoSubmit2", true]],
+  });
+
+  const privateURL = "https://private.example.test/account";
+  const id = Services.uuid.generateUUID().toString().slice(1, -1);
+  const directory = PathUtils.join(PathUtils.profileDir, "minidumps");
+  await IOUtils.makeDirectory(directory);
+  const dump = PathUtils.join(directory, id + ".dmp");
+  const extra = PathUtils.join(directory, id + ".extra");
+  await IOUtils.write(dump, new Uint8Array());
+  await IOUtils.writeJSON(extra, {
+    ProcessType: "tab",
+    URL: privateURL,
+    Comments: "Private notes",
+  });
+  registerCleanupFunction(async () => {
+    await IOUtils.remove(dump, { ignoreAbsent: true });
+    await IOUtils.remove(extra, { ignoreAbsent: true });
+  });
 
   await BrowserTestUtils.withNewTab(
     { gBrowser, url: "about:crashes" },
-    browser => {
-      info("about:crashes loaded");
-      return SpecialPowers.spawn(browser, [crashes], crashes => {
-        const doc = content.document;
+    async browser => {
+      const doc = browser.contentDocument;
+      const preview = doc.getElementById("reportPreview");
+      const link = doc.getElementById("openIssue");
+      Assert.ok(preview.hidden, "The issue summary starts hidden");
+      Assert.ok(!link.hasAttribute("href"), "Opening the page creates no issue link");
 
-        const submitted = doc.getElementById("reportListSubmitted");
-        Assert.ok(
-          !submitted.classList.contains("hidden"),
-          "the submitted crash list is visible"
-        );
-        const unsubmitted = doc.getElementById("reportListUnsubmitted");
-        Assert.ok(
-          unsubmitted.classList.contains("hidden"),
-          "the unsubmitted crash list is hidden"
-        );
-
-        const crashIds = doc.getElementsByClassName("crash-id");
-        Assert.equal(
-          crashIds.length,
-          crashes.length,
-          "about:crashes lists correct number of crash reports"
-        );
-        for (let i = 0; i < crashes.length; i++) {
-          Assert.equal(
-            crashIds[i].textContent,
-            crashes[i].id,
-            i + ": crash ID is correct"
-          );
-        }
-      });
+      doc.querySelector("tbody button").click();
+      await TestUtils.waitForCondition(() => !preview.hidden);
+      const draft = new URL(link.href);
+      const summary = draft.searchParams.get("body");
+      Assert.equal(draft.origin, "https://github.com");
+      Assert.equal(draft.pathname, "/markaperkins/NoemaFox/issues/new");
+      Assert.equal(summary, doc.getElementById("issueText").value);
+      Assert.ok(summary.includes("Process: content"));
+      for (const privateValue of [privateURL, "Private notes", id, directory]) {
+        Assert.ok(!summary.includes(privateValue), "Private data stays local");
+      }
+      Assert.ok(await IOUtils.exists(dump), "The local dump remains available");
     }
   );
-
-  clear_fake_crashes(crD, crashes);
-  const pendingCrash = addPendingCrashreport(crD, Date.now(), { foo: "bar" });
-  const ignoredCrash = addPendingCrashreport(
-    crD,
-    Date.now(),
-    { foo: "baz" },
-    "",
-    true
-  );
-  await BrowserTestUtils.withNewTab(
-    { gBrowser, url: "about:crashes" },
-    browser => {
-      info("about:crashes loaded");
-      return SpecialPowers.spawn(
-        browser,
-        [pendingCrash, ignoredCrash],
-        (pendingCrash, ignoredCrash) => {
-          const doc = content.document;
-
-          const submitted = doc.getElementById("reportListSubmitted");
-          Assert.ok(
-            submitted.classList.contains("hidden"),
-            "the submitted crash list is hidden"
-          );
-          const unsubmitted = doc.getElementById("reportListUnsubmitted");
-          Assert.ok(
-            !unsubmitted.classList.contains("hidden"),
-            "the unsubmitted crash list is visible"
-          );
-
-          const crashIds = doc.getElementsByClassName("crash-id");
-          Assert.equal(
-            crashIds.length,
-            2,
-            "about:crashes lists correct number of crash reports"
-          );
-          const pendingRow = doc.getElementById(pendingCrash.id);
-          Assert.equal(
-            pendingRow.cells[0].textContent,
-            pendingCrash.id,
-            "about:crashes lists pending crash IDs correctly"
-          );
-          const ignoredRow = doc.getElementById(ignoredCrash.id);
-          Assert.equal(
-            ignoredRow.cells[0].textContent,
-            ignoredCrash.id,
-            "about:crashes lists ignored crash IDs correctly"
-          );
-          Assert.ok(
-            ignoredRow.classList.contains("ignored"),
-            "Ignored pending crashes are correctly identified"
-          );
-        }
-      );
-    }
-  );
-
-  cleanup_fake_appdir();
 });

@@ -108,7 +108,6 @@ const PREF_PDFJS_ISDEFAULT_CACHE_STATE = "pdfjs.enabledCache.state";
 if (AppConstants.MOZ_CRASHREPORTER) {
   ChromeUtils.defineESModuleGetters(lazy, {
     CrashFileCleaner: "resource:///modules/ContentCrashHandlers.sys.mjs",
-    UnsubmittedCrashHandler: "resource:///modules/ContentCrashHandlers.sys.mjs",
   });
 }
 
@@ -948,8 +947,6 @@ BrowserGlue.prototype = {
     if (AppConstants.MOZ_CRASHREPORTER) {
       lazy.CrashFileCleaner.init();
       lazy.CrashFileCleaner.scheduleCleanup();
-      lazy.UnsubmittedCrashHandler.init();
-      lazy.UnsubmittedCrashHandler.scheduleCheckForUnsubmittedCrashReports();
     }
 
     if (AppConstants.ASAN_REPORTER) {
@@ -1590,6 +1587,12 @@ BrowserGlue.prototype = {
 
     if (AppConstants.MOZ_APP_NAME === "noemafox") {
       lazy.ProfileDataUpgrader.removeSidebarChatbotState();
+      const removedCrashUpload = "browser.migration.removedCrashUpload";
+      if (!Services.prefs.getBoolPref(removedCrashUpload, false)) {
+        lazy.ProfileDataUpgrader.removeCrashUploadPreferences();
+        Services.prefs.setBoolPref(removedCrashUpload, true);
+      }
+
       const removedExperiments = "browser.migration.removedProductExperiments";
       if (!Services.prefs.getBoolPref(removedExperiments, false)) {
         lazy.ProfileDataUpgrader.removeRetiredExperiments()

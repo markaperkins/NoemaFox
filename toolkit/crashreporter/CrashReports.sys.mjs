@@ -2,73 +2,49 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-export var CrashReports = {
-  pendingDir: null,
-  reportsDir: null,
-  submittedDir: null,
-  getReports: function CrashReports_getReports() {
-    let reports = {};
-    let ignored = [];
+export const CrashReports = {
+  reportsDir: Services.dirsvc.get("UAppData", Ci.nsIFile),
 
+  getReports() {
+    const pending = this.reportsDir.clone();
+    pending.append("pending");
+    const profile = Services.dirsvc.get("ProfD", Ci.nsIFile);
+    profile.append("minidumps");
+    const reports = [];
+    for (const directory of [pending, profile]) {
+      if (!directory.exists() || !directory.isDirectory()) {
+        continue;
+      }
+      const entries = directory.directoryEntries;
+      while (entries.hasMoreElements()) {
+        const file = entries.nextFile;
+        const match =
+          /^([0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})\.dmp$/i.exec(
+            file.leafName
+          );
+        if (match && file.isFile() && !file.isSymlink()) {
+          reports.push({
+            id: match[1],
+            base: PathUtils.join(directory.path, match[1]),
+            date: file.lastModifiedTime,
+          });
+        }
+      }
+    }
+    return reports.sort((a, b) => b.date - a.date);
+  },
+
+  async getProcessType(report) {
     try {
-      // Ignore any non http/https urls
-      if (!/^https?:/i.test(Services.prefs.getCharPref("breakpad.reportURL"))) {
-        return [];
+      const extras = report.base + ".extra";
+      const stat = await IOUtils.stat(extras);
+      if (stat.type === "regular" && stat.size <= 65536) {
+        return (await IOUtils.readJSON(extras)).ProcessType ?? "browser";
       }
-    } catch (e) {}
-
-    if (this.submittedDir.exists() && this.submittedDir.isDirectory()) {
-      let entries = this.submittedDir.directoryEntries;
-      while (entries.hasMoreElements()) {
-        let file = entries.nextFile;
-        let leaf = file.leafName;
-        if (leaf.startsWith("bp-") && leaf.endsWith(".txt")) {
-          let entry = {
-            id: leaf.slice(0, -4),
-            date: file.lastModifiedTime,
-            pending: false,
-            ignored: false,
-          };
-          reports[entry.id] = entry;
-        }
-      }
+    } catch {
+      // Some early crashes do not leave an annotations file.
     }
-
-    if (this.pendingDir.exists() && this.pendingDir.isDirectory()) {
-      let uuidRegex =
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-      let entries = this.pendingDir.directoryEntries;
-      while (entries.hasMoreElements()) {
-        let file = entries.nextFile;
-        let leaf = file.leafName;
-        let id = leaf.slice(0, 36);
-        let extension = leaf.slice(36);
-        if (!uuidRegex.test(id)) {
-          continue;
-        }
-        if (extension === ".dmp") {
-          let entry = {
-            id,
-            date: file.lastModifiedTime,
-            pending: true,
-            ignored: false,
-          };
-          reports[id] = entry;
-        } else if (extension === ".dmp.ignore") {
-          ignored.push(id);
-        }
-      }
-    }
-
-    for (let id of ignored) {
-      let report = reports[id];
-      if (report) {
-        report.ignored = true;
-      }
-    }
-
-    // Sort reports descending by date
-    return Object.values(reports).sort((a, b) => b.date - a.date);
+    return null;
   },
 
   /**
@@ -102,56 +78,10 @@ export var CrashReports = {
     }
   },
 
-  /**
-   * Deletes all files belonging to a single pending crash report:
-   * the minidump (`.dmp`), the annotations file (`.extra`), the optional
-   * ignore marker (`.dmp.ignore`), and the optional memory report
-   * (`.memory.json.gz`). Missing files are tolerated.
-   *
-   * @param {string} id The crash report's UUID (without any file extension).
-   */
-  async deletePendingReport(id) {
-    const base = PathUtils.join(this.pendingDir.path, id);
+  async deleteReport({ base }) {
     for (const suffix of [".dmp", ".extra", ".dmp.ignore", ".memory.json.gz"]) {
       await IOUtils.remove(base + suffix, { ignoreAbsent: true });
     }
   },
-
-  /**
-   * Deletes the `bp-<id>.txt` record of a successfully submitted crash
-   * report. Missing file is tolerated.
-   *
-   * @param {string} id The submitted report identifier as it appears in
-   *                    `bp-<id>.txt` (i.e. the full `bp-<UUID>` string
-   *                    without the `.txt` extension).
-   */
-  async deleteSubmittedReport(id) {
-    await IOUtils.remove(PathUtils.join(this.submittedDir.path, id + ".txt"), {
-      ignoreAbsent: true,
-    });
-  },
 };
-
-function CrashReports_pendingDir() {
-  let pendingDir = Services.dirsvc.get("UAppData", Ci.nsIFile);
-  pendingDir.append("Crash Reports");
-  pendingDir.append("pending");
-  return pendingDir;
-}
-
-function CrashReports_reportsDir() {
-  let reportsDir = Services.dirsvc.get("UAppData", Ci.nsIFile);
-  reportsDir.append("Crash Reports");
-  return reportsDir;
-}
-
-function CrashReports_submittedDir() {
-  let submittedDir = Services.dirsvc.get("UAppData", Ci.nsIFile);
-  submittedDir.append("Crash Reports");
-  submittedDir.append("submitted");
-  return submittedDir;
-}
-
-CrashReports.pendingDir = CrashReports_pendingDir();
-CrashReports.reportsDir = CrashReports_reportsDir();
-CrashReports.submittedDir = CrashReports_submittedDir();
+CrashReports.reportsDir.append("Crash Reports");

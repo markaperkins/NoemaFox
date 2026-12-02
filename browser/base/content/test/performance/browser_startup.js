@@ -127,11 +127,6 @@ if (
   );
 }
 
-if (AppConstants.MOZ_CRASHREPORTER) {
-  startupPhases["before handling user events"].denylist.modules.add(
-    "resource://gre/modules/CrashSubmit.sys.mjs"
-  );
-}
 // Bug 1798750
 if (AppConstants.platform != "linux") {
   startupPhases["before handling user events"].denylist.modules.add(

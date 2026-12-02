@@ -250,9 +250,15 @@ export let RemotePageAccessManager = {
       RPMGetBoolPref: ["security.restrict_to_adults.always"],
     },
     "about:tabcrashed": {
-      RPMSendAsyncMessage: ["Load", "closeTab", "restoreTab", "restoreAll"],
-      RPMAddMessageListener: ["*"],
-      RPMRemoveMessageListener: ["*"],
+      RPMSendAsyncMessage: [
+        "Load",
+        "closeTab",
+        "restoreTab",
+        "restoreAll",
+        "viewCrashReports",
+      ],
+      RPMAddMessageListener: ["SetCrashReportAvailable", "UpdateCount"],
+      RPMRemoveMessageListener: ["SetCrashReportAvailable", "UpdateCount"],
     },
     "about:welcome": {
       RPMSendAsyncMessage: ["ActivityStream:ContentToMain"],

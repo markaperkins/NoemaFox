@@ -12,7 +12,7 @@ use std::ffi::{c_void, OsString};
 use std::fs::{DirBuilder, File};
 use std::io::{BufRead, BufReader, Write};
 use std::mem::{size_of, zeroed};
-use std::os::windows::ffi::{OsStrExt, OsStringExt};
+use std::os::windows::ffi::OsStringExt;
 use std::os::windows::io::{
     AsHandle, AsRawHandle, BorrowedHandle, FromRawHandle, OwnedHandle, RawHandle,
 };
@@ -25,7 +25,7 @@ use windows_sys::Wdk::System::Threading::{NtQueryInformationProcess, ProcessBasi
 use windows_sys::Win32::Foundation::WIN32_ERROR;
 use windows_sys::Win32::{
     Foundation::{
-        CloseHandle, GetLastError, SetLastError, ERROR_INSUFFICIENT_BUFFER, ERROR_SUCCESS,
+        GetLastError, SetLastError, ERROR_INSUFFICIENT_BUFFER, ERROR_SUCCESS,
         EXCEPTION_BREAKPOINT, E_UNEXPECTED, FALSE, FILETIME, HANDLE, HWND, LPARAM, MAX_PATH,
         STATUS_SUCCESS, S_OK, TRUE,
     },
@@ -47,10 +47,8 @@ use windows_sys::Win32::{
     },
     System::SystemServices::{SECURITY_MANDATORY_MEDIUM_RID, VER_GREATER_EQUAL},
     System::Threading::{
-        CreateProcessW, GetProcessId, GetProcessTimes, GetThreadId, OpenProcess, OpenProcessToken,
-        OpenThread, TerminateProcess, CREATE_NO_WINDOW, CREATE_UNICODE_ENVIRONMENT,
-        NORMAL_PRIORITY_CLASS, PROCESS_ALL_ACCESS, PROCESS_BASIC_INFORMATION, PROCESS_INFORMATION,
-        STARTUPINFOW, THREAD_GET_CONTEXT,
+        GetProcessId, GetProcessTimes, GetThreadId, OpenProcess, OpenProcessToken, OpenThread,
+        TerminateProcess, PROCESS_ALL_ACCESS, PROCESS_BASIC_INFORMATION, THREAD_GET_CONTEXT,
     },
     UI::Shell::{FOLDERID_RoamingAppData, SHGetKnownFolderPath},
     UI::WindowsAndMessaging::{EnumWindows, GetWindowThreadProcessId, IsHungAppWindow},
@@ -193,7 +191,7 @@ fn out_of_process_exception_event_callback(
                 let crash_report = CrashReport::new(&application_info, startup_time, is_ui_hang);
                 crash_report.write_minidump(exception_information)?;
 
-                handle_main_process_crash(crash_report, &application_info)
+                handle_main_process_crash(crash_report)
             }
             _ => {
                 // The parent process should never be sandboxed, bail out so the
@@ -250,16 +248,9 @@ fn get_parent_process(process: BorrowedHandle) -> Result<OwnedHandle> {
     get_process_handle(pbi.InheritedFromUniqueProcessId as u32)
 }
 
-fn handle_main_process_crash(
-    crash_report: CrashReport,
-    application_information: &ApplicationInformation,
-) -> Result<()> {
+fn handle_main_process_crash(crash_report: CrashReport) -> Result<()> {
     crash_report.write_extra_file()?;
-    crash_report.write_event_file()?;
-
-    launch_crash_reporter_client(&application_information.install_path, &crash_report);
-
-    Ok(())
+    crash_report.write_event_file()
 }
 
 fn handle_child_process_crash(
@@ -342,50 +333,6 @@ fn get_process_handle(pid: DWORD) -> Result<OwnedHandle> {
     }
 }
 
-fn launch_crash_reporter_client(install_path: &Path, crash_report: &CrashReport) {
-    // Prepare the command line
-    let client_path = install_path.join("crashreporter.exe");
-
-    let mut cmd_line = OsString::from("\"");
-    cmd_line.push(client_path);
-    cmd_line.push("\" \"");
-    cmd_line.push(crash_report.get_minidump_path());
-    cmd_line.push("\"\0");
-    let mut cmd_line: Vec<u16> = cmd_line.encode_wide().collect();
-
-    // SAFETY: A zero-initialized `PROCESS_INFORMATION` structure is valid.
-    let mut pi = unsafe { zeroed::<PROCESS_INFORMATION>() };
-    let si = STARTUPINFOW {
-        cb: size_of::<STARTUPINFOW>().try_into().unwrap(),
-        // SAFETY: A zero-initialized `STARTUPINFOW` structure is valid.
-        ..unsafe { zeroed() }
-    };
-
-    // SAFETY: `cmd_line` is guaranteed to point to a valid command-line
-    // buffer which will be kept alive for the duration of the call.
-    // `si` and `pi` point to stack-allocated objects. After a successful
-    // call `pi.hProcess and pi.hThread` are guaranteed to contain valid
-    // handles.
-    unsafe {
-        if CreateProcessW(
-            null_mut(),
-            cmd_line.as_mut_ptr(),
-            null_mut(),
-            null_mut(),
-            FALSE,
-            NORMAL_PRIORITY_CLASS | CREATE_NO_WINDOW | CREATE_UNICODE_ENVIRONMENT,
-            null_mut(),
-            null_mut(),
-            &si,
-            &mut pi,
-        ) != 0
-        {
-            CloseHandle(pi.hProcess);
-            CloseHandle(pi.hThread);
-        }
-    }
-}
-
 #[derive(Debug)]
 struct ApplicationData {
     vendor: Option<String>,
@@ -393,7 +340,6 @@ struct ApplicationData {
     version: String,
     build_id: String,
     product_id: String,
-    server_url: String,
 }
 
 impl ApplicationData {
@@ -409,20 +355,12 @@ impl ApplicationData {
         let build_id = app_section.get("BuildID").ok_or(())?.to_owned();
         let product_id = app_section.get("ID").ok_or(())?.to_owned();
 
-        // Parse the "Crash Reporter" section
-        let crash_reporter_section = conf.section(Some("Crash Reporter")).ok_or(())?;
-        let server_url = crash_reporter_section
-            .get("ServerURL")
-            .ok_or(())?
-            .to_owned();
-
         Ok(ApplicationData {
             vendor,
             name,
             version,
             build_id,
             product_id,
-            server_url,
         })
     }
 
@@ -442,7 +380,6 @@ struct Annotations {
     ProductID: String,
     ProductName: String,
     ReleaseChannel: String,
-    ServerURL: String,
     StartupTime: String,
     UptimeTS: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -468,7 +405,6 @@ impl Annotations {
             ProductID: application_data.product_id.clone(),
             ProductName: application_data.name.clone(),
             ReleaseChannel: release_channel,
-            ServerURL: application_data.server_url.clone(),
             StartupTime: startup_time.to_string(),
             UptimeTS: (crash_time - startup_time).to_string() + ".0",
             Vendor: application_data.vendor.clone(),
@@ -480,7 +416,6 @@ impl Annotations {
 
 /// Encapsulates the information about the application that crashed. This includes the install path as well as version information
 struct ApplicationInformation {
-    install_path: PathBuf,
     application_data: ApplicationData,
     release_channel: String,
     crash_reports_dir: PathBuf,
@@ -498,7 +433,6 @@ impl ApplicationInformation {
             crash_helper_common::ApplicationInfo::get_install_time(Some(exe_path)).unwrap_or(0);
 
         Ok(ApplicationInformation {
-            install_path,
             application_data,
             release_channel,
             crash_reports_dir,

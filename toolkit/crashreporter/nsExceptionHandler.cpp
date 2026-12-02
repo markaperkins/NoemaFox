@@ -23,7 +23,6 @@
 #include "mozilla/RuntimeExceptionModule.h"
 #include "mozilla/ScopeExit.h"
 #include "mozilla/Sprintf.h"
-#include "mozilla/StaticPrefs_browser.h"
 #include "mozilla/SyncRunnable.h"
 #include "mozilla/ToString.h"
 #include "mozilla/TimeStamp.h"
@@ -73,13 +72,11 @@
 #  include <string>
 #  include <Carbon/Carbon.h>
 #  include <CoreFoundation/CoreFoundation.h>
-#  include <crt_externs.h>
 #  include <fcntl.h>
 #  include <mach/mach.h>
 #  include <mach/vm_statistics.h>
 #  include <sys/sysctl.h>
 #  include <sys/types.h>
-#  include <spawn.h>
 #  include <unistd.h>
 #  include "mac_utils.h"
 #elif defined(XP_LINUX)
@@ -171,12 +168,9 @@ typedef std::wstring xpstring;
 #  define my_strlen strlen
 #  define my_memchr memchr
 #  define CRASH_HELPER_FILENAME u"crashhelper.exe"_ns
-#  define CRASH_REPORTER_FILENAME u"crashreporter.exe"_ns
 #  define XP_PATH_SEPARATOR L"\\"
 #  define XP_PATH_SEPARATOR_CHAR L'\\'
 #  define XP_PATH_MAX (MAX_PATH + 1)
-// "<reporter path>" "<minidump path>"
-#  define CMDLINE_SIZE ((XP_PATH_MAX * 2) + 6)
 #  define XP_TTOA(time, buffer) _i64toa((time), (buffer), 10)
 #  define XP_STOA(size, buffer) _ui64toa((size), (buffer), 10)
 #else
@@ -185,7 +179,6 @@ typedef std::string xpstring;
 #  define XP_TEXT(x) x
 #  define CONVERT_XP_CHAR_TO_UTF16(x) NS_ConvertUTF8toUTF16(x)
 #  define CRASH_HELPER_FILENAME u"crashhelper"_ns
-#  define CRASH_REPORTER_FILENAME u"crashreporter"_ns
 #  define XP_PATH_SEPARATOR "/"
 #  define XP_PATH_SEPARATOR_CHAR '/'
 #  define XP_PATH_MAX PATH_MAX
@@ -233,15 +226,16 @@ static mozilla::Atomic<bool> gEncounteredChildException(false);
 constinit static nsCString gServerURL;
 
 static MOZ_GLIBCXX_CONSTINIT xpstring pendingDirectory;
-static MOZ_GLIBCXX_CONSTINIT xpstring crashReporterPath;
 static MOZ_GLIBCXX_CONSTINIT xpstring crashHelperPath;
 static MOZ_GLIBCXX_CONSTINIT xpstring memoryReportPath;
 
 // Where crash events should go.
 static MOZ_GLIBCXX_CONSTINIT xpstring eventsDirectory;
 
-// If this is false, we don't launch the crash reporter
+#ifdef MOZ_WIDGET_ANDROID
+static MOZ_GLIBCXX_CONSTINIT xpstring crashReporterPath;
 static bool doReport = true;
+#endif
 
 // if this is true, we pass the exception on to the OS crash reporter
 static bool showOSCrashReporter = false;
@@ -1185,76 +1179,7 @@ static void AnnotateMemoryStatus(AnnotationTable&) {
 
 #endif  // XP_WIN || XP_MACOSX || XP_LINUX || else
 
-#if !defined(MOZ_WIDGET_ANDROID)
-
-/**
- * Launches the program specified in aProgramPath with aMinidumpPath as its
- * sole argument.
- *
- * @param aProgramPath The path of the program to be launched
- * @param aMinidumpPath The path of the minidump file, passed as an argument
- *        to the launched program
- */
-static bool LaunchProgram(const XP_CHAR* aProgramPath,
-                          const XP_CHAR* aMinidumpPath) {
-#  ifdef XP_WIN
-  XP_CHAR cmdLine[CMDLINE_SIZE];
-  XP_CHAR* p;
-
-  size_t size = CMDLINE_SIZE;
-  p = Concat(cmdLine, L"\"", &size);
-  p = Concat(p, aProgramPath, &size);
-  p = Concat(p, L"\" \"", &size);
-  p = Concat(p, aMinidumpPath, &size);
-  Concat(p, L"\"", &size);
-
-  PROCESS_INFORMATION pi = {};
-  STARTUPINFO si = {};
-  si.cb = sizeof(si);
-
-  // If CreateProcess() fails don't do anything.
-  if (CreateProcess(
-          /* lpApplicationName */ nullptr, (LPWSTR)cmdLine,
-          /* lpProcessAttributes */ nullptr, /* lpThreadAttributes */ nullptr,
-          /* bInheritHandles */ FALSE,
-          NORMAL_PRIORITY_CLASS | CREATE_NO_WINDOW | CREATE_BREAKAWAY_FROM_JOB,
-          /* lpEnvironment */ nullptr, /* lpCurrentDirectory */ nullptr, &si,
-          &pi)) {
-    CloseHandle(pi.hProcess);
-    CloseHandle(pi.hThread);
-  }
-#  elif defined(XP_MACOSX)
-  pid_t pid = 0;
-  char* const my_argv[] = {const_cast<char*>(aProgramPath),
-                           const_cast<char*>(aMinidumpPath), nullptr};
-
-  char** env = nullptr;
-  char*** nsEnv = _NSGetEnviron();
-  if (nsEnv) {
-    env = *nsEnv;
-  }
-
-  int rv = posix_spawnp(&pid, my_argv[0], nullptr, nullptr, my_argv, env);
-
-  if (rv != 0) {
-    return false;
-  }
-#  else   // !XP_MACOSX
-  pid_t pid = sys_fork();
-
-  if (pid == -1) {
-    return false;
-  } else if (pid == 0) {
-    (void)execl(aProgramPath, aProgramPath, aMinidumpPath, nullptr);
-    _exit(1);
-  }
-#  endif  // XP_MACOSX
-
-  return true;
-}
-
-#else
-
+#ifdef MOZ_WIDGET_ANDROID
 /**
  * Launch the crash reporter activity on Android
  *
@@ -1589,23 +1514,8 @@ static void WriteCrashEventFile(time_t crashTime, const char* crashTimeString,
   }
 }
 
-void SetUpMemtestEnv() {
-  if (StaticPrefs::browser_crashReporter_memtest()) {
-    const char* env = "MOZ_CRASHREPORTER_RUN_MEMTEST=1";
-    PR_SetEnv(env);
-
-    auto memtestKindsLock = StaticPrefs::browser_crashReporter_memtestKinds();
-    if (!memtestKindsLock->IsEmpty()) {
-      char* env = strdup(
-          ("MOZ_CRASHREPORTER_MEMTEST_KINDS=" + ToString(*memtestKindsLock))
-              .c_str());
-      PR_SetEnv(env);
-    }
-  }
-}
-
-// Callback invoked from breakpad's exception handler, this writes out the
-// last annotations after a crash occurs and launches the crash reporter client.
+// Callback invoked from breakpad's exception handler. Write the last
+// annotations to the local report and notify the crash handler on Android.
 //
 // This function is not declared static even though it's not used outside of
 // this file because of an issue in Fennec which prevents breakpad's exception
@@ -1623,9 +1533,10 @@ bool MinidumpCallback(
     const phc::AddrInfo* addrInfo, bool succeeded) {
   bool returnValue = showOSCrashReporter ? false : succeeded;
 
-  static XP_CHAR minidumpPath[XP_PATH_MAX];
   size_t size = XP_PATH_MAX;
   XP_CHAR* p;
+#ifdef MOZ_WIDGET_ANDROID
+  static XP_CHAR minidumpPath[XP_PATH_MAX];
 #ifndef XP_LINUX
   p = Concat(minidumpPath, dump_path, &size);
   p = Concat(p, XP_PATH_SEPARATOR, &size);
@@ -1633,6 +1544,7 @@ bool MinidumpCallback(
   Concat(p, dumpFileExtension, &size);
 #else
   Concat(minidumpPath, descriptor.path(), &size);
+#endif
 #endif
 
   static XP_CHAR memoryReportLocalPath[XP_PATH_MAX];
@@ -1684,23 +1596,13 @@ bool MinidumpCallback(
     WriteAnnotationsForMainProcessCrash(apiData, addrInfo, crashTime);
   }
 
-  SetUpMemtestEnv();
 
-  bool isBackgroundTaskMode = false;
-#ifdef MOZ_BACKGROUNDTASKS
-  isBackgroundTaskMode = BackgroundTasks::IsBackgroundTaskMode();
-#endif
-  if (doReport && isSafeToDump && !isBackgroundTaskMode) {
-    // We launch the crash reporter client/dialog only if we've been explicitly
-    // asked to report crashes and if we weren't already trying to unset the
-    // exception handler (which is indicated by isSafeToDump being false).
-#if defined(MOZ_WIDGET_ANDROID)  // Android
+#ifdef MOZ_WIDGET_ANDROID
+  if (doReport && isSafeToDump) {
     returnValue =
         LaunchCrashHandlerService(crashReporterPath.c_str(), minidumpPath);
-#else  // Windows, Mac, Linux, etc...
-    returnValue = LaunchProgram(crashReporterPath.c_str(), minidumpPath);
-#endif
   }
+#endif
 
 #ifdef XP_WIN
   TerminateProcess(GetCurrentProcess(), 1);
@@ -1928,8 +1830,7 @@ static bool ChildFilter(void* context) {
 #endif  // !defined(XP_WIN)
 
 static bool ShouldReport() {
-  // this environment variable prevents us from launching
-  // the crash reporter client
+  // The test harness can keep dumps in its test minidump directory.
   const char* envvar = PR_GetEnv("MOZ_CRASHREPORTER_NO_REPORT");
   if (envvar && *envvar) {
     return false;
@@ -1954,15 +1855,6 @@ static nsresult LocateExecutable(nsIFile* aXREDirectory, const nsAString& aName,
   nsCOMPtr<nsIFile> exePath;
   nsresult rv = aXREDirectory->Clone(getter_AddRefs(exePath));
   NS_ENSURE_SUCCESS(rv, rv);
-
-#  ifdef XP_MACOSX
-  if (aName.Equals(CRASH_REPORTER_FILENAME)) {
-    exePath->SetNativeLeafName("MacOS"_ns);
-    exePath->Append(u"crashreporter.app"_ns);
-    exePath->Append(u"Contents"_ns);
-    exePath->Append(u"MacOS"_ns);
-  }
-#  endif
 
   exePath->Append(aName);
   aPath = exePath->NativePath();
@@ -2037,25 +1929,12 @@ nsresult SetExceptionHandler(nsIFile* aXREDirectory, bool force /*=false*/) {
   if (envvar && *envvar && !force) return NS_OK;
 #endif
 
-  // this environment variable prevents us from launching
-  // the crash reporter client
-  doReport = ShouldReport();
-
   RegisterRuntimeExceptionModule();
   InitializeAppNotes();
   RegisterAnnotations();
 
-#if !defined(MOZ_WIDGET_ANDROID)
-  // Locate the crash reporter executable
-  PathString crashReporterPath_temp;
-  nsresult rv = LocateExecutable(aXREDirectory, CRASH_REPORTER_FILENAME,
-                                 crashReporterPath_temp);
-  if (NS_WARN_IF(NS_FAILED(rv))) {
-    return rv;
-  }
-
-  crashReporterPath = crashReporterPath_temp.get();
-#else
+#ifdef MOZ_WIDGET_ANDROID
+  doReport = ShouldReport();
   // On Android, we launch a service defined via MOZ_ANDROID_CRASH_HANDLER
   const char* androidCrashHandler = PR_GetEnv("MOZ_ANDROID_CRASH_HANDLER");
   if (androidCrashHandler) {
@@ -2063,7 +1942,7 @@ nsresult SetExceptionHandler(nsIFile* aXREDirectory, bool force /*=false*/) {
   } else {
     NS_WARNING("No Android crash handler set");
   }
-#endif  // !defined(MOZ_WIDGET_ANDROID)
+#endif
 
   // get temp path to use for minidump path
   PathString tempPath;
@@ -2367,12 +2246,15 @@ nsresult SetupExtraData(nsIFile* aAppDataDirectory, nsIFile* aXreDirectory) {
     return rv;
   }
 
+#ifdef MOZ_WIDGET_ANDROID
   rv = SetupCrashReporterDirectory(aAppDataDirectory, "Pending Pings",
                                    XP_TEXT("MOZ_CRASHREPORTER_PING_DIRECTORY"));
 
   if (NS_WARN_IF(NS_FAILED(rv))) {
     return rv;
   }
+
+#endif
 
   nsAutoString xreDirPath;
 #if defined(MOZ_WIDGET_ANDROID)

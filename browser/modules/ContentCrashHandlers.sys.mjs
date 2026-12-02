@@ -7,45 +7,28 @@ import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
   CrashReports: "resource://gre/modules/CrashReports.sys.mjs",
-  CrashSubmit: "resource://gre/modules/CrashSubmit.sys.mjs",
   E10SUtils: "resource://gre/modules/E10SUtils.sys.mjs",
-  RemoteSettingsCrashPull:
-    "resource://gre/modules/RemoteSettingsCrashPull.sys.mjs",
   SessionStore: "resource:///modules/sessionstore/SessionStore.sys.mjs",
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
 
-// We don't process crash reports older than 28 days, so don't bother
-// submitting them
-const PENDING_CRASH_REPORT_DAYS = 28;
 const DAY = 24 * 60 * 60 * 1000; // milliseconds
-const DAYS_TO_SUPPRESS = 30;
 const MAX_UNSEEN_CRASHED_CHILD_IDS = 20;
 const MAX_UNSEEN_CRASHED_SUBFRAME_IDS = 10;
-
-// Make sure that we will not prompt the user more than once a week
-const SILENCE_FOR_DAYS_IN_S = 7 * 86400;
-
-// Time after which we will begin scanning for unsubmitted crash reports
-const CHECK_FOR_UNSUBMITTED_CRASH_REPORTS_DELAY_MS = 60 * 10000; // 10 minutes
 
 // Time after which CrashFileCleaner runs its periodic cleanup pass.
 const CRASH_FILE_CLEANUP_DELAY_MS = (23 + 5 * 60) * 1000; // A little past 5mn
 const CLEANUP_INTERVAL_DAYS = 7;
 const INSTALL_TIME_MAX_AGE_MS = 90 * DAY; // ~3 months
 const REPORT_MAX_AGE_MS = 180 * DAY; // ~6 months
-const MAX_PENDING_REPORTS = 30;
+const MAX_LOCAL_REPORTS = 30;
 
 // This is SIGUSR1 and indicates a user-invoked crash
 const EXIT_CODE_CONTENT_CRASHED = 245;
 
 const TABCRASHED_ICON_URI = "chrome://browser/skin/tab-crashed.svg";
-
-const SUBFRAMECRASH_LEARNMORE_URI =
-  "https://support.mozilla.org/kb/firefox-crashes-troubleshoot-prevent-and-get-help";
 
 /**
  * BrowserWeakMap is exactly like a WeakMap, but expects <xul:browser>
@@ -79,7 +62,6 @@ class BrowserWeakMap extends WeakMap {
 }
 
 export var TabCrashHandler = {
-  _crashedTabCount: 0,
   childMap: new Map(),
   browserMap: new BrowserWeakMap(),
   notificationsMap: new Map(),
@@ -89,13 +71,6 @@ export var TabCrashHandler = {
   crashedBrowserQueues: new Map(),
   restartRequiredBrowsers: new WeakSet(),
   testBuildIDMismatch: false,
-
-  get prefs() {
-    delete this.prefs;
-    return (this.prefs = Services.prefs.getBranch(
-      "browser.tabs.crashReporting."
-    ));
-  },
 
   init() {
     if (this.initialized) {
@@ -136,7 +111,7 @@ export var TabCrashHandler = {
             for (let browserItem of browsers) {
               let browser = subframeCrashItem.get(browserItem);
               if (browser.isConnected && !browser.documentGlobal.closed) {
-                this.showSubFrameNotification(browser, childID, dumpID);
+                this.showSubFrameNotification(browser, childID);
               }
             }
           }
@@ -325,7 +300,7 @@ export var TabCrashHandler = {
     // to get the minidump. If it never arrives, don't show the notification.
     let dumpID = this.childMap.get(childID);
     if (dumpID) {
-      this.showSubFrameNotification(browser, childID, dumpID);
+      this.showSubFrameNotification(browser, childID);
     } else {
       let item = this.pendingSubFrameCrashes.get(childID);
       if (!item) {
@@ -378,10 +353,8 @@ export var TabCrashHandler = {
    *        The browser containing the frame that just crashed.
    * @param childId
    *        The id of the process that just crashed.
-   * @param dumpID
-   *        Minidump id of the crash.
    */
-  async showSubFrameNotification(browser, childID, dumpID) {
+  async showSubFrameNotification(browser, childID) {
     let gBrowser = browser.getTabBrowser();
     let notificationBox = gBrowser.getNotificationBox(browser);
 
@@ -407,27 +380,6 @@ export var TabCrashHandler = {
       "browser/contentCrash.ftl"
     );
 
-    let buttons = [
-      {
-        "l10n-id": "crashed-subframe-learnmore-link",
-        popup: null,
-        link: SUBFRAMECRASH_LEARNMORE_URI,
-      },
-      {
-        "l10n-id": "crashed-subframe-submit",
-        popup: null,
-        callback: async () => {
-          if (dumpID) {
-            UnsubmittedCrashHandler.submitReports(
-              [dumpID],
-              lazy.CrashSubmit.SUBMITTED_FROM_CRASH_TAB
-            );
-          }
-          closeAllNotifications();
-        },
-      },
-    ];
-
     notification = await notificationBox.appendNotification(
       value,
       {
@@ -448,16 +400,19 @@ export var TabCrashHandler = {
               }
             }
           } else if (eventName == "dismissed") {
-            if (dumpID) {
-              lazy.CrashSubmit.ignore(dumpID);
-              this.childMap.delete(childID);
-            }
-
             closeAllNotifications();
           }
         },
       },
-      buttons
+      [
+        {
+          "l10n-id": "crashed-subframe-view-local-reports",
+          callback: () => {
+            browser.documentGlobal.openTrustedLinkIn("about:crashes", "tab");
+            closeAllNotifications();
+          },
+        },
+      ]
     );
 
     let existingItem = this.notificationsMap.get(childID);
@@ -485,27 +440,11 @@ export var TabCrashHandler = {
    */
   willShowCrashedTab(browser) {
     let childID = this.browserMap.get(browser);
-    // We will only show the tab crash page if:
-    // 1) We are aware that this browser crashed
-    // 2) We know we've never shown the tab crash page for the
-    //    crash yet
-    // 3) The user is not configured to automatically submit backlogged
-    //    crash reports. If they are, we'll send the crash report
-    //    immediately.
     if (childID && this.unseenCrashedChildIDs.includes(childID)) {
-      if (UnsubmittedCrashHandler.autoSubmit) {
-        let dumpID = this.childMap.get(childID);
-        if (dumpID) {
-          UnsubmittedCrashHandler.submitReports(
-            [dumpID],
-            lazy.CrashSubmit.SUBMITTED_FROM_AUTO
-          );
-        }
-      } else {
-        this.sendToTabCrashedPage(browser);
-        return true;
-      }
-    } else if (childID === 0) {
+      this.sendToTabCrashedPage(browser);
+      return true;
+    }
+    if (childID === 0) {
       if (this.restartRequiredBrowsers.has(browser)) {
         this.sendToRestartRequiredPage(browser);
       } else {
@@ -555,115 +494,6 @@ export var TabCrashHandler = {
   },
 
   /**
-   * Submits a crash report from about:tabcrashed, if the crash
-   * reporter is enabled and a crash report can be found.
-   *
-   * @param browser
-   *        The <xul:browser> that the report was sent from.
-   * @param message
-   *        Message data with the following properties:
-   *
-   *        includeURL (bool):
-   *          Whether to include the URL that the user was on
-   *          in the crashed tab before the crash occurred.
-   *        URL (String)
-   *          The URL that the user was on in the crashed tab
-   *          before the crash occurred.
-   *        comments (String):
-   *          Any additional comments from the user.
-   *
-   *        Note that it is expected that all properties are set,
-   *        even if they are empty.
-   */
-  maybeSendCrashReport(browser, message) {
-    if (!AppConstants.MOZ_CRASHREPORTER) {
-      return;
-    }
-
-    if (!message.data.hasReport) {
-      // There was no report, so nothing to do.
-      return;
-    }
-
-    if (message.data.autoSubmit) {
-      // The user has opted in to autosubmitted backlogged
-      // crash reports in the future.
-      UnsubmittedCrashHandler.autoSubmit = true;
-    }
-
-    let childID = this.browserMap.get(browser);
-    let dumpID = this.childMap.get(childID);
-    if (!dumpID) {
-      return;
-    }
-
-    if (!message.data.sendReport) {
-      Glean.browserContentCrash.notSubmitted.add(1);
-      this.prefs.setBoolPref("sendReport", false);
-      return;
-    }
-
-    // eslint-disable-next-line no-shadow
-    let { includeURL, comments, URL } = message.data;
-
-    let extraExtraKeyVals = {
-      Comments: comments,
-      URL,
-    };
-
-    // For the entries in extraExtraKeyVals, we only want to submit the
-    // extra data values where they are not the empty string.
-    for (let key in extraExtraKeyVals) {
-      let val = extraExtraKeyVals[key].trim();
-      if (!val) {
-        delete extraExtraKeyVals[key];
-      }
-    }
-
-    // URL is special, since it's already been written to extra data by
-    // default. In order to make sure we don't send it, we overwrite it
-    // with the empty string.
-    if (!includeURL) {
-      extraExtraKeyVals.URL = "";
-    }
-
-    lazy.CrashSubmit.submit(dumpID, lazy.CrashSubmit.SUBMITTED_FROM_CRASH_TAB, {
-      recordSubmission: true,
-      extraExtraKeyVals,
-    }).catch(console.error);
-
-    this.prefs.setBoolPref("sendReport", true);
-    this.prefs.setBoolPref("includeURL", includeURL);
-
-    this.childMap.set(childID, null); // Avoid resubmission.
-    this.removeSubmitCheckboxesForSameCrash(childID);
-  },
-
-  removeSubmitCheckboxesForSameCrash(childID) {
-    for (let window of Services.wm.getEnumerator("navigator:browser")) {
-      if (!window.gMultiProcessBrowser) {
-        continue;
-      }
-
-      for (let browser of window.gBrowser.browsers) {
-        if (browser.isRemoteBrowser) {
-          continue;
-        }
-
-        let doc = browser.contentDocument;
-        if (!doc.documentURI.startsWith("about:tabcrashed")) {
-          continue;
-        }
-
-        if (this.browserMap.get(browser) == childID) {
-          this.browserMap.delete(browser);
-          browser.sendMessageToActor("CrashReportSent", {}, "AboutTabCrashed");
-        }
-      }
-    }
-  },
-
-  /**
    * Process a crashed tab loaded into a browser.
    *
    * @param browser
@@ -672,8 +502,6 @@ export var TabCrashHandler = {
    *        Message data containing information about the crash.
    */
   onAboutTabCrashedLoad(browser) {
-    this._crashedTabCount++;
-
     let window = browser.documentGlobal;
 
     // Reset the zoom for the tabcrashed page.
@@ -685,41 +513,7 @@ export var TabCrashHandler = {
       this.unseenCrashedChildIDs.splice(index, 1);
     }
 
-    let dumpID = this.getDumpID(browser);
-    if (!dumpID) {
-      return {
-        hasReport: false,
-      };
-    }
-
-    let requestAutoSubmit = !UnsubmittedCrashHandler.autoSubmit;
-    let sendReport = this.prefs.getBoolPref("sendReport");
-    let includeURL = this.prefs.getBoolPref("includeURL");
-
-    let data = {
-      hasReport: true,
-      sendReport,
-      includeURL,
-      requestAutoSubmit,
-    };
-
-    return data;
-  },
-
-  onAboutTabCrashedUnload(browser) {
-    if (!this._crashedTabCount) {
-      console.error("Can not decrement crashed tab count to below 0");
-      return;
-    }
-    this._crashedTabCount--;
-
-    let childID = this.browserMap.get(browser);
-
-    // Make sure to only count once even if there are multiple windows
-    // that will all show about:tabcrashed.
-    if (this._crashedTabCount == 0 && childID) {
-      Glean.browserContentCrash.notSubmitted.add(1);
-    }
+    return { hasReport: !!this.getDumpID(browser) };
   },
 
   /**
@@ -751,531 +545,6 @@ export var TabCrashHandler = {
    */
   get queuedCrashedBrowsers() {
     return this.crashedBrowserQueues.size;
-  },
-};
-
-/**
- * This component is responsible for scanning the pending
- * crash report directory for reports, and (if enabled), to
- * prompt the user to submit those reports. It might also
- * submit those reports automatically without prompting if
- * the user has opted in.
- */
-export var UnsubmittedCrashHandler = {
-  get prefs() {
-    delete this.prefs;
-    return (this.prefs = Services.prefs.getBranch(
-      "browser.crashReports.unsubmittedCheck."
-    ));
-  },
-
-  get enabled() {
-    return this.prefs.getBoolPref("enabled");
-  },
-
-  // showingNotification is set to true once a notification
-  // is successfully shown, and then set back to false if
-  // the notification is dismissed by an action by the user.
-  showingNotification: false,
-  // suppressed is true if we've determined that we've shown
-  // the notification too many times across too many days without
-  // user interaction, so we're suppressing the notification for
-  // some number of days. See the documentation for
-  // shouldShowPendingSubmissionsNotification().
-  suppressed: false,
-
-  _checkTimeout: null,
-
-  log: null,
-
-  init() {
-    if (this.initialized) {
-      return;
-    }
-
-    this.initialized = true;
-
-    this.log = console.createInstance({
-      prefix: "UnsubmittedCrashHandler",
-      maxLogLevel: this.prefs.getStringPref("loglevel", "Error"),
-    });
-
-    lazy.RemoteSettingsCrashPull.start(
-      this.showRequestedSubmissionsNotification.bind(this)
-    );
-
-    // UnsubmittedCrashHandler can be initialized but still be disabled.
-    // This is intentional, as this makes simulating UnsubmittedCrashHandler's
-    // reactions to browser startup and shutdown easier in test automation.
-    //
-    // UnsubmittedCrashHandler, when initialized but not enabled, is inert.
-    if (this.enabled) {
-      if (this.prefs.prefHasUserValue("suppressUntilDate")) {
-        if (this.prefs.getCharPref("suppressUntilDate") > this.dateString()) {
-          // We'll be suppressing any notifications until after suppressedDate,
-          // so there's no need to do anything more.
-          this.suppressed = true;
-          this.log.debug("suppressing crash handler due to suppressUntilDate");
-          return;
-        }
-
-        // We're done suppressing, so we don't need this pref anymore.
-        this.prefs.clearUserPref("suppressUntilDate");
-      }
-
-      Services.obs.addObserver(this, "profile-before-change");
-    } else {
-      this.log.debug("not enabled");
-    }
-  },
-
-  uninit() {
-    if (!this.initialized) {
-      return;
-    }
-
-    this.initialized = false;
-
-    this.log = null;
-
-    if (this._checkTimeout) {
-      lazy.clearTimeout(this._checkTimeout);
-      this._checkTimeout = null;
-    }
-
-    lazy.RemoteSettingsCrashPull.stop();
-
-    if (!this.enabled) {
-      return;
-    }
-
-    if (this.suppressed) {
-      this.suppressed = false;
-      // No need to do any more clean-up, since we were suppressed.
-      return;
-    }
-
-    if (this.showingNotification) {
-      this.prefs.setBoolPref("shutdownWhileShowing", true);
-      this.showingNotification = false;
-    }
-
-    Services.obs.removeObserver(this, "profile-before-change");
-  },
-
-  observe(subject, topic) {
-    switch (topic) {
-      case "profile-before-change": {
-        this.uninit();
-        break;
-      }
-    }
-  },
-
-  scheduleCheckForUnsubmittedCrashReports() {
-    this._checkTimeout = lazy.setTimeout(() => {
-      Services.tm.idleDispatchToMainThread(() => {
-        this.checkForUnsubmittedCrashReports();
-      });
-    }, CHECK_FOR_UNSUBMITTED_CRASH_REPORTS_DELAY_MS);
-  },
-
-  /**
-   * Scans the profile directory for unsubmitted crash reports
-   * within the past PENDING_CRASH_REPORT_DAYS days. If it
-   * finds any, it will, if necessary, attempt to open a notification
-   * bar to prompt the user to submit them.
-   *
-   * @returns Promise
-   *          Resolves with the <xul:notification> after it tries to
-   *          show a notification on the most recent browser window.
-   *          If a notification cannot be shown, will resolve with null.
-   */
-  async checkForUnsubmittedCrashReports() {
-    if (!this.enabled || this.suppressed) {
-      return null;
-    }
-
-    this.log.debug("checking for unsubmitted crash reports");
-
-    let dateLimit = new Date();
-    dateLimit.setDate(dateLimit.getDate() - PENDING_CRASH_REPORT_DAYS);
-
-    let reportIDs = [];
-    try {
-      reportIDs = await lazy.CrashSubmit.pendingIDs(dateLimit);
-    } catch (e) {
-      this.log.error(e);
-      return null;
-    }
-
-    if (reportIDs.length) {
-      this.log.debug("found ", reportIDs.length, " unsubmitted crash reports");
-      Glean.crashSubmission.pending.add(reportIDs.length);
-      if (this.autoSubmit) {
-        this.log.debug("auto submitted crash reports");
-        this.submitReports(reportIDs, lazy.CrashSubmit.SUBMITTED_FROM_AUTO);
-      } else if (this.shouldShowPendingSubmissionsNotification()) {
-        return this.showPendingSubmissionsNotification(reportIDs);
-      }
-    }
-    return null;
-  },
-
-  /**
-   * Returns true if the notification should be shown.
-   * shouldShowPendingSubmissionsNotification makes this decision
-   * by looking at whether or not the user has seen the notification
-   * over several days without ever interacting with it. If this occurs
-   * too many times, we suppress the notification for DAYS_TO_SUPPRESS
-   * days.
-   *
-   * @returns bool
-   */
-  shouldShowPendingSubmissionsNotification() {
-    // If user is already presented with a remote settings request, do not show
-    if (this._requestedSubmission.notification) {
-      return false;
-    }
-
-    if (!this.prefs.prefHasUserValue("shutdownWhileShowing")) {
-      return true;
-    }
-
-    let shutdownWhileShowing = this.prefs.getBoolPref("shutdownWhileShowing");
-    this.prefs.clearUserPref("shutdownWhileShowing");
-
-    if (!this.prefs.prefHasUserValue("lastShownDate")) {
-      // This isn't expected, but we're being defensive here. We'll
-      // opt for showing the notification in this case.
-      return true;
-    }
-
-    let lastShownDate = this.prefs.getCharPref("lastShownDate");
-    if (this.dateString() > lastShownDate && shutdownWhileShowing) {
-      // We're on a newer day then when we last showed the
-      // notification without closing it. We don't want to do
-      // this too many times, so we'll decrement a counter for
-      // this situation. Too many of these, and we'll assume the
-      // user doesn't know or care about unsubmitted notifications,
-      // and we'll suppress the notification for a while.
-      let chances = this.prefs.getIntPref("chancesUntilSuppress");
-      if (--chances < 0) {
-        // We're out of chances!
-        this.prefs.clearUserPref("chancesUntilSuppress");
-        // We'll suppress for DAYS_TO_SUPPRESS days.
-        let suppressUntil = this.dateString(
-          new Date(Date.now() + DAY * DAYS_TO_SUPPRESS)
-        );
-        this.prefs.setCharPref("suppressUntilDate", suppressUntil);
-        return false;
-      }
-      this.prefs.setIntPref("chancesUntilSuppress", chances);
-    }
-
-    return true;
-  },
-
-  /**
-   * Given an array of unsubmitted crash report IDs, try to open
-   * up a notification asking the user to submit them.
-   *
-   * @param reportIDs (Array<string>)
-   *        The Array of report IDs to offer the user to send.
-   * @returns The <xul:notification> if one is shown. null otherwise.
-   */
-  async showPendingSubmissionsNotification(reportIDs) {
-    if (!reportIDs.length) {
-      return null;
-    }
-
-    this.log.debug("showing pending submissions notification");
-
-    let notification = await this.show({
-      notificationID: "pending-crash-reports",
-      reportIDs,
-      onAction: () => {
-        this.showingNotification = false;
-      },
-    });
-
-    if (notification) {
-      this.showingNotification = true;
-      this.prefs.setCharPref("lastShownDate", this.dateString());
-    }
-
-    return notification;
-  },
-
-  removeExistingNotification(aNotification) {
-    if (aNotification) {
-      let chromeWin = lazy.BrowserWindowTracker.getTopWindow({
-        allowFromInactiveWorkspace: true,
-      });
-      if (!chromeWin) {
-        return false;
-      }
-
-      chromeWin.gNotificationBox.removeNotification(aNotification, true);
-      aNotification = null;
-    }
-    return true;
-  },
-
-  _requestedSubmission: {
-    notification: null,
-    reportIDs: [],
-  },
-
-  /**
-   * Given an array of interesting unsubmitted crash report IDs, try to open
-   * up a notification asking the user to submit them.
-   *
-   * @param newReportIDs (Array<string>)
-   *        The Array of report IDs to offer the user to send.
-   * @returns The <xul:notification> if one is shown. null otherwise.
-   */
-  async showRequestedSubmissionsNotification(newReportIDs) {
-    if (!newReportIDs.length) {
-      return null;
-    }
-
-    this.log.debug("showing requested pending notification");
-
-    if (
-      !this.removeExistingNotification(this._requestedSubmission.notification)
-    ) {
-      return null;
-    }
-
-    const dontShowBefore = Services.prefs.getIntPref(
-      "browser.crashReports.dontShowBefore"
-    );
-    const now = Math.trunc(Date.now() / 1000);
-    if (now < dontShowBefore) {
-      return null;
-    }
-
-    this._requestedSubmission.reportIDs.push(...newReportIDs);
-    this._requestedSubmission.notification = await this.show({
-      notificationID: "pending-crash-reports-req",
-      reportIDs: this._requestedSubmission.reportIDs,
-      onAction: () => {
-        this._requestedSubmission.notification = null;
-        this._requestedSubmission.reportIDs = [];
-        Services.prefs.setIntPref(
-          "browser.crashReports.dontShowBefore",
-          now + SILENCE_FOR_DAYS_IN_S
-        );
-      },
-      requestedByDevs: true,
-    });
-
-    return this._requestedSubmission.notification;
-  },
-
-  /**
-   * Returns a string representation of a Date in the format
-   * YYYYMMDD.
-   *
-   * @param someDate (Date, optional)
-   *        The Date to convert to the string. If not provided,
-   *        defaults to today's date.
-   * @returns String
-   */
-  dateString(someDate = new Date()) {
-    let year = String(someDate.getFullYear()).padStart(4, "0");
-    let month = String(someDate.getMonth() + 1).padStart(2, "0");
-    let day = String(someDate.getDate()).padStart(2, "0");
-    return year + month + day;
-  },
-
-  /**
-   * Attempts to show a notification bar to the user in the most
-   * recent browser window asking them to submit some crash report
-   * IDs. If a notification cannot be shown (for example, there
-   * is no browser window), this method exits silently.
-   *
-   * The notification will allow the user to submit their crash
-   * reports. If the user dismissed the notification, the crash
-   * reports will be marked to be ignored (though they can
-   * still be manually submitted via about:crashes).
-   *
-   * @param JS Object
-   *        An Object with the following properties:
-   *
-   *        notificationID (string)
-   *          The ID for the notification to be opened.
-   *
-   *        reportIDs (Array<string>)
-   *          The array of report IDs to offer to the user.
-   *
-   *        onAction (function, optional)
-   *          A callback to fire once the user performs an
-   *          action on the notification bar (this includes
-   *          dismissing the notification).
-   *
-   *        requestedByDevs (boolean)
-   *          Does it match a Remote Settings request.
-   *          If true, a few impactful differences on the notification:
-   *           - message will have a different wording
-   *           - will not include the "always send" and "view all" buttons.
-   *           - when clicking "send", the crash reports will disable throttling
-   *
-   * @returns The <xul:notification> if one is shown. null otherwise.
-   */
-  show({ notificationID, reportIDs, onAction, requestedByDevs }) {
-    let chromeWin = lazy.BrowserWindowTracker.getTopWindow({
-      allowFromInactiveWorkspace: true,
-    });
-    if (!chromeWin) {
-      // Can't show a notification in this case. We'll hopefully
-      // get another opportunity to have the user submit their
-      // crash reports later.
-      return null;
-    }
-
-    let notification =
-      chromeWin.gNotificationBox.getNotificationWithValue(notificationID);
-    if (notification) {
-      return null;
-    }
-
-    chromeWin.MozXULElement.insertFTLIfNeeded("browser/contentCrash.ftl");
-
-    const pendingCrashReportsSend = {
-      "l10n-id": "pending-crash-reports-send",
-      callback: () => {
-        this.submitReports(
-          reportIDs,
-          lazy.CrashSubmit.SUBMITTED_FROM_INFOBAR,
-          requestedByDevs ? { noThrottle: true } : {}
-        );
-        if (onAction) {
-          onAction();
-        }
-      },
-    };
-    const pendingCrashReportsAlwaysSend = {
-      "l10n-id": "pending-crash-reports-always-send",
-      callback: () => {
-        this.autoSubmit = true;
-        this.submitReports(reportIDs, lazy.CrashSubmit.SUBMITTED_FROM_INFOBAR);
-        if (onAction) {
-          onAction();
-        }
-      },
-    };
-    const pendingCrashReportsViewAll = {
-      "l10n-id": "pending-crash-reports-view-all",
-      callback() {
-        chromeWin.openTrustedLinkIn("about:crashes", "tab");
-        return true;
-      },
-    };
-
-    const requestedCrashSupport = {
-      supportPage: "unsent-crash-reports-in-firefox",
-    };
-    const requestedCrashReportsDontShowAgain = {
-      "l10n-id": "requested-crash-reports-dont-show-again",
-      callback: () => {
-        this.requestedNeverShowAgain = true;
-        if (onAction) {
-          onAction();
-        }
-      },
-    };
-
-    let buttons = [];
-    if (requestedByDevs) {
-      // Somehow needs to be the first one
-      buttons.push(requestedCrashSupport);
-    }
-
-    buttons.push(pendingCrashReportsSend);
-
-    if (!requestedByDevs) {
-      buttons.push(pendingCrashReportsAlwaysSend, pendingCrashReportsViewAll);
-    } else {
-      buttons.push(requestedCrashReportsDontShowAgain);
-    }
-
-    let eventCallback = eventType => {
-      if (eventType == "dismissed") {
-        // The user intentionally dismissed the notification,
-        // which we interpret as meaning that they don't care
-        // to submit the reports. We'll ignore these particular
-        // reports going forward.
-        reportIDs.forEach(function (reportID) {
-          lazy.CrashSubmit.ignore(reportID);
-        });
-        if (onAction) {
-          onAction();
-        }
-      }
-    };
-
-    return chromeWin.gNotificationBox.appendNotification(
-      notificationID,
-      {
-        label: {
-          "l10n-id": requestedByDevs
-            ? "requested-crash-reports-message-new"
-            : "pending-crash-reports-message-new",
-          "l10n-args": { reportCount: reportIDs.length },
-        },
-        image: TABCRASHED_ICON_URI,
-        priority: chromeWin.gNotificationBox.PRIORITY_INFO_HIGH,
-        eventCallback,
-      },
-      buttons
-    );
-  },
-
-  get autoSubmit() {
-    return Services.prefs.getBoolPref(
-      "browser.crashReports.unsubmittedCheck.autoSubmit2"
-    );
-  },
-
-  set autoSubmit(val) {
-    Services.prefs.setBoolPref(
-      "browser.crashReports.unsubmittedCheck.autoSubmit2",
-      val
-    );
-  },
-
-  set requestedNeverShowAgain(val) {
-    Services.prefs.setBoolPref(
-      "browser.crashReports.requestedNeverShowAgain",
-      val
-    );
-  },
-
-  /**
-   * Attempt to submit reports to the crash report server.
-   *
-   * @param reportIDs (Array<string>)
-   *        The array of reportIDs to submit.
-   * @param submittedFrom (string)
-   *        One of the CrashSubmit.SUBMITTED_FROM_* constants representing
-   *        how this crash was submitted.
-   * @param params (object)
-   *        Parameters to be passed to CrashSubmit.submit(), e.g. 'noThrottle'.
-   */
-  submitReports(reportIDs, submittedFrom, params) {
-    this.log.debug(
-      "submitting ",
-      reportIDs.length,
-      " reports from ",
-      submittedFrom
-    );
-    for (let reportID of reportIDs) {
-      lazy.CrashSubmit.submit(reportID, submittedFrom, params).catch(
-        this.log.error.bind(this.log)
-      );
-    }
   },
 };
 
@@ -1351,25 +620,15 @@ export var CrashFileCleaner = {
     const cutoff = Date.now() - REPORT_MAX_AGE_MS;
     for (const report of lazy.CrashReports.getReports()) {
       if (report.date < cutoff) {
-        if (report.pending) {
-          lazy.CrashReports.deletePendingReport(report.id);
-        } else {
-          lazy.CrashReports.deleteSubmittedReport(report.id);
-        }
+        await lazy.CrashReports.deleteReport(report);
       }
     }
   },
 
-  /**
-   * Ensure there isn't too many pending reports, removing the oldest first.
-   */
-  async enforcePendingCap() {
-    const pending = lazy.CrashReports.getReports().filter(r => r.pending);
-    if (pending.length <= MAX_PENDING_REPORTS) {
-      return;
-    }
-    for (const report of pending.slice(MAX_PENDING_REPORTS)) {
-      await lazy.CrashReports.deletePendingReport(report.id);
+  async enforceReportCap() {
+    const reports = lazy.CrashReports.getReports();
+    for (const report of reports.slice(MAX_LOCAL_REPORTS)) {
+      await lazy.CrashReports.deleteReport(report);
     }
   },
 
@@ -1387,7 +646,7 @@ export var CrashFileCleaner = {
     try {
       await this.pruneInstallTimeMarkers();
       await this.pruneOldReports();
-      await this.enforcePendingCap();
+      await this.enforceReportCap();
       lazy.cleanerPrefs.setCharPref("lastDate", new Date().toISOString());
     } catch (e) {
       lazy.cleanerLog.error(e);

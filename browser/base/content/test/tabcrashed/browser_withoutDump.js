@@ -25,13 +25,9 @@ add_task(async function test_without_dump() {
       await SpecialPowers.spawn(browser, [], async function () {
         let doc = content.document;
         Assert.ok(
-          !doc.documentElement.classList.contains("crashDumpAvailable"),
-          "doesn't have crash dump"
+          doc.getElementById("viewCrashReports").hidden,
+          "Local crash report control is hidden without a dump"
         );
-
-        let options = doc.getElementById("options");
-        Assert.ok(options, "has crash report options");
-        Assert.ok(options.hidden, "crash report options are hidden");
 
         doc.getElementById("closeTab").click();
       });

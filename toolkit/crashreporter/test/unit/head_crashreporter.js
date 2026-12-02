@@ -102,27 +102,13 @@ function getMinidump() {
   return null;
 }
 
-function getCrashReporterPath() {
-  const binPrefix =
-    AppConstants.platform === "macosx"
-      ? "crashreporter.app/Contents/MacOS/"
-      : "";
-  const binSuffix = AppConstants.platform === "win" ? ".exe" : "";
-  const exeName = binPrefix + "crashreporter" + binSuffix;
-
-  let exe = Services.dirsvc.get("GreBinD", Ci.nsIFile);
-  exe.appendRelativePath(exeName);
-
-  return exe;
-}
-
 function runMinidumpAnalyzer(dumpFile) {
-  let bin = getCrashReporterPath();
-  let process = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
+  const bin = Services.dirsvc.get("GreBinD", Ci.nsIFile);
+  const suffix = AppConstants.platform === "win" ? ".exe" : "";
+  bin.append("noemafox-minidump-analyzer" + suffix);
+  const process = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
   process.init(bin);
-  let args = ["--analyze"];
-  args.push(dumpFile.path);
-  process.run(true /* blocking */, args, args.length);
+  process.run(true, [dumpFile.path], 1);
 }
 
 async function handleMinidump(callback) {

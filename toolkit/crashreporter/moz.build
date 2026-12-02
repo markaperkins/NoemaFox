@@ -69,20 +69,14 @@ if CONFIG["MOZ_CRASHREPORTER"]:
         if CONFIG["MOZ_OXIDIZED_BREAKPAD"]:
             DIRS += ["rust_minidump_writer_linux"]
 
-    if CONFIG["OS_TARGET"] != "Android":
-        DIRS += [
-            "client/app",
-            "networking",
-        ]
-    else:
-        DIRS += ["android"]
+    if CONFIG["OS_TARGET"] == "Android":
+        DIRS += ["android", "crashping"]
 
     DIRS += [
         "breakpad_wrapper",
         "crash_helper",
         "crash_helper_client",
         "crash_helper_server",
-        "crashping",
         "mozannotation_client",
     ]
 
@@ -99,7 +93,7 @@ if CONFIG["MOZ_CRASHREPORTER"]:
 
     EXTRA_JS_MODULES += [
         "CrashReports.sys.mjs",
-        "CrashSubmit.sys.mjs",
+        "NoemaFoxCrashIssue.sys.mjs",
     ]
 
     if CONFIG["OS_TARGET"] == "Android":

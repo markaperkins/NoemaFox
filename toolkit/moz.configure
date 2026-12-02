@@ -3388,19 +3388,21 @@ with only_when(target_is_osx):
 option(env="MOZ_WINCONSOLE", nargs="?", help="Whether we can create a console window")
 set_define("MOZ_WINCONSOLE", True, when=depends("MOZ_WINCONSOLE")(lambda x: x))
 
-# Alternative Crashreporter setting
+# Android crash reporting configuration
 option(
     "--with-crashreporter-url",
     env="MOZ_CRASHREPORTER_URL",
     default="https://crash-reports.mozilla.com/",
     nargs=1,
     help="Set an alternative crashreporter url",
+    when=target_is_android,
 )
 
-set_config(
-    "MOZ_CRASHREPORTER_URL",
-    depends("--with-crashreporter-url")(lambda x: x[0].rstrip("/")),
-)
+with only_when(target_is_android):
+    set_config(
+        "MOZ_CRASHREPORTER_URL",
+        depends("--with-crashreporter-url")(lambda x: x[0].rstrip("/")),
+    )
 
 
 # Crash reporter options

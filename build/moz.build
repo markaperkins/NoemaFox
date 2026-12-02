@@ -75,9 +75,12 @@ if CONFIG["MOZ_APP_BASENAME"]:
         "MOZ_APP_ID",
         "MAR_CHANNEL_ID",
         "MOZ_APP_REMOTINGNAME",
-        "MOZ_CRASHREPORTER_URL",
     ):
         appini_defines[var] = CONFIG[var]
+
+    if CONFIG["MOZ_WIDGET_TOOLKIT"] == "android":
+        appini_defines["MOZ_WIDGET_ANDROID"] = True
+        appini_defines["MOZ_CRASHREPORTER_URL"] = CONFIG["MOZ_CRASHREPORTER_URL"]
 
     if CONFIG["MOZ_APP_DISPLAYNAME"] != CONFIG["MOZ_APP_BASENAME"]:
         appini_defines["MOZ_APP_DISPLAYNAME"] = CONFIG["MOZ_APP_DISPLAYNAME"]

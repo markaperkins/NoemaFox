@@ -1074,16 +1074,6 @@ name = "cmake"
 version = "0.1.999"
 
 [[package]]
-name = "cocoabind"
-version = "0.1.0"
-dependencies = [
- "bindgen 0.69.999",
- "block",
- "mozbuild",
- "objc",
-]
-
-[[package]]
 name = "codespan-reporting"
 version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1382,50 +1372,6 @@ dependencies = [
  "mozilla-central-workspace-hack",
  "serde_json",
  "time",
-]
-
-[[package]]
-name = "crashreporter"
-version = "1.0.0"
-dependencies = [
- "anyhow",
- "bindgen 0.69.999",
- "block",
- "buildid_reader",
- "bytes",
- "cfg-if",
- "cocoabind",
- "crashping",
- "embed-manifest",
- "env_logger",
- "flate2",
- "fluent",
- "glean",
- "gtkbind",
- "intl-memoizer",
- "libloading",
- "log",
- "memtest",
- "minidump-analyzer",
- "mozbuild",
- "mozilla-central-workspace-hack",
- "objc",
- "once_cell",
- "phf",
- "phf_codegen",
- "rand",
- "serde",
- "serde_json",
- "sha2",
- "sys-locale",
- "time",
- "tokio",
- "unic-langid",
- "uuid",
- "warp",
- "windows-sys",
- "yaml-rust2",
- "zip",
 ]
 
 [[package]]
@@ -2004,12 +1950,6 @@ name = "either"
 version = "1.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7fcaabb2fef8c910e7f4c7ce9f67a1283a1715879a7c230ca9d6d1ae31f16d91"
-
-[[package]]
-name = "embed-manifest"
-version = "1.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "41cd446c890d6bed1d8b53acef5f240069ebef91d6fae7c5f52efe61fe8b5eae"
 
 [[package]]
 name = "embedded-uniffi-bindgen"
@@ -3167,14 +3107,6 @@ dependencies = [
  "presser",
  "thiserror 2.0.12",
  "windows",
-]
-
-[[package]]
-name = "gtkbind"
-version = "0.1.0"
-dependencies = [
- "bindgen 0.69.999",
- "mozbuild",
 ]
 
 [[package]]
@@ -4631,21 +4563,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "memtest"
-version = "0.4.0"
-source = "git+https://github.com/mozilla/memtest?rev=ad681ba425beb0aeba95f03e671432b4be932174#ad681ba425beb0aeba95f03e671432b4be932174"
-dependencies = [
- "anyhow",
- "libc",
- "num_cpus",
- "rand",
- "serde",
- "serde_json",
- "tracing",
- "windows",
-]
-
-[[package]]
 name = "merino"
 version = "0.1.0"
 dependencies = [
@@ -5598,6 +5515,13 @@ dependencies = [
  "serde_json",
  "tempfile",
  "url",
+]
+
+[[package]]
+name = "noemafox-minidump-analyzer"
+version = "0.1.0"
+dependencies = [
+ "minidump-analyzer",
 ]
 
 [[package]]
@@ -7841,15 +7765,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn",
-]
-
-[[package]]
-name = "sys-locale"
-version = "0.3.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e801cf239ecd6ccd71f03d270d67dd53d13e90aab208bf4b8fe4ad957ea949b0"
-dependencies = [
- "libc",
 ]
 
 [[package]]

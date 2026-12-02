@@ -366,12 +366,6 @@ Preferences.addSetting({
   pref: "datareporting.usage.uploadEnabled",
   visible: () => lazy.AppConstants.MOZ_DATA_REPORTING,
 });
-Preferences.addSetting({
-  id: "automaticallySubmitCrashesBox",
-  pref: "browser.crashReports.unsubmittedCheck.autoSubmit2",
-  visible: () =>
-    lazy.AppConstants.MOZ_DATA_REPORTING && lazy.AppConstants.MOZ_CRASHREPORTER,
-});
 Preferences.addSetting(
   /** @type {{ _originalStateOfDataCollectionPrefs: Map<string, any>} & SettingConfig} */ ({
     id: "backup-multi-profile-warning-message-bar",
@@ -380,7 +374,6 @@ Preferences.addSetting(
       "addonRecommendationEnabled",
       "submitHealthReportBox",
       "submitUsagePingBox",
-      "automaticallySubmitCrashesBox",
       "profilesBackupEnabled",
     ],
     setup(emitChange, dataCollectionPrefDeps) {
@@ -657,12 +650,6 @@ SettingGroupManager.registerGroups({
             l10nId: "data-collection-usage-ping",
             subcategory: "reports",
             supportPage: "usage-ping-settings",
-          },
-          {
-            id: "automaticallySubmitCrashesBox",
-            l10nId: "data-collection-backlogged-crash-reports",
-            subcategory: "reports",
-            supportPage: "crash-reports",
           },
         ],
       },

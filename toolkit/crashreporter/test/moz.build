@@ -10,6 +10,8 @@ if CONFIG["MOZ_PHC"]:
 TEST_DIRS += [
     "gtest",
 ]
+if CONFIG["OS_TARGET"] != "Android":
+    TEST_DIRS += ["minidump-analyzer"]
 
 BROWSER_CHROME_MANIFESTS += ["browser/browser.toml"]
 

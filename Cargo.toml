@@ -64,7 +64,7 @@ members = [
   "third_party/application-services/megazords/full",
   "toolkit/components/uniffi-bindgen-gecko-js",
   "toolkit/crashreporter/android/export",
-  "toolkit/crashreporter/client/app",
+  "toolkit/crashreporter/test/minidump-analyzer",
   "toolkit/crashreporter/crash_helper_server",
   "toolkit/crashreporter/crash_helper_client",
   "toolkit/crashreporter/crashping",

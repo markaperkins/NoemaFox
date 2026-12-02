@@ -1,0 +1,8 @@
+[package]
+name = "noemafox-minidump-analyzer"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+minidump-analyzer = { path = "../../minidump-analyzer" }

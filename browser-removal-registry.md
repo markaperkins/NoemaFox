@@ -69,3 +69,5 @@ New Tab and Home now resolve their code from the browser package. The profile up
 - [Firefox ESR source](https://github.com/mozilla-firefox/firefox/tree/FIREFOX_153_8_0esr_RELEASE)
 - [Firefox AI controls](https://support.mozilla.org/en-US/kb/firefox-ai-controls) and [enterprise AI policy inventory](https://firefox-admin-docs.mozilla.org/reference/policies/aicontrols/)
 - [Firefox background connections](https://support.mozilla.org/en-US/kb/how-stop-firefox-making-automatic-connections), [Firefox Suggest](https://support.mozilla.org/en-US/kb/firefox-suggest), and [Remote Settings](https://firefox-source-docs.mozilla.org/services/settings/index.html)
+
+The desktop crash upload client, background crash requests, and crash ping queue have been removed. Local crash capture and tab restoration remain available. The local report page previews a summary before opening a draft GitHub issue. The draft uses only the application build, platform, and an allowlisted process type. Native controlled-crash and package checks are pending.

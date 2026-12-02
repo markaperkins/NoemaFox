@@ -73,152 +73,16 @@ async function getCrash(crashId) {
   });
 }
 
-async function test_addCrashBase(crashId, allThreads) {
-  await setup(crashId);
-
-  let crashType = Ci.nsICrashService.CRASH_TYPE_CRASH;
-  if (allThreads) {
-    crashType = Ci.nsICrashService.CRASH_TYPE_HANG;
-  }
-  await addCrash(crashId, crashType);
-  let crash = await getCrash(crashId);
-  Assert.ok(crash, "Crash " + crashId + " has been stored successfully.");
-  Assert.equal(crash.metadata.ProcessType, "content");
-  Assert.equal(
-    crash.metadata.MinidumpSha256Hash,
-    "c8ad56a2096310f40c8a4b46c890625a740fdd72e409f412933011ff947c5a40"
-  );
-  Assert.ok(crash.metadata.StackTraces, "The StackTraces field is present.\n");
-  Assert.ok(crash.metadata.CrashEventID, "The CrashEventID field is present.");
-
+add_task(async function records_content_crash_locally() {
+  const id = "cd432fb7-efa7-42c5-bc44-8a81a7c943a4";
+  await setup(id);
   try {
-    let stackTraces = JSON.parse(crash.metadata.StackTraces);
-    Assert.equal("error" in stackTraces, false);
-    Assert.ok(stackTraces.crash_type, "The crash_type field is populated.");
-    Assert.ok(
-      stackTraces.crash_address,
-      "The crash_address field is populated."
-    );
-    Assert.ok(
-      stackTraces.modules && !!stackTraces.modules.length,
-      "The module list is populated."
-    );
-    Assert.ok(
-      stackTraces.threads && !!stackTraces.threads.length,
-      "The thread list is populated."
-    );
-
-    if (allThreads) {
-      Assert.greater(
-        stackTraces.threads.length,
-        1,
-        "The stack trace contains more than one thread."
-      );
-    } else {
-      Assert.equal(
-        stackTraces.threads.length,
-        1,
-        "The stack trace contains exactly one thread."
-      );
-    }
-
-    let frames = stackTraces.threads[0].frames;
-    Assert.ok(frames && !!frames.length, "The stack trace is present.\n");
-  } catch (e) {
-    Assert.ok(false, "StackTraces does not contain valid JSON.");
+    await addCrash(id);
+    const crash = await getCrash(id);
+    Assert.equal(crash.processType, "content");
+    Assert.equal(crash.crashType, "crash");
+    Assert.ok(await IOUtils.exists(gDumpFile));
+  } finally {
+    await teardown();
   }
-
-  try {
-    let telemetryEnvironment = JSON.parse(crash.metadata.TelemetryEnvironment);
-    Assert.equal(telemetryEnvironment.EscapedField, "EscapedData\n\nfoo");
-  } catch (e) {
-    Assert.ok(
-      false,
-      "TelemetryEnvironment contents were not properly escaped\n"
-    );
-  }
-
-  await teardown();
-}
-
-add_task(async function test_addCrash() {
-  await test_addCrashBase("56cd87bc-bb26-339b-3a8e-f00c0f11380e", false);
-});
-
-add_task(async function test_addCrashAllThreads() {
-  await test_addCrashBase("071843c4-da89-4447-af9f-965163e0b253", true);
-});
-
-add_task(async function test_addCrash_shutdownOnCrash() {
-  const crashId = "de7f63dd-7516-4525-a44b-6d2f2bd3934a";
-  await setup(crashId);
-
-  // Set the MOZ_CRASHREPORTER_SHUTDOWN environment variable
-  Services.env.set("MOZ_CRASHREPORTER_SHUTDOWN", "1");
-
-  await addCrash(crashId);
-
-  let crash = await getCrash(crashId);
-  Assert.ok(crash, "Crash " + crashId + " has been stored successfully.");
-  Assert.strictEqual(
-    crash.metadata.StackTraces,
-    undefined,
-    "The StackTraces field is not present because the minidump " +
-      "analyzer did not start.\n"
-  );
-
-  Services.env.set("MOZ_CRASHREPORTER_SHUTDOWN", ""); // Unset the environment variable
-  await teardown();
-});
-
-add_task(async function test_addCrash_quitting() {
-  const firstCrashId = "0e578a74-a887-48cb-b270-d4775d01e715";
-  const secondCrashId = "208379e5-1979-430d-a066-f6e57a8130ce";
-
-  await setup(firstCrashId);
-
-  let minidumpAnalyzerKilledPromise = new Promise((resolve, reject) => {
-    Services.obs.addObserver((subject, topic) => {
-      if (topic === "test-minidump-analyzer-killed") {
-        resolve();
-      }
-
-      reject();
-    }, "test-minidump-analyzer-killed");
-  });
-
-  let addCrashPromise = addCrash(firstCrashId);
-
-  // Spin the event loop so that the minidump analyzer is launched
-  await new Promise(resolve => {
-    executeSoon(resolve);
-  });
-
-  // Pretend we're quitting
-  let cs = Cc["@mozilla.org/crashservice;1"].getService(Ci.nsICrashService);
-  let obs = cs.QueryInterface(Ci.nsIObserver);
-  obs.observe(null, "quit-application", null);
-
-  // Wait for the minidump analyzer to be killed
-  await minidumpAnalyzerKilledPromise;
-
-  // Now wait for the crash to be recorded
-  await addCrashPromise;
-  let crash = await getCrash(firstCrashId);
-  Assert.ok(crash, "Crash " + firstCrashId + " has been stored successfully.");
-
-  // Cleanup the fake crash and generate a new one
-  await teardown();
-  await setup(secondCrashId);
-
-  await addCrash(secondCrashId);
-  crash = await getCrash(secondCrashId);
-  Assert.ok(crash, "Crash " + secondCrashId + " has been stored successfully.");
-  Assert.strictEqual(
-    crash.metadata.StackTraces,
-    undefined,
-    "The StackTraces field is not present because the minidump " +
-      "analyzer did not start.\n"
-  );
-  await teardown();
 });

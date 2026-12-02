@@ -5,95 +5,41 @@
 <!doctype html>
 <html>
   <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src chrome:; object-src 'none'"
+      content="default-src chrome:; object-src 'none'; connect-src 'none'"
     />
-    <meta charset="utf-8" />
-    <meta nem="color-scheme" content="light dark" />
+    <link rel="localization" href="branding/brand.ftl" />
     <link rel="localization" href="crashreporter/aboutcrashes.ftl" />
+    <link rel="stylesheet" href="chrome://global/skin/in-content/common.css" />
     <link rel="stylesheet" href="chrome://global/content/crashes.css" />
-    <link
-      rel="stylesheet"
-      media="screen, projection"
-      href="chrome://global/skin/in-content/common.css"
-    />
     <script src="chrome://global/content/crashes.js"></script>
-    <title data-l10n-id="crash-reports-title"></title>
+    <title data-l10n-id="noemafox-crashes-title"></title>
   </head>
-
   <body>
-    <p id="noConfig" class="hidden" data-l10n-id="no-config-label"></p>
-    <p
-      id="noSubmittedReports"
-      class="hidden"
-      data-l10n-id="no-reports-label"
-    ></p>
-
-    <div id="reportListUnsubmitted" class="hidden">
-      <div class="table-title-container">
-        <h2 data-l10n-id="crashes-unsubmitted-label"></h2>
-        <button
-          id="submitAllUnsubmittedReports"
-          class="submit-button"
-          data-l10n-id="submit-all-button-label"
-        ></button>
-        <button
-          id="clearUnsubmittedReports"
-          data-l10n-id="delete-button-label"
-        ></button>
-      </div>
-      <table>
+    <main>
+      <h1 data-l10n-id="noemafox-crashes-title"></h1>
+      <p data-l10n-id="noemafox-crashes-intro"></p>
+      <p id="noReports" data-l10n-id="noemafox-crashes-empty" hidden></p>
+      <table hidden>
         <thead>
           <tr>
-            <th data-l10n-id="id-heading"></th>
-            <th data-l10n-id="date-crashed-heading"></th>
-            <th></th>
+            <th scope="col" data-l10n-id="noemafox-crashes-time"></th>
+            <th scope="col" data-l10n-id="noemafox-crashes-action"></th>
           </tr>
         </thead>
-        <tbody id="unsubmitted"></tbody>
+        <tbody></tbody>
       </table>
-    </div>
-
-    <div id="reportListSubmitted" class="hidden">
-      <div class="table-title-container">
-        <h2 data-l10n-id="crashes-submitted-label"></h2>
-        <button
-          id="clearSubmittedReports"
-          data-l10n-id="delete-button-label"
-        ></button>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th data-l10n-id="id-heading"></th>
-            <th data-l10n-id="date-submitted-heading"></th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="submitted"></tbody>
-      </table>
-    </div>
+      <section id="reportPreview" hidden>
+        <h2 data-l10n-id="noemafox-crashes-preview"></h2>
+        <label for="issueText" data-l10n-id="noemafox-crashes-summary"></label>
+        <textarea id="issueText" rows="11" readonly></textarea>
+        <p data-l10n-id="noemafox-crashes-before-opening"></p>
+        <a id="openIssue" target="_blank" rel="noopener noreferrer"
+           data-l10n-id="noemafox-crashes-github"></a>
+      </section>
+    </main>
   </body>
-
-  <template id="crashReportRow">
-    <tr>
-      <td class="crash-id"></td>
-      <td></td>
-      <td></td>
-    </tr>
-  </template>
-
-  <template id="crashSubmitButton">
-    <button class="submit-button">
-      <span
-        class="submit-crash-button-label"
-        data-l10n-id="submit-crash-button-label"
-      ></span>
-    </button>
-  </template>
-
-  <template id="viewCrashLink">
-    <a class="crash-link" data-l10n-id="view-crash-button-label"></a>
-  </template>
 </html>

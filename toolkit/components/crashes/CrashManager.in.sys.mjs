@@ -2,16 +2,12 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
 import { setTimeout } from "resource://gre/modules/Timer.sys.mjs";
 
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  AsyncShutdown: "resource://gre/modules/AsyncShutdown.sys.mjs",
-  CrashServiceUtils: "resource://gre/modules/CrashService.sys.mjs",
   Log: "resource://gre/modules/Log.sys.mjs",
-  Subprocess: "resource://gre/modules/Subprocess.sys.mjs",
 });
 
 /**
@@ -29,140 +25,6 @@ const MILLISECONDS_IN_DAY = 24 * 60 * 60 * 1000;
 // The implementation does not account for leap seconds.
 export function dateToDays(date) {
   return Math.floor(date.getTime() / MILLISECONDS_IN_DAY);
-}
-
-// Used by sendGleanPing to sequence calls so that we only have one crash
-// reporter spawned at a time.
-let lastSendPing = Promise.resolve();
-
-/**
- * Send a glean ping with the given reason and annotations.
- *
- * This sends pings through the crashreporter client. The client requires
- * exclusive access to its Glean store, so if there are multiple clients
- * launched, only one will run at a time (the client manages this itself).
- * However, since we know this requirement, this function sequences the
- * submissions so that only one crashreporter client will be spawned at a time.
- *
- * A `sendTelemetry` shutdown blocker is attached to the subprocess spawn,
- * allowing a 1 second period before killing the process.
- *
- * @returns whether the ping was successfully handed to the crashreporter
- * client. This does _not_ mean the ping was submitted to the Glean server, it
- * just means that the client now owns the ping submission process (at least
- * persisted by Glean).
- */
-function sendGleanPing(reason, annotations) {
-  const doSendPing = async () => {
-    // If we're shutting down, return false immediately so that the ping
-    // submission is retried in the future.
-    if (Services.startup.shuttingDown) {
-      return false;
-    }
-
-    const uAppDataPath = Services.dirsvc.get("UAppData", Ci.nsIFile).path;
-    const crashDataPath = PathUtils.join(uAppDataPath, "Crash Reports");
-
-    const process = await lazy.Subprocess.call({
-      command: lazy.CrashServiceUtils.getCrashReporterPath().path,
-      arguments: ["--send-ping", crashDataPath, reason],
-      stderr: "stdout",
-    });
-
-    // If we begin to shutdown, allow 1 second for the process to finish.
-    const blocker = () => process.kill(1000);
-    lazy.AsyncShutdown.sendTelemetry.addBlocker(
-      "CrashManager: submitting Glean crash ping(s)",
-      blocker
-    );
-
-    await process.stdin.write(JSON.stringify(annotations));
-    await process.stdin.close();
-    const { exitCode } = await process.wait();
-
-    if (exitCode !== 0) {
-      let output = "";
-      let s;
-      while ((s = await process.stdout.readString())) {
-        output += s;
-      }
-      console.error(`failed to send ping: ${output}`);
-    }
-    // Flush stdout so any pending data is consumed. process.stdout.close()
-    // should have the same effect, but it doesn't seem to behave well (reporting
-    // that the file is closed).
-    while ((await process.stdout.read()).byteLength) {
-      // We don't need to do anything, just wait for an empty read
-    }
-
-    lazy.AsyncShutdown.sendTelemetry.removeBlocker(blocker);
-
-    // The ping submission code will only return non-zero values on fatal
-    // errors. For example:
-    // - on windows, -9 is returned if the process is killed.
-    // - on unix, SIGKILL returns -9, and SIGTERM returns -15.
-    // - if a panic occurs, 101 is returned.
-    //
-    // The kill/term values are expected if the process is killed (by the
-    // shutdown blocker or otherwise). Panics are not expected. But in either
-    // case, we do not know whether the ping was persisted to the Glean store,
-    // so we should retry submission in the future. There are no non-zero exit
-    // codes that indicate a handled logic error for which we know the Glean
-    // store would have shut down properly.
-    return exitCode === 0;
-  };
-
-  // `Promise.prototype.finally()` will resolve to the prior Promise state, so
-  // we use `.then()`, since we want to sequence calls but return the error
-  // from this `doSendPing()`.
-  return (lastSendPing = lastSendPing.then(doSendPing, doSendPing));
-}
-
-/*
- * Clean up pending Glean pings.
- *
- * We don't care about synchronizing with lastSendPing here because this will
- * only occur once per application session, and the crashreporter already
- * handles its own exclusive locking.
- *
- * Returns whether the crashreporter exited without error.
- */
-async function cleanupPings() {
-  const uAppDataPath = Services.dirsvc.get("UAppData", Ci.nsIFile).path;
-  let profPath;
-  try {
-    profPath = Services.dirsvc.get("ProfD", Ci.nsIFile).path;
-  } catch (e) {
-    // If there is no profile dir, leave the path undefined.
-  }
-  const crashDataPath = PathUtils.join(uAppDataPath, "Crash Reports");
-
-  const args = ["--ping-cleanup", crashDataPath];
-  if (profPath !== undefined) {
-    args.push(profPath);
-  }
-
-  const process = await lazy.Subprocess.call({
-    command: lazy.CrashServiceUtils.getCrashReporterPath().path,
-    arguments: args,
-  });
-
-  const blocker = () => process.kill();
-
-  lazy.AsyncShutdown.profileBeforeChange.addBlocker(
-    "CrashManager: killing ping cleanup process",
-    blocker
-  );
-
-  await process.stdin.close();
-  // This is best-effort: we don't care about failure.
-  const { exitCode } = await process.wait();
-  lazy.AsyncShutdown.profileBeforeChange.removeBlocker(blocker);
-  while ((await process.stdout.read()).byteLength) {
-    // Flush stdout to avoid leaking buffered data.
-  }
-
-  return exitCode === 0;
 }
 
 /**
@@ -216,13 +78,6 @@ export var CrashManager = function (options) {
 
   // Map of crash ID / promise tuples used to track adding new crashes.
   this._crashPromises = new Map();
-
-  // Promise for the crash pings used only for testing.
-  this._gleanPingPromise = null;
-
-  // Tests may disable the Glean ping to avoid unnecessary overhead of invoking
-  // the crash reporter client.
-  this._disableGleanPing = false;
 
   // The CrashStore currently attached to this object.
   this._store = null;
@@ -485,48 +340,17 @@ CrashManager.prototype = Object.freeze({
     })();
   },
 
-  async sendUnsubmittedPings() {
-    let store = await this._getStore();
-    if (!store) {
-      return;
-    }
-
-    const crashes = store.crashesWithoutPingSubmissions();
-    for (const crash of crashes) {
-      this._sendCrashPing(
-        store,
-        crash.id,
-        "crash",
-        crash.processType,
-        crash.crashDate,
-        crash.metadata
-      );
-    }
-    await store.save();
-  },
-
   /**
    * Run tasks that should be periodically performed.
    */
   runMaintenanceTasks() {
     return (async () => {
       await this.aggregateEventsFiles();
-      await this.sendUnsubmittedPings();
 
       let offset = this.PURGE_OLDER_THAN_DAYS * MILLISECONDS_IN_DAY;
       await this.pruneOldCrashes(new Date(Date.now() - offset));
 
-      if (AppConstants.platform !== "android" && !this._disableGleanPing) {
-        this._cleanupPingsResult = await cleanupPings().catch(error => {
-          // The pipes can race (especially if the program exits quickly) and
-          // throw File closed. Don't treat it as an error.
-          if (error.message === "File closed") {
-            return true;
-          }
-          console.error(`failed to cleanup Glean crash pings: ${error}`);
-          return false;
-        });
-      }
+
     })();
   },
 
@@ -579,10 +403,6 @@ CrashManager.prototype = Object.freeze({
         needSave = store.addCrash(processType, crashType, id, date, metadata);
       }
 
-      if (this.isPingAllowed(processType)) {
-        this._sendCrashPing(store, id, "crash", processType, date, metadata);
-      }
-
       if (needSave) {
         await store.save();
       }
@@ -619,29 +439,6 @@ CrashManager.prototype = Object.freeze({
     }
 
     return false;
-  },
-
-  /**
-   * Check that processType is allowed to send a ping
-   *
-   * @param processType (string) Process type to check for
-   *
-   * @return boolean True or False depending on whether ping is allowed
-   */
-  isPingAllowed(processType) {
-    // gen_CrashManager.py will input the proper process pings informations.
-
-    let processPings = {
-      /* SUBST: CRASH_MANAGER_PROCESS_PINGS */
-    };
-
-    // Should not even reach this because of isValidProcessType() but just in
-    // case we try to be cautious
-    if (!(processType in processPings)) {
-      return false;
-    }
-
-    return processPings[processType];
   },
 
   /**
@@ -815,64 +612,6 @@ CrashManager.prototype = Object.freeze({
     })();
   },
 
-  /**
-   * Send a crash ping.
-   *
-   * @param {object} store - The crash store.
-   * @param {string} crashId - the crash identifier
-   * @param {string} reason - the reason for the crash ping, one of: "crash", "event_found"
-   * @param {string} type - the process type (from {@link processTypes})
-   * @param {DateTime} date - the time of the crash (or the closest time after it)
-   * @param {object} metadata - Telemetry crash metadata
-   */
-  _sendCrashPing(store, crashId, reason, type, date, metadata = {}) {
-    // If we're shutting down, do nothing (we'll send the ping later, see
-    // `sendUnsubmittedPings`).
-    if (Services.startup.shuttingDown) {
-      return;
-    }
-
-    // Glean crash pings should not be sent on Android: they are handled
-    // separately in lib-crash for Fenix (and potentially other GeckoView
-    // users).
-    this._gleanPingPromise = null;
-    const telemetryEnabled = Services.prefs.getBoolPref(
-      "datareporting.healthreport.uploadEnabled",
-      true
-    );
-    if (
-      telemetryEnabled &&
-      AppConstants.platform !== "android" &&
-      !this._disableGleanPing
-    ) {
-      const pingMeta = Cu.cloneInto(metadata, {});
-      // Delete unused fields from legacy telemetry
-      delete pingMeta.TelemetryEnvironment;
-      delete pingMeta.TelemetrySessionId;
-      pingMeta.CrashTime ??= Math.floor(date.getTime() / 1000).toString();
-      pingMeta.ProcessType ??= type;
-
-      this._gleanPingPromise = sendGleanPing(reason, pingMeta)
-        .catch(error => {
-          console.error(
-            `failed to run Glean crash ping submission process: ${error}`
-          );
-          throw error;
-        })
-        .then(submitted => {
-          if (submitted) {
-            store?.setPingSubmitted(crashId);
-          }
-        });
-    } else {
-      // Consider the ping submitted: we've determined it shouldn't be sent. If
-      // someone were to change their telemetry settings, we shouldn't upload
-      // pings from crashes before that point, so this behaves as it should in
-      // that case.
-      store?.setPingSubmitted(crashId);
-    }
-  },
-
   _handleEventFilePayload(store, entry, type, date, payload) {
     // The payload types and formats are documented in docs/crash-events.rst.
     // Do not change the format of an existing type. Instead, invent a new
@@ -883,6 +622,7 @@ CrashManager.prototype = Object.freeze({
     switch (type) {
       case "crash.main.1":
       case "crash.main.2":
+      case "crash.submission.1":
         return this.EVENT_FILE_ERROR_OBSOLETE;
 
       case "crash.main.3": {
@@ -896,50 +636,9 @@ CrashManager.prototype = Object.freeze({
           metadata
         );
 
-        this._sendCrashPing(
-          store,
-          crashID,
-          "event_found",
-          this.processTypes[Ci.nsIXULRuntime.PROCESS_TYPE_DEFAULT],
-          date,
-          metadata
-        );
-
         break;
       }
 
-      case "crash.submission.1":
-        if (lines.length == 3) {
-          let [crashID, result, remoteID] = lines;
-          store.addCrash(
-            this.processTypes[Ci.nsIXULRuntime.PROCESS_TYPE_DEFAULT],
-            this.CRASH_TYPE_CRASH,
-            crashID,
-            date
-          );
-
-          // We consider the crash to have already had a ping sent by the
-          // crashreporter client.
-          store.setPingSubmitted(crashID);
-
-          let submissionID = this.generateSubmissionID();
-          let succeeded = result === "true";
-          store.addSubmissionAttempt(crashID, submissionID, date);
-          store.addSubmissionResult(
-            crashID,
-            submissionID,
-            date,
-            succeeded
-              ? this.SUBMISSION_RESULT_OK
-              : this.SUBMISSION_RESULT_FAILED
-          );
-          if (succeeded) {
-            store.setRemoteCrashID(crashID, remoteID);
-          }
-        } else {
-          return this.EVENT_FILE_ERROR_MALFORMED;
-        }
-        break;
 
       default:
         return this.EVENT_FILE_ERROR_UNKNOWN_EVENT;
@@ -1395,22 +1094,6 @@ CrashStore.prototype = Object.freeze({
   },
 
   /**
-   * All tracked crashes that haven't had a ping submitted.
-   *
-   * This is an array of CrashRecord.
-   */
-  crashesWithoutPingSubmissions() {
-    let crashes = [];
-    for (let [, crash] of this._data.crashes) {
-      if (crash.pingPending) {
-        crashes.push(new CrashRecord(crash));
-      }
-    }
-
-    return crashes;
-  },
-
-  /**
    * Obtain a particular crash from its ID.
    *
    * A CrashRecord will be returned if the crash exists. null will be returned
@@ -1493,7 +1176,6 @@ CrashStore.prototype = Object.freeze({
         submissions: new Map(),
         classifications: [],
         metadata,
-        pingPending: true,
       });
     }
 
@@ -1535,23 +1217,6 @@ CrashStore.prototype = Object.freeze({
     }
 
     crash.remoteID = remoteID;
-    return true;
-  },
-
-  /**
-   * The pingSubmitted field indicates whether a ping was submitted to the
-   * crashreporter for upload. Whether the crashreporter succeeds in sending the
-   * ping or not is not relevant here: this is used to ensure each crash has a
-   * ping attempted.
-   *
-   * @return boolean True if the pingSubmitted field was set, and false if not.
-   */
-  setPingSubmitted(crashID) {
-    let crash = this._data.crashes.get(crashID);
-    if (!crash) {
-      return false;
-    }
-    delete crash.pingPending;
     return true;
   },
 

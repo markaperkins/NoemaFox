@@ -39,20 +39,22 @@ export class AboutTabCrashedParent extends JSWindowActorParent {
         break;
       }
 
+      case "viewCrashReports": {
+        browser.documentGlobal.openTrustedLinkIn("about:crashes", "tab");
+        break;
+      }
+
       case "closeTab": {
-        lazy.TabCrashHandler.maybeSendCrashReport(browser, message);
         gBrowser.removeTab(tab, { animate: true });
         break;
       }
 
       case "restoreTab": {
-        lazy.TabCrashHandler.maybeSendCrashReport(browser, message);
         lazy.SessionStore.reviveCrashedTab(tab);
         break;
       }
 
       case "restoreAll": {
-        lazy.TabCrashHandler.maybeSendCrashReport(browser, message);
         lazy.SessionStore.reviveAllCrashedTabs();
         break;
       }
@@ -60,14 +62,9 @@ export class AboutTabCrashedParent extends JSWindowActorParent {
   }
 
   removeCrashedPage() {
-    let browser =
-      this.browsingContext.top.embedderElement ||
-      gAboutTabCrashedPages.get(this);
-
     gAboutTabCrashedPages.delete(this);
     this.updateTabCrashedCount();
 
-    lazy.TabCrashHandler.onAboutTabCrashedUnload(browser);
   }
 
   updateTabCrashedCount() {
