@@ -137,7 +137,7 @@ add_task(async function learn_more() {
             type: "test",
             titleL10n: { id: "urlbar-search-tips-confirm" },
             descriptionL10n: {
-              id: "firefox-suggest-onboarding-main-accept-option-label",
+              id: "urlbar-result-market-opt-in-description",
               parseMarkup: true,
             },
             descriptionLearnMoreTopic: topic,

@@ -35,7 +35,6 @@ const KEYBOARD_SELECTABLE_ELEMENT_SELECTOR =
 const RESULT_MENU_COMMANDS = {
   DISMISS: "dismiss",
   HELP: "help",
-  MANAGE: "manage",
 };
 
 const getBoundsWithoutFlushing = element =>
@@ -2851,7 +2850,7 @@ export class UrlbarView {
       case lazy.UrlbarUtils.RESULT_TYPE.KEYWORD:
       case lazy.UrlbarUtils.RESULT_TYPE.TAB_SWITCH:
       case lazy.UrlbarUtils.RESULT_TYPE.URL:
-        return { id: "urlbar-group-firefox-suggest" };
+        return { id: "urlbar-group-browser-results" };
       case lazy.UrlbarUtils.RESULT_TYPE.SEARCH:
         return {
           id: "urlbar-group-search-suggestions",
@@ -3696,14 +3695,6 @@ export class UrlbarView {
         name: RESULT_MENU_COMMANDS.HELP,
         l10n: result.payload.helpL10n || {
           id: "urlbar-result-menu-learn-more",
-        },
-      });
-    }
-    if (result.payload.isManageable) {
-      commands.push({
-        name: RESULT_MENU_COMMANDS.MANAGE,
-        l10n: {
-          id: "urlbar-result-menu-manage-firefox-suggest",
         },
       });
     }

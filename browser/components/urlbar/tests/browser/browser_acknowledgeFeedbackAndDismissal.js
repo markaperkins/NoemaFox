@@ -43,7 +43,7 @@ add_setup(async function () {
   //   test covers both cases, where the row does and does not have a row label.
   gTestProvider = new TestProvider({
     // This ensures the result is sandwiched between the two history
-    // results in the Firefox Suggest group.
+    // results in the browser results group.
     results: [makeResult({ suggestedIndex: 1 })],
   });
 
@@ -154,8 +154,8 @@ add_task(async function acknowledgeDismissal_all() {
 // acknowledgment tip should retain the label. When the tip is then dismissed,
 // the row that replaces it should also retain the label.
 add_task(async function acknowledgeDismissal_rowLabel() {
-  // Show the result as the first row in the Firefox Suggest section so that it
-  // has the "Firefox Suggest" group label.
+  // Show the result as the first row in the browser results section so that it
+  // has the "History, bookmarks, and tabs" group label.
   gTestProvider.results[0] = makeResult({ suggestedIndex: 0 });
 
   await UrlbarTestUtils.promiseAutocompleteResultPopup({
@@ -166,15 +166,15 @@ add_task(async function acknowledgeDismissal_rowLabel() {
     resultIndex: 1,
     command: DISMISS_ALL_COMMAND,
     shouldBeSelected: false,
-    expectedLabelOnOriginalRow: "Firefox Suggest",
+    expectedLabelOnOriginalRow: "History, bookmarks, and tabs",
   });
 });
 
 // When a row with `hideRowLabel` set is dismissed, the dismissal acknowledgment
 // tip should not have a row label.
 add_task(async function acknowledgeDismissal_hideRowLabel() {
-  // Show the result as the first row in the Firefox Suggest section so that it
-  // has the "Firefox Suggest" group label.
+  // Show the result as the first row in the browser results section so that it
+  // has the "History, bookmarks, and tabs" group label.
   gTestProvider.results[0] = makeResult({ suggestedIndex: 0 });
 
   // Make sure the label is visible.
@@ -182,7 +182,7 @@ add_task(async function acknowledgeDismissal_hideRowLabel() {
     window,
     value: "test",
   });
-  await checkRowLabel(1, "Firefox Suggest");
+  await checkRowLabel(1, "History, bookmarks, and tabs");
   await UrlbarTestUtils.promisePopupClose(window);
 
   // Now hide the row label and dismiss the result.
@@ -196,14 +196,14 @@ add_task(async function acknowledgeDismissal_hideRowLabel() {
   });
 
   await checkRowLabel(1, null);
-  await checkRowLabel(2, "Firefox Suggest");
+  await checkRowLabel(2, "History, bookmarks, and tabs");
 
   await doDismissTest({
     resultIndex: 1,
     command: DISMISS_ALL_COMMAND,
     shouldBeSelected: false,
     expectedLabelOnOriginalRow: null,
-    expectedLabelOnReplacementRow: "Firefox Suggest",
+    expectedLabelOnReplacementRow: "History, bookmarks, and tabs",
   });
 });
 
@@ -308,10 +308,8 @@ async function doDismissTest({
   );
   Assert.equal(
     details.displayed.title,
-    command == DISMISS_ONE_COMMAND
-      ? "Thanks for your feedback. You won’t see this suggestion again."
-      : "Thanks for your feedback. You won’t see these suggestions anymore.",
-    "Tip text should be correct for the dismiss type"
+    "Thanks for your feedback. You won’t see these suggestions anymore.",
+    "The dismissal acknowledgment should display the configured text."
   );
   Assert.ok(
     !details.element.row.hasAttribute("selected"),
@@ -402,13 +400,13 @@ class TestProvider extends UrlbarTestUtils.TestProvider {
       {
         name: DISMISS_ONE_COMMAND,
         l10n: {
-          id: "firefox-suggest-command-not-interested",
+          id: "urlbar-result-menu-dismiss-suggestion",
         },
       },
       {
         name: DISMISS_ALL_COMMAND,
         l10n: {
-          id: "firefox-suggest-command-not-interested",
+          id: "urlbar-result-menu-dismiss-suggestion",
         },
       },
     ];
@@ -431,7 +429,7 @@ class TestProvider extends UrlbarTestUtils.TestProvider {
           break;
         case DISMISS_ONE_COMMAND:
           details.result.acknowledgeDismissalL10n = {
-            id: "firefox-suggest-dismissal-acknowledgment-one",
+            id: "urlbar-result-dismissal-acknowledgment-all",
           };
           controller.removeResult(details.result);
           break;

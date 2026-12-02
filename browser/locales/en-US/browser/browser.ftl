@@ -93,9 +93,6 @@ urlbar-result-menu-tip-get-help =
 urlbar-result-menu-dismiss-suggestion =
     .label = Dismiss this suggestion
     .accesskey = D
-urlbar-result-menu-manage-firefox-suggest =
-    .label = Manage { -firefox-suggest-brand-name }
-    .accesskey = M
 # Some urlbar suggestions show the user's approximate location as automatically
 # detected by Firefox (e.g., weather suggestions), and this menu item lets the
 # user tell Firefox that the location is not accurate. Typically the location
@@ -944,10 +941,9 @@ urlbar-view-context-menu-open-in-private-window =
 
 ## Labels shown above groups of urlbar results
 
-# A label shown above the "Firefox Suggest" (bookmarks/history) group in the
-# urlbar results.
-urlbar-group-firefox-suggest =
-  .label = { -firefox-suggest-brand-name }
+# The group for matches from browsing history, bookmarks, and open tabs.
+urlbar-group-browser-results =
+  .label = History, bookmarks, and tabs
 
 # A label shown above the search suggestions group in the urlbar results. It
 # should use sentence case.

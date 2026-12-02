@@ -200,7 +200,7 @@ add_task(async function result_menu() {
         results: [
           makeUrlResult({
             payload: {
-              isManageable: first,
+              ...(first ? { helpUrl: "https://example.com/help" } : {}),
               url: "https://example.com/first",
               title: "first example",
             },

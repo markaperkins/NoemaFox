@@ -144,4 +144,6 @@ The r14 audit checked 7,040 Windows and 6,987 Ubuntu resources. Both released bu
 
 The New Tab mobile download promotion had a separate implementation from first run. NoemaFox removes its button, QR panel, three images, layout styles, message handlers, and four preferences. Startup clears the old values, and profile backups omit them. The developer message provider now uses local artwork and omits its account, add-on, and mobile promotional examples.
 
+The address-bar audit removed the old Suggest onboarding, weather, place, flight, and sports localization from the preview resource. The same change removes the unused Suggest menu command, its result fields, and the dormant Settings header. The preview resource still provides the English aliases for local search, and the address bar labels matching history, bookmarks, and tabs explicitly.
+
 The r8 packages repeated the archive, profile cleanup, and explicit search checks. The Windows and Linux browser and backup suites reported zero unexpected results. Both signed add-ons installed and updated successfully and stayed active after restart. [NoemaFox r8](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r8)

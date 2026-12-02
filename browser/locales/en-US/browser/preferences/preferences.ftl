@@ -1005,11 +1005,6 @@ addressbar-header-1 =
     .label = Address Bar
     .description = Choose which suggestions display in your address bar
 
-# When Firefox Suggest is enabled, this replaces `addressbar-header-1`.
-addressbar-header-firefox-suggest-2 =
-    .label = { -firefox-suggest-brand-name }
-    .description = Suggestions from { -brand-short-name } and our partners in your address bar.
-
 addressbar-locbar-history-option =
     .label = Browsing history
     .accesskey = h

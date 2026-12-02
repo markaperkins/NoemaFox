@@ -2583,9 +2583,6 @@ UrlbarUtils.RESULT_PAYLOAD_SCHEMA = {
       isBlockable: {
         type: "boolean",
       },
-      isManageable: {
-        type: "boolean",
-      },
       isPinned: {
         type: "boolean",
       },
@@ -2672,9 +2669,6 @@ UrlbarUtils.RESULT_PAYLOAD_SCHEMA = {
         type: "boolean",
       },
       isBlockable: {
-        type: "boolean",
-      },
-      isManageable: {
         type: "boolean",
       },
       isPinned: {
