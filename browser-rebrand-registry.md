@@ -131,6 +131,10 @@ Two Noema desktop guests upgraded to r12 from r10 and r11. Both retained the def
 
 The default-browser prompt and profile tour use original NoemaFox illustrations. The taskbar pinning, import, and backup restore panels use the Noema wallpaper. The packaging step clears nine retired illustrations from incremental builds. The upgrade and restore panels use Noema colors for their main surfaces, primary buttons, and focus outlines. Contrast preferences and forced-colors mode use the operating system’s colors.
 
+The r13 archive audit checked 7,040 Windows and 6,987 Ubuntu resources, including both new illustrations. Both packaged browsers displayed the restore prompt in dark, light, and emulated forced-colors modes. A separate dark-mode check verified that Continue closed the prompt on both platforms. [NoemaFox r13](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r13)
+
+Windows upgraded from r12 to r13 through the default GitHub endpoint. The public APT feed returned the exact signed release package, and a Noema guest upgraded from r12 and opened test pages using both the desktop entry and the default browser handler. [Signed APT index](https://markaperkins.github.io/NoemaFox/dists/noema/InRelease)
+
 The Windows update store still uses an upstream-named `ProgramData` parent with a distinct hash for each installation. Rebranding that parent requires the browser, installer, and updater to agree on the path and preserve upgrade and uninstall behavior on existing NoemaFox installations.
 
 ## Upstream references
