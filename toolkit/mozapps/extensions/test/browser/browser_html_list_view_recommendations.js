@@ -54,7 +54,7 @@ function checkExtraContents(doc, type) {
   is_element_visible(footer, "The footer is visible");
 
   if (type == "extension") {
-    ok(taarNotice, "There is a TAAR notice");
+    ok(!taarNotice, "Recommendations show no personalization notice");
     is_element_visible(amoButton, "The AMO button is shown");
     is_element_visible(privacyPolicyLink, "The privacy policy is visible");
   } else if (type == "theme") {
