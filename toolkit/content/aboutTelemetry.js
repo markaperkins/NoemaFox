@@ -211,17 +211,17 @@ var PingPicker = {
     let pingExplanation = document.getElementById("ping-explanation");
 
     if (!this.viewCurrentPingData) {
-      let pingName = this._getSelectedPingName();
+      let pingDateText = this._getSelectedPingDate();
       // Change sidebar heading text.
-      pingDate.textContent = pingName;
-      pingDate.setAttribute("title", pingName);
+      pingDate.textContent = pingDateText;
+      pingDate.setAttribute("title", pingDateText);
       let pingTypeText = this._getSelectedPingType();
       controls.classList.remove("hidden");
       pingType.textContent = pingTypeText;
       document.l10n.setAttributes(
         pingExplanation,
         "about-telemetry-local-snapshot-details",
-        { timestamp: pingTypeText, name: pingName }
+        { timestamp: pingDateText, name: pingTypeText }
       );
     } else {
       // Change sidebar heading text.
@@ -477,7 +477,7 @@ var PingPicker = {
     this._updateArchivedPingData();
   },
 
-  _getSelectedPingName() {
+  _getSelectedPingDate() {
     let pingSelector = document.getElementById("choose-ping-id");
     let selected = pingSelector.selectedOptions.item(0);
     return selected.dataset.date;
