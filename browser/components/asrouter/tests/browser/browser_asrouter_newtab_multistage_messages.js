@@ -209,41 +209,43 @@ add_task(
     sandbox.spy(ASRouter, "addImpression");
     sandbox.spy(AboutWelcomeTelemetry.prototype, "submitGleanPingForPing");
 
-    await withTestMessage(sandbox, gTestMultistageMessage, async () => {
-      await BrowserTestUtils.openNewForegroundTab(gBrowser, "about:newtab");
+    try {
+      await withTestMessage(sandbox, gTestMultistageMessage, async () => {
+        await BrowserTestUtils.withNewTab("about:newtab", async browser => {
+          await SpecialPowers.spawn(browser, [], async () => {
+            const wrapper = await ContentTaskUtils.waitForCondition(() => {
+              return content.document.querySelector(
+                ".asrouter-multistage-message-wrapper"
+              );
+            }, "Waiting for .asrouter-multistage-message-wrapper");
 
-      await SpecialPowers.spawn(gBrowser.selectedBrowser, [], async () => {
-        const wrapper = await ContentTaskUtils.waitForCondition(() => {
-          return content.document.querySelector(
-            ".asrouter-multistage-message-wrapper"
-          );
-        }, "Waiting for .asrouter-multistage-message-wrapper");
+            await ContentTaskUtils.waitForCondition(() => {
+              return wrapper.shadowRoot?.querySelector(
+                ".multistage-newtab-wrapper"
+              );
+            }, "Waiting for React bundle to mount in shadow root");
+          });
 
-        await ContentTaskUtils.waitForCondition(() => {
-          return wrapper.shadowRoot?.querySelector(
-            ".multistage-newtab-wrapper"
+          await TestUtils.waitForCondition(
+            () => ASRouter.addImpression.calledWith(gTestMultistageMessage),
+            "The test message had an impression recorded for it."
           );
-        }, "Waiting for React bundle to mount in shadow root");
+          await TestUtils.waitForCondition(
+            () =>
+              AboutWelcomeTelemetry.prototype.submitGleanPingForPing.calledWithMatch(
+                sinon.match({
+                  message_id: TEST_MESSAGE_ID,
+                  event: "IMPRESSION",
+                  pingType: "newtab_message",
+                })
+              ),
+            "Showing the message recorded an IMPRESSION telemetry event."
+          );
+        });
       });
-    });
-
-    await TestUtils.waitForCondition(
-      () => ASRouter.addImpression.calledWith(gTestMultistageMessage),
-      "The test message had an impression recorded for it."
-    );
-    await TestUtils.waitForCondition(
-      () =>
-        AboutWelcomeTelemetry.prototype.submitGleanPingForPing.calledWithMatch(
-          sinon.match({
-            message_id: TEST_MESSAGE_ID,
-            event: "IMPRESSION",
-            pingType: "newtab_message",
-          })
-        ),
-      "Showing the message recorded an IMPRESSION telemetry event."
-    );
-    BrowserTestUtils.removeTab(gBrowser.selectedTab);
-    sandbox.restore();
+    } finally {
+      sandbox.restore();
+    }
   }
 );
 
@@ -266,33 +268,35 @@ add_task(
     let sandbox = sinon.createSandbox();
     sandbox.spy(ASRouter, "addScreenImpression");
 
-    await withTestMessage(sandbox, gTestMultistageMessage, async () => {
-      await BrowserTestUtils.openNewForegroundTab(gBrowser, "about:newtab");
+    try {
+      await withTestMessage(sandbox, gTestMultistageMessage, async () => {
+        await BrowserTestUtils.withNewTab("about:newtab", async browser => {
+          await SpecialPowers.spawn(browser, [], async () => {
+            const wrapper = await ContentTaskUtils.waitForCondition(() => {
+              return content.document.querySelector(
+                ".asrouter-multistage-message-wrapper"
+              );
+            }, "Waiting for .asrouter-multistage-message-wrapper");
 
-      await SpecialPowers.spawn(gBrowser.selectedBrowser, [], async () => {
-        const wrapper = await ContentTaskUtils.waitForCondition(() => {
-          return content.document.querySelector(
-            ".asrouter-multistage-message-wrapper"
-          );
-        }, "Waiting for .asrouter-multistage-message-wrapper");
+            await ContentTaskUtils.waitForCondition(() => {
+              return wrapper.shadowRoot?.querySelector(
+                ".multistage-newtab-wrapper"
+              );
+            }, "Waiting for React bundle to mount in shadow root");
+          });
 
-        await ContentTaskUtils.waitForCondition(() => {
-          return wrapper.shadowRoot?.querySelector(
-            ".multistage-newtab-wrapper"
+          await TestUtils.waitForCondition(
+            () =>
+              ASRouter.addScreenImpression.calledWithMatch(
+                sinon.match({ id: "SCREEN_1" })
+              ),
+            "The first screen had a screen impression recorded for it."
           );
-        }, "Waiting for React bundle to mount in shadow root");
+        });
       });
-    });
-
-    await TestUtils.waitForCondition(
-      () =>
-        ASRouter.addScreenImpression.calledWithMatch(
-          sinon.match({ id: "SCREEN_1" })
-        ),
-      "The first screen had a screen impression recorded for it."
-    );
-    BrowserTestUtils.removeTab(gBrowser.selectedTab);
-    sandbox.restore();
+    } finally {
+      sandbox.restore();
+    }
   }
 );
 
@@ -316,41 +320,43 @@ add_task(
     let sandbox = sinon.createSandbox();
     sandbox.spy(AboutWelcomeTelemetry.prototype, "submitGleanPingForPing");
 
-    await withTestMessage(sandbox, gTestMultistageMessage, async () => {
-      await BrowserTestUtils.openNewForegroundTab(gBrowser, "about:newtab");
+    try {
+      await withTestMessage(sandbox, gTestMultistageMessage, async () => {
+        await BrowserTestUtils.withNewTab("about:newtab", async browser => {
+          await SpecialPowers.spawn(browser, [], async () => {
+            const wrapper = await ContentTaskUtils.waitForCondition(() => {
+              return content.document.querySelector(
+                ".asrouter-multistage-message-wrapper"
+              );
+            }, "Waiting for .asrouter-multistage-message-wrapper");
 
-      await SpecialPowers.spawn(gBrowser.selectedBrowser, [], async () => {
-        const wrapper = await ContentTaskUtils.waitForCondition(() => {
-          return content.document.querySelector(
-            ".asrouter-multistage-message-wrapper"
-          );
-        }, "Waiting for .asrouter-multistage-message-wrapper");
+            await ContentTaskUtils.waitForCondition(() => {
+              return wrapper.shadowRoot?.querySelector(
+                ".multistage-newtab-wrapper"
+              );
+            }, "Waiting for React bundle to mount in shadow root");
+          });
 
-        await ContentTaskUtils.waitForCondition(() => {
-          return wrapper.shadowRoot?.querySelector(
-            ".multistage-newtab-wrapper"
+          // Wait for the IMPRESSION ping first to confirm all initial AW* handlers
+          // have fired, then verify no CLICK was recorded alongside it.
+          await TestUtils.waitForCondition(
+            () =>
+              AboutWelcomeTelemetry.prototype.submitGleanPingForPing.calledWithMatch(
+                sinon.match({ event: "IMPRESSION" })
+              ),
+            "Waiting for IMPRESSION before checking for spurious CLICKs"
           );
-        }, "Waiting for React bundle to mount in shadow root");
+          Assert.ok(
+            !AboutWelcomeTelemetry.prototype.submitGleanPingForPing.calledWithMatch(
+              sinon.match({ event: "CLICK" })
+            ),
+            "No CLICK telemetry was fired on initial render."
+          );
+        });
       });
-    });
-
-    // Wait for the IMPRESSION ping first to confirm all initial AW* handlers
-    // have fired, then verify no CLICK was recorded alongside it.
-    await TestUtils.waitForCondition(
-      () =>
-        AboutWelcomeTelemetry.prototype.submitGleanPingForPing.calledWithMatch(
-          sinon.match({ event: "IMPRESSION" })
-        ),
-      "Waiting for IMPRESSION before checking for spurious CLICKs"
-    );
-    Assert.ok(
-      !AboutWelcomeTelemetry.prototype.submitGleanPingForPing.calledWithMatch(
-        sinon.match({ event: "CLICK" })
-      ),
-      "No CLICK telemetry was fired on initial render."
-    );
-    BrowserTestUtils.removeTab(gBrowser.selectedTab);
-    sandbox.restore();
+    } finally {
+      sandbox.restore();
+    }
   }
 );
 
@@ -398,42 +404,44 @@ add_task(
       },
     };
 
-    await withTestMessage(sandbox, inertMessage, async () => {
-      await BrowserTestUtils.openNewForegroundTab(gBrowser, "about:newtab");
+    try {
+      await withTestMessage(sandbox, inertMessage, async () => {
+        await BrowserTestUtils.withNewTab("about:newtab", async browser => {
+          await SpecialPowers.spawn(browser, [], async () => {
+            const wrapper = await ContentTaskUtils.waitForCondition(() => {
+              return content.document.querySelector(
+                ".asrouter-multistage-message-wrapper"
+              );
+            }, "Waiting for .asrouter-multistage-message-wrapper");
 
-      await SpecialPowers.spawn(gBrowser.selectedBrowser, [], async () => {
-        const wrapper = await ContentTaskUtils.waitForCondition(() => {
-          return content.document.querySelector(
-            ".asrouter-multistage-message-wrapper"
+            await ContentTaskUtils.waitForCondition(() => {
+              return Cu.waiveXrays(wrapper).shadowRoot?.querySelector(
+                ".multistage-newtab-wrapper"
+              );
+            }, "Waiting for React bundle to mount in shadow root");
+
+            let shadow = Cu.waiveXrays(wrapper).shadowRoot;
+            let primaryBtn = shadow.querySelector("button.primary");
+            Assert.ok(primaryBtn, "Found primary button in shadow root");
+            primaryBtn.click();
+          });
+
+          await TestUtils.waitForCondition(
+            () =>
+              AboutWelcomeTelemetry.prototype.submitGleanPingForPing.calledWithMatch(
+                sinon.match({
+                  message_id: TEST_MESSAGE_ID,
+                  event: "CLICK",
+                  pingType: "newtab_message",
+                })
+              ),
+            "Clicking the primary button recorded a CLICK telemetry event."
           );
-        }, "Waiting for .asrouter-multistage-message-wrapper");
-
-        await ContentTaskUtils.waitForCondition(() => {
-          return Cu.waiveXrays(wrapper).shadowRoot?.querySelector(
-            ".multistage-newtab-wrapper"
-          );
-        }, "Waiting for React bundle to mount in shadow root");
-
-        let shadow = Cu.waiveXrays(wrapper).shadowRoot;
-        let primaryBtn = shadow.querySelector("button.primary");
-        Assert.ok(primaryBtn, "Found primary button in shadow root");
-        primaryBtn.click();
+        });
       });
-    });
-
-    await TestUtils.waitForCondition(
-      () =>
-        AboutWelcomeTelemetry.prototype.submitGleanPingForPing.calledWithMatch(
-          sinon.match({
-            message_id: TEST_MESSAGE_ID,
-            event: "CLICK",
-            pingType: "newtab_message",
-          })
-        ),
-      "Clicking the primary button recorded a CLICK telemetry event."
-    );
-    BrowserTestUtils.removeTab(gBrowser.selectedTab);
-    sandbox.restore();
+    } finally {
+      sandbox.restore();
+    }
   }
 );
 
@@ -456,48 +464,51 @@ add_task(
     sandbox.spy(AboutWelcomeTelemetry.prototype, "submitGleanPingForPing");
     sandbox.stub(ASRouter, "blockMessageById").returns(Promise.resolve());
 
-    await withTestMessage(sandbox, gTestMultistageMessage, async () => {
-      await BrowserTestUtils.openNewForegroundTab(gBrowser, "about:newtab");
+    try {
+      await withTestMessage(sandbox, gTestMultistageMessage, async () => {
+        await BrowserTestUtils.withNewTab("about:newtab", async browser => {
+          await SpecialPowers.spawn(browser, [], async () => {
+            const wrapper = await ContentTaskUtils.waitForCondition(() => {
+              return content.document.querySelector(
+                ".asrouter-multistage-message-wrapper"
+              );
+            }, "Waiting for .asrouter-multistage-message-wrapper");
 
-      await SpecialPowers.spawn(gBrowser.selectedBrowser, [], async () => {
-        const wrapper = await ContentTaskUtils.waitForCondition(() => {
-          return content.document.querySelector(
-            ".asrouter-multistage-message-wrapper"
+            await ContentTaskUtils.waitForCondition(() => {
+              return Cu.waiveXrays(wrapper).shadowRoot?.querySelector(
+                ".multistage-newtab-wrapper"
+              );
+            }, "Waiting for React bundle to mount in shadow root");
+
+            let shadow = Cu.waiveXrays(wrapper).shadowRoot;
+            let dismissBtn = shadow.querySelector(
+              ".multistage-newtab-wrapper > moz-button"
+            );
+            Assert.ok(dismissBtn, "Found dismiss button in shadow root");
+            dismissBtn.click();
+
+            await ContentTaskUtils.waitForCondition(() => {
+              return !content.document.querySelector(
+                ".asrouter-multistage-message-wrapper"
+              );
+            }, ".asrouter-multistage-message-wrapper removed from DOM");
+          });
+
+          await TestUtils.waitForCondition(
+            () =>
+              AboutWelcomeTelemetry.prototype.submitGleanPingForPing.calledWithMatch(
+                sinon.match({
+                  message_id: TEST_MESSAGE_ID,
+                  event: "DISMISS",
+                  pingType: "newtab_message",
+                })
+              ),
+            "Clicking the dismiss button recorded a DISMISS telemetry event."
           );
-        }, "Waiting for .asrouter-multistage-message-wrapper");
-
-        await ContentTaskUtils.waitForCondition(() => {
-          return Cu.waiveXrays(wrapper).shadowRoot?.querySelector(
-            ".multistage-newtab-wrapper"
-          );
-        }, "Waiting for React bundle to mount in shadow root");
-
-        let shadow = Cu.waiveXrays(wrapper).shadowRoot;
-        let dismissBtn = shadow.querySelector(
-          ".multistage-newtab-wrapper > moz-button"
-        );
-        Assert.ok(dismissBtn, "Found dismiss button in shadow root");
-        dismissBtn.click();
-
-        await ContentTaskUtils.waitForCondition(() => {
-          return !content.document.querySelector(
-            ".asrouter-multistage-message-wrapper"
-          );
-        }, ".asrouter-multistage-message-wrapper removed from DOM");
+        });
       });
-    });
-
-    Assert.ok(
-      AboutWelcomeTelemetry.prototype.submitGleanPingForPing.calledWithMatch(
-        sinon.match({
-          message_id: TEST_MESSAGE_ID,
-          event: "DISMISS",
-          pingType: "newtab_message",
-        })
-      ),
-      "Clicking the dismiss button recorded a DISMISS telemetry event."
-    );
-    BrowserTestUtils.removeTab(gBrowser.selectedTab);
-    sandbox.restore();
+    } finally {
+      sandbox.restore();
+    }
   }
 );
