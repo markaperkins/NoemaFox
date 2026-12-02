@@ -46,6 +46,8 @@ The built-in VPN, its bundled activation extension, and the separate Mozilla VPN
 
 Smart tab grouping has been removed from source, including tab-name and related-tab suggestions, model downloads and registrations, feature controls, and the clustering and keyword extraction code it used. The manual tab-group editor remains. Package, upgrade-fixture, and runtime verification are pending.
 
+AI-generated link preview summaries have been removed from source, including inference, prefetch, model downloads, onboarding, and remote configuration. Link previews still show the page title, description, image, and approximate reading time when available. Package and runtime verification are pending.
+
 The Page Assist prototype has been removed from source, including its actors, sidebar registration, localization, and tests. The source audit found no remaining feature references in `browser`, `toolkit`, or `services`. Package and runtime verification are pending.
 
 ## Upstream references

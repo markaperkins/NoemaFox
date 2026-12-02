@@ -165,11 +165,6 @@ export const FEATURES = {
   "simple-text-embedder": {
     engineId: "simple-text-embedder-engine",
   },
-  // see browser/components/genai/LinkPreviewModel.sys.mjs
-  "link-preview": {
-    engineId: "link-preview",
-    fluentId: "mlmodel-link-preview",
-  },
   // see browser/components/aiwindow/models/IntentClassifier.sys.mjs
   "smart-intent": {
     engineId: "smart-intent",

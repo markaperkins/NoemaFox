@@ -114,7 +114,6 @@ firefox.ai.runtime:
       - ml-suggest-ner
       - about-inference
       - webextension
-      - link-preview
       - default-engine
       - smart-intent
       - smart-openai
@@ -342,8 +341,7 @@ firefox.ai.runtime:
         type: quantity
       feature_id:
         description: >
-          A unique id to describe the feature. e.g. pdfjs-alt-text, suggest-NER,
-          link-preview.
+          A unique id to describe the feature, e.g. formfill-classification or suggest-NER.
         type: string
       engine_id:
         type: string

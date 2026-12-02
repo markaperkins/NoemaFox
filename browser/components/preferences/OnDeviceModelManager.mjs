@@ -14,7 +14,6 @@ const lazy = XPCOMUtils.declareLazy({
   AIWindow:
     "moz-src:///browser/components/aiwindow/ui/modules/AIWindow.sys.mjs",
   GenAI: "resource:///modules/GenAI.sys.mjs",
-  LinkPreview: "moz-src:///browser/components/genai/LinkPreview.sys.mjs",
   PdfJsGuessAltTextFeature: "resource://pdf.js/PdfJsAIFeature.sys.mjs",
   TranslationsFeature:
     "chrome://global/content/translations/TranslationsFeature.sys.mjs",
@@ -24,7 +23,6 @@ const lazy = XPCOMUtils.declareLazy({
  * Features that support on-device AI models.
  */
 const OnDeviceModelFeatures = Object.freeze({
-  KeyPoints: "linkPreviewKeyPoints",
   PdfAltText: "pdfjsAltText",
   Translations: "translations",
   SidebarChatbot: "sidebarChatbot",
@@ -37,10 +35,6 @@ const FeaturePrefs = Object.freeze({
     "pdfjs.enableGuessAltText",
     "pdfjs.enableAltTextModelDownload",
     "pdfjs.enableAltText",
-  ],
-  [OnDeviceModelFeatures.KeyPoints]: [
-    "browser.ml.linkPreview.enabled",
-    "browser.ml.linkPreview.optin",
   ],
   [OnDeviceModelFeatures.Translations]: ["browser.translations.enable"],
   [OnDeviceModelFeatures.SidebarChatbot]: [
@@ -112,9 +106,6 @@ export const OnDeviceModelManager = {
    */
   getAIFeature(feature) {
     switch (feature) {
-      case OnDeviceModelFeatures.KeyPoints:
-        // @ts-expect-error: LinkPreview implements more than AIFeature
-        return lazy.LinkPreview;
       case OnDeviceModelFeatures.PdfAltText:
         return lazy.PdfJsGuessAltTextFeature;
       case OnDeviceModelFeatures.Translations:
@@ -135,8 +126,6 @@ export const OnDeviceModelManager = {
    */
   getFeaturePref(feature) {
     switch (feature) {
-      case OnDeviceModelFeatures.KeyPoints:
-        return "browser.ai.control.linkPreviewKeyPoints";
       case OnDeviceModelFeatures.PdfAltText:
         return "browser.ai.control.pdfjsAltText";
       case OnDeviceModelFeatures.Translations:

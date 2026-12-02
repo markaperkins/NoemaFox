@@ -319,10 +319,6 @@
                 "state": "on",
                 "value": "on"
               },
-              "linkPreviewKeyPoints": {
-                "state": "on",
-                "value": "on"
-              },
               "linkPreviewLongPress": {
                 "state": "on",
                 "value": "on"
@@ -520,10 +516,6 @@
                 "value": "available"
               },
               "aiControlPdfjsAltTextSelect": {
-                "state": "available",
-                "value": "available"
-              },
-              "aiControlLinkPreviewKeyPointsSelect": {
                 "state": "available",
                 "value": "available"
               },

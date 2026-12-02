@@ -616,7 +616,7 @@ let JSWINDOWACTORS = {
       esModuleURI: "resource:///actors/LinkPreviewChild.sys.mjs",
     },
     includeChrome: true,
-    enablePreference: "browser.ml.linkPreview.enabled",
+    enablePreference: "browser.linkPreview.enabled",
   },
 
   PageInfo: {

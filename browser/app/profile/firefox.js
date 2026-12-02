@@ -2232,20 +2232,13 @@ pref("browser.ml.chat.shortcuts.longPress", 60000);
 pref("browser.ml.chat.shortcut.onboardingMouseoverCount", 0);
 pref("browser.ml.chat.sidebar", true);
 
-pref("browser.ml.linkPreview.allowedLanguages", "en");
-pref("browser.ml.linkPreview.blockListEnabled", true);
-pref("browser.ml.linkPreview.collapsed", false);
-pref("browser.ml.linkPreview.enabled", true);
-pref("browser.ml.linkPreview.ignoreMs", 2000);
-pref("browser.ml.linkPreview.longPress", true);
-pref("browser.ml.linkPreview.longPressMs", 1000);
-pref("browser.ml.linkPreview.noKeyPointsRegions", "");
-pref("browser.ml.linkPreview.optin", false);
-pref("browser.ml.linkPreview.outputSentences", 3);
-pref("browser.ml.linkPreview.recentTypingMs", 1000);
-pref("browser.ml.linkPreview.shift", false);
-pref("browser.ml.linkPreview.shiftAlt", false);
-pref("browser.ml.linkPreview.supportedLocales", "en");
+pref("browser.linkPreview.enabled", true);
+pref("browser.linkPreview.ignoreMs", 2000);
+pref("browser.linkPreview.longPress", true);
+pref("browser.linkPreview.longPressMs", 1000);
+pref("browser.linkPreview.recentTypingMs", 1000);
+pref("browser.linkPreview.shift", false);
+pref("browser.linkPreview.shiftAlt", false);
 
 // Smart Window Feature
 pref("browser.smartwindow.enabled", false);

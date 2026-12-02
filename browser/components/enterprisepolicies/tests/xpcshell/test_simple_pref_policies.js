@@ -1351,7 +1351,6 @@ const POLICIES_TESTS = [
         Default: { Value: "blocked", Locked: true },
         Translations: { Value: "available" },
         PDFAltText: { Value: "available" },
-        LinkPreviewKeyPoints: { Value: "available" },
         SidebarChatbot: { Value: "blocked" },
       },
     },
@@ -1361,8 +1360,6 @@ const POLICIES_TESTS = [
       "browser.translations.enable": true,
       "browser.ai.control.pdfjsAltText": "available",
       "pdfjs.enableAltText": true,
-      "browser.ai.control.linkPreviewKeyPoints": "available",
-      "browser.ml.linkPreview.enabled": true,
       "browser.ai.control.sidebarChatbot": "blocked",
       "browser.ml.chat.enabled": false,
       "browser.ml.chat.page": false,
@@ -1381,8 +1378,6 @@ const POLICIES_TESTS = [
       "browser.ai.control.default": "blocked",
       "browser.ai.control.pdfjsAltText": "blocked",
       "pdfjs.enableAltText": false,
-      "browser.ai.control.linkPreviewKeyPoints": "blocked",
-      "browser.ml.linkPreview.enabled": false,
       "browser.ai.control.sidebarChatbot": "blocked",
       "browser.ml.chat.enabled": false,
       "browser.ml.chat.page": false,
@@ -1405,7 +1400,6 @@ const POLICIES_TESTS = [
     lockedPrefs: {
       "browser.ml.chat.enabled": true,
       "browser.ml.chat.page": true,
-      "browser.ml.linkPreview.optin": false,
     },
   },
 ];

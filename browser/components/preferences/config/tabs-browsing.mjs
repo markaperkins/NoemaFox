@@ -13,7 +13,6 @@ const lazy = XPCOMUtils.declareLazy({
   AppConstants: "resource://gre/modules/AppConstants.sys.mjs",
   ContextualIdentityService:
     "resource://gre/modules/ContextualIdentityService.sys.mjs",
-  LinkPreview: "moz-src:///browser/components/genai/LinkPreview.sys.mjs",
   ShortcutUtils: "resource://gre/modules/ShortcutUtils.sys.mjs",
   TransientPrefs: "resource:///modules/TransientPrefs.sys.mjs",
 });
@@ -82,9 +81,8 @@ Preferences.addAll([
   { id: "layers.acceleration.disabled", type: "bool", inverted: true },
 
   // Link previews
-  { id: "browser.ml.linkPreview.enabled", type: "bool" },
-  { id: "browser.ml.linkPreview.optin", type: "bool" },
-  { id: "browser.ml.linkPreview.longPress", type: "bool" },
+  { id: "browser.linkPreview.enabled", type: "bool" },
+  { id: "browser.linkPreview.longPress", type: "bool" },
 
   // CFR
   {
@@ -403,26 +401,11 @@ Preferences.addSetting({
 
 Preferences.addSetting({
   id: "linkPreviewEnabled",
-  pref: "browser.ml.linkPreview.enabled",
-  deps: ["aiControlDefault", "aiControlLinkPreviews"],
-  visible: ({ aiControlDefault, aiControlLinkPreviews }) => {
-    return (
-      window.canShowAiFeature(aiControlLinkPreviews, aiControlDefault) &&
-      // @ts-ignore bug 1996860
-      lazy.LinkPreview.canShowPreferences
-    );
-  },
-});
-Preferences.addSetting({
-  id: "linkPreviewKeyPoints",
-  pref: "browser.ml.linkPreview.optin",
-  // LinkPreview.canShowKeyPoints depends on the global genai pref.
-  // @ts-ignore bug 1996860
-  visible: () => lazy.LinkPreview.canShowKeyPoints,
+  pref: "browser.linkPreview.enabled",
 });
 Preferences.addSetting({
   id: "linkPreviewLongPress",
-  pref: "browser.ml.linkPreview.longPress",
+  pref: "browser.linkPreview.longPress",
 });
 
 // Media settings
@@ -674,10 +657,6 @@ SettingGroupManager.registerGroups({
         subcategory: "link-preview",
         items: [
           {
-            id: "linkPreviewKeyPoints",
-            l10nId: "link-preview-settings-key-points",
-          },
-          {
             id: "linkPreviewLongPress",
             l10nId: "link-preview-settings-long-press",
           },
@@ -792,10 +771,6 @@ SettingGroupManager.registerGroups({
         l10nId: "link-preview-settings-enable",
         subcategory: "link-preview",
         items: [
-          {
-            id: "linkPreviewKeyPoints",
-            l10nId: "link-preview-settings-key-points",
-          },
           {
             id: "linkPreviewLongPress",
             l10nId: "link-preview-settings-long-press",

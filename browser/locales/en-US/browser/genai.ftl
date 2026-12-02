@@ -175,17 +175,6 @@ genai-onboarding-huggingchat-tooltip =
 genai-onboarding-lechat-tooltip =
     .title = Le Chat Mistral
 
-## Model Optin Component
-
-genai-model-optin-continue =
-  .label = Continue
-
-genai-model-optin-optout =
-  .label = Cancel
-
-genai-model-optin-cancel =
-  .label = Cancel
-
 ## Link previews
 
 # ‘min’ is short for “minute”
@@ -207,15 +196,6 @@ link-preview-error-message-v2 = { -brand-short-name } can’t preview this link
 # Text for the link to visit the original URL when in error state
 link-preview-visit-link = Visit link
 
-# Error message when key points generation (summary highlights or main ideas of page content) fails for a page
-link-preview-generation-error-missing-data-v2 = { -brand-short-name } can’t generate key points for this webpage.
-
-# Error message when something went wrong during key point generation
-link-preview-generation-error-unexpected = Something went wrong.
-
-# Text for the retry link when generation fails
-link-preview-generation-retry = Try again
-
 # Button that opens the Link Preview settings
 link-preview-settings-button =
     .title = Link Preview Settings
@@ -223,44 +203,5 @@ link-preview-settings-button =
 link-preview-settings-enable =
     .label = Enable link previews
     .description = See the page title, description, and more when you use the shortcut or right-click on a link.
-link-preview-settings-key-points =
-    .label = Allow AI to read the beginning of the page and generate key points
 link-preview-settings-long-press =
     .label = Shortcut: Click and hold the link for 1 second (long press)
-
-# Title that appears when user is shown the opt-in flow for link previews
-link-preview-optin-title = See more with AI?
-
-# Message that appears when user is shown the opt-in flow for link previews
-link-preview-optin-message = { -brand-short-name } uses AI to read the beginning of the page and generate a few key points. To prioritize your privacy, this happens on your device.
-
-# Onboarding card title for long press
-link-preview-onboarding-title-long-press = New: Click and hold any link for a preview
-
-# Onboarding card description for long press
-link-preview-onboarding-description-long-press = See a short description, reading time, and more to decide if the link is worth opening. Also available on right-click.
-
-# Header for the key points section
-link-preview-key-points-header = Key points
-
-# Disclaimer for AI-generated key points
-link-preview-key-points-disclaimer = Key points are AI-generated and may have mistakes.
-
-# Progress message for the first-time setup
-# $progress (number) - The percentage value 1-100 indicating the progress of the setup.
-link-preview-setup = First-time setup • <strong>{ $progress }%</strong>
-
-# Message indicating faster performance after initial setup
-link-preview-setup-faster-next-time = You’ll see key points more quickly next time.
-
-# Onboarding card See a preview button
-link-preview-onboarding-button = See a preview
-
-# Onboarding card Close button
-link-preview-onboarding-close = Close
-
-# Title for the first-time setup modal
-link-preview-first-time-setup-title = First-time setup
-
-# Message for the first-time setup modal
-link-preview-first-time-setup-message = This may take a moment. You’ll see key points more quickly next time.

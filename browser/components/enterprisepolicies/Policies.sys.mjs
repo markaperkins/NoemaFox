@@ -146,11 +146,6 @@ export var Policies = {
           ["pdfjs.enableAltText"],
           "browser.ai.control.pdfjsAltText",
         ],
-        [
-          "LinkPreviewKeyPoints",
-          ["browser.ml.linkPreview.enabled"],
-          "browser.ai.control.linkPreviewKeyPoints",
-        ],
         ["SmartWindow", [], "browser.ai.control.smartWindow"],
       ];
 
@@ -1959,11 +1954,6 @@ export var Policies = {
           "Chatbot",
           ["browser.ml.chat.enabled", "browser.ml.chat.page"],
           "browser.ai.control.sidebarChatbot",
-        ],
-        [
-          "LinkPreviews",
-          ["browser.ml.linkPreview.optin"],
-          "browser.ai.control.linkPreviewKeyPoints",
         ],
         [
           "SmartWindow",

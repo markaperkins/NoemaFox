@@ -1661,10 +1661,6 @@ export var UITour = {
             "browser.ai.control.pdfjsAltText",
             "default"
           ),
-          linkPreviewKeyPoints: Services.prefs.getStringPref(
-            "browser.ai.control.linkPreviewKeyPoints",
-            "default"
-          ),
           sidebarChatbot: Services.prefs.getStringPref(
             "browser.ai.control.sidebarChatbot",
             "default"

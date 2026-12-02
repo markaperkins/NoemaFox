@@ -12,7 +12,6 @@ const AI_CONTROL_PREFS = {
   [GLOBAL_AI_PREF]: "default",
   "browser.ai.control.translations": "translations",
   "browser.ai.control.pdfjsAltText": "pdfjsAltText",
-  "browser.ai.control.linkPreviewKeyPoints": "linkPreviewKeyPoints",
   "browser.ai.control.sidebarChatbot": "sidebarChatbot",
   "browser.ai.control.smartWindow": "smartWindow",
 };
@@ -60,7 +59,6 @@ add_task(function test_defaults_no_prefs_set() {
   assertFeatureMetrics({
     translations: false,
     pdfjsAltText: false,
-    linkPreviewKeyPoints: false,
     sidebarChatbot: false,
     smartWindow: false,
   });
@@ -80,7 +78,6 @@ add_task(function test_global_blocked_features_default() {
   assertFeatureMetrics({
     translations: true,
     pdfjsAltText: true,
-    linkPreviewKeyPoints: true,
     sidebarChatbot: true,
     smartWindow: true,
   });
@@ -101,7 +98,6 @@ add_task(function test_global_available_one_feature_blocked() {
   assertFeatureMetrics({
     translations: true,
     pdfjsAltText: false,
-    linkPreviewKeyPoints: false,
     sidebarChatbot: false,
     smartWindow: false,
   });
@@ -111,7 +107,7 @@ add_task(function test_global_blocked_one_feature_enabled() {
   Services.fog.testResetFOG();
   resetPrefs({
     default: "blocked",
-    linkPreviewKeyPoints: "enabled",
+    pdfjsAltText: "enabled",
   });
 
   Assert.equal(
@@ -121,8 +117,7 @@ add_task(function test_global_blocked_one_feature_enabled() {
   );
   assertFeatureMetrics({
     translations: true,
-    pdfjsAltText: true,
-    linkPreviewKeyPoints: false,
+    pdfjsAltText: false,
     sidebarChatbot: true,
     smartWindow: true,
   });
@@ -142,7 +137,6 @@ add_task(function test_pref_observer_global_change() {
   assertFeatureMetrics({
     translations: false,
     pdfjsAltText: false,
-    linkPreviewKeyPoints: false,
     sidebarChatbot: false,
     smartWindow: false,
   });
@@ -157,7 +151,6 @@ add_task(function test_pref_observer_global_change() {
   assertFeatureMetrics({
     translations: true,
     pdfjsAltText: true,
-    linkPreviewKeyPoints: true,
     sidebarChatbot: true,
     smartWindow: true,
   });

@@ -44,7 +44,6 @@ const { Multilingual } = importIntoWindow(
 ChromeUtils.defineESModuleGetters(this, {
   BackgroundUpdate: "resource://gre/modules/BackgroundUpdate.sys.mjs",
   UpdateListener: "resource://gre/modules/UpdateListener.sys.mjs",
-  LinkPreview: "moz-src:///browser/components/genai/LinkPreview.sys.mjs",
   MigrationUtils: "resource:///modules/MigrationUtils.sys.mjs",
   TranslationsParent: "resource://gre/actors/TranslationsParent.sys.mjs",
   TranslationsUtils:
@@ -112,7 +111,6 @@ Preferences.addAll([
   { id: "browser.ai.control.default", type: "string" },
   { id: "browser.ai.control.translations", type: "string" },
   { id: "browser.ai.control.pdfjsAltText", type: "string" },
-  { id: "browser.ai.control.linkPreviewKeyPoints", type: "string" },
   { id: "browser.ai.control.sidebarChatbot", type: "string" },
   { id: "browser.ai.control.smartWindow", type: "string" },
 
@@ -591,10 +589,6 @@ Preferences.addSetting({
 Preferences.addSetting({
   id: "aiControlPdfjsAltText",
   pref: "browser.ai.control.pdfjsAltText",
-});
-Preferences.addSetting({
-  id: "aiControlLinkPreviews",
-  pref: "browser.ai.control.linkPreviewKeyPoints",
 });
 Preferences.addSetting({
   id: "aiControlSidebarChatbot",

@@ -69,18 +69,6 @@
             }
           }
         },
-        "LinkPreviewKeyPoints": {
-          "type": "object",
-          "properties": {
-            "Value": {
-              "type": "string",
-              "enum": ["available", "blocked"]
-            },
-            "Locked": {
-              "type": "boolean"
-            }
-          }
-        },
         "SidebarChatbot": {
           "type": "object",
           "properties": {
@@ -1072,9 +1060,6 @@
           "type": "boolean"
         },
         "SmartWindow": {
-          "type": "boolean"
-        },
-        "LinkPreviews": {
           "type": "boolean"
         },
         "Enabled": {

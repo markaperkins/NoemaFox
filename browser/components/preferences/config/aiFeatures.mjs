@@ -66,7 +66,6 @@ Preferences.addSetting({
   deps: [
     "aiControlTranslationsSelect",
     "aiControlPdfjsAltTextSelect",
-    "aiControlLinkPreviewKeyPointsSelect",
   ],
   getControlConfig(config, deps) {
     for (let option of config.options) {
@@ -198,9 +197,6 @@ class BlockAiConfirmationDialog extends MozLitElement {
         ></li>
         <li
           data-l10n-id="preferences-ai-controls-block-confirmation-pdfjs"
-        ></li>
-        <li
-          data-l10n-id="preferences-ai-controls-block-confirmation-key-points"
         ></li>
         <li
           data-l10n-id="preferences-ai-controls-block-confirmation-smart-window"
@@ -489,12 +485,6 @@ makeAiControlSetting({
   pref: "browser.ai.control.pdfjsAltText",
   feature: OnDeviceModelManager.features.PdfAltText,
 });
-makeAiControlSetting({
-  id: "aiControlLinkPreviewKeyPointsSelect",
-  pref: "browser.ai.control.linkPreviewKeyPoints",
-  feature: OnDeviceModelManager.features.KeyPoints,
-});
-
 // sidebar chatbot
 Preferences.addSetting({ id: "chatbotProviderItem" });
 Preferences.addSetting({
@@ -1334,21 +1324,6 @@ SettingGroupManager.registerGroups({
                       inputlayout: "inline-end",
                     },
                     supportPage: "pdf-alt-text",
-                    options: [...AI_CONTROL_OPTIONS],
-                  },
-                ],
-              },
-              {
-                control: "moz-box-item",
-                items: [
-                  {
-                    id: "aiControlLinkPreviewKeyPointsSelect",
-                    l10nId: "preferences-ai-controls-key-points-control",
-                    control: "moz-select",
-                    controlAttrs: {
-                      inputlayout: "inline-end",
-                    },
-                    supportPage: "use-link-previews-firefox",
                     options: [...AI_CONTROL_OPTIONS],
                   },
                 ],

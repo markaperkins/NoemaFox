@@ -811,14 +811,14 @@ async function getMockedRemoteSettingsClients() {
     records: [
       {
         version: "1.0.0",
-        name: "test-link-preview-en",
+        name: "test-model-en",
         blockList: ["cGVyc29u"], // person
         language: "en",
         id: "1",
       },
       {
         version: "1.0.0",
-        name: "test-link-preview-fr",
+        name: "test-model-fr",
         blockList: ["bW9p"], // moi
         language: "fr",
         id: "2",
@@ -832,7 +832,7 @@ async function getMockedRemoteSettingsClients() {
       },
       {
         version: "2.0.0",
-        name: "test-link-preview-en",
+        name: "test-model-en",
         blockList: ["b25l"], // one
         language: "en",
         id: "4",
@@ -840,7 +840,7 @@ async function getMockedRemoteSettingsClients() {
 
       {
         version: "1.1.0",
-        name: "test-link-preview-en",
+        name: "test-model-en",
         blockList: ["dHdv"], // two
         language: "en",
         id: "5",
@@ -853,7 +853,7 @@ async function getMockedRemoteSettingsClients() {
     records: [
       {
         version: "1.0.0",
-        featureId: "test-link-preview",
+        featureId: "test-model",
         options: JSON.stringify({ param1: "value1", number: 2 }),
         id: "10",
       },
@@ -871,14 +871,14 @@ async function getMockedRemoteSettingsClients() {
       },
       {
         version: "2.0.0",
-        featureId: "test-link-preview",
+        featureId: "test-model",
         options: JSON.stringify({ param2: "value2", number2: 20 }),
         id: "13",
       },
 
       {
         version: "1.1.0",
-        featureId: "test-link-preview",
+        featureId: "test-model",
         options: JSON.stringify({ param1: "value2", number: 3 }),
         id: "14",
       },
@@ -889,7 +889,7 @@ async function getMockedRemoteSettingsClients() {
     collectionName: "test-inference-options",
     records: [
       {
-        featureId: "test-link-preview",
+        featureId: "test-model",
         id: "20",
       },
       {
@@ -918,7 +918,7 @@ add_task(async function testRemoteSettingsManager() {
   let data = await RemoteSettingsManager.getRemoteData({
     collectionName: "test-block-list",
     filters: {
-      name: "test-link-preview-en",
+      name: "test-model-en",
     },
     majorVersion: 1,
   });
@@ -927,7 +927,7 @@ add_task(async function testRemoteSettingsManager() {
     data,
     {
       version: "1.1.0",
-      name: "test-link-preview-en",
+      name: "test-model-en",
       blockList: ["dHdv"],
       language: "en",
       id: "5",
@@ -938,7 +938,7 @@ add_task(async function testRemoteSettingsManager() {
   data = await RemoteSettingsManager.getRemoteData({
     collectionName: "test-block-list",
     filters: {
-      name: "test-link-preview-en",
+      name: "test-model-en",
       language: "en",
     },
     majorVersion: 2,
@@ -948,7 +948,7 @@ add_task(async function testRemoteSettingsManager() {
     data,
     {
       version: "2.0.0",
-      name: "test-link-preview-en",
+      name: "test-model-en",
       blockList: ["b25l"],
       language: "en",
       id: "4",
@@ -959,7 +959,7 @@ add_task(async function testRemoteSettingsManager() {
   data = await RemoteSettingsManager.getRemoteData({
     collectionName: "test-request-options",
     filters: {
-      featureId: "test-link-preview",
+      featureId: "test-model",
     },
     majorVersion: 1,
     lookupKey: record => record.featureId,
@@ -969,7 +969,7 @@ add_task(async function testRemoteSettingsManager() {
     data,
     {
       version: "1.1.0",
-      featureId: "test-link-preview",
+      featureId: "test-model",
       options: JSON.stringify({ param1: "value2", number: 3 }),
       id: "14",
     },
@@ -979,14 +979,14 @@ add_task(async function testRemoteSettingsManager() {
   data = await RemoteSettingsManager.getRemoteData({
     collectionName: "test-inference-options",
     filters: {
-      featureId: "test-link-preview",
+      featureId: "test-model",
     },
   });
 
   Assert.deepEqual(
     data,
     {
-      featureId: "test-link-preview",
+      featureId: "test-model",
       id: "20",
     },
     "should retrieve from the correct collection even in presence of multiple"
@@ -996,7 +996,7 @@ add_task(async function testRemoteSettingsManager() {
     {
       collectionName: "test-request-options",
       filters: {
-        featureId: "test-link-previewP",
+        featureId: "test-modelP",
       },
       majorVersion: 1,
       lookupKey: record => record.featureId,
@@ -1005,72 +1005,6 @@ add_task(async function testRemoteSettingsManager() {
   );
 
   Assert.equal(data, null);
-
-  RemoteSettingsManager.removeMocks();
-});
-
-/**
- * Test the Remote data Manager
- *
- */
-add_task(async function testBlockListManagerWithRS() {
-  RemoteSettingsManager.mockRemoteSettings(
-    await getMockedRemoteSettingsClients()
-  );
-
-  let manager = await BlockListManager.initializeFromRemoteSettings({
-    blockListName: "test-link-preview-en",
-    language: "en",
-    fallbackToDefault: false,
-    majorVersion: 1,
-    collectionName: "test-block-list",
-  });
-
-  Assert.equal(
-    manager.matchAtWordBoundary({ text: "two guy is here" }),
-    true,
-    "should retrieve the correct list and match <two> for the blocked word"
-  );
-
-  Assert.equal(
-    manager.matchAtWordBoundary({ text: "one person is here, moi" }),
-    false,
-    "should retrieve the correct list and match nothing"
-  );
-
-  await Assert.rejects(
-    BlockListManager.initializeFromRemoteSettings({
-      blockListName: "test-link-preview-en-non-existing",
-      language: "en",
-      fallbackToDefault: false,
-      majorVersion: 1,
-      collectionName: "test-block-list",
-    }),
-    /./,
-    "should fails since the block list does not exist"
-  );
-
-  manager = await BlockListManager.initializeFromRemoteSettings({
-    blockListName: "test-link-preview-en-non-existing",
-    language: "en",
-    fallbackToDefault: true,
-    majorVersion: 1,
-    collectionName: "test-block-list",
-  });
-
-  Assert.equal(
-    manager.matchAtWordBoundary({
-      text: "the bells are ringing, ding dong ...",
-    }),
-    true,
-    "should not fail but fallback to default list with a match for dong"
-  );
-
-  Assert.equal(
-    manager.matchAtWordBoundary({ text: "two person is here, moi" }),
-    false,
-    "should not fail but fallback to default list with no matches found"
-  );
 
   RemoteSettingsManager.removeMocks();
 });

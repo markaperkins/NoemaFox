@@ -63,9 +63,6 @@ export class LinkPreviewChild extends JSWindowActorChild {
     }).QueryInterface(Ci.nsIHttpChannel);
     channel.loadFlags = Ci.nsIRequest.LOAD_ANONYMOUS;
 
-    // Specially identify this request, e.g., for publishers to opt out
-    channel.setRequestHeader("x-firefox-ai", "1", false);
-
     const { promise, resolve, reject } = Promise.withResolvers();
     const MAX_CONTENT_LENGTH = 5 * 1024 * 1024; // 5 MB limit
 
@@ -224,10 +221,10 @@ export class LinkPreviewChild extends JSWindowActorChild {
   }
 
   /**
-   * Fetches HTML content from a URL and parses its meta tags and page text.
+   * Fetches HTML content from a URL and extracts its preview metadata.
    *
    * @param {string} url - The URL to fetch and parse.
-   * @returns {Promise<object>} An object containing meta information, page text, and HTML code.
+   * @returns {Promise<object>} Metadata and reading time for the link preview.
    */
   async fetchPageData(url) {
     const ret = {
@@ -384,33 +381,13 @@ export class LinkPreviewChild extends JSWindowActorChild {
       const article = await lazy.ReaderMode.parseDocument(doc);
       if (article) {
         const {
-          title,
-          byline,
-          content,
-          detectedLanguage,
-          length,
           siteName,
           excerpt,
           readingTimeMinsSlow,
           readingTimeMinsFast,
         } = article;
 
-        // parseDocument return a `textContent` that strips structure and newlines, which we need for the model.
-        // So we convert the HTML `content` to plain text directly, preserving formatting and newlines.
-        const textContent = Cc["@mozilla.org/parserutils;1"]
-          .getService(Ci.nsIParserUtils)
-          .convertToPlainText(
-            content,
-            null,
-            0 // No line-wrapping
-          );
-
         return {
-          title,
-          byline,
-          textContent,
-          detectedLanguage,
-          length,
           siteName,
           excerpt,
           readingTimeMinsFast,

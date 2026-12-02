@@ -59,9 +59,6 @@ if (IN_WORKER) {
   });
 }
 
-/** The name of the remote settings collection holding block list */
-const RS_BLOCK_LIST_COLLECTION = "ml-inference-words-block-list";
-
 /**
  * Enumeration for the progress status text.
  */
@@ -738,56 +735,6 @@ export class BlockListManager {
       blockNgrams: lazy.BLOCK_WORDS_ENCODED[language],
       language,
     });
-  }
-
-  /**
-   * Initialize the block list manager from remote settings
-   *
-   * @param {object} options - Configuration object.
-   * @param {string} options.blockListName - Name of the block list within the remote setting collection.
-   * @param {string} options.language - A string with a BCP 47 language tag for the language of the blocked n-grams.
-   *                                    Example: "en" for English, "fr" for French.
-   *                                    See https://en.wikipedia.org/wiki/IETF_language_tag.
-   * @param {boolean} options.fallbackToDefault - Whether to fall back to the default block list if the remote settings retrieval fails.
-   * @param {number} options.majorVersion - The target version of the block list in remote settings.
-   * @param {number} options.collectionName - The remote settings collection holding the block list.
-   *
-   * @returns {Promise<BlockListManager>} A promise to a new BlockListManager instance.
-   */
-  static async initializeFromRemoteSettings({
-    blockListName,
-    language = "en",
-    fallbackToDefault = true,
-    majorVersion = 1,
-    collectionName = RS_BLOCK_LIST_COLLECTION,
-  } = {}) {
-    try {
-      const record = await RemoteSettingsManager.getRemoteData({
-        collectionName,
-        filters: { name: blockListName, language },
-        majorVersion,
-      });
-
-      if (!record) {
-        throw new Error(
-          `No block list record found for ${JSON.stringify({ language, majorVersion, blockListName })}`
-        );
-      }
-
-      return new BlockListManager({
-        blockNgrams: record.blockList,
-        language,
-      });
-    } catch (error) {
-      if (fallbackToDefault) {
-        lazy.console.debug(
-          "Error when retrieving list from remote settings. Falling back to in-source list"
-        );
-        return BlockListManager.initializeFromDefault({ language });
-      }
-
-      throw error;
-    }
   }
 
   /**

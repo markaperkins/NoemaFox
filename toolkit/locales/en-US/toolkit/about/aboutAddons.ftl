@@ -625,7 +625,6 @@ mlmodel-extension-label = Used by the extension { $extensionName }
 ## Mapping Engine IDs from AI models to how that feature represented by the engine Id is described in the used by section in local model management
 
 mlmodel-about-inference = { -brand-short-name } uses this on about:inference
-mlmodel-link-preview = { -brand-short-name } uses this to generate key points when you preview links
 mlmodel-pdfjs = { -brand-short-name } uses this to create alt text for images you add to PDFs
 
 mlmodel-formfill-engine = { -brand-short-name } uses this to help fill in address forms

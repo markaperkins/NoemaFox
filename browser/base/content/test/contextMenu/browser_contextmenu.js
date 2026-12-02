@@ -296,10 +296,7 @@ add_task(async function test_link_in_shadow_dom() {
 
 add_task(async function test_linkpreviewcommand() {
   await SpecialPowers.pushPrefEnv({
-    set: [["browser.ml.linkPreview.prefetchOnEnable", false]],
-  });
-  await SpecialPowers.pushPrefEnv({
-    set: [["browser.ml.linkPreview.enabled", true]],
+    set: [["browser.linkPreview.enabled", true]],
   });
   await test_contextmenu(
     "#test-link",
@@ -354,7 +351,7 @@ add_task(async function test_linkpreviewcommand() {
 
 add_task(async function test_linkpreviewcommand_disabled() {
   await SpecialPowers.pushPrefEnv({
-    set: [["browser.ml.linkPreview.enabled", false]],
+    set: [["browser.linkPreview.enabled", false]],
   });
   await test_contextmenu(
     "#test-link",
@@ -407,10 +404,7 @@ add_task(async function test_linkpreviewcommand_disabled() {
 
 add_task(async function test_linkpreviewcommand_not_on_text() {
   await SpecialPowers.pushPrefEnv({
-    set: [["browser.ml.linkPreview.prefetchOnEnable", false]],
-  });
-  await SpecialPowers.pushPrefEnv({
-    set: [["browser.ml.linkPreview.enabled", true]],
+    set: [["browser.linkPreview.enabled", true]],
   });
 
   // Verify that context-previewlink doesn't appear in the context menu for text elements
