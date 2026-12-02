@@ -74,13 +74,6 @@ export class ASRouterParentProcessMessageHandler {
           browser,
         });
       }
-      case msg.PBNEWTAB_MESSAGE_REQUEST: {
-        return this._router.sendPBNewTabMessage({
-          ...data,
-          browser,
-        });
-      }
-
       // ADMIN Messages
       case msg.ADMIN_CONNECT_STATE: {
         if (data && data.endpoint) {
@@ -121,12 +114,6 @@ export class ASRouterParentProcessMessageHandler {
       case msg.EXPIRE_QUERY_CACHE: {
         this._queryCache.expireAll();
         return Promise.resolve();
-      }
-      case msg.FORCE_ATTRIBUTION: {
-        return this._router.forceAttribution(data);
-      }
-      case msg.FORCE_PRIVATE_BROWSING_WINDOW: {
-        return this._router.forcePBWindow(browser, data.message);
       }
       case msg.MODIFY_MESSAGE_JSON: {
         return this._router.routeCFRMessage(data.content, browser, data, true);

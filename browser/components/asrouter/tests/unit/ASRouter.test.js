@@ -46,7 +46,6 @@ describe("ASRouter", () => {
   let previousSessionEnd;
   let fetchStub;
   let clock;
-  let fakeAttributionCode;
   let fakeTargetingContext;
   let FakeToolbarBadgeHub;
   let FakeMomentsPageHub;
@@ -223,14 +222,6 @@ describe("ASRouter", () => {
       });
     sandbox.stub(global.Services.prefs, "getStringPref");
 
-    fakeAttributionCode = {
-      allowedCodeKeys: ["foo", "bar", "baz"],
-      _clearCache: () => sinon.stub(),
-      getAttrDataAsync: () => Promise.resolve({ content: "addonID" }),
-      deleteFileAsync: () => Promise.resolve(),
-      writeAttributionFile: () => Promise.resolve(),
-      getCachedAttributionData: sinon.stub(),
-    };
     FakeToolbarBadgeHub = {
       init: sandbox.stub(),
       uninit: sandbox.stub(),
@@ -280,7 +271,6 @@ describe("ASRouter", () => {
       gBrowser,
       gURLBar: {},
       isSeparateAboutWelcome: true,
-      AttributionCode: fakeAttributionCode,
       PanelTestProvider,
       MacAttribution: { applicationPath: "" },
       ToolbarBadgeHub: FakeToolbarBadgeHub,
@@ -2113,39 +2103,6 @@ describe("ASRouter", () => {
 
       assert.calledOnce(global.NimbusFeatures[featureId].recordExposureEvent);
       assert.calledOnce(Router.routeCFRMessage);
-    });
-  });
-
-  describe("forceAttribution", () => {
-    let setAttributionString;
-    beforeEach(() => {
-      setAttributionString = sandbox.spy(Router, "setAttributionString");
-      sandbox.stub(global.Services.env, "set");
-    });
-    afterEach(() => {
-      sandbox.reset();
-    });
-    it("should double encode on windows", async () => {
-      sandbox.stub(fakeAttributionCode, "writeAttributionFile");
-
-      Router.forceAttribution({ foo: "FOO!", eh: "NOPE", bar: "BAR?" });
-
-      assert.notCalled(setAttributionString);
-      assert.calledWithMatch(
-        fakeAttributionCode.writeAttributionFile,
-        "foo%3DFOO!%26bar%3DBAR%253F"
-      );
-    });
-    it("should set attribution string on mac", async () => {
-      sandbox.stub(global.AppConstants, "platform").value("macosx");
-
-      Router.forceAttribution({ foo: "FOO!", eh: "NOPE", bar: "BAR?" });
-
-      assert.calledOnce(setAttributionString);
-      assert.calledWithMatch(
-        setAttributionString,
-        "foo%3DFOO!%26bar%3DBAR%253F"
-      );
     });
   });
 

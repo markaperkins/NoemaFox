@@ -2,8 +2,6 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-import { ASRouter } from "resource:///modules/asrouter/ASRouter.sys.mjs";
-import { BrowserUtils } from "resource://gre/modules/BrowserUtils.sys.mjs";
 import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 
 const SHOWN_PREF = "browser.search.separatePrivateDefault.ui.banner.shown";
@@ -24,8 +22,6 @@ XPCOMUtils.defineLazyPreferenceGetter(
 
 ChromeUtils.defineESModuleGetters(lazy, {
   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
-  SpecialMessageActions:
-    "resource://messaging-system/lib/SpecialMessageActions.sys.mjs",
 });
 
 // We only show the private search banner once per browser session.
@@ -152,24 +148,7 @@ export class AboutPrivateBrowsingParent extends JSWindowActorParent {
         );
         break;
       }
-      case "ShouldShowPromo": {
-        const { type } = aMessage.data;
-        if (type === "OTHER") {
-          return true;
-        }
-        return (
-          Object.hasOwn(BrowserUtils.PromoType, type) &&
-          type !== "DEFAULT" &&
-          BrowserUtils.shouldShowPromo(BrowserUtils.PromoType[type])
-        );
-      }
-      case "SpecialMessageActionDispatch": {
-        lazy.SpecialMessageActions.handleAction(aMessage.data, browser);
-        break;
-      }
-      case "IsPromoBlocked": {
-        return !ASRouter.isUnblockedMessage(aMessage.data);
-      }
+
     }
 
     return undefined;

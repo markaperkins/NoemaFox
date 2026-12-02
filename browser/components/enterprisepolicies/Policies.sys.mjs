@@ -3222,15 +3222,6 @@ export var Policies = {
     },
   },
 
-  SkipTermsOfUse: {
-    onBeforeAddons(manager, param) {
-      if (param) {
-        setAndLockPref("termsofuse.acceptedVersion", 999);
-        setAndLockPref("termsofuse.acceptedDate", Date.now().toString());
-      }
-    },
-  },
-
   SSLVersionMax: {
     onBeforeAddons(manager, param) {
       let tlsVersion;
@@ -3310,16 +3301,6 @@ export var Policies = {
           !param.SkipOnboarding,
           param.Locked
         );
-      }
-      if ("MoreFromMozilla" in param) {
-        PoliciesUtils.setDefaultPref(
-          "browser.preferences.moreFromMozilla",
-          param.MoreFromMozilla,
-          param.Locked
-        );
-      }
-      if ("FirefoxLabs" in param && !param.FirefoxLabs) {
-        manager.disallowFeature("FirefoxLabs");
       }
     },
   },

@@ -120,18 +120,6 @@ const MultiStageUtils = {
   getLoadingStrategyFor(url) {
     return url?.startsWith("http") ? "lazy" : "eager";
   },
-  handleCampaignAction(action, messageId, context) {
-    window.AWSendToParent("HANDLE_CAMPAIGN_ACTION", action).then(handled => {
-      if (handled) {
-        this.sendActionTelemetry(
-          messageId,
-          "CAMPAIGN_ACTION",
-          "CLICK_BUTTON",
-          context
-        );
-      }
-    });
-  },
   getValidStyle(style, validStyles, allowVars) {
     if (!style) {
       return null;
@@ -229,20 +217,6 @@ const MultiStageAboutWelcome = props => {
         didFilter.current = true;
         setReady(true);
       }
-
-      // After completing screen filtering, trigger any unhandled campaign
-      // action present in the attribution campaign data. This updates the
-      // "trailhead.firstrun.didHandleCampaignAction" preference, marking the
-      // actions as complete to prevent them from being handled on subsequent
-      // visits to about:welcome. Do not await getting the action to avoid
-      // blocking the thread.
-      window.AWGetUnhandledCampaignAction?.().then(action => {
-        if (typeof action === "string") {
-          _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_2__.MultiStageUtils.handleCampaignAction(action, props.message_id);
-        }
-      }).catch(error => {
-        console.error("Failed to get unhandled campaign action:", error);
-      });
       const screenInitials = filteredScreens.map(({
         id
       }) => id?.split("_")[1]?.[0]).join("");

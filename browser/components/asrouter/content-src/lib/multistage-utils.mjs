@@ -91,18 +91,6 @@ export const MultiStageUtils = {
   getLoadingStrategyFor(url) {
     return url?.startsWith("http") ? "lazy" : "eager";
   },
-  handleCampaignAction(action, messageId, context) {
-    window.AWSendToParent("HANDLE_CAMPAIGN_ACTION", action).then(handled => {
-      if (handled) {
-        this.sendActionTelemetry(
-          messageId,
-          "CAMPAIGN_ACTION",
-          "CLICK_BUTTON",
-          context
-        );
-      }
-    });
-  },
   getValidStyle(style, validStyles, allowVars) {
     if (!style) {
       return null;

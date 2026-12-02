@@ -36,8 +36,6 @@ var gExceptionPaths = [
   "chrome://activity-stream/content/data/content/assets/nuo-taborientation.svg",
   "chrome://activity-stream/content/data/content/assets/euo-tab-orientation.svg",
   "chrome://activity-stream/content/data/content/assets/euo-chatbot.svg",
-  "chrome://browser/content/assets/focus-promo.png",
-  "chrome://browser/content/assets/klar-qr-code.svg",
   "chrome://browser/content/asrouter/assets/fox-with-box-on-cloud.svg",
   "chrome://browser/content/asrouter/assets/fox-with-devices.svg",
   "chrome://browser/content/asrouter/assets/fox-with-locked-box.svg",
@@ -192,23 +190,6 @@ var allowlist = [
 
   // browser/components/preferences/moreFromMozilla.js
   // These files URLs are constructed programatically at run time.
-  {
-    file: "chrome://browser/content/preferences/more-from-mozilla-qr-code-simple.svg",
-  },
-
-  { file: "resource://gre/greprefs.js" },
-
-  // toolkit/mozapps/extensions/AddonContentPolicy.cpp
-  { file: "resource://gre/localization/en-US/toolkit/global/cspErrors.ftl" },
-
-  // toolkit/components/antitracking/bouncetrackingprotection/BounceTrackingProtection.cpp
-  { file: "resource://gre/localization/en-US/toolkit/global/antiTracking.ftl" },
-
-  // The l10n build system can't package string files only for some platforms.
-  {
-    file: "resource://gre/chrome/en-US/locale/en-US/global-platform/mac/accessible.properties",
-    platforms: ["linux", "win"],
-  },
   {
     file: "resource://gre/chrome/en-US/locale/en-US/global-platform/mac/platformKeys.properties",
     platforms: ["linux", "win"],

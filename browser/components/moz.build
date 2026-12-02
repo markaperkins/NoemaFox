@@ -29,7 +29,6 @@ DIRS += [
     "aboutlogins",
     "aboutwelcome",
     "asrouter",
-    "attribution",
     "backup",
     "contentanalysis",
     "contentsharing",

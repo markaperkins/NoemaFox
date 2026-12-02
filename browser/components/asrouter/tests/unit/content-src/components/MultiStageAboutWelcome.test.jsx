@@ -37,7 +37,6 @@ describe("MultiStageAboutWelcome module", () => {
       AWEvaluateScreenTargeting: () => {},
       AWGetSelectedTheme: () => Promise.resolve("automatic"),
       AWGetInstalledAddons: () => Promise.resolve(["test-addon-id"]),
-      AWGetUnhandledCampaignAction: () => Promise.resolve(false),
       AWSendEventTelemetry: () => {},
       AWSendToParent: () => {},
       AWWaitForMigrationClose: () => Promise.resolve(),
@@ -1515,94 +1514,6 @@ describe("MultiStageAboutWelcome module", () => {
 
           MultiStageUtils.handleUserAction.resetHistory();
         }
-      });
-      it("should handle a campaign action when applicable", async () => {
-        let actionSpy = sandbox.spy(MultiStageUtils, "handleCampaignAction");
-        let telemetrySpy = sandbox.spy(MultiStageUtils, "sendActionTelemetry");
-
-        globals.set("AWGetUnhandledCampaignAction", () =>
-          Promise.resolve("SET_DEFAULT_BROWSER")
-        );
-        // Return true when "HANDLE_CAMPAIGN_ACTION" is sent to parent
-        globals.set("AWSendToParent", () => Promise.resolve(true));
-        const screens = [
-          {
-            content: {
-              title: "test title",
-            },
-          },
-        ];
-        const TEST_PROPS = {
-          defaultScreens: screens,
-          message_id: "DEFAULT_ABOUTWELCOME",
-          startScreen: 0,
-        };
-        let wrapper = mount(<MultiStageAboutWelcome {...TEST_PROPS} />);
-        await spinEventLoop();
-        wrapper.update();
-        assert.calledOnce(actionSpy);
-        // If campaign is handled, we should send telemetry
-        assert.calledOnce(telemetrySpy);
-        assert.equal(telemetrySpy.firstCall.args[1], "CAMPAIGN_ACTION");
-        globals.restore();
-      });
-      it("should not handle a campaign action when the action has already been handled", async () => {
-        let actionSpy = sandbox.spy(MultiStageUtils, "handleCampaignAction");
-        let telemetrySpy = sandbox.spy(MultiStageUtils, "sendActionTelemetry");
-
-        globals.set("AWGetUnhandledCampaignAction", () =>
-          Promise.resolve(false)
-        );
-        const screens = [
-          {
-            content: {
-              title: "test title",
-            },
-          },
-        ];
-        const TEST_PROPS = {
-          defaultScreens: screens,
-          message_id: "DEFAULT_ABOUTWELCOME",
-          startScreen: 0,
-        };
-        let wrapper = mount(<MultiStageAboutWelcome {...TEST_PROPS} />);
-        await spinEventLoop();
-        wrapper.update();
-        assert.notCalled(actionSpy);
-        assert.notCalled(telemetrySpy);
-        globals.restore();
-      });
-      it("should not send telemetrty when campaign action handling fails", async () => {
-        let actionSpy = sandbox.spy(MultiStageUtils, "handleCampaignAction");
-        let telemetrySpy = sandbox.spy(MultiStageUtils, "sendActionTelemetry");
-
-        globals.set("AWGetUnhandledCampaignAction", () =>
-          Promise.resolve("SET_DEFAULT_BROWSER")
-        );
-
-        // Return undefined when "HANDLE_CAMPAIGN_ACTION" is sent to parent as
-        // though "AWPage:HANDLE_CAMPAIGN_ACTION" case did not return true due
-        // to failure executing action or the campaign handled pref being true
-        globals.set("AWSendToParent", () => Promise.resolve(undefined));
-        const screens = [
-          {
-            content: {
-              title: "test title",
-            },
-          },
-        ];
-        const TEST_PROPS = {
-          defaultScreens: screens,
-          message_id: "DEFAULT_ABOUTWELCOME",
-          startScreen: 0,
-        };
-        let wrapper = mount(<MultiStageAboutWelcome {...TEST_PROPS} />);
-        await spinEventLoop();
-        wrapper.update();
-        assert.calledOnce(actionSpy);
-        // If campaign handling fails, we should not send telemetry
-        assert.notCalled(telemetrySpy);
-        globals.restore();
       });
       it("should handle action from matched tile in tiles array", () => {
         const TILE_ID = "test-tile-id";

@@ -7,7 +7,7 @@ const BASE_CONTENT = {
       type: "mobile_downloads",
       data: {
         QR_code: {
-          image_url: "chrome://browser/content/assets/focus-qr-code.svg",
+          image_url: "chrome://branding/content/about-logo.svg",
           alt_text: "Test alt",
         },
         email: {

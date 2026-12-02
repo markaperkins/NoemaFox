@@ -1278,17 +1278,6 @@ const POLICIES_TESTS = [
     },
   },
 
-  // POLICY: SkipTermsOfUse
-  {
-    policies: {
-      SkipTermsOfUse: true,
-    },
-    lockedPrefs: {
-      "termsofuse.acceptedVersion": 999,
-      // "termsofuse.acceptedVersion" is a string of
-      // the timestamp at which the policy was set
-    },
-  },
 
   // POLICY: VisualSearchEnabled
   {

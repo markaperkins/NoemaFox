@@ -7,8 +7,6 @@ import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  AttributionCode:
-    "moz-src:///browser/components/attribution/AttributionCode.sys.mjs",
   ClientEnvironmentBase:
     "resource://gre/modules/components-utils/ClientEnvironment.sys.mjs",
   ClientID: "resource://gre/modules/ClientID.sys.mjs",
@@ -50,26 +48,6 @@ export class AboutWelcomeTelemetry {
     );
   }
 
-  /**
-   * Attach browser attribution data to a ping payload.
-   *
-   * It intentionally queries the *cached* attribution data other than calling
-   * `getAttrDataAsync()` in order to minimize the overhead here.
-   * For the same reason, we are not querying the attribution data from
-   * `TelemetryEnvironment.currentEnvironment.settings`.
-   *
-   * In practice, it's very likely that the attribution data is already read
-   * and cached at some point by `AboutWelcomeParent`, so it should be able to
-   * read the cached results for the most if not all of the pings.
-   */
-  _maybeAttachAttribution(ping) {
-    const attribution = lazy.AttributionCode.getCachedAttributionData();
-    if (attribution && Object.keys(attribution).length) {
-      ping.attribution = attribution;
-    }
-    return ping;
-  }
-
   async _createPing(event) {
     let ping = {
       ...event,
@@ -79,7 +57,7 @@ export class AboutWelcomeTelemetry {
       browser_session_id: lazy.browserSessionId,
     };
 
-    return this._maybeAttachAttribution(ping);
+    return ping;
   }
 
   /**
@@ -94,7 +72,7 @@ export class AboutWelcomeTelemetry {
    *                telemetry, as documented in
    * https://firefox-source-docs.mozilla.org/browser/extensions/newtab/docs/v2-system-addon/data_events.html
    *                Does not have all of its data yet (`_createPing` will
-   *                augment with ids and attribution if available).
+   *                augment with IDs).
    */
   async sendTelemetry(event) {
     if (!this.telemetryEnabled) {
@@ -239,24 +217,7 @@ export class AboutWelcomeTelemetry {
       Glean[pingKey].eventContext.set(stringifiedEC);
     }
 
-    if ("attribution" in ping) {
-      for (const [key, value] of Object.entries(ping.attribution)) {
-        const camelKey = this._snakeToCamelCase(key);
-        const attributionKey = `${pingKey}Attribution`;
-        try {
-          Glean[attributionKey][camelKey].set(value);
-        } catch (e) {
-          // We here acknowledge that we don't know the full breadth of data
-          // being collected. Ideally AttributionCode will later centralize
-          // definition and reporting of attribution data and we can be rid of
-          // this fail-safe for collecting the names of unknown keys.
-          Glean[attributionKey].unknownKeys[camelKey].add(1);
-        }
-      }
-    }
-
-    // List of keys handled above.
-    const handledKeys = ["event_context", "attribution"];
+    const handledKeys = ["event_context"];
 
     for (const [key, value] of Object.entries(ping)) {
       if (handledKeys.includes(key)) {

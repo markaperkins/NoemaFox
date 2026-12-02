@@ -28,15 +28,11 @@ ChromeUtils.defineESModuleGetters(lazy, {
   ASRouterTargeting: "resource:///modules/asrouter/ASRouterTargeting.sys.mjs",
   ASRouterTriggerListeners:
     "resource:///modules/asrouter/ASRouterTriggerListeners.sys.mjs",
-  AttributionCode:
-    "moz-src:///browser/components/attribution/AttributionCode.sys.mjs",
   BookmarksBarButton: "resource:///modules/asrouter/BookmarksBarButton.sys.mjs",
   UnstoredDownloader: "resource://services-settings/Attachments.sys.mjs",
   FeatureCalloutBroker:
     "resource:///modules/asrouter/FeatureCalloutBroker.sys.mjs",
   InfoBar: "resource:///modules/asrouter/InfoBar.sys.mjs",
-  MacAttribution:
-    "moz-src:///browser/components/attribution/MacAttribution.sys.mjs",
   MenuMessage: "resource:///modules/asrouter/MenuMessage.sys.mjs",
   MomentsPageHub: "resource:///modules/asrouter/MomentsPageHub.sys.mjs",
   NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
@@ -46,7 +42,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   TargetingContext: "resource://messaging-system/targeting/Targeting.sys.mjs",
   TARGETING_PREFERENCES:
     "resource:///modules/asrouter/ASRouterPreferences.sys.mjs",
-  setTimeout: "resource://gre/modules/Timer.sys.mjs",
   Spotlight: "resource:///modules/asrouter/Spotlight.sys.mjs",
   ToastNotification: "resource:///modules/asrouter/ToastNotification.sys.mjs",
   ToolbarBadgeHub: "resource:///modules/asrouter/ToolbarBadgeHub.sys.mjs",
@@ -345,7 +340,6 @@ export class _ASRouter {
     this.onPrefChange = this.onPrefChange.bind(this);
     this.isUnblockedMessage = this.isUnblockedMessage.bind(this);
     this.unblockAll = this.unblockAll.bind(this);
-    this.forcePBWindow = this.forcePBWindow.bind(this);
     this._updateMultiprofileData = this._updateMultiprofileData.bind(this);
     this.messagesEnabledInAutomation = [];
   }
@@ -1855,90 +1849,6 @@ export class _ASRouter {
     return this.sendTriggerMessage({ ...trigger, browser });
   }
 
-  /**
-   * Simple wrapper to make test mocking easier
-   *
-   * @returns {Promise} resolves when the attribution string has been set
-   * succesfully.
-   */
-  setAttributionString(attrStr) {
-    return lazy.MacAttribution.setAttributionString(attrStr);
-  }
-
-  /**
-   * forceAttribution - this function should only be called from within about:newtab#asrouter.
-   * It forces the browser attribution to be set to something specified in asrouter admin
-   * tools, and reloads the providers in order to get messages that are dependant on this
-   * attribution data (see Return to AMO flow in bug 1475354 for example). Note - OSX and Windows only
-   *
-   * @param {data} Object an object containing the attribtion data that came from asrouter admin page
-   */
-  async forceAttribution(data) {
-    // Extract the parameters from data that will make up the referrer url
-    const attributionData = lazy.AttributionCode.allowedCodeKeys
-      .map(key => `${key}=${encodeURIComponent(data[key] || "")}`)
-      .join("&");
-    if (AppConstants.platform === "win") {
-      // The whole attribution data is encoded (again) for windows
-      await lazy.AttributionCode.writeAttributionFile(
-        encodeURIComponent(attributionData)
-      );
-    } else if (AppConstants.platform === "macosx") {
-      await this.setAttributionString(encodeURIComponent(attributionData));
-    }
-
-    // Clear cache call is only possible in a testing environment
-    Services.env.set("XPCSHELL_TEST_PROFILE_DIR", "testing");
-
-    // Clear and refresh Attribution, and then fetch the messages again to update
-    lazy.AttributionCode._clearCache();
-    await lazy.AttributionCode.getAttrDataAsync();
-    await this._updateMessageProviders();
-    return this.loadMessagesFromAllProviders();
-  }
-
-  async sendPBNewTabMessage({ hideDefault }) {
-    let message = null;
-    const PromoInfo = {
-      FOCUS: { enabledPref: "browser.promo.focus.enabled" },
-      PIN: { enabledPref: "browser.promo.pin.enabled" },
-      COOKIE_BANNERS: { enabledPref: "browser.promo.cookiebanners.enabled" },
-    };
-    await this.loadMessagesFromAllProviders();
-
-    // If message has hideDefault property set to true
-    // remove from state all pb_newtab messages with type default
-    if (hideDefault) {
-      await this.setState(state => ({
-        messages: state.messages.filter(
-          m => !(m.template === "pb_newtab" && m.type === "default")
-        ),
-      }));
-    }
-
-    // Remove private browsing messages for disabled or unsupported promotions.
-    await this.setState(state => ({
-      messages: state.messages.filter(message => {
-        const type = message.content?.promoType;
-        if (message.template !== "pb_newtab" || !type || type === "OTHER") {
-          return true;
-        }
-        return (
-          Object.hasOwn(PromoInfo, type) &&
-          Services.prefs.getBoolPref(PromoInfo[type].enabledPref, true)
-        );
-      }),
-    }));
-
-    const timerId = Glean.messagingSystem.messageRequestTime.start();
-    message = await this.handleMessageRequest({
-      template: "pb_newtab",
-    });
-    Glean.messagingSystem.messageRequestTime.stopAndAccumulate(timerId);
-
-    return { message };
-  }
-
   _recordReachEvent(message) {
     let reachId = message._reachId;
     // Don't record redundant reach events.
@@ -2084,33 +1994,6 @@ export class _ASRouter {
     return this.routeCFRMessage(message, browser, trigger, false);
   }
 
-  async forcePBWindow(browser, msg) {
-    const privateBrowserOpener = await new Promise(
-      (
-        resolveOnContentBrowserCreated // wrap this in a promise to give back the right browser
-      ) =>
-        browser.documentGlobal.openTrustedLinkIn(
-          "about:privatebrowsing?debug",
-          "window",
-          {
-            private: true,
-            triggeringPrincipal:
-              Services.scriptSecurityManager.getSystemPrincipal({}),
-            resolveOnContentBrowserCreated,
-            opener: "devtools",
-          }
-        )
-    );
-
-    lazy.setTimeout(() => {
-      // setTimeout is necessary to make sure the private browsing window has a chance to open before the message is sent
-      privateBrowserOpener.browsingContext.currentWindowGlobal
-        .getActor("AboutPrivateBrowsing")
-        .sendAsyncMessage("ShowDevToolsMessage", msg);
-    }, 200);
-
-    return privateBrowserOpener;
-  }
 }
 
 /**

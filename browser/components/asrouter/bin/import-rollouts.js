@@ -110,10 +110,6 @@ async function getMessageValidators(skipValidation) {
       "./content-src/templates/CFR/templates/InfoBar.schema.json",
       { common: true }
     ),
-    pb_newtab: await getValidator(
-      "./content-src/templates/PBNewtab/NewtabPromoMessage.schema.json",
-      { common: true }
-    ),
     spotlight: await getValidator(
       "./content-src/templates/OnboardingMessage/Spotlight.schema.json",
       { common: true }

@@ -19,15 +19,6 @@ about-private-browsing-handoff-text = Search with { $engine } or enter address
 about-private-browsing-handoff-text-no-engine = Search or enter address
 about-private-browsing-not-private = You are currently not in a private window.
 
-about-private-browsing-focus-promo-cta = Download { -focus-brand-name }
-about-private-browsing-focus-promo-header = { -focus-brand-name }: Private browsing on-the-go
-about-private-browsing-focus-promo-text = Our dedicated private browsing mobile app clears your history and cookies every time.
-
-## The following strings will be used for experiments in Fx99 and Fx100
-
-about-private-browsing-focus-promo-header-c = Next-level privacy on mobile
-about-private-browsing-focus-promo-text-c = { -focus-brand-name } clears your history every time while blocking ads and trackers.
-
 # This string is the title for the banner for search engine selection
 # in a private window.
 # Variables:
@@ -40,25 +31,6 @@ about-private-browsing-search-banner-description = {
   }
 about-private-browsing-search-banner-close-button =
     .aria-label = Close
-
-about-private-browsing-promo-close-button =
-  .title = Close
-
-## Strings used in a “pin promotion” message, which prompts users to pin a private window
-
-about-private-browsing-pin-promo-header = Private browsing freedom in one click
-about-private-browsing-pin-promo-link-text = { PLATFORM() ->
-    [macos] Keep in Dock
-   *[other] Pin to taskbar
-}
-about-private-browsing-pin-promo-title = No saved cookies or history, right from your desktop. Browse like no one’s watching.
-
-## Strings used in a promotion message for cookie banner reduction
-
-# Simplified version of the headline if the original text doesn't work
-# in your language: `{ -brand-short-name } will show fewer cookie requests`
-about-private-browsing-cookie-banners-promo-heading = { -brand-short-name } takes care of cookie banners for you
-about-private-browsing-cookie-banners-promo-body = We now automatically refuse many cookie banners so you can get tracked less and go back to distraction-free browsing.
 
 ## Strings for the info section of about:privatebrowsing
 

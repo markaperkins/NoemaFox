@@ -413,7 +413,6 @@ function generateDocumentation() {
     PopupBlocking: "PopupBlocking2",
     SanitizeOnShutdown: "SanitizeOnShutdown2",
     SecurityDevices: "SecurityDevices2",
-    SkipTermsOfUse: "SkipTermsOfUse2",
     WindowsSSO: "Windows10SSO",
     BrowserDataBackup: "Backup",
   };

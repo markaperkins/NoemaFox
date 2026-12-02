@@ -12,11 +12,6 @@ prefs = [
 
 ["test_ASRouterPreferences_maybeSetMessagingProfileID.js"]
 
-["test_ASRouterTargeting_attribution.js"]
-run-if = [
-  "os == 'mac'", # osx specific tests
-]
-
 ["test_ASRouterTargeting_snapshot.js"]
 
 ["test_ASRouterTelemetry.js"]

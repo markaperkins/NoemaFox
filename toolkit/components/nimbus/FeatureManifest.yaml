@@ -518,23 +518,6 @@ preonboarding:
       description: >-
         URL of browser tab to be opened on first run instead of infobar.
 
-moreFromMozilla:
-  description: "New page on about:preferences to suggest more Mozilla products"
-  owner: omc-core@mozilla.com
-  hasExposure: true
-  exposureDescription: >-
-    Exposure is sent once per browsing session when the about:preferences URL is
-    first accessed.
-  variables:
-    enabled:
-      type: boolean
-      fallbackPref: browser.preferences.moreFromMozilla
-      description: Should users see the new more from Mozilla section.
-    template:
-      type: string
-      fallbackPref: browser.preferences.moreFromMozilla.template
-      description: UI template used to display Mozilla products. Possible values simple, advanced. Default is simple.
-
 windowsLaunchOnLogin:
   description: "New checkbox in about:preferences startup section to start Firefox on Windows login"
   owner: omc-core@mozilla.com
@@ -4103,12 +4086,6 @@ cookieBannerHandling:
         When set to true, cookie banners are detected and detection events are
         dispatched, but they will not be handled.
         This pref applies to both normal and private browsing windows.
-    enablePromo:
-      type: boolean
-      setPref:
-        branch: default
-        pref: browser.promo.cookiebanners.enabled
-      description: Enables the cookie banner promo in about:privatebrowsing.
     enableDesktopFeatureCallout:
       type: boolean
       setPref:

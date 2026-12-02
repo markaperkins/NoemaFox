@@ -8,8 +8,6 @@ const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
   AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
-  AttributionCode:
-    "moz-src:///browser/components/attribution/AttributionCode.sys.mjs",
   Region: "resource://gre/modules/Region.sys.mjs",
   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
   ShellService: "moz-src:///browser/components/shell/ShellService.sys.mjs",
@@ -290,10 +288,6 @@ export class ClientEnvironmentBase {
     };
 
     return osInfo;
-  }
-
-  static get attribution() {
-    return lazy.AttributionCode.getAttrDataAsync();
   }
 
   static get appinfo() {

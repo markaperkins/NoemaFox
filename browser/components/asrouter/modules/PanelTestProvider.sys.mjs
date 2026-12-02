@@ -1523,7 +1523,7 @@ const MESSAGES = () => [
             },
             isSystemPromptStyleSpotlight: true,
             title_logo: {
-              imageURL: "chrome://browser/content/assets/focus-logo.svg",
+              imageURL: "chrome://branding/content/about-logo.svg",
               height: "16px",
               width: "16px",
             },
@@ -1781,7 +1781,7 @@ const MESSAGES = () => [
         tooltiptext: "Getting started with Firefox",
       },
       logo: {
-        imageURL: "chrome://browser/content/assets/focus-logo.svg",
+        imageURL: "chrome://branding/content/about-logo.svg",
       },
       action: {
         type: "MULTI_ACTION",
@@ -1980,149 +1980,6 @@ const MESSAGES = () => [
     },
     frequency: { lifetime: 3 },
     trigger: { id: "defaultBrowserCheck" },
-  },
-  {
-    id: "PB_FOCUS_PROMO",
-    groups: ["panel-test-provider"],
-    template: "spotlight",
-    content: {
-      template: "multistage",
-      backdrop: "transparent",
-      screens: [
-        {
-          id: "PBM_FIREFOX_FOCUS",
-          order: 0,
-          content: {
-            logo: {
-              imageURL: "chrome://browser/content/assets/focus-logo.svg",
-              height: "48px",
-            },
-            title: {
-              string_id: "spotlight-focus-promo-title",
-            },
-            subtitle: {
-              string_id: "spotlight-focus-promo-subtitle",
-            },
-            dismiss_button: {
-              action: {
-                dismiss: true,
-              },
-            },
-            ios: {
-              action: {
-                data: {
-                  args: "https://app.adjust.com/167k4ih?campaign=firefox-desktop&adgroup=pb&creative=focus-omc172&redirect=https%3A%2F%2Fapps.apple.com%2Fus%2Fapp%2Ffirefox-focus-privacy-browser%2Fid1055677337",
-                  where: "tabshifted",
-                },
-                type: "OPEN_URL",
-                navigate: true,
-              },
-            },
-            android: {
-              action: {
-                data: {
-                  args: "https://app.adjust.com/167k4ih?campaign=firefox-desktop&adgroup=pb&creative=focus-omc172&redirect=https%3A%2F%2Fplay.google.com%2Fstore%2Fapps%2Fdetails%3Fid%3Dorg.mozilla.focus",
-                  where: "tabshifted",
-                },
-                type: "OPEN_URL",
-                navigate: true,
-              },
-            },
-            email_link: {
-              action: {
-                data: {
-                  args: "https://mozilla.org",
-                  where: "tabshifted",
-                },
-                type: "OPEN_URL",
-                navigate: true,
-              },
-            },
-            tiles: {
-              type: "mobile_downloads",
-              data: {
-                QR_code: {
-                  image_url:
-                    "chrome://browser/content/assets/focus-qr-code.svg",
-                  alt_text: {
-                    string_id: "spotlight-focus-promo-qr-code",
-                  },
-                },
-                email: {
-                  link_text: "Email yourself a link",
-                },
-                marketplace_buttons: ["ios", "android"],
-              },
-            },
-          },
-        },
-      ],
-    },
-    trigger: { id: "defaultBrowserCheck" },
-  },
-  {
-    id: "PB_PIN_PROMO",
-    template: "pb_newtab",
-    groups: ["pbNewtab"],
-    content: {
-      promoEnabled: true,
-      promoType: "PIN",
-      promoHeader: "Private browsing freedom in one click",
-      promoImageLarge:
-        "chrome://browser/content/assets/private-promo-asset.svg",
-      promoLinkText: "Pin To Taskbar",
-      promoLinkType: "button",
-      promoSectionStyle: "below-search",
-      promoTitle:
-        "No saved cookies or history, right from your desktop. Browse like no one’s watching.",
-      promoTitleEnabled: true,
-      promoButton: {
-        action: {
-          type: "MULTI_ACTION",
-          data: {
-            actions: [
-              {
-                type: "SET_PREF",
-                data: {
-                  pref: {
-                    name: "browser.privateWindowSeparation.enabled",
-                    value: true,
-                  },
-                },
-              },
-              {
-                type: "PIN_FIREFOX_TO_TASKBAR",
-              },
-              {
-                type: "PIN_FIREFOX_TO_START_MENU",
-              },
-              {
-                type: "BLOCK_MESSAGE",
-                data: {
-                  id: "PB_PIN_PROMO",
-                },
-              },
-              {
-                type: "OPEN_ABOUT_PAGE",
-                data: { args: "privatebrowsing", where: "current" },
-              },
-            ],
-          },
-        },
-      },
-    },
-    priority: 3,
-    frequency: {
-      custom: [
-        {
-          cap: 3,
-          period: 604800000, // Max 3 per week
-        },
-      ],
-      lifetime: 12,
-    },
-    targeting:
-      "region != 'CN' && !hasActiveEnterprisePolicies && doesAppNeedPin",
   },
   {
     id: "TEST_TOAST_NOTIFICATION1",

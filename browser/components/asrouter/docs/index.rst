@@ -88,7 +88,6 @@ Current templates include\:
   about-welcome
   infobars
   spotlight
-  private-browsing
   multi-message
   menu-message
 

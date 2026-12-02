@@ -26,7 +26,7 @@ describe("Multistage AboutWelcome MobileDownloads module", () => {
       data: {
         QR_code: {
           image_url:
-            "chrome://browser/components/privatebrowsing/content/assets/focus-qr-code.svg",
+            "chrome://branding/content/about-logo.svg",
           alt_text: {
             string_id: "spotlight-focus-promo-qr-code",
           },

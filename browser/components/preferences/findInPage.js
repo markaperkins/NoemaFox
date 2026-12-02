@@ -714,14 +714,7 @@ var gSearchResultsPane = {
         this.listSearchTooltips.add(nodeObject);
       }
 
-      // If this is a node for an experimental feature option or a Mozilla product item,
-      // add it to the list of subitems. The items that don't match the search term
-      // will be hidden.
-      if (
-        Element.isInstance(child) &&
-        (child.classList.contains("featureGate") ||
-          child.classList.contains("mozilla-product-item"))
-      ) {
+      if (Element.isInstance(child) && child.classList.contains("featureGate")) {
         this.subItems.set(child, result);
       }
     }

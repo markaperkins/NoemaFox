@@ -21,8 +21,6 @@ import {
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  AttributionCode:
-    "moz-src:///browser/components/attribution/AttributionCode.sys.mjs",
   ProfileAge: "resource://gre/modules/ProfileAge.sys.mjs",
   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
   WindowsRegistry: "resource://gre/modules/WindowsRegistry.sys.mjs",
@@ -39,8 +37,6 @@ if (AppConstants.MOZ_UPDATER) {
   );
 }
 
-// The maximum length of a string value in the settings.attribution object.
-const MAX_ATTRIBUTION_STRING_LENGTH = 100;
 // The maximum lengths for the experiment id and branch in the experiments section.
 const MAX_EXPERIMENT_ID_LENGTH = 100;
 const MAX_EXPERIMENT_BRANCH_LENGTH = 100;
@@ -606,7 +602,6 @@ function EnvironmentCache() {
   this._currentEnvironment.profile = {};
   p.push(this._updateProfile());
   if (AppConstants.MOZ_BUILD_APP == "browser") {
-    p.push(this._loadAttributionAsync());
   }
   p.push(this._loadAsyncUpdateSettings());
   p.push(this._loadIntlData());
@@ -1281,9 +1276,6 @@ EnvironmentCache.prototype = {
     this._currentEnvironment.settings.addonCompatibilityCheckEnabled =
       AddonManager.checkCompatibility;
 
-    if (AppConstants.MOZ_BUILD_APP == "browser") {
-      this._updateAttribution();
-    }
     this._updateDefaultBrowser();
     this._updateSearchEngine();
     this._loadAsyncUpdateSettingsFromCache();
@@ -1384,67 +1376,6 @@ EnvironmentCache.prototype = {
     if (source) {
       Glean.profiles.source.set(source);
     }
-  },
-
-  /**
-   * Load the attribution data object and updates the environment.
-   *
-   * @returns Promise<> resolved when the I/O is complete.
-   */
-  async _loadAttributionAsync() {
-    try {
-      await lazy.AttributionCode.getAttrDataAsync();
-    } catch (e) {
-      // The AttributionCode.sys.mjs module might not be always available
-      // (e.g. tests). Gracefully handle this.
-      return;
-    }
-    this._updateAttribution();
-  },
-
-  /**
-   * Update the environment with the cached attribution data.
-   */
-  _updateAttribution() {
-    let data = null;
-    try {
-      data = lazy.AttributionCode.getCachedAttributionData();
-    } catch (e) {
-      // The AttributionCode.sys.mjs module might not be always available
-      // (e.g. tests). Gracefully handle this.
-    }
-
-    if (!data || !Object.keys(data).length) {
-      return;
-    }
-
-    let attributionData = {};
-    for (let key in data) {
-      attributionData[key] =
-        // At least one of these may be boolean, and limitStringToLength
-        // returns null for non-string inputs.
-        typeof data[key] === "string"
-          ? limitStringToLength(data[key], MAX_ATTRIBUTION_STRING_LENGTH)
-          : data[key];
-    }
-    this._currentEnvironment.settings.attribution = attributionData;
-    let extAttribution = {
-      experiment: attributionData.experiment,
-      variation: attributionData.variation,
-      ua: attributionData.ua,
-      dltoken: attributionData.dltoken,
-      msstoresignedin: attributionData.msstoresignedin,
-      msclkid: attributionData.msclkid,
-      dlsource: attributionData.dlsource,
-    };
-    Services.fog.updateAttribution(
-      attributionData.source,
-      attributionData.medium,
-      attributionData.campaign,
-      attributionData.term,
-      attributionData.content
-    );
-    Glean.gleanAttribution.ext.set(extAttribution);
   },
 
   /**

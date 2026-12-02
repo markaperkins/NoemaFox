@@ -89,12 +89,6 @@ export const ASRouterUtils = {
       data: { [key]: value },
     });
   },
-  openPBWindow(content) {
-    ASRouterUtils.sendMessage({
-      type: "FORCE_PRIVATE_BROWSING_WINDOW",
-      data: { message: { content } },
-    });
-  },
   sendTelemetry(ping) {
     return ASRouterUtils.sendMessage({
       type: msg.AS_ROUTER_TELEMETRY_USER_EVENT,

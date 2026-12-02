@@ -13,8 +13,6 @@ describe("ASRouterParentProcessMessageHandler", () => {
     [
       "addImpression",
       "evaluateExpression",
-      "forceAttribution",
-      "forcePBWindow",
       "resetGroupsState",
       "resetMessageState",
       "resetScreenImpressions",
@@ -297,23 +295,6 @@ describe("ASRouterParentProcessMessageHandler", () => {
       it("default calls QueryCache.expireAll", () => {
         handler.handleMessage(msg.EXPIRE_QUERY_CACHE);
         assert.calledOnce(config.queryCache.expireAll);
-      });
-    });
-    describe("FORCE_ATTRIBUTION action", () => {
-      it("default calls forceAttribution", () => {
-        handler.handleMessage(msg.FORCE_ATTRIBUTION, {});
-        assert.calledOnce(config.router.forceAttribution);
-      });
-    });
-    describe("FORCE_PRIVATE_BROWSING_WINDOW action", () => {
-      it("default calls forcePBWindow", () => {
-        handler.handleMessage(
-          msg.FORCE_PRIVATE_BROWSING_WINDOW,
-          {},
-          { browser: { documentGlobal: {} } }
-        );
-        assert.calledOnce(config.router.forcePBWindow);
-        assert.calledWith(config.router.forcePBWindow, { documentGlobal: {} });
       });
     });
     describe("MODIFY_MESSAGE_JSON action", () => {

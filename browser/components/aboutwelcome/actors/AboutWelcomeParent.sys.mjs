@@ -33,10 +33,6 @@ ChromeUtils.defineLazyGetter(
 );
 
 const DID_SEE_ABOUT_WELCOME_PREF = "trailhead.firstrun.didSeeAboutWelcome";
-const DID_HANDLE_CAMAPAIGN_ACTION_PREF =
-  "trailhead.firstrun.didHandleCampaignAction";
-const CHECK_DEFAULT_BROWSER_PREF = "browser.shell.checkDefaultBrowser";
-const SET_DEFAULT_CAMPAIGN_ACTIONS = ["SET_DEFAULT_BROWSER", "PIN_AND_DEFAULT"];
 const AWTerminate = {
   WINDOW_CLOSED: "welcome-window-closed",
   TAB_CLOSED: "welcome-tab-closed",
@@ -249,34 +245,6 @@ export class AboutWelcomeParent extends JSWindowActorParent {
         return lazy.LangPackMatcher.setRequestedAppLocales(data);
       case "AWPage:SEND_TO_DEVICE_EMAILS_SUPPORTED": {
         return lazy.BrowserUtils.sendToDeviceEmailsSupported();
-      }
-      case "AWPage:GET_UNHANDLED_CAMPAIGN_ACTION": {
-        if (
-          !Services.prefs.getBoolPref(DID_HANDLE_CAMAPAIGN_ACTION_PREF, false)
-        ) {
-          return lazy.ASRouterScreenUtils.getUnhandledCampaignAction();
-        }
-        break;
-      }
-      case "AWPage:HANDLE_CAMPAIGN_ACTION": {
-        if (
-          !Services.prefs.getBoolPref(DID_HANDLE_CAMAPAIGN_ACTION_PREF, false)
-        ) {
-          if (
-            SET_DEFAULT_CAMPAIGN_ACTIONS.includes(data) &&
-            !Services.prefs.getBoolPref(CHECK_DEFAULT_BROWSER_PREF, true)
-          ) {
-            break;
-          }
-          lazy.SpecialMessageActions.handleAction({ type: data }, browser);
-          try {
-            Services.prefs.setBoolPref(DID_HANDLE_CAMAPAIGN_ACTION_PREF, true);
-          } catch (e) {
-            lazy.log.debug(`Fails to set ${DID_HANDLE_CAMAPAIGN_ACTION_PREF}.`);
-          }
-          return true;
-        }
-        break;
       }
       case "AWPage:BACKUP_FIND_WELL_KNOWN": {
         // Ask the BackupService to probe default locations.

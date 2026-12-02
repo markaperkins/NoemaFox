@@ -79,9 +79,6 @@ SCHEMAS = [
             "MenuMessage": (
                 SCHEMA_DIR / "OnboardingMessage" / "MenuMessage.schema.json"
             ),
-            "NewtabPromoMessage": (
-                SCHEMA_DIR / "PBNewtab" / "NewtabPromoMessage.schema.json"
-            ),
             "NewtabMessage": (
                 SCHEMA_DIR / "OnboardingMessage" / "NewtabMessage.schema.json"
             ),

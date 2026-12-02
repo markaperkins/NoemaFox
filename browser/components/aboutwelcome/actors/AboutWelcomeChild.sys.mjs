@@ -136,10 +136,6 @@ export class AboutWelcomeChild extends JSWindowActorChild {
       defineAs: "AWNewScreen",
     });
 
-    Cu.exportFunction(this.AWGetUnhandledCampaignAction.bind(this), window, {
-      defineAs: "AWGetUnhandledCampaignAction",
-    });
-
     Cu.exportFunction(
       this.AWFindBackupsInWellKnownLocations.bind(this),
       window,
@@ -366,12 +362,6 @@ export class AboutWelcomeChild extends JSWindowActorChild {
 
   AWNewScreen(screenId) {
     return this.wrapPromise(this.sendQuery("AWPage:NEW_SCREEN", screenId));
-  }
-
-  AWGetUnhandledCampaignAction() {
-    return this.sendQueryAndCloneForContent(
-      "AWPage:GET_UNHANDLED_CAMPAIGN_ACTION"
-    );
   }
 
   RPMGetFormatURLPref(formatURL) {

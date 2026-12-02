@@ -54,8 +54,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
     "moz-src:///toolkit/components/search/ConfigSearchEngine.sys.mjs",
   ASRouterPreferences:
     "resource:///modules/asrouter/ASRouterPreferences.sys.mjs",
-  AttributionCode:
-    "moz-src:///browser/components/attribution/AttributionCode.sys.mjs",
   BackupService: "resource:///modules/backup/BackupService.sys.mjs",
   BrowserInitState: "resource:///modules/BrowserGlue.sys.mjs",
   BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
@@ -162,12 +160,6 @@ XPCOMUtils.defineLazyPreferenceGetter(
   "browser.profiles.created",
   false
 );
-XPCOMUtils.defineLazyPreferenceGetter(
-  lazy,
-  "didHandleCampaignAction",
-  "trailhead.firstrun.didHandleCampaignAction",
-  false
-);
 
 XPCOMUtils.defineLazyServiceGetters(lazy, {
   AUS: [
@@ -227,43 +219,6 @@ export function CachedTargetingGetter(
       const now = Date.now();
       if (now - this._lastUpdated >= updateInterval) {
         this._value = await getter[property](options);
-        this._lastUpdated = now;
-      }
-      return this._value;
-    },
-  };
-}
-
-function CacheUnhandledCampaignAction() {
-  return {
-    _lastUpdated: 0,
-    _value: null,
-    expire() {
-      this._lastUpdated = 0;
-      this._value = null;
-    },
-    get() {
-      const now = Date.now();
-      // Don't get cached value until the action has been handled to ensure
-      // proper screen targeting in about:welcome
-      if (
-        now - this._lastUpdated >= FRECENT_SITES_UPDATE_INTERVAL ||
-        !lazy.didHandleCampaignAction
-      ) {
-        this._value = null;
-        if (!lazy.didHandleCampaignAction) {
-          const attributionData =
-            lazy.AttributionCode.getCachedAttributionData();
-          const ALLOWED_CAMPAIGN_ACTIONS = [
-            "PIN_AND_DEFAULT",
-            "PIN_FIREFOX_TO_TASKBAR",
-            "SET_DEFAULT_BROWSER",
-          ];
-          const campaign = attributionData?.campaign?.toUpperCase();
-          if (campaign && ALLOWED_CAMPAIGN_ACTIONS.includes(campaign)) {
-            this._value = campaign;
-          }
-        }
         this._lastUpdated = now;
       }
       return this._value;
@@ -338,7 +293,6 @@ export const QueryCache = {
     CheckBrowserNeedsUpdate: new CheckBrowserNeedsUpdate(),
     RecentBookmarks: new CachedTargetingGetter("getRecentBookmarks"),
     UserMonthlyActivity: new CachedTargetingGetter("getUserMonthlyActivity"),
-    UnhandledCampaignAction: new CacheUnhandledCampaignAction(),
   },
   getters: {
     doesAppNeedPin: new CachedTargetingGetter(
@@ -596,30 +550,6 @@ async function getAutofillRecords(data) {
   return records?.length ?? 0;
 }
 
-// Attribution data can be encoded multiple times so we need this function to
-// get a cleartext value.
-function decodeAttributionValue(value) {
-  if (!value) {
-    return null;
-  }
-
-  let decodedValue = value;
-
-  while (decodedValue.includes("%")) {
-    try {
-      const result = decodeURIComponent(decodedValue);
-      if (result === decodedValue) {
-        break;
-      }
-      decodedValue = result;
-    } catch (e) {
-      break;
-    }
-  }
-
-  return decodedValue;
-}
-
 async function getPinStatus() {
   return await ShellService.doesAppNeedPin();
 }
@@ -639,10 +569,6 @@ const TargetingGetters = {
     return {
       update: settings.update,
     };
-  },
-  get attributionData() {
-    // Attribution is determined at startup - so we can use the cached attribution at this point
-    return lazy.AttributionCode.getCachedAttributionData();
   },
   get currentDate() {
     return new Date();
@@ -1169,45 +1095,6 @@ const TargetingGetters = {
     return lazy.useEmbeddedMigrationWizard;
   },
 
-  /**
-   * Whether the user installed Firefox via the RTAMO flow.
-   *
-   * @return {boolean} `true` when RTAMO has been used to download Firefox,
-   * `false` otherwise.
-   */
-  get isRTAMO() {
-    const { attributionData } = this;
-
-    return (
-      attributionData?.source === "addons.mozilla.org" &&
-      !!decodeAttributionValue(attributionData?.content)?.startsWith("rta:")
-    );
-  },
-
-  /**
-   * Whether the user installed via the device migration flow.
-   *
-   * @return {boolean} `true` when the link to download the browser was part
-   * of guidance for device migration. `false` otherwise.
-   */
-  get isDeviceMigration() {
-    const { attributionData } = this;
-
-    return attributionData?.campaign === "migration";
-  },
-
-  /**
-   * Whether the user opted into a special message action represented by an
-   * installer attribution campaign and this choice still needs to be honored.
-   *
-   * @return {string} A special message action to be executed on first-run. For
-   * example, `"SET_DEFAULT_BROWSER"` when the user selected to set as default
-   * via the install marketing page and set default has not yet been
-   * automatically triggered, 'null' otherwise.
-   */
-  get unhandledCampaignAction() {
-    return QueryCache.queries.UnhandledCampaignAction.get();
-  },
   /**
    * The values of the height and width available to the browser to display
    * web content. The available height and width are each calculated taking

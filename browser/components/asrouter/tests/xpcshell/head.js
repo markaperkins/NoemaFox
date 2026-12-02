@@ -80,10 +80,6 @@ async function makeValidators() {
       "resource://testing-common/NewtabMessage.schema.json",
       { common: true }
     ),
-    pb_newtab: await schemaValidatorFor(
-      "resource://testing-common/NewtabPromoMessage.schema.json",
-      { common: true }
-    ),
     spotlight: await schemaValidatorFor(
       "resource://testing-common/Spotlight.schema.json",
       { common: true }

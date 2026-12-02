@@ -108,12 +108,6 @@ const ASRouterUtils = {
       data: { [key]: value },
     });
   },
-  openPBWindow(content) {
-    ASRouterUtils.sendMessage({
-      type: "FORCE_PRIVATE_BROWSING_WINDOW",
-      data: { message: { content } },
-    });
-  },
   sendTelemetry(ping) {
     return ASRouterUtils.sendMessage({
       type: _modules_ActorConstants_mjs__WEBPACK_IMPORTED_MODULE_0__.MESSAGE_TYPE_HASH.AS_ROUTER_TELEMETRY_USER_EVENT,
@@ -145,7 +139,6 @@ const MESSAGE_TYPE_LIST = [
   "IMPRESSION",
   "TRIGGER",
   // PB is Private Browsing
-  "PBNEWTAB_MESSAGE_REQUEST",
   "DOORHANGER_TELEMETRY",
   "TOOLBAR_BADGE_TELEMETRY",
   "MOMENTS_PAGE_TELEMETRY",
@@ -167,8 +160,6 @@ const MESSAGE_TYPE_LIST = [
   "ENABLE_PROVIDER",
   "EVALUATE_JEXL_EXPRESSION",
   "EXPIRE_QUERY_CACHE",
-  "FORCE_ATTRIBUTION",
-  "FORCE_PRIVATE_BROWSING_WINDOW",
   "OVERRIDE_MESSAGE",
   "MODIFY_MESSAGE_JSON",
   "RESET_PROVIDER_PREF",
@@ -587,8 +578,6 @@ class ASRouterAdminInner extends (react__WEBPACK_IMPORTED_MODULE_1___default().P
     this.resetAllJSON = this.resetAllJSON.bind(this);
     this.handleExpressionEval = this.handleExpressionEval.bind(this);
     this.onChangeTargetingParameters = this.onChangeTargetingParameters.bind(this);
-    this.onChangeAttributionParameters = this.onChangeAttributionParameters.bind(this);
-    this.setAttribution = this.setAttribution.bind(this);
     this.onCopyTargetingParams = this.onCopyTargetingParams.bind(this);
     this.onNewTargetingParams = this.onNewTargetingParams.bind(this);
     this.resetMessageState = this.resetMessageState.bind(this);
@@ -610,17 +599,7 @@ class ASRouterAdminInner extends (react__WEBPACK_IMPORTED_MODULE_1___default().P
       evaluationStatus: {},
       stringTargetingParameters: null,
       newStringTargetingParameters: null,
-      copiedToClipboard: false,
-      attributionParameters: {
-        source: "addons.mozilla.org",
-        medium: "referral",
-        campaign: "non-fx-button",
-        content: `rta:${btoa("uBlock0@raymondhill.net")}`,
-        experiment: "ua-onboarding",
-        variation: "chrome",
-        ua: "Google Chrome 123",
-        dltoken: "00000000-0000-0000-0000-000000000000"
-      }
+      copiedToClipboard: false
     };
   }
   onMessageFromParent({
@@ -693,11 +672,7 @@ class ASRouterAdminInner extends (react__WEBPACK_IMPORTED_MODULE_1___default().P
     });
   }
   showMessage(msg) {
-    if (msg.template === "pb_newtab") {
-      _asrouter_utils_mjs__WEBPACK_IMPORTED_MODULE_0__.ASRouterUtils.openPBWindow(msg.content);
-    } else {
-      _asrouter_utils_mjs__WEBPACK_IMPORTED_MODULE_0__.ASRouterUtils.overrideMessage(msg.id).then(state => this.setStateFromParent(state));
-    }
+    _asrouter_utils_mjs__WEBPACK_IMPORTED_MODULE_0__.ASRouterUtils.overrideMessage(msg.id).then(state => this.setStateFromParent(state));
   }
   async resetMessageState() {
     await Promise.all([_asrouter_utils_mjs__WEBPACK_IMPORTED_MODULE_0__.ASRouterUtils.resetMessageImpressions(), _asrouter_utils_mjs__WEBPACK_IMPORTED_MODULE_0__.ASRouterUtils.resetGroupImpressions(), _asrouter_utils_mjs__WEBPACK_IMPORTED_MODULE_0__.ASRouterUtils.resetScreenImpressions(), _asrouter_utils_mjs__WEBPACK_IMPORTED_MODULE_0__.ASRouterUtils.unblockAll()]);
@@ -927,7 +902,7 @@ class ASRouterAdminInner extends (react__WEBPACK_IMPORTED_MODULE_1___default().P
     const impressions = this.state.messageImpressions[msg.id] ? this.state.messageImpressions[msg.id].length : 0;
     const isCollapsed = this.state.collapsedMessages.includes(msg.id);
     const isModified = this.state.modifiedMessages.includes(msg.id);
-    const aboutMessagePreviewSupported = ["infobar", "spotlight", "cfr_doorhanger", "feature_callout", "pb_newtab"].includes(msg.template);
+    const aboutMessagePreviewSupported = ["infobar", "spotlight", "cfr_doorhanger", "feature_callout"].includes(msg.template);
     let itemClassName = "message-item";
     if (isBlocked) {
       itemClassName += " blocked";
@@ -1004,13 +979,9 @@ class ASRouterAdminInner extends (react__WEBPACK_IMPORTED_MODULE_1___default().P
   }
   modifyJson(content) {
     const message = JSON.parse(document.getElementById(`${content.id}-textarea`).value);
-    if (message.template === "pb_newtab") {
-      _asrouter_utils_mjs__WEBPACK_IMPORTED_MODULE_0__.ASRouterUtils.openPBWindow(message.content);
-    } else {
-      _asrouter_utils_mjs__WEBPACK_IMPORTED_MODULE_0__.ASRouterUtils.modifyMessageJson(message).then(state => {
-        this.setStateFromParent(state);
-      });
-    }
+    _asrouter_utils_mjs__WEBPACK_IMPORTED_MODULE_0__.ASRouterUtils.modifyMessageJson(message).then(state => {
+      this.setStateFromParent(state);
+    });
   }
   toggleAllMessages(messagesToShow) {
     if (this.state.collapsedMessages.length) {
@@ -1314,103 +1285,7 @@ class ASRouterAdminInner extends (react__WEBPACK_IMPORTED_MODULE_1___default().P
       return /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("tr", {
         key: i
       }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", null, param), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", null, inputComp));
-    }), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("tr", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", {
-      colSpan: "2"
-    }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("h2", null, "Attribution parameters"))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("tr", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", {
-      colSpan: "2"
-    }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("p", null, "This forces the browser to set some attribution parameters, useful for testing the Return To AMO feature. Clicking on 'Force Attribution', with the default values in each field, will demo the Return To AMO flow with the addon called 'uBlock Origin'. If you wish to try different attribution parameters, enter them in the text boxes. If you wish to try a different addon with the Return To AMO flow, make sure the 'content' text box has a string that is 'rta:base64(addonID)', the base64 string of the addonID prefixed with 'rta:'. The addon must currently be a recommended addon on AMO. Then click 'Force Attribution'. Clicking on 'Force Attribution' with blank text boxes reset attribution data."))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("tr", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", null, "Source"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("input", {
-      className: "monospace no-margins",
-      type: "text",
-      size: "36",
-      name: "source",
-      placeholder: "addons.mozilla.org",
-      value: this.state.attributionParameters.source,
-      onChange: this.onChangeAttributionParameters
-    }))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("tr", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", null, "Medium"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("input", {
-      className: "monospace no-margins",
-      type: "text",
-      size: "36",
-      name: "medium",
-      placeholder: "referral",
-      value: this.state.attributionParameters.medium,
-      onChange: this.onChangeAttributionParameters
-    }))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("tr", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", null, "Campaign"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("input", {
-      className: "monospace no-margins",
-      type: "text",
-      size: "36",
-      name: "campaign",
-      placeholder: "non-fx-button",
-      value: this.state.attributionParameters.campaign,
-      onChange: this.onChangeAttributionParameters
-    }))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("tr", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", null, "Content"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("input", {
-      className: "monospace no-margins",
-      type: "text",
-      size: "36",
-      name: "content",
-      placeholder: `rta:${btoa("uBlock0@raymondhill.net")}`,
-      value: this.state.attributionParameters.content,
-      onChange: this.onChangeAttributionParameters
-    }))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("tr", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", null, "Experiment"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("input", {
-      className: "monospace no-margins",
-      type: "text",
-      size: "36",
-      name: "experiment",
-      placeholder: "ua-onboarding",
-      value: this.state.attributionParameters.experiment,
-      onChange: this.onChangeAttributionParameters
-    }))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("tr", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", null, "Variation"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("input", {
-      className: "monospace no-margins",
-      type: "text",
-      size: "36",
-      name: "variation",
-      placeholder: "chrome",
-      value: this.state.attributionParameters.variation,
-      onChange: this.onChangeAttributionParameters
-    }))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("tr", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", null, "User Agent"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("input", {
-      className: "monospace no-margins",
-      type: "text",
-      size: "36",
-      name: "ua",
-      placeholder: "Google Chrome 123",
-      value: this.state.attributionParameters.ua,
-      onChange: this.onChangeAttributionParameters
-    }))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("tr", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", null, "Download Token"), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("input", {
-      className: "monospace no-margins",
-      type: "text",
-      size: "36",
-      name: "dltoken",
-      placeholder: "00000000-0000-0000-0000-000000000000",
-      value: this.state.attributionParameters.dltoken,
-      onChange: this.onChangeAttributionParameters
-    }))), /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("tr", null, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("td", {
-      colSpan: "2"
-    }, /*#__PURE__*/react__WEBPACK_IMPORTED_MODULE_1___default().createElement("button", {
-      className: "primary no-margins",
-      onClick: this.setAttribution
-    }, "Force attribution")))));
-  }
-  onChangeAttributionParameters(event) {
-    const {
-      name: eventName,
-      value
-    } = event.target;
-    this.setState(({
-      attributionParameters
-    }) => {
-      const updatedParameters = {
-        ...attributionParameters
-      };
-      updatedParameters[eventName] = value;
-      return {
-        attributionParameters: updatedParameters
-      };
-    });
-  }
-  setAttribution() {
-    _asrouter_utils_mjs__WEBPACK_IMPORTED_MODULE_0__.ASRouterUtils.sendMessage({
-      type: "FORCE_ATTRIBUTION",
-      data: this.state.attributionParameters
-    }).then(this.setStateFromParent);
+    })));
   }
   _getGroupImpressionsCount(id, frequency) {
     if (frequency) {

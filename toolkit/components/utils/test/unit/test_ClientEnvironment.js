@@ -91,18 +91,6 @@ add_task(async function test_OS_data() {
   }
 });
 
-add_task(async function test_attributionData() {
-  try {
-    await ClientEnvironmentBase.attribution;
-  } catch (ex) {
-    equal(
-      ex.result,
-      Cr.NS_ERROR_FILE_NOT_FOUND,
-      "Test environment does not have attribution data"
-    );
-  }
-});
-
 add_task(async function testLiveTelemetry() {
   // Setup telemetry so we can read from it
   do_get_profile(true);

@@ -59,31 +59,6 @@ interface AddonsInfoResponse {
   hasInstalledAddons: boolean;
 }
 ```
-### `attributionData`
-
-An object containing information on exactly how Firefox was downloaded
-
-#### Examples
-* Was the browser installed via the `"back_to_school"` campaign?
-```java
-attributionData && attributionData.campaign == "back_to_school"
-```
-
-#### Definition
-```ts
-declare const attributionData: AttributionCode;
-interface AttributionCode {
-  // Descriptor for where the download started from
-  campaign: string,
-  // A source, like addons.mozilla.org, or google.com
-  source: string,
-  // The medium for the download, like if this was referral
-  medium: string,
-  // Additional content, like an addonID for instance
-  content: string
-}
-```
-
 ### `browserSettings`
 
 * `update`, which has information about Firefox update channel
@@ -1163,10 +1138,6 @@ A boolean. `true` if the user ever used the Migration Wizard to migrate password
 
 A boolean. `true` if the user is configured to use the embedded Migration Wizard in about:welcome.
 
-### `isRTAMO`
-
-A boolean. `true` when [RTAMO](first-run.md#return-to-amo-rtamo) has been used to download Firefox, `false` otherwise.
-
 ### `isPrivateWindow`
 
 A boolean. `true` when the top window is in Private Browsing Mode; `false` otherwise.
@@ -1195,17 +1166,9 @@ A boolean. `true` when both the current install and current profile support crea
 
 A boolean. `true` when the `toolkit.profiles.storeID` pref has a value. Indicates that the profile is part of a profile group managed by the `SelectableProfileService`, and the user has used the multiple profiles feature. `false` otherwise.
 
-### `unhandledCampaignAction`
-
-A string. A special message action to be executed on first-run. For example, `"SET_DEFAULT_BROWSER"` when the user selected to set as default via the [install marketing page](https://www.mozilla.org/firefox/new/) and set default has not yet been automatically triggered, `null` otherwise. Currently supported actions include `"PIN_AND_DEFAULT"`, `"PIN_FIREFOX_TO_TASKBAR"`, and `"SET_DEFAULT_BROWSER"`.
-
 ### `isMSIX`
 
 A boolean. `true` when hasPackageId is `true` on Windows, `false` otherwise.
-
-### `isDeviceMigration`
-
-A boolean. `true` when [support.mozilla.org](https://support.mozilla.org) has been used to download the browser as part of a "migration" campaign, for device migration guidance, `false` otherwise.
 
 ### `screenImpressions`
 

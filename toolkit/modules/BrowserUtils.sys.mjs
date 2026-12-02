@@ -8,7 +8,6 @@ import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 
 const lazy = XPCOMUtils.declareLazy({
   ReaderMode: "moz-src:///toolkit/components/reader/ReaderMode.sys.mjs",
-  Region: "resource://gre/modules/Region.sys.mjs",
   IDNService: {
     service: "@mozilla.org/network/idn-service;1",
     iid: Ci.nsIIDNService,
@@ -825,143 +824,12 @@ export var BrowserUtils = {
     return Promise.allSettled(allTasks);
   },
 
-  /**
-   * An enumeration of the promotion types that can be passed to shouldShowPromo
-   */
-  PromoType: {
-    DEFAULT: 0, // invalid
-    RELAY: 2,
-    FOCUS: 3,
-    PIN: 4,
-    COOKIE_BANNERS: 5,
-  },
-
-  /**
-   * Should a given promo be shown to the user now, based on things including:
-   *
-   *  current region
-   *  home region
-   *  where ads for a particular thing are allowed
-   *  where they are illegal
-   *  in what regions is the thing being promoted supported?
-   *  whether there is an active enterprise policy
-   *  settings of specific preferences related to this promo
-   *
-   * @param {BrowserUtils.PromoType} promoType - What promo are we checking on?
-   *
-   * @returns {boolean} - should we display this promo now or not?
-   */
-  shouldShowPromo(promoType) {
-    switch (promoType) {
-      case this.PromoType.FOCUS:
-      case this.PromoType.PIN:
-      case this.PromoType.RELAY:
-      case this.PromoType.COOKIE_BANNERS:
-        break;
-      default:
-        throw new Error("Unknown promo type: ", promoType);
-    }
-
-    const info = PromoInfo[promoType];
-    const promoEnabled =
-      !info.enabledPref || Services.prefs.getBoolPref(info.enabledPref, true);
-
-    const homeRegion = lazy.Region.home || "";
-    const currentRegion = lazy.Region.current || "";
-
-    const avoidAdsRegions =
-      info.lazyStringSetPrefs.disallowedRegions?.lazyValue;
-
-    // Don't show promo if there's an active enterprise policy
-    const noActivePolicy =
-      info.showForEnterprise ||
-      !Services.policies ||
-      Services.policies.status !== Services.policies.ACTIVE;
-
-    // Promos may add custom checks that must pass.
-    const passedExtraCheck = !info.extraCheck || info.extraCheck();
-
-    return (
-      promoEnabled &&
-      !avoidAdsRegions?.has(homeRegion.toLowerCase()) &&
-      !avoidAdsRegions?.has(currentRegion.toLowerCase()) &&
-      !info.illegalRegions.includes(homeRegion.toLowerCase()) &&
-      !info.illegalRegions.includes(currentRegion.toLowerCase()) &&
-      noActivePolicy &&
-      passedExtraCheck
-    );
-  },
-
   // Return true if Send to Device emails are supported for user's locale
   sendToDeviceEmailsSupported() {
     const userLocale = Services.locale.appLocaleAsBCP47.toLowerCase();
     return this.emailSupportedLocales.has(userLocale);
   },
 };
-
-/**
- * A table of promos used by shouldShowPromo to decide whether or not to show.
- * Each entry defines the criteria for a given promo, and also houses lazy
- * getters for specified string set preferences.
- */
-let PromoInfo = {
-  [BrowserUtils.PromoType.FOCUS]: {
-    enabledPref: "browser.promo.focus.enabled",
-    lazyStringSetPrefs: {
-      disallowedRegions: {
-        name: "browser.promo.focus.disallowed_regions",
-        default: "cn",
-      },
-    },
-    illegalRegions: ["cn"],
-  },
-  [BrowserUtils.PromoType.PIN]: {
-    enabledPref: "browser.promo.pin.enabled",
-    lazyStringSetPrefs: {},
-    illegalRegions: [],
-  },
-  [BrowserUtils.PromoType.RELAY]: {
-    lazyStringSetPrefs: {},
-    illegalRegions: [],
-    // Returns true if user is using the FxA "production" instance, or returns
-    // false for custom FxA instance (such as accounts.firefox.com.cn for the
-    // China repack) which doesn't support authentication for addons like Relay.
-    extraCheck: () =>
-      !Services.prefs.getCharPref("identity.fxaccounts.autoconfig.uri", "") &&
-      [
-        "identity.fxaccounts.remote.root",
-        "identity.fxaccounts.auth.uri",
-        "identity.fxaccounts.remote.oauth.uri",
-        "identity.fxaccounts.remote.profile.uri",
-        "identity.fxaccounts.remote.pairing.uri",
-        "identity.sync.tokenserver.uri",
-      ].every(pref => !Services.prefs.prefHasUserValue(pref)),
-  },
-  [BrowserUtils.PromoType.COOKIE_BANNERS]: {
-    enabledPref: "browser.promo.cookiebanners.enabled",
-    lazyStringSetPrefs: {},
-    illegalRegions: [],
-    showForEnterprise: true,
-  },
-};
-
-/*
- * Finish setting up the PromoInfo data structure by attaching lazy prefs getters
- * as specified in the structure. (the object for each pref in the lazyStringSetPrefs
- * gets a `lazyValue` property attached to it).
- */
-for (let promo of Object.values(PromoInfo)) {
-  for (let prefObj of Object.values(promo.lazyStringSetPrefs)) {
-    XPCOMUtils.defineLazyPreferenceGetter(
-      prefObj,
-      "lazyValue",
-      prefObj.name,
-      prefObj.default,
-      null,
-      stringPrefToSet
-    );
-  }
-}
 
 XPCOMUtils.defineLazyPreferenceGetter(
   BrowserUtils,

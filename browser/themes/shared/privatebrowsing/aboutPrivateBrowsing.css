@@ -6,14 +6,14 @@
 
 @media not (prefers-contrast) {
   html.private {
-    --background-color-canvas: #25003e;
-    --link-color: white;
-    --link-color-hover: white;
-    --link-color-active: white;
-    --in-content-banner-background: #f9f9fe;
-    --in-content-banner-text-color: #0c0c0d;
-    --button-background-color-hover: rgba(12, 12, 13, 0.1);
-    --button-background-color-active: rgba(12, 12, 13, 0.15);
+    --background-color-canvas: #10171d;
+    --link-color: #69d8cd;
+    --link-color-hover: #92e8df;
+    --link-color-active: #f8f7f2;
+    --in-content-banner-background: #172a34;
+    --in-content-banner-text-color: #f8f7f2;
+    --button-background-color-hover: rgb(248 247 242 / 10%);
+    --button-background-color-active: rgb(248 247 242 / 15%);
 
     color-scheme: dark;
   }
@@ -89,79 +89,22 @@ p {
   min-width: 70vw;
 }
 
-.promo-image-large {
-  margin-inline-end: 6px;
-  min-width: 160px;
-}
-
-.promo-image-small {
-  display: none;
-}
-
-.promo.top {
-  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
-  background: var(--color-white-alpha-20);
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.promo.top .promo-image-large {
-  min-width: 100px;
-  margin-inline: 6px;
-}
-
-.promo.top ~ .container {
-  margin-top: 120px;
-}
-
 @media (min-width: 764px) {
   .search-inner-wrapper {
     min-width: 680px;
   }
-
-  .promo-image-large {
-    margin-inline-end: 36px;
-    min-width: 200px;
-  }
-
-  .promo-image-small {
-    display: block;
-  }
-
-  .promo.top {
-    padding: 10px 22%;
-  }
-
-  .promo.top .promo-image-large {
-    min-width: 120px;
-  }
-
-  .promo.top .promo-description {
-    margin: 10px 0;
-  }
-}
-
-@media (max-height: 780px) {
-  /* On screens with not enough height we need to push down the content
-   * to make room for the banner */
-  .promo.top ~ .container {
-    margin-top: 140px;
-  }
 }
 
 content-search-handoff-ui {
-  --content-search-handoff-ui-background-color: #321c64;
-  --content-search-handoff-ui-color: #fbfbfe;
-  --content-search-handoff-ui-fill: rgb(251, 251, 254);
-  --content-search-handoff-ui-caret-color: #fbfbfe;
+  --content-search-handoff-ui-background-color: #172a34;
+  --content-search-handoff-ui-color: #f8f7f2;
+  --content-search-handoff-ui-fill: #f8f7f2;
+  --content-search-handoff-ui-caret-color: #f8f7f2;
   --content-search-handoff-ui-border-width: 3px;
-  --content-search-handoff-ui-unfocused-border-color: rgb(149, 43, 185);
-  --content-search-handoff-ui-fakefocus-border-color: #0060df;
-  --content-search-handoff-ui-fakefocus-box-shadow-inner: #0060df;
-  --content-search-handoff-ui-fakefocus-box-shadow-outer: rgba(0, 96, 223, 0.3);
+  --content-search-handoff-ui-unfocused-border-color: #547886;
+  --content-search-handoff-ui-fakefocus-border-color: #69d8cd;
+  --content-search-handoff-ui-fakefocus-box-shadow-inner: #69d8cd;
+  --content-search-handoff-ui-fakefocus-box-shadow-outer: rgb(105 216 205 / 30%);
   --content-search-handoff-ui-engine-icon: url(chrome://global/skin/icons/search-glass.svg);
 
   @media (forced-colors) {
@@ -209,8 +152,7 @@ content-search-handoff-ui {
   margin: 4px 0;
 }
 
-.info h1,
-.promo h1 {
+.info h1 {
   font-size: 18px;
   font-weight: var(--font-weight-bold);
   line-height: 28px;
@@ -228,7 +170,7 @@ content-search-handoff-ui {
 
   @media not (prefers-contrast) {
     box-shadow: 0 2px 6px 0 rgba(58, 57, 68, 0.2);
-    background: rgba(149, 43, 185, 0.5);
+    background: #304651;
   }
 }
 
@@ -280,181 +222,9 @@ content-search-handoff-ui {
   width: 22px;
 }
 
-.promo {
-  text-align: center;
-  align-items: center;
-}
-
-.promo-visible {
-  display: flex;
-  border: 1px solid transparent;
-  border-radius: var(--border-radius-small);
-  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
-  background-color: var(--color-black-alpha-20);
-}
-
-.promo-dismiss {
-  padding: 10px;
-  min-width: 28px;
-  min-height: 28px;
-  display: inline flow-root;
-  background: url("chrome://global/skin/icons/close.svg") center no-repeat;
-  cursor: pointer;
-  -moz-context-properties: fill;
-  fill: currentColor;
-  position: relative;
-  align-self: start;
-  top: -11px;
-  inset-inline-end: -11px;
-
-  @media not (prefers-contrast) {
-    opacity: 0.6;
-
-    &:hover {
-      background-color: color-mix(in srgb, currentColor 10%, transparent) !important;
-    }
-
-    &:hover:active {
-      background-color: color-mix(in srgb, currentColor 20%, transparent) !important;
-    }
-  }
-}
-
-.promo-content {
-  width: 100%;
-}
-
-.promo-image-large img {
-  width: 100%;
-}
-
-.promo-cta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-/* The colors for .promo-cta .primary must be kept in sync with the dark mode
-   primary button colors from common-shared.cs */
-.promo-cta .primary {
-  padding: 0.54em 1.15em;
-  margin: 8px 0;
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  background-color: rgb(0, 221, 255);
-  color: rgb(43, 42, 51);
-}
-
-.promo-cta .primary:focus-visible {
-  outline-color: rgb(0, 221, 255);
-}
-
-.promo-cta .primary:hover {
-  background-color: rgb(128, 235, 255) !important;
-  color: rgb(43, 42, 51) !important;
-}
-
-.promo-cta .primary:hover:active {
-  background-color: rgb(170, 242, 255) !important;
-  color: rgb(43, 42, 51) !important;
-}
-
-@media (prefers-contrast) {
-  .promo-cta .primary {
-    background-color: ButtonText;
-    color: ButtonFace;
-    border-color: ButtonFace;
-  }
-
-  .promo-cta .primary:focus-visible {
-    outline-color: -moz-DialogText;
-  }
-
-  .promo-cta .primary:hover {
-    background-color: SelectedItem !important;
-    color: SelectedItemText !important;
-    border-color: SelectedItemText;
-  }
-
-  .promo-cta .primary:hover:active {
-    background-color: SelectedItemText !important;
-    color: SelectedItem !important;
-    border-color: SelectedItem;
-  }
-}
-
-.promo.bottom .promo-cta {
-  display: unset;
-}
-
-.promo.bottom h1 {
-  margin-bottom: 1em;
-}
-
-.promo a {
-  color: inherit;
-  text-decoration: underline;
-  flex: 1;
-}
-
-.promo.top a,
-.promo.below-search a {
-  flex: unset;
-}
-
-.promo.top,
-.promo.below-search {
-  text-align: start;
-}
-
-.promo.below-search {
-  padding: 22px;
-  margin-top: 25px;
-
-  #promo-header {
-    margin-block: 0 1em;
-  }
-
-  #private-browsing-promo-text {
-    margin-block: 0;
-  }
-
-  #private-browsing-promo-link:not(.text-link) {
-    margin-block: 1.5em 0;
-  }
-}
-
-.promo.bottom {
-  margin-top: 30px;
-}
-
-.promo.bottom .promo-image-small {
-  margin-top: 40px;
-}
-
-.promo.bottom .promo-image-small img {
-  height: 40px;
-}
-
-.promo.top > .promo-content {
-  padding: 10px 6px;
-}
-
-.promo-link {
-  margin: 0;
-}
-
-.promo.below-search.promo-visible {
-  margin-block: 0 25px;
-
-  @media not (prefers-contrast) {
-    background-color: #321c64;
-  }
-}
-
 @media not (prefers-contrast) {
   html.private {
-    background: linear-gradient(45deg, #722291 0%, #45278d 50%, #393473 100%);
+    background: linear-gradient(45deg, #172a34, #10171d 65%);
   }
 }
 
@@ -513,7 +283,7 @@ content-search-handoff-ui {
   }
 
   .logo {
-    background: url("chrome://browser/skin/privatebrowsing/pbm-logo.svg") no-repeat center center;
+    background: url("chrome://branding/content/about-logo.svg") no-repeat center center;
     background-size: var(--size-item-xlarge);
     height: var(--size-item-xlarge);
     width: var(--size-item-xlarge);
@@ -531,10 +301,10 @@ content-search-handoff-ui {
     --content-search-handoff-ui-engine-icon: var(--newtab-search-icon);
 
     @media not (prefers-contrast) {
-      --content-search-handoff-ui-background-color: var(--color-violet-desaturated-70);
+      --content-search-handoff-ui-background-color: #172a34;
       /* Reset the legacy 3px PBM border back to the standard field border */
       --content-search-handoff-ui-border-width: var(--border-width);
-      --content-search-handoff-ui-unfocused-border-color: var(--color-violet-desaturated-50);
+      --content-search-handoff-ui-unfocused-border-color: #547886;
       --content-search-handoff-ui-fakefocus-border-color: var(--color-accent-primary);
       --content-search-handoff-ui-fakefocus-box-shadow-inner: var(--color-accent-primary);
       --content-search-handoff-ui-fakefocus-box-shadow-outer: color-mix(in srgb, var(--color-accent-primary) 30%, transparent);

@@ -3,7 +3,6 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
-import { ASRouter } from "resource:///modules/asrouter/ASRouter.sys.mjs";
 import { JsonSchema } from "resource://gre/modules/JsonSchema.sys.mjs";
 
 const lazy = XPCOMUtils.declareLazy({
@@ -119,7 +118,6 @@ const MESSAGE_HANDLERS = Object.freeze({
     lazy.BookmarksBarButton.showBookmarksBarButton(browser, message);
   },
 
-  pb_newtab: (message, browser) => ASRouter.forcePBWindow(browser, message),
 });
 
 export class AboutMessagePreviewParent extends JSWindowActorParent {

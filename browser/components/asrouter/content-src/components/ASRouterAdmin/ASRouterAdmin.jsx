@@ -71,9 +71,6 @@ export class ASRouterAdminInner extends React.PureComponent {
     this.handleExpressionEval = this.handleExpressionEval.bind(this);
     this.onChangeTargetingParameters =
       this.onChangeTargetingParameters.bind(this);
-    this.onChangeAttributionParameters =
-      this.onChangeAttributionParameters.bind(this);
-    this.setAttribution = this.setAttribution.bind(this);
     this.onCopyTargetingParams = this.onCopyTargetingParams.bind(this);
     this.onNewTargetingParams = this.onNewTargetingParams.bind(this);
     this.resetMessageState = this.resetMessageState.bind(this);
@@ -96,16 +93,6 @@ export class ASRouterAdminInner extends React.PureComponent {
       stringTargetingParameters: null,
       newStringTargetingParameters: null,
       copiedToClipboard: false,
-      attributionParameters: {
-        source: "addons.mozilla.org",
-        medium: "referral",
-        campaign: "non-fx-button",
-        content: `rta:${btoa("uBlock0@raymondhill.net")}`,
-        experiment: "ua-onboarding",
-        variation: "chrome",
-        ua: "Google Chrome 123",
-        dltoken: "00000000-0000-0000-0000-000000000000",
-      },
     };
   }
 
@@ -184,13 +171,9 @@ export class ASRouterAdminInner extends React.PureComponent {
   }
 
   showMessage(msg) {
-    if (msg.template === "pb_newtab") {
-      ASRouterUtils.openPBWindow(msg.content);
-    } else {
-      ASRouterUtils.overrideMessage(msg.id).then(state =>
-        this.setStateFromParent(state)
-      );
-    }
+    ASRouterUtils.overrideMessage(msg.id).then(state =>
+      this.setStateFromParent(state)
+    );
   }
 
   async resetMessageState() {
@@ -440,7 +423,6 @@ export class ASRouterAdminInner extends React.PureComponent {
       "spotlight",
       "cfr_doorhanger",
       "feature_callout",
-      "pb_newtab",
     ].includes(msg.template);
 
     let itemClassName = "message-item";
@@ -550,13 +532,9 @@ export class ASRouterAdminInner extends React.PureComponent {
     const message = JSON.parse(
       document.getElementById(`${content.id}-textarea`).value
     );
-    if (message.template === "pb_newtab") {
-      ASRouterUtils.openPBWindow(message.content);
-    } else {
-      ASRouterUtils.modifyMessageJson(message).then(state => {
-        this.setStateFromParent(state);
-      });
-    }
+    ASRouterUtils.modifyMessageJson(message).then(state => {
+      this.setStateFromParent(state);
+    });
   }
 
   toggleAllMessages(messagesToShow) {
@@ -1068,172 +1046,9 @@ export class ASRouterAdminInner extends React.PureComponent {
               }
             )}
 
-          <tr>
-            <td colSpan="2">
-              <h2>Attribution parameters</h2>
-            </td>
-          </tr>
-          <tr>
-            <td colSpan="2">
-              <p>
-                This forces the browser to set some attribution parameters,
-                useful for testing the Return To AMO feature. Clicking on 'Force
-                Attribution', with the default values in each field, will demo
-                the Return To AMO flow with the addon called 'uBlock Origin'. If
-                you wish to try different attribution parameters, enter them in
-                the text boxes. If you wish to try a different addon with the
-                Return To AMO flow, make sure the 'content' text box has a
-                string that is 'rta:base64(addonID)', the base64 string of the
-                addonID prefixed with 'rta:'. The addon must currently be a
-                recommended addon on AMO. Then click 'Force Attribution'.
-                Clicking on 'Force Attribution' with blank text boxes reset
-                attribution data.
-              </p>
-            </td>
-          </tr>
-          <tr>
-            <td>Source</td>
-            <td>
-              <input
-                className="monospace no-margins"
-                type="text"
-                size="36"
-                name="source"
-                placeholder="addons.mozilla.org"
-                value={this.state.attributionParameters.source}
-                onChange={this.onChangeAttributionParameters}
-              />
-            </td>
-          </tr>
-          <tr>
-            <td>Medium</td>
-            <td>
-              <input
-                className="monospace no-margins"
-                type="text"
-                size="36"
-                name="medium"
-                placeholder="referral"
-                value={this.state.attributionParameters.medium}
-                onChange={this.onChangeAttributionParameters}
-              />
-            </td>
-          </tr>
-          <tr>
-            <td>Campaign</td>
-            <td>
-              <input
-                className="monospace no-margins"
-                type="text"
-                size="36"
-                name="campaign"
-                placeholder="non-fx-button"
-                value={this.state.attributionParameters.campaign}
-                onChange={this.onChangeAttributionParameters}
-              />
-            </td>
-          </tr>
-          <tr>
-            <td>Content</td>
-            <td>
-              <input
-                className="monospace no-margins"
-                type="text"
-                size="36"
-                name="content"
-                placeholder={`rta:${btoa("uBlock0@raymondhill.net")}`}
-                value={this.state.attributionParameters.content}
-                onChange={this.onChangeAttributionParameters}
-              />
-            </td>
-          </tr>
-          <tr>
-            <td>Experiment</td>
-            <td>
-              <input
-                className="monospace no-margins"
-                type="text"
-                size="36"
-                name="experiment"
-                placeholder="ua-onboarding"
-                value={this.state.attributionParameters.experiment}
-                onChange={this.onChangeAttributionParameters}
-              />
-            </td>
-          </tr>
-          <tr>
-            <td>Variation</td>
-            <td>
-              <input
-                className="monospace no-margins"
-                type="text"
-                size="36"
-                name="variation"
-                placeholder="chrome"
-                value={this.state.attributionParameters.variation}
-                onChange={this.onChangeAttributionParameters}
-              />
-            </td>
-          </tr>
-          <tr>
-            <td>User Agent</td>
-            <td>
-              <input
-                className="monospace no-margins"
-                type="text"
-                size="36"
-                name="ua"
-                placeholder="Google Chrome 123"
-                value={this.state.attributionParameters.ua}
-                onChange={this.onChangeAttributionParameters}
-              />
-            </td>
-          </tr>
-          <tr>
-            <td>Download Token</td>
-            <td>
-              <input
-                className="monospace no-margins"
-                type="text"
-                size="36"
-                name="dltoken"
-                placeholder="00000000-0000-0000-0000-000000000000"
-                value={this.state.attributionParameters.dltoken}
-                onChange={this.onChangeAttributionParameters}
-              />
-            </td>
-          </tr>
-          <tr>
-            <td colSpan="2">
-              <button
-                className="primary no-margins"
-                onClick={this.setAttribution}
-              >
-                Force attribution
-              </button>
-            </td>
-          </tr>
         </tbody>
       </table>
     );
-  }
-
-  onChangeAttributionParameters(event) {
-    const { name: eventName, value } = event.target;
-
-    this.setState(({ attributionParameters }) => {
-      const updatedParameters = { ...attributionParameters };
-      updatedParameters[eventName] = value;
-
-      return { attributionParameters: updatedParameters };
-    });
-  }
-
-  setAttribution() {
-    ASRouterUtils.sendMessage({
-      type: "FORCE_ATTRIBUTION",
-      data: this.state.attributionParameters,
-    }).then(this.setStateFromParent);
   }
 
   _getGroupImpressionsCount(id, frequency) {
