@@ -2,17 +2,6 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-// We use importESModule here instead of static import so that
-// the Karma test environment won't choke on this module. This
-// is because the Karma test environment already stubs out
-// AppConstants, and overrides importESModule to be a no-op (which
-// can't be done for a static import statement).
-
-// eslint-disable-next-line mozilla/use-static-import
-const { AppConstants } = ChromeUtils.importESModule(
-  "resource://gre/modules/AppConstants.sys.mjs"
-);
-
 // eslint-disable-next-line mozilla/use-static-import
 const { XPCOMUtils } = ChromeUtils.importESModule(
   "resource://gre/modules/XPCOMUtils.sys.mjs"
@@ -526,50 +515,6 @@ export const PREFS_CONFIG = new Map([
     {
       title: "Max number of Top Sites to display per row",
       value: 8,
-    },
-  ],
-  [
-    "telemetry",
-    {
-      title: "Enable system error and usage data collection",
-      value: true,
-      value_local_dev: false,
-    },
-  ],
-  [
-    "telemetry.ut.events",
-    {
-      title: "Enable Unified Telemetry event data collection",
-      value: AppConstants.EARLY_BETA_OR_EARLIER,
-      value_local_dev: false,
-    },
-  ],
-  [
-    "telemetry.privatePing.enabled",
-    {
-      title: "Enables the private ping sent over OHTTP through Glean",
-      value: false,
-    },
-  ],
-  [
-    "telemetry.surfaceId",
-    {
-      title: "surface id",
-    },
-  ],
-  [
-    "telemetry.privatePing.redactNewtabPing.enabled",
-    {
-      title: "Redacts content interaction ids from original New Tab ping",
-      value: false,
-    },
-  ],
-  [
-    "telemetry.privatePing.inferredInterests.enabled",
-    {
-      title:
-        "Includes interest vector with private ping when user has enabeled inferred personalization",
-      value: false,
     },
   ],
   [

@@ -82,8 +82,6 @@ const PREF_INTEREST_PICKER_ENABLED =
   "discoverystream.sections.interestPicker.enabled";
 const PREF_VISIBLE_SECTIONS =
   "discoverystream.sections.interestPicker.visibleSections";
-const PREF_PRIVATE_PING_ENABLED = "telemetry.privatePing.enabled";
-const PREF_SURFACE_ID = "telemetry.surfaceId";
 const PREF_CLIENT_LAYOUT_ENABLED =
   "discoverystream.sections.clientLayout.enabled";
 
@@ -832,9 +830,10 @@ export class DiscoveryStreamFeed {
 
     let feed = feeds ? feeds[feedUrl] : null;
     if (this.isExpired({ cachedData, url: feedUrl, isStartup })) {
-      const options = this.formatComponentFeedRequest(
-        cachedData.sectionPersonalization
-      );
+      const options = this.formatComponentFeedRequest({
+        sectionPersonalization: cachedData.sectionPersonalization,
+        surfaceId: feed?.data?.surfaceId,
+      });
 
       const feedResponse = await this.fetchFromEndpoint(
         feedUrl,
@@ -1025,12 +1024,6 @@ export class DiscoveryStreamFeed {
       }
     }
 
-    // if surfaceID is availible either through the cache or the response set value in Glean
-    if (prefs[PREF_PRIVATE_PING_ENABLED] && feed?.data?.surfaceId) {
-      Glean.newtabContent.surfaceId.set(feed.data.surfaceId);
-      this.store.dispatch(ac.SetPref(PREF_SURFACE_ID, feed.data.surfaceId));
-    }
-
     // If we have no feed at this point, both fetch and cache failed for some reason.
     return (
       feed || {
@@ -1041,7 +1034,7 @@ export class DiscoveryStreamFeed {
     );
   }
 
-  formatComponentFeedRequest(sectionPersonalization = {}) {
+  formatComponentFeedRequest({ sectionPersonalization = {}, surfaceId }) {
     const prefs = this.store.getState().Prefs.values;
     const inferredPersonalization =
       prefs[PREF_USER_INFERRED_PERSONALIZATION] &&
@@ -1094,7 +1087,7 @@ export class DiscoveryStreamFeed {
     const requestMetadata = {
       utc_offset: prefs.inferredPersonalizationConfig
         ?.normalized_time_zone_offset
-        ? lazy.NewTabUtils.getUtcOffset(prefs[PREF_SURFACE_ID])
+        ? lazy.NewTabUtils.getUtcOffset(surfaceId)
         : undefined,
       inferredInterests,
     };

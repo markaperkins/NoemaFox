@@ -83,15 +83,6 @@ module.exports = function (config) {
               functions: 94,
               branches: 66,
             },
-            /**
-             * TelemetryFeed.sys.mjs is tested via an xpcshell test
-             */
-            "lib/TelemetryFeed.sys.mjs": {
-              statements: 10,
-              lines: 10,
-              functions: 9,
-              branches: 0,
-            },
             "content-src/lib/init-store.js": {
               statements: 98,
               lines: 98,
@@ -112,12 +103,6 @@ module.exports = function (config) {
               lines: 7,
               functions: 8,
               branches: 0,
-            },
-            "lib/UTEventReporting.sys.mjs": {
-              statements: 100,
-              lines: 100,
-              functions: 100,
-              branches: 75,
             },
             "lib/Screenshots.sys.mjs": {
               statements: 94,

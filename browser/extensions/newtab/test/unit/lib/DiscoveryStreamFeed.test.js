@@ -623,6 +623,33 @@ describe("DiscoveryStreamFeed", () => {
 
       assert.equal(feedResp.data, "data");
     });
+    it("should use the cached surface for regional time zone normalization", async () => {
+      const url = "https://example.com/recommendations";
+      const surfaceId = "NEW_TAB_EN_US";
+      sandbox.stub(fakeNewTabUtils, "getUtcOffset").returns(18);
+      sandbox.stub(feed.cache, "get").resolves({
+        feeds: {
+          [url]: {
+            lastUpdated: Date.now() - THIRTY_MINUTES,
+            data: { surfaceId },
+          },
+        },
+      });
+      feed.store.dispatch({
+        type: at.PREF_CHANGED,
+        data: {
+          name: "inferredPersonalizationConfig",
+          value: { normalized_time_zone_offset: true },
+        },
+      });
+      sandbox.stub(feed, "fetchFromEndpoint").resolves(null);
+
+      await feed.getComponentFeed(url);
+
+      assert.calledOnceWithExactly(fakeNewTabUtils.getUtcOffset, surfaceId);
+      const request = JSON.parse(feed.fetchFromEndpoint.firstCall.args[1].body);
+      assert.equal(request.utc_offset, 18);
+    });
     it("should return null if no response was received", async () => {
       sandbox.stub(feed, "fetchFromEndpoint").resolves(null);
 
@@ -703,20 +730,15 @@ describe("DiscoveryStreamFeed", () => {
   });
 
   describe("#reset", () => {
-    it("should fire all reset based functions", async () => {
-      sandbox.stub(global.Services.obs, "removeObserver").returns();
-
-      sandbox.stub(feed, "resetDataPrefs").returns();
-      sandbox.stub(feed, "resetCache").returns(Promise.resolve());
-      sandbox.stub(feed, "resetState").returns();
-
-      feed.loaded = true;
+    it("should clear cached feed data before resetting state", async () => {
+      sandbox.stub(feed, "resetCache").resolves();
+      sandbox.stub(feed, "resetState");
 
       await feed.reset();
 
-      assert.calledOnce(feed.resetDataPrefs);
       assert.calledOnce(feed.resetCache);
       assert.calledOnce(feed.resetState);
+      assert.callOrder(feed.resetCache, feed.resetState);
     });
   });
 
@@ -1065,7 +1087,6 @@ describe("DiscoveryStreamFeed", () => {
       assert.calledOnce(feed.resetCache);
     });
     it("should dispatch DISCOVERY_STREAM_LAYOUT_RESET from DISCOVERY_STREAM_CONFIG_CHANGE", async () => {
-      sandbox.stub(feed, "resetDataPrefs");
       sandbox.stub(feed, "resetCache").resolves();
       sandbox.stub(feed, "enable").resolves();
       setPref(CONFIG_PREF_NAME, { enabled: true });
@@ -1202,7 +1223,6 @@ describe("DiscoveryStreamFeed", () => {
       await feed.onAction({ type: at.SYSTEM_TICK });
       assert.calledWith(feed.refreshAll, {
         updateOpenTabs: false,
-        isSystemTick: true,
       });
     });
   });
@@ -1636,7 +1656,6 @@ describe("DiscoveryStreamFeed", () => {
               receivedRank: 1,
               layout: "cards",
               iab: "iab-category",
-              allowAds: true,
               followable: true,
               visible: true,
             },
@@ -1686,7 +1705,7 @@ describe("DiscoveryStreamFeed", () => {
       // Use JSON comparison because deepEqual will error with incorrect property order message
       assert.equal(JSON.stringify(feedData), JSON.stringify(expectedData));
     });
-    it("should include allowAds and followable in section objects", async () => {
+    it("should ignore the server's advertising setting and retain followable", async () => {
       setPref("discoverystream.sections.enabled", true);
       const fakeCache = {};
       sandbox.stub(feed.cache, "get").returns(Promise.resolve(fakeCache));
@@ -1715,10 +1734,10 @@ describe("DiscoveryStreamFeed", () => {
 
       const feedData = await feed.getComponentFeed("url");
       const [section] = feedData.data.sections;
-      assert.equal(section.allowAds, false);
-      assert.equal(section.followable, true);
+      assert.notProperty(section, "allowAds");
+      assert.isTrue(section.followable);
     });
-    it("should default allowAds and followable to true when absent", async () => {
+    it("should default followable to true when absent", async () => {
       setPref("discoverystream.sections.enabled", true);
       const fakeCache = {};
       sandbox.stub(feed.cache, "get").returns(Promise.resolve(fakeCache));
@@ -1745,10 +1764,9 @@ describe("DiscoveryStreamFeed", () => {
 
       const feedData = await feed.getComponentFeed("url");
       const [section] = feedData.data.sections;
-      assert.equal(section.allowAds, true);
-      assert.equal(section.followable, true);
+      assert.isTrue(section.followable);
     });
-    it("should default allowAds and followable to true when null", async () => {
+    it("should default followable to true when null", async () => {
       setPref("discoverystream.sections.enabled", true);
       const fakeCache = {};
       sandbox.stub(feed.cache, "get").returns(Promise.resolve(fakeCache));
@@ -1768,7 +1786,6 @@ describe("DiscoveryStreamFeed", () => {
             layout: "cards",
             iab: null,
             isInitiallyVisible: true,
-            allowAds: null,
             followable: null,
             recommendations: [],
           },
@@ -1777,8 +1794,7 @@ describe("DiscoveryStreamFeed", () => {
 
       const feedData = await feed.getComponentFeed("url");
       const [section] = feedData.data.sections;
-      assert.equal(section.allowAds, true);
-      assert.equal(section.followable, true);
+      assert.isTrue(section.followable);
     });
     it("should include followable in interestPicker.sections", async () => {
       setPref("discoverystream.sections.enabled", true);

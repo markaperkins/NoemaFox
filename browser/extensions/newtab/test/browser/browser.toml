@@ -71,11 +71,6 @@ skip-if = [
 
 ["browser_newtab_overrides.js"]
 
-["browser_newtab_ping.js"]
-skip-if = [
-  "os == 'linux' && os_version == '24.04' && arch == 'x86_64' && display == 'x11' && opt && socketprocess_networking", # Bug 1945649
-]
-
 ["browser_newtab_sticky_search.js"]
 
 ["browser_newtab_towindow.js"]

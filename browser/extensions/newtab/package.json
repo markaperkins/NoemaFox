@@ -1,8 +1,8 @@
 {
-  "description": "A rich visual history feed and a reimagined home page make it easier than ever to find exactly what you're looking for in Firefox.\n\nLearn more about this Test Pilot experiment at https://testpilot.firefox.com/.",
+  "description": "The New Tab and Home pages bundled with NoemaFox.",
   "author": "Mozilla (https://mozilla.org/)",
   "bugs": {
-    "url": "https://github.com/mozilla/activity-stream/issues"
+    "url": "https://github.com/markaperkins/NoemaFox/issues"
   },
   "dependencies": {
     "@fluent/bundle": "0.17.1",
@@ -71,15 +71,15 @@
     "node": "16.19.*",
     "npm": "8.19.3"
   },
-  "homepage": "https://github.com/mozilla/activity-stream",
+  "homepage": "https://github.com/markaperkins/NoemaFox/tree/noemafox/browser/extensions/newtab",
   "keywords": [
     "mozilla",
-    "firefox",
+    "noemafox",
     "activity-stream"
   ],
   "license": "MPL-2.0",
   "main": "bootstrap.js",
-  "repository": "mozilla/activity-stream",
+  "repository": "markaperkins/NoemaFox",
   "config": {
     "mc_root": "../../..",
     "newtab_path": "browser/extensions/newtab"
@@ -118,7 +118,7 @@
     "yamscripts": "yamscripts compile",
     "__": "# NOTE: THESE SCRIPTS ARE COMPILED!!! EDIT yamscripts.yml instead!!!"
   },
-  "title": "Activity Stream",
+  "title": "NoemaFox New Tab",
   "permissions": {
     "multiprocess": true,
     "private-browsing": true

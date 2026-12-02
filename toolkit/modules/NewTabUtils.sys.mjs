@@ -2154,34 +2154,6 @@ export var NewTabUtils = {
     return utc_offset;
   },
 
-  /**
-   * Returns a normalized OS string used in the newtab-content ping
-   * Borrowed from https://github.com/mozilla/gcp-ingestion/ingestion-beam/
-   * src/main/java/com/mozilla/telemetry/transforms/NormalizeAttributes.java
-   *
-   * @returns {string} Normalized OS string mac|win|linux|android|ios|other
-   */
-  normalizeOs() {
-    const osString = Services.appinfo.OS;
-    if (osString.startsWith("Windows") || osString.startsWith("WINNT")) {
-      return "windows";
-    } else if (osString.startsWith("Darwin")) {
-      return "mac";
-    } else if (
-      osString.includes("Linux") ||
-      osString.includes("BSD") ||
-      osString.includes("SunOS") ||
-      osString.includes("Solaris")
-    ) {
-      return "linux";
-    } else if (osString.startsWith("iOS") || osString.includes("iPhone")) {
-      return "ios";
-    } else if (osString.startsWith("Android")) {
-      return "android";
-    }
-    return "other";
-  },
-
   links: Links,
   pinnedLinks: PinnedLinks,
   blockedLinks: BlockedLinks,

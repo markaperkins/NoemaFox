@@ -15,7 +15,6 @@ import { SectionsFeed } from "lib/SectionsManager.sys.mjs";
 import { PlacesFeed } from "lib/PlacesFeed.sys.mjs";
 import { PrefsFeed } from "lib/PrefsFeed.sys.mjs";
 import { SystemTickFeed } from "lib/SystemTickFeed.sys.mjs";
-import { TelemetryFeed } from "lib/TelemetryFeed.sys.mjs";
 import { FaviconFeed } from "lib/FaviconFeed.sys.mjs";
 import { TopSitesFeed } from "lib/TopSitesFeed.sys.mjs";
 import { TopStoriesFeed } from "lib/TopStoriesFeed.sys.mjs";
@@ -46,7 +45,6 @@ describe("ActivityStream", () => {
       PlacesFeed,
       PrefsFeed,
       SystemTickFeed,
-      TelemetryFeed,
       FaviconFeed,
       TopSitesFeed,
       TopStoriesFeed,
@@ -175,9 +173,8 @@ describe("ActivityStream", () => {
       const feed = as.feeds.get("feeds.system.topsites")();
       assert.ok(feed, "feed should exist");
     });
-    it("should create a Telemetry feed", () => {
-      const feed = as.feeds.get("feeds.telemetry")();
-      assert.ok(feed, "feed should exist");
+    it("should omit the removed New Tab telemetry feed", () => {
+      assert.isFalse(as.feeds.has("feeds.telemetry"));
     });
     it("should create a Prefs feed", () => {
       const feed = as.feeds.get("feeds.prefs")();
