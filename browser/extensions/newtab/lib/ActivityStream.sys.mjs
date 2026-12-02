@@ -322,38 +322,7 @@ export const PREFS_CONFIG = new Map([
   [
     "hideLogo",
     {
-      title: "Hide the Firefox logo on new tab",
-      value: false,
-    },
-  ],
-  [
-    "mobileDownloadModal.enabled",
-    {
-      title: "Boolean flag to show download Firefox for mobile QR code modal",
-      value: false,
-    },
-  ],
-  [
-    "mobileDownloadModal.variant-a",
-    {
-      title:
-        "Boolean flag to turn download Firefox for mobile promo variant A on and off",
-      value: false,
-    },
-  ],
-  [
-    "mobileDownloadModal.variant-b",
-    {
-      title:
-        "Boolean flag to turn download Firefox for mobile promo variant B on and off",
-      value: false,
-    },
-  ],
-  [
-    "mobileDownloadModal.variant-c",
-    {
-      title:
-        "Boolean flag to turn download Firefox for mobile promo variant C on and off",
+      title: "Hide the NoemaFox logo on New Tab",
       value: false,
     },
   ],

@@ -573,16 +573,6 @@ newtab-wallpaper-feature-highlight-title = Fresh new wallpapers just landed
 newtab-wallpaper-feature-highlight-subtitle = Choose your favorite and make every new tab feel like home.
 newtab-wallpaper-feature-highlight-cta = Choose wallpaper
 
-## Strings for download mobile highlight
-
-newtab-download-mobile-highlight-title = Download { -brand-product-name } for mobile
-# "Scan the code" refers to scanning the QR code that appears above the body text that leads to Firefox for mobile download.
-newtab-download-mobile-highlight-body-variant-a = Scan the code to securely browse on the go.
-newtab-download-mobile-highlight-body-variant-b = Pick up where you left off when you sync your tabs, passwords, and more.
-newtab-download-mobile-highlight-body-variant-c = Did you know you can take { -brand-product-name } on the go? Same browser. In your pocket.
-newtab-download-mobile-highlight-image =
-    .aria-label = QR code to download { -brand-product-name } for mobile
-
 ## Strings for shortcuts highlight
 
 newtab-shortcuts-highlight-title = Your favorites at your fingertips

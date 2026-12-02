@@ -238,7 +238,7 @@ export const NimbusRolloutMessageProvider = {
         content: {
           layout: "row",
           imageURL:
-            "chrome://browser/content/asrouter/assets/fox-with-devices.svg",
+            "chrome://browser/content/asrouter/assets/noemafox-profile-illustration.svg",
           imageWidth: 100,
           closeAction: {
             data: {

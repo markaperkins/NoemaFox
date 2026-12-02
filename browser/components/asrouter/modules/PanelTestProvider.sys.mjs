@@ -13,7 +13,6 @@ const { AppConstants } = ChromeUtils.importESModule(
   "resource://gre/modules/AppConstants.sys.mjs"
 );
 
-const TWO_DAYS = 2 * 24 * 3600 * 1000;
 const isMSIX =
   AppConstants.platform === "win" &&
   Services.sysinfo.getProperty("hasWinPackageId", false);
@@ -62,7 +61,7 @@ const MESSAGES = () => [
                         comment: "text",
                       },
                     },
-                    href: "https://www.mozilla.org/en-US/firefox/releases/",
+                    href: "https://github.com/markaperkins/NoemaFox/releases",
                     where: "tabshifted",
                   },
                   ", or open ",
@@ -135,7 +134,7 @@ const MESSAGES = () => [
               alignment: "top",
             },
             title: {
-              raw: "Help Firefox improve this feature",
+              raw: "Feedback on this feature",
             },
             subtitle: {
               raw: "Is there anything you'd like to add? (optional)",
@@ -177,7 +176,7 @@ const MESSAGES = () => [
               alignment: "space-between",
               action: {
                 data: {
-                  args: "https://www.mozilla.org/privacy/firefox/",
+                  args: "about:preferences#privacy",
                   where: "tabshifted",
                 },
                 type: "OPEN_URL",
@@ -196,796 +195,6 @@ const MESSAGES = () => [
         },
       ],
     },
-  },
-  {
-    id: "TEST_BACKUP_SPOTLIGHT",
-    groups: [],
-    targeting: true,
-    trigger: {
-      id: "defaultBrowserCheck",
-    },
-    template: "spotlight",
-    profileScope: "single",
-    frequency: {
-      lifetime: 100,
-    },
-    content: {
-      id: "TEST_BACKUP_SPOTLIGHT",
-      template: "multistage",
-      modal: "tab",
-      transitions: true,
-      screens: [
-        {
-          id: "SCREEN_1",
-          force_hide_steps_indicator: true,
-          content: {
-            position: "center",
-            screen_style: {
-              width: "650px",
-              height: "500px",
-            },
-            split_content_padding_block: "32px",
-            title: {
-              string_id: "create-backup-screen-1-title",
-              letterSpacing: "revert",
-              whiteSpace: "preserve-breaks",
-              lineHeight: "28px",
-              marginBlock: "0",
-            },
-            subtitle: {
-              string_id: "create-backup-screen-1-subtitle",
-              fontSize: "0.8125em",
-              letterSpacing: "revert",
-              marginBlock: "12px 0",
-            },
-            cta_paragraph: {
-              text: {
-                string_id: "create-backup-learn-more-link",
-                string_name: "learn-more-label",
-                fontSize: "0.8125em",
-              },
-              style: {
-                marginBlock: "0",
-                lineHeight: "100%",
-                letterSpacing: "revert",
-              },
-              action: {
-                type: "OPEN_URL",
-                data: {
-                  args: "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/firefox-backup?utm_medium=firefox-desktop&utm_source=spotlight&utm_campaign=fx-backup-onboarding&utm_content=backup-turn-on-scheduled-learn-more-link&utm_term=fx-backup-onboarding-spotlight-1",
-                  where: "tabshifted",
-                },
-              },
-            },
-            tiles: {
-              type: "single-select",
-              autoTrigger: false,
-              selected: "sync",
-              action: {
-                picker: "<event>",
-              },
-              data: [
-                {
-                  inert: true,
-                  type: "backup",
-                  icon: {
-                    background:
-                      "center / contain no-repeat url('https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/733144c8-a453-49eb-aff7-27a10786fbc1.svg')",
-                    width: "133.9601px",
-                    height: "90.1186px",
-                    marginBlockStart: "8px",
-                    borderRadius: "5px",
-                  },
-                  id: "sync",
-                  flair: {
-                    centered: true,
-                    text: {
-                      string_id: "create-backup-screen-1-flair",
-                      fontSize: "0.625em",
-                      fontWeight: "600",
-                      top: "revert",
-                      lineHeight: "normal",
-                    },
-                  },
-                  label: {
-                    string_id: "create-backup-screen-1-sync-label",
-                    fontSize: 17,
-                    fontWeight: 600,
-                  },
-                  body: {
-                    string_id: "create-backup-screen-1-sync-body",
-                    fontSize: "0.625em",
-                    fontWeight: "400",
-                    marginBlock: "-6px 16px",
-                    color: "var(--text-color-deemphasized)",
-                  },
-                  tilebutton: {
-                    label: {
-                      string_id: "create-backup-select-tile-button-label",
-                      minHeight: "24px",
-                      minWidth: "revert",
-                      lineHeight: "100%",
-                      paddingBlock: "4px",
-                      paddingInline: "16px",
-                      marginBlock: "0 16px",
-                    },
-                    style: "primary",
-                    action: {
-                      type: "FXA_SIGNIN_FLOW",
-                      dismiss: "actionResult",
-                      needsAwait: true,
-                      data: {
-                        autoClose: false,
-                        entrypoint: "spotlight-create-backup",
-                        extraParams: {
-                          service: "sync",
-                          entrypoint_experiment: "fx-backup-onboarding",
-                          entrypoint_variation: "1",
-                          utm_medium: "firefox-desktop",
-                          utm_source: "spotlight",
-                          utm_campaign: "fx-backup-onboarding",
-                          utm_term: "fx-backup-onboarding-spotlight-1",
-                        },
-                      },
-                    },
-                  },
-                },
-                {
-                  inert: true,
-                  type: "backup",
-                  icon: {
-                    background:
-                      "center / contain no-repeat url('https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/112b3d3c-5f6b-42c1-b56b-c70b08a6e4ad.svg')",
-                    width: "114.475px",
-                    height: "90.1186px",
-                    marginBlockStart: "8px",
-                    borderRadius: "5px",
-                  },
-                  id: "backup",
-                  flair: {
-                    centered: true,
-                    spacer: true,
-                  },
-                  label: {
-                    string_id: "create-backup-screen-1-backup-label",
-                    fontSize: 17,
-                    fontWeight: 600,
-                  },
-                  body: {
-                    string_id: "create-backup-screen-1-backup-body",
-                    fontSize: "0.625em",
-                    fontWeight: "400",
-                    marginBlock: "-6px 16px",
-                    color: "var(--text-color-deemphasized)",
-                  },
-                  tilebutton: {
-                    label: {
-                      string_id: "create-backup-select-tile-button-label",
-                      minHeight: "24px",
-                      minWidth: "revert",
-                      lineHeight: "100%",
-                      paddingBlock: "4px",
-                      paddingInline: "16px",
-                      marginBlock: "0 16px",
-                    },
-                    style: "secondary",
-                    action: {
-                      navigate: true,
-                    },
-                  },
-                },
-              ],
-            },
-            additional_button: {
-              label: {
-                string_id: "fx-view-discoverability-secondary-button-label",
-                fontSize: "0.75em",
-                minHeight: "24px",
-                minWidth: "revert",
-                lineHeight: "100%",
-                paddingBlock: "4px",
-                paddingInline: "12px",
-              },
-              style: "secondary",
-              flow: "row",
-              action: {
-                type: "BLOCK_MESSAGE",
-                data: {
-                  id: "TEST_BACKUP_SPOTLIGHT",
-                },
-                dismiss: true,
-              },
-            },
-            submenu_button: {
-              label: {
-                minHeight: "24px",
-                minWidth: "24px",
-                paddingBlock: "0",
-                paddingInline: "0",
-              },
-              submenu: [
-                {
-                  type: "action",
-                  label: { string_id: "create-backup-show-fewer" },
-                  action: {
-                    type: "MULTI_ACTION",
-                    dismiss: true,
-                    data: {
-                      actions: [
-                        {
-                          type: "SET_PREF",
-                          data: {
-                            pref: {
-                              name: "messaging-system-action.show-fewer-backup-messages",
-                              value: true,
-                            },
-                          },
-                        },
-                        {
-                          type: "BLOCK_MESSAGE",
-                          data: {
-                            id: "TEST_BACKUP_SPOTLIGHT",
-                          },
-                        },
-                      ],
-                    },
-                  },
-                  id: "show_fewer_recommendations",
-                },
-              ],
-              attached_to: "additional_button",
-            },
-          },
-        },
-        {
-          id: "SCREEN_2",
-          force_hide_steps_indicator: true,
-          content: {
-            position: "center",
-            screen_style: {
-              width: "650px",
-              height: "560px",
-            },
-            split_content_padding_block: "32px",
-            title: {
-              string_id: "create-backup-screen-2-title",
-              letterSpacing: "revert",
-              lineHeight: "28px",
-              marginBlock: "0",
-            },
-            subtitle: {
-              string_id: "create-backup-screen-2-subtitle",
-              fontSize: "0.8125em",
-              letterSpacing: "revert",
-              marginBlock: "8px 0",
-            },
-            tiles: {
-              type: "single-select",
-              selected: "all",
-              action: {
-                picker: "<event>",
-              },
-              data: [
-                {
-                  inert: true,
-                  type: "backup",
-                  icon: {
-                    background:
-                      "center / contain no-repeat url('https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/1741e2ae-2423-4b74-9f3b-b22dcd48d3b3.svg')",
-                    width: "54px",
-                    height: "54px",
-                    marginBlockStart: "22px",
-                    borderRadius: "5px",
-                  },
-                  id: "easy",
-                  label: {
-                    string_id: "create-backup-screen-2-easy-label",
-                    fontSize: 17,
-                    fontWeight: 600,
-                    marginBlock: "3px 10px",
-                  },
-                  body: {
-                    items: [
-                      {
-                        icon: {
-                          background:
-                            "center / contain no-repeat url('chrome://browser/content/asrouter/assets/checkmark-16.svg')",
-                          height: "18px",
-                          width: "18px",
-                        },
-                        text: {
-                          string_id: "create-backup-screen-2-easy-list-1",
-                          marginBlock: "4px",
-                          fontSize: "13px",
-                        },
-                      },
-                      {
-                        icon: {
-                          background:
-                            "center / contain no-repeat url('chrome://browser/content/asrouter/assets/close-16.svg')",
-                          height: "18px",
-                          width: "18px",
-                        },
-                        text: {
-                          string_id: "create-backup-screen-2-easy-list-2",
-                          marginBlock: "4px",
-                          fontSize: "13px",
-                        },
-                      },
-                      {
-                        icon: {
-                          background:
-                            "center / contain no-repeat url('chrome://browser/content/asrouter/assets/close-16.svg')",
-                          height: "18px",
-                          width: "18px",
-                        },
-                        text: {
-                          string_id: "create-backup-screen-2-easy-list-3",
-                          marginBlock: "4px",
-                          fontSize: "13px",
-                          fontWeight: "600",
-                        },
-                      },
-                    ],
-                  },
-                  tilebutton: {
-                    label: {
-                      string_id: "create-backup-select-tile-button-label",
-                      minHeight: "24px",
-                      minWidth: "revert",
-                      lineHeight: "100%",
-                      paddingBlock: "4px",
-                      paddingInline: "16px",
-                      marginBlock: "0 16px",
-                    },
-                    style: "primary",
-                    action: {
-                      type: "SET_PREF",
-                      navigate: true,
-                      data: {
-                        pref: {
-                          name: "messaging-system-action.backupChooser",
-                          value: "easy",
-                        },
-                      },
-                    },
-                  },
-                },
-                {
-                  inert: true,
-                  type: "backup",
-                  icon: {
-                    background:
-                      "center / contain no-repeat url('https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/0ddfd632-b9c4-45d6-86c3-b89f94797110.svg')",
-                    width: "54px",
-                    height: "54px",
-                    marginBlockStart: "22px",
-                    borderRadius: "5px",
-                  },
-                  id: "all",
-                  label: {
-                    string_id: "create-backup-screen-2-all-label",
-                    fontSize: 17,
-                    fontWeight: 600,
-                    marginBlock: "3px 10px",
-                  },
-                  body: {
-                    items: [
-                      {
-                        icon: {
-                          background:
-                            "center / contain no-repeat url('chrome://browser/content/asrouter/assets/checkmark-16.svg')",
-                          height: "18px",
-                          width: "18px",
-                        },
-                        text: {
-                          string_id: "create-backup-screen-2-easy-list-1",
-                          marginBlock: "4px",
-                          fontSize: "13px",
-                        },
-                      },
-                      {
-                        icon: {
-                          background:
-                            "center / contain no-repeat url('chrome://browser/content/asrouter/assets/checkmark-16.svg')",
-                          height: "18px",
-                          width: "18px",
-                        },
-                        text: {
-                          string_id: "create-backup-screen-2-all-list-2",
-                          marginBlock: "4px",
-                          fontSize: "13px",
-                        },
-                      },
-                      {
-                        icon: {
-                          background:
-                            "center / contain no-repeat url('chrome://browser/content/asrouter/assets/shield-checkmark-16.svg')",
-                          height: "18px",
-                          width: "18px",
-                        },
-                        text: {
-                          string_id: "create-backup-screen-2-all-list-3",
-                          marginBlock: "4px",
-                          fontSize: "13px",
-                          fontWeight: 500,
-                        },
-                      },
-                    ],
-                  },
-                  tilebutton: {
-                    label: {
-                      string_id: "create-backup-select-tile-button-label",
-                      minHeight: "24px",
-                      minWidth: "revert",
-                      lineHeight: "100%",
-                      paddingBlock: "4px",
-                      paddingInline: "16px",
-                      marginBlock: "0 16px",
-                    },
-                    marginBlock: "0 16px",
-                    style: "primary",
-                    action: {
-                      type: "SET_PREF",
-                      navigate: true,
-                      data: {
-                        pref: {
-                          name: "messaging-system-action.backupChooser",
-                          value: "full",
-                        },
-                      },
-                    },
-                  },
-                },
-              ],
-            },
-            additional_button: {
-              style: "secondary",
-              label: {
-                string_id: "create-backup-back-button-label",
-                fontSize: "0.75em",
-                minHeight: "24px",
-                minWidth: "revert",
-                lineHeight: "100%",
-                paddingBlock: "4px",
-                paddingInline: "12px",
-              },
-              action: {
-                navigate: true,
-                goBack: true,
-              },
-            },
-          },
-        },
-        {
-          id: "SCREEN_3A",
-          force_hide_steps_indicator: true,
-          targeting: "!isEncryptedBackup",
-          content: {
-            logo: {
-              imageURL:
-                "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/0706f067-eaf8-4537-a9e1-6098d990f511.svg",
-              height: "110px",
-            },
-            title: {
-              raw: "Where do you want your backup saved?",
-              paddingBlock: "8px",
-              fontSize: "24px",
-              fontWeight: 600,
-            },
-            isEncryptedBackup: false,
-            screen_style: {
-              width: "650px",
-              height: "560px",
-            },
-            tiles: {
-              type: "fx_backup_file_path",
-              options: {
-                hide_password_input: true,
-                file_path_label: "fx-backup-opt-in-filepath-label",
-                turn_on_backup_header: "fx-backup-opt-in-header",
-                turn_on_backup_confirm_btn_label:
-                  "fx-backup-opt-in-confirm-btn-label",
-              },
-            },
-            additional_button: {
-              style: "secondary",
-              label: {
-                raw: "Back",
-                fontSize: "0.75em",
-                minHeight: "24px",
-                minWidth: "revert",
-                lineHeight: "100%",
-                paddingBlock: "4px",
-                paddingInline: "12px",
-              },
-              action: {
-                navigate: true,
-                goBack: true,
-              },
-            },
-          },
-        },
-        {
-          id: "SCREEN_3B",
-          force_hide_steps_indicator: true,
-          targeting: "isEncryptedBackup",
-          content: {
-            isEncryptedBackup: true,
-            logo: {
-              imageURL:
-                "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/0706f067-eaf8-4537-a9e1-6098d990f511.svg",
-              height: "110px",
-            },
-            title: {
-              raw: "Where do you want your backup saved?",
-            },
-            screen_style: {
-              width: "650px",
-              height: "560px",
-            },
-            tiles: {
-              type: "fx_backup_file_path",
-              options: {
-                hide_password_input: true,
-                hide_secondary_button: true,
-                file_path_label: "fx-backup-opt-in-filepath-label",
-                turn_on_backup_header: "fx-backup-opt-in-header",
-                turn_on_backup_confirm_btn_label:
-                  "fx-backup-opt-in-confirm-btn-label",
-              },
-            },
-            additional_button: {
-              style: "secondary",
-              flow: "row",
-              label: {
-                raw: "Back",
-                fontSize: "0.75em",
-                minHeight: "24px",
-                minWidth: "revert",
-                lineHeight: "100%",
-                paddingBlock: "4px",
-                paddingInline: "12px",
-              },
-              action: {
-                navigate: true,
-                goBack: true,
-              },
-            },
-          },
-        },
-        {
-          id: "FX_BACKUP_ENCRYPTION",
-          force_hide_steps_indicator: true,
-          targeting: "isEncryptedBackup",
-          content: {
-            isEncryptedBackup: true,
-            title: {
-              raw: "Create a backup file password",
-            },
-            subtitle: {
-              raw: "Required to encrypt your data. Store it in a place you’ll remember.",
-              fontSize: "13px",
-            },
-            screen_style: {
-              width: "664px",
-              height: "620px",
-            },
-            logo: {
-              imageURL:
-                "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/0fb332a4-6b15-4d6e-bbd5-0558ac3e004f.svg",
-              height: "130px",
-            },
-            tiles: {
-              type: "fx_backup_password",
-              options: {
-                hide_secondary_button: true,
-                create_password_label: "fx-backup-opt-in-create-password-label",
-                turn_on_backup_confirm_btn_label:
-                  "fx-backup-opt-in-confirm-btn-label",
-              },
-            },
-            additional_button: {
-              style: "secondary",
-              label: {
-                raw: "Back",
-                fontSize: "0.75em",
-                minHeight: "24px",
-                minWidth: "revert",
-                lineHeight: "100%",
-                paddingBlock: "4px",
-                paddingInline: "12px",
-              },
-              action: {
-                navigate: true,
-                goBack: true,
-              },
-            },
-          },
-        },
-        {
-          id: "BACKUP_CONFIRMATION_SCREEN_EASY",
-          force_hide_steps_indicator: true,
-          targeting: "!isEncryptedBackup",
-          content: {
-            screen_style: {
-              width: "664px",
-              height: "620px",
-            },
-            logo: {
-              imageURL:
-                "chrome://browser/content/asrouter/assets/noemafox-default-illustration.svg",
-              height: "96px",
-            },
-            title: {
-              string_id: "fx-backup-confirmation-screen-title",
-            },
-            tiles: {
-              type: "confirmation-checklist",
-              data: {
-                inert: true,
-                style: { width: "500px" },
-                items: [
-                  {
-                    icon: {
-                      background:
-                        "center / contain no-repeat url('chrome://browser/content/asrouter/assets/checkmark-16.svg')",
-                      height: "18px",
-                      width: "18px",
-                    },
-                    text: {
-                      string_id:
-                        "fx-backup-confirmation-screen-easy-setup-item-text-1",
-                    },
-                    subtext: {
-                      string_id: "fx-backup-confirmation-screen-item-subtext-1",
-                    },
-                    link_keys: ["settings"],
-                  },
-                  {
-                    icon: {
-                      background:
-                        "center / contain no-repeat url('chrome://browser/content/asrouter/assets/checkmark-16.svg')",
-                      height: "18px",
-                      width: "18px",
-                    },
-                    text: {
-                      string_id:
-                        "fx-backup-confirmation-screen-easy-setup-item-text-2",
-                    },
-                    subtext: {
-                      string_id: "fx-backup-confirmation-screen-item-subtext-2",
-                    },
-                  },
-                  {
-                    icon: {
-                      background:
-                        "center / contain no-repeat url('chrome://browser/content/asrouter/assets/subtract-16.svg')",
-                      height: "18px",
-                      width: "18px",
-                    },
-                    text: {
-                      string_id:
-                        "fx-backup-confirmation-screen-easy-setup-item-text-3",
-                    },
-                    subtext: {
-                      string_id:
-                        "fx-backup-confirmation-screen-easy-setup-item-subtext-3",
-                    },
-                    link_keys: ["settings"],
-                  },
-                ],
-              },
-            },
-            settings: {
-              action: {
-                type: "OPEN_ABOUT_PAGE",
-                data: {
-                  args: "preferences#sync-backup",
-                  where: "tab",
-                },
-              },
-            },
-            additional_button: {
-              label: {
-                string_id: "fx-backup-confirmation-screen-close-button",
-              },
-              style: "secondary",
-              action: { dismiss: true },
-            },
-          },
-        },
-        {
-          id: "BACKUP_CONFIRMATION_SCREEN_ENCRYPTED",
-          force_hide_steps_indicator: true,
-          targeting: "isEncryptedBackup",
-          content: {
-            isEncryptedBackup: true,
-            screen_style: {
-              width: "664px",
-              height: "620px",
-            },
-            logo: {
-              imageURL:
-                "chrome://browser/content/asrouter/assets/noemafox-default-illustration.svg",
-              height: "96px",
-            },
-            title: {
-              string_id: "fx-backup-confirmation-screen-title",
-            },
-            tiles: {
-              type: "confirmation-checklist",
-              data: {
-                inert: true,
-                style: { width: "500px" },
-                items: [
-                  {
-                    icon: {
-                      background:
-                        "center / contain no-repeat url('chrome://browser/content/asrouter/assets/checkmark-16.svg')",
-                      height: "18px",
-                      width: "18px",
-                    },
-                    text: {
-                      string_id:
-                        "fx-backup-confirmation-screen-all-data-item-text-1",
-                    },
-                    subtext: {
-                      string_id: "fx-backup-confirmation-screen-item-subtext-1",
-                    },
-                    link_keys: ["settings"],
-                  },
-                  {
-                    icon: {
-                      background:
-                        "center / contain no-repeat url('chrome://browser/content/asrouter/assets/checkmark-16.svg')",
-                      height: "18px",
-                      width: "18px",
-                    },
-                    text: {
-                      string_id:
-                        "fx-backup-confirmation-screen-all-data-item-text-2",
-                    },
-                    subtext: {
-                      string_id: "fx-backup-confirmation-screen-item-subtext-2",
-                    },
-                  },
-                  {
-                    icon: {
-                      background:
-                        "center / contain no-repeat url('chrome://browser/content/asrouter/assets/checkmark-16.svg')",
-                      height: "18px",
-                      width: "18px",
-                    },
-                    text: {
-                      string_id:
-                        "fx-backup-confirmation-screen-all-data-item-text-3",
-                    },
-                  },
-                ],
-              },
-            },
-            settings: {
-              action: {
-                type: "OPEN_ABOUT_PAGE",
-                data: {
-                  args: "preferences#sync-backup",
-                  where: "tab",
-                },
-              },
-            },
-            additional_button: {
-              label: {
-                string_id: "fx-backup-confirmation-screen-close-button",
-              },
-              style: "secondary",
-              action: { dismiss: true },
-            },
-          },
-        },
-      ],
-    },
-    provider: "panel_local_testing",
   },
   {
     id: "TASKBAR_TAB_TEST_CALLOUT",
@@ -1071,7 +280,7 @@ const MESSAGES = () => [
           id: "FREQUENCY_CAP_CLEANUP_TEST",
           anchors: [
             {
-              selector: "#fxa-toolbar-menu-button",
+              selector: "#PanelUI-menu-button",
               panel_position: {
                 anchor_attachment: "bottomcenter",
                 callout_attachment: "topright",
@@ -1588,10 +797,10 @@ const MESSAGES = () => [
           content: {
             logo: {
               imageURL:
-                "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/a3c640c8-7594-4bb2-bc18-8b4744f3aaf2.gif",
+                "chrome://browser/content/asrouter/assets/noemafox-profile-illustration.svg",
             },
             title: {
-              raw: "Say hello to Firefox profiles",
+              raw: "Meet NoemaFox profiles",
               paddingBlock: "8px",
             },
             subtitle: {
@@ -1621,96 +830,6 @@ const MESSAGES = () => [
     },
   },
   {
-    weight: 100,
-    id: "FEATURE_CALLOUT_ADDON_TEST",
-    template: "feature_callout",
-    description: "Test ASRouter support for installing or updating addons.",
-    content: {
-      id: "FEATURE_CALLOUT_ADDON_TEST",
-      position: "callout",
-      backdrop: "transparent",
-      transitions: false,
-      disableHistoryUpdates: true,
-      metrics: "block",
-      screens: [
-        {
-          id: "FEATURE_CALLOUT_ADDON_TEST",
-          anchors: [
-            {
-              selector: "#unified-extensions-button",
-              panel_position: {
-                anchor_attachment: "bottomcenter",
-                callout_attachment: "topright",
-              },
-            },
-          ],
-          content: {
-            position: "callout",
-            width: "332px",
-            logo: {
-              imageURL:
-                "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/7dee7c77-1940-4d21-8e56-f1a4dd3c35f4.svg",
-              darkModeImageURL:
-                "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/dbbff09d-3c15-4d59-8f8d-cc7eebb9979c.svg",
-              height: "182px",
-            },
-            tiles: {
-              type: "addons-picker",
-              data: [
-                {
-                  id: "d634138d-c276-4fc8-924b-40a0ea21d284",
-                  name: "1Password",
-                  icon: "https://addons.mozilla.org/user-media/addon_icons/950/950528-64.png?modified=bd35add9",
-                  type: "extension",
-                  description:
-                    "Easily sign in to sites, generate passwords, and store secure information, including logins, credit cards, notes, and more.",
-                  source_id: "ADD_EXTENSION_BUTTON",
-                  action: {
-                    type: "INSTALL_ADDON_FROM_URL",
-                    advance_screens: { direction: 1 },
-                    data: {
-                      url: "https://addons.mozilla.org/firefox/downloads/file/4321525/1password_x_password_manager-2.26.1.xpi",
-                      telemetrySource: "featurecallout-addon",
-                    },
-                  },
-                },
-              ],
-            },
-            title: {
-              string_id: "amo-picker-title",
-            },
-            subtitle: {
-              string_id: "amo-picker-subtitle",
-            },
-            dismiss_button: {
-              size: "small",
-              action: {
-                dismiss: true,
-              },
-            },
-          },
-        },
-      ],
-    },
-    targeting: 'providerCohorts.panel_local_testing == "SHOW_TEST"',
-    groups: [],
-    provider: "panel_local_testing",
-  },
-  {
-    id: "WNP_THANK_YOU",
-    template: "update_action",
-    content: {
-      action: {
-        id: "moments-wnp",
-        data: {
-          url: "https://www.mozilla.org/%LOCALE%/etc/firefox/retention/thank-you-a/",
-          expireDelta: TWO_DAYS,
-        },
-      },
-    },
-    trigger: { id: "momentsUpdate" },
-  },
-  {
     id: "PERSONALIZED_CFR_MESSAGE",
     template: "cfr_doorhanger",
     groups: ["cfr"],
@@ -1719,16 +838,14 @@ const MESSAGES = () => [
       category: "cfrFeatures",
       bucket_id: "PERSONALIZED_CFR_MESSAGE",
       notification_text: "Personalized CFR Recommendation",
-      heading_text: { string_id: "cfr-doorhanger-bookmark-fxa-header" },
+      heading_text: { string_id: "cfr-doorhanger-feature-heading" },
       info_icon: {
         label: {
-          attributes: {
-            tooltiptext: { string_id: "cfr-doorhanger-fxa-close-btn-tooltip" },
-          },
+          string_id: "cfr-doorhanger-extension-sumo-link",
         },
         sumo_path: "https://example.com",
       },
-      text: { string_id: "cfr-doorhanger-bookmark-fxa-body-2" },
+      text: { string_id: "cfr-doorhanger-doh-body" },
       icon: "chrome://branding/content/icon64.png",
       icon_class: "cfr-doorhanger-large-icon",
       persistent_doorhanger: true,
@@ -1738,7 +855,7 @@ const MESSAGES = () => [
           action: {
             type: "OPEN_URL",
             data: {
-              args: "https://send.firefox.com/login/?utm_source=activity-stream&entrypoint=activity-stream-cfr-pdf",
+              args: "https://example.com/",
               where: "tabshifted",
             },
           },
@@ -1778,7 +895,7 @@ const MESSAGES = () => [
     content: {
       label: {
         raw: "Getting Started",
-        tooltiptext: "Getting started with Firefox",
+        tooltiptext: "Getting started with NoemaFox",
       },
       logo: {
         imageURL: "chrome://branding/content/about-logo.svg",
@@ -1987,7 +1104,7 @@ const MESSAGES = () => [
     template: "toast_notification",
     content: {
       title: {
-        string_id: "cfr-doorhanger-bookmark-fxa-header",
+        string_id: "cfr-doorhanger-feature-heading",
       },
       body: "Body",
       image_url:
@@ -2058,7 +1175,7 @@ const MESSAGES = () => [
     template: "toast_notification",
     content: {
       title: {
-        string_id: "cfr-doorhanger-bookmark-fxa-header",
+        string_id: "cfr-doorhanger-feature-heading",
       },
       body: "Body",
       image_url:
@@ -2101,28 +1218,6 @@ const MESSAGES = () => [
       dark_mode_reduced_motion_image_url:
         "chrome://browser/content/asrouter/assets/tabgroups/hort-static-dark.svg",
       tag: "test_toast_notification_dynamic_image",
-    },
-    groups: ["panel-test-provider"],
-    targeting: "!hasActiveEnterprisePolicies",
-    trigger: { id: "backgroundTaskMessage" },
-    frequency: { lifetime: 3 },
-  },
-  {
-    id: "TEST_TOAST_NOTIFICATION_DYNAMIC_IMAGE_GIF",
-    weight: 100,
-    template: "toast_notification",
-    content: {
-      title: "Dynamic image toast (animated GIF)",
-      body: "Each variant (dark mode, reduced motion) shows a different animated GIF.",
-      image_url:
-        "chrome://activity-stream/content/data/content/assets/fox-doodle-waving.gif",
-      dark_mode_image_url:
-        "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/de2349f0-3853-454e-a7c6-100679604cab.gif",
-      reduced_motion_image_url:
-        "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/8dc86aae-17d1-4803-b7cc-5369210a9cf8.gif",
-      dark_mode_reduced_motion_image_url:
-        "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/94615589-5b64-4028-99d0-5b34f20331c4.gif",
-      tag: "test_toast_notification_dynamic_image_gif",
     },
     groups: ["panel-test-provider"],
     targeting: "!hasActiveEnterprisePolicies",
@@ -2626,7 +1721,7 @@ const MESSAGES = () => [
               raw: {
                 $l10n: {
                   id: "question-title",
-                  text: "Help Firefox improve this page",
+                  text: "Feedback on this page",
                   comment:
                     "The title of a popup asking the user to give feedback by answering a short survey",
                 },
@@ -2642,7 +1737,7 @@ const MESSAGES = () => [
               raw: {
                 $l10n: {
                   id: "relevance-question",
-                  text: "How relevant are the contents of this Firefox page to you?",
+                  text: "How relevant are the contents of this page to you?",
                   comment: "Survey question about relevance",
                 },
               },
@@ -2704,82 +1799,13 @@ const MESSAGES = () => [
     },
   },
   {
-    id: "FXA_ACCOUNTS_PXIMENU_ROW_LAYOUT",
-    template: "menu_message",
-    content: {
-      messageType: "fxa_cta",
-      layout: "row",
-      primaryText: "Bounce between devices",
-      secondaryText:
-        "Sync and encrypt your bookmarks, passwords, and more on all your devices.",
-      primaryActionText: "Sign up",
-      primaryAction: {
-        type: "FXA_SIGNIN_FLOW",
-        data: {
-          where: "tab",
-          extraParams: {
-            utm_source: "firefox-desktop",
-            utm_medium: "product",
-            utm_campaign: "some-campaign",
-            utm_content: "some-content",
-          },
-          autoClose: false,
-        },
-      },
-      closeAction: {
-        type: "BLOCK_MESSAGE",
-        data: {
-          id: "FXA_ACCOUNTS_APPMENU_PROTECT_BROWSING_DATA",
-        },
-      },
-      imageURL: "chrome://browser/content/asrouter/assets/fox-with-devices.svg",
-      imageVerticalBottomOffset: -32,
-      imageVerticalTopOffset: -4,
-      containerVerticalBottomOffset: 20,
-      imageWidth: 100,
-    },
-    skip_in_tests: "TODO",
-    trigger: {
-      id: "menuOpened",
-    },
-    testingTriggerContext: "pxi_menu",
-  },
-  {
-    id: "TEST_NEWTAB_MESSAGE",
-    template: "newtab_message",
-    content: {
-      messageType: "DownloadMobilePromoHighlight",
-    },
-    trigger: {
-      id: "newtabMessageCheck",
-    },
-    groups: [],
-  },
-  {
-    id: "NEWTAB_PERSONALIZATION_MESSAGE",
-    template: "newtab_message",
-    content: {
-      messageType: "PersonalizedCard",
-      position: 1,
-      cardTitle: "Personalized Just for You",
-      cardMessage:
-        "We’re customizing your feed to show content that matters to you, while ensuring your privacy is always respected.",
-      ctaText: "Manage your settings",
-      linkText: "Learn how we protect and manage data",
-    },
-    trigger: {
-      id: "newtabMessageCheck",
-    },
-    groups: [],
-  },
-  {
     id: "TEST_ACTIVATION_WINDOW_ENTER_MESSAGE",
     template: "newtab_message",
     content: {
       messageType: "ActivationWindowMessage",
       heading: "On your terms, from the start",
       message:
-        "Every tab you open helps supports an independent internet—powered by people like you. Settle in and make Firefox your own.",
+        "Every tab you open helps supports an independent internet—powered by people like you. Settle in and make NoemaFox your own.",
       primaryButton: {
         label: "Begin Customizing",
         action: { type: "SHOW_PERSONALIZE" },
@@ -2816,8 +1842,8 @@ const MESSAGES = () => [
       messageType: "ASRouterNewTabMessage",
       // eslint-disable-next-line mozilla/no-newtab-refs-outside-newtab
       imageSrc: "chrome://newtab/content/data/content/assets/kit-in-circle.svg",
-      heading: "Most browsers track you. Firefox blocks that.",
-      body: "Many browsers track you. Firefox blocks a lot of that automatically, without extra work.",
+      heading: "Control which trackers can follow you",
+      body: "NoemaFox blocks known trackers by default.",
       hideDismissButton: false,
       primaryButton: {
         label: "Label",
@@ -2855,721 +1881,35 @@ const MESSAGES = () => [
       screens: [
         {
           id: "SCREEN_1",
-          force_hide_steps_indicator: true,
           content: {
             position: "center",
-            screen_style: {
-              width: "650px",
-              height: "500px",
+            title: { raw: "New Tab message preview" },
+            subtitle: { raw: "Preview a message using local assets." },
+            logo: {
+              imageURL:
+                "chrome://browser/content/asrouter/assets/noemafox-profile-illustration.svg",
             },
-            split_content_padding_block: "32px",
-            title: {
-              string_id: "create-backup-screen-1-title",
-              letterSpacing: "revert",
-              whiteSpace: "preserve-breaks",
-              lineHeight: "28px",
-              marginBlock: "0",
-            },
-            subtitle: {
-              string_id: "create-backup-screen-1-subtitle",
-              fontSize: "0.8125em",
-              letterSpacing: "revert",
-              marginBlock: "12px 0",
-            },
-            cta_paragraph: {
-              text: {
-                string_id: "create-backup-learn-more-link",
-                string_name: "learn-more-label",
-                fontSize: "0.8125em",
-              },
-              style: {
-                marginBlock: "0",
-                lineHeight: "100%",
-                letterSpacing: "revert",
-              },
-              action: {
-                type: "OPEN_URL",
-                data: {
-                  args: "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/firefox-backup?utm_medium=firefox-desktop&utm_source=spotlight&utm_campaign=fx-backup-onboarding&utm_content=backup-turn-on-scheduled-learn-more-link&utm_term=fx-backup-onboarding-spotlight-1",
-                  where: "tabshifted",
-                },
-              },
-            },
-            tiles: {
-              type: "single-select",
-              autoTrigger: false,
-              selected: "sync",
-              action: {
-                picker: "<event>",
-              },
-              data: [
-                {
-                  inert: true,
-                  type: "backup",
-                  icon: {
-                    background:
-                      "center / contain no-repeat url('chrome://browser/content/asrouter/assets/fox-with-box-on-cloud.svg')",
-                    width: "133.9601px",
-                    height: "90.1186px",
-                    marginBlockStart: "8px",
-                    borderRadius: "5px",
-                  },
-                  id: "sync",
-                  flair: {
-                    centered: true,
-                    text: {
-                      string_id: "create-backup-screen-1-flair",
-                      fontSize: "0.625em",
-                      fontWeight: "600",
-                      top: "revert",
-                      lineHeight: "normal",
-                    },
-                  },
-                  label: {
-                    string_id: "create-backup-screen-1-sync-label",
-                    fontSize: 17,
-                    fontWeight: 600,
-                  },
-                  body: {
-                    string_id: "create-backup-screen-1-sync-body",
-                    fontSize: "0.625em",
-                    fontWeight: "400",
-                    marginBlock: "-6px 16px",
-                    color: "var(--text-color-deemphasized)",
-                  },
-                  tilebutton: {
-                    label: {
-                      string_id: "create-backup-select-tile-button-label",
-                      minHeight: "24px",
-                      minWidth: "revert",
-                      lineHeight: "100%",
-                      paddingBlock: "4px",
-                      paddingInline: "16px",
-                      marginBlock: "0 16px",
-                    },
-                    style: "primary",
-                    action: {
-                      type: "FXA_SIGNIN_FLOW",
-                      dismiss: "actionResult",
-                      needsAwait: true,
-                      data: {
-                        autoClose: false,
-                        entrypoint: "spotlight-create-backup",
-                        extraParams: {
-                          service: "sync",
-                          entrypoint_experiment: "fx-backup-onboarding",
-                          entrypoint_variation: "1",
-                          utm_medium: "firefox-desktop",
-                          utm_source: "spotlight",
-                          utm_campaign: "fx-backup-onboarding",
-                          utm_term: "fx-backup-onboarding-spotlight-1",
-                        },
-                      },
-                    },
-                  },
-                },
-                {
-                  inert: true,
-                  type: "backup",
-                  icon: {
-                    background:
-                      "center / contain no-repeat url('chrome://browser/content/asrouter/assets/fox-with-devices.svg')",
-                    width: "114.475px",
-                    height: "90.1186px",
-                    marginBlockStart: "8px",
-                    borderRadius: "5px",
-                  },
-                  id: "backup",
-                  flair: {
-                    centered: true,
-                    spacer: true,
-                  },
-                  label: {
-                    string_id: "create-backup-screen-1-backup-label",
-                    fontSize: 17,
-                    fontWeight: 600,
-                  },
-                  body: {
-                    string_id: "create-backup-screen-1-backup-body",
-                    fontSize: "0.625em",
-                    fontWeight: "400",
-                    marginBlock: "-6px 16px",
-                    color: "var(--text-color-deemphasized)",
-                  },
-                  tilebutton: {
-                    label: {
-                      string_id: "create-backup-select-tile-button-label",
-                      minHeight: "24px",
-                      minWidth: "revert",
-                      lineHeight: "100%",
-                      paddingBlock: "4px",
-                      paddingInline: "16px",
-                      marginBlock: "0 16px",
-                    },
-                    style: "secondary",
-                    action: {
-                      navigate: true,
-                    },
-                  },
-                },
-              ],
+            primary_button: {
+              label: { raw: "Continue" },
+              action: { navigate: true },
             },
           },
         },
         {
           id: "SCREEN_2",
-          force_hide_steps_indicator: true,
           content: {
             position: "center",
-            screen_style: {
-              width: "650px",
-              height: "560px",
-            },
-            split_content_padding_block: "32px",
-            title: {
-              string_id: "create-backup-screen-2-title",
-              letterSpacing: "revert",
-              lineHeight: "28px",
-              marginBlock: "0",
-            },
-            subtitle: {
-              string_id: "create-backup-screen-2-subtitle",
-              fontSize: "0.8125em",
-              letterSpacing: "revert",
-              marginBlock: "8px 0",
-            },
-            tiles: {
-              type: "single-select",
-              selected: "all",
-              action: {
-                picker: "<event>",
-              },
-              data: [
-                {
-                  inert: true,
-                  type: "backup",
-                  icon: {
-                    background:
-                      "center / contain no-repeat url('chrome://browser/content/asrouter/assets/shield-checkmark-16.svg')",
-                    width: "54px",
-                    height: "54px",
-                    marginBlockStart: "22px",
-                    borderRadius: "5px",
-                  },
-                  id: "easy",
-                  label: {
-                    string_id: "create-backup-screen-2-easy-label",
-                    fontSize: 17,
-                    fontWeight: 600,
-                    marginBlock: "3px 10px",
-                  },
-                  body: {
-                    items: [
-                      {
-                        icon: {
-                          background:
-                            "center / contain no-repeat url('chrome://browser/content/asrouter/assets/checkmark-16.svg')",
-                          height: "18px",
-                          width: "18px",
-                        },
-                        text: {
-                          string_id: "create-backup-screen-2-easy-list-1",
-                          marginBlock: "4px",
-                          fontSize: "13px",
-                        },
-                      },
-                      {
-                        icon: {
-                          background:
-                            "center / contain no-repeat url('chrome://browser/content/asrouter/assets/close-16.svg')",
-                          height: "18px",
-                          width: "18px",
-                        },
-                        text: {
-                          string_id: "create-backup-screen-2-easy-list-2",
-                          marginBlock: "4px",
-                          fontSize: "13px",
-                        },
-                      },
-                      {
-                        icon: {
-                          background:
-                            "center / contain no-repeat url('chrome://browser/content/asrouter/assets/close-16.svg')",
-                          height: "18px",
-                          width: "18px",
-                        },
-                        text: {
-                          string_id: "create-backup-screen-2-easy-list-3",
-                          marginBlock: "4px",
-                          fontSize: "13px",
-                          fontWeight: "600",
-                        },
-                      },
-                    ],
-                  },
-                  tilebutton: {
-                    label: {
-                      string_id: "create-backup-select-tile-button-label",
-                      minHeight: "24px",
-                      minWidth: "revert",
-                      lineHeight: "100%",
-                      paddingBlock: "4px",
-                      paddingInline: "16px",
-                      marginBlock: "0 16px",
-                    },
-                    style: "primary",
-                    action: {
-                      type: "SET_PREF",
-                      navigate: true,
-                      data: {
-                        pref: {
-                          name: "messaging-system-action.backupChooser",
-                          value: "easy",
-                        },
-                      },
-                    },
-                  },
-                },
-                {
-                  inert: true,
-                  type: "backup",
-                  icon: {
-                    background:
-                      "center / contain no-repeat url('chrome://browser/content/asrouter/assets/shield-checkmark-16.svg')",
-                    width: "54px",
-                    height: "54px",
-                    marginBlockStart: "22px",
-                    borderRadius: "5px",
-                  },
-                  id: "all",
-                  label: {
-                    string_id: "create-backup-screen-2-all-label",
-                    fontSize: 17,
-                    fontWeight: 600,
-                    marginBlock: "3px 10px",
-                  },
-                  body: {
-                    items: [
-                      {
-                        icon: {
-                          background:
-                            "center / contain no-repeat url('chrome://browser/content/asrouter/assets/checkmark-16.svg')",
-                          height: "18px",
-                          width: "18px",
-                        },
-                        text: {
-                          string_id: "create-backup-screen-2-easy-list-1",
-                          marginBlock: "4px",
-                          fontSize: "13px",
-                        },
-                      },
-                      {
-                        icon: {
-                          background:
-                            "center / contain no-repeat url('chrome://browser/content/asrouter/assets/checkmark-16.svg')",
-                          height: "18px",
-                          width: "18px",
-                        },
-                        text: {
-                          string_id: "create-backup-screen-2-all-list-2",
-                          marginBlock: "4px",
-                          fontSize: "13px",
-                        },
-                      },
-                      {
-                        icon: {
-                          background:
-                            "center / contain no-repeat url('chrome://browser/content/asrouter/assets/shield-checkmark-16.svg')",
-                          height: "18px",
-                          width: "18px",
-                        },
-                        text: {
-                          string_id: "create-backup-screen-2-all-list-3",
-                          marginBlock: "4px",
-                          fontSize: "13px",
-                          fontWeight: 500,
-                        },
-                      },
-                    ],
-                  },
-                  tilebutton: {
-                    label: {
-                      string_id: "create-backup-select-tile-button-label",
-                      minHeight: "24px",
-                      minWidth: "revert",
-                      lineHeight: "100%",
-                      paddingBlock: "4px",
-                      paddingInline: "16px",
-                      marginBlock: "0 16px",
-                    },
-                    marginBlock: "0 16px",
-                    style: "primary",
-                    action: {
-                      type: "SET_PREF",
-                      navigate: true,
-                      data: {
-                        pref: {
-                          name: "messaging-system-action.backupChooser",
-                          value: "full",
-                        },
-                      },
-                    },
-                  },
-                },
-              ],
-            },
-            additional_button: {
-              style: "secondary",
-              label: {
-                string_id: "create-backup-back-button-label",
-                fontSize: "0.75em",
-                minHeight: "24px",
-                minWidth: "revert",
-                lineHeight: "100%",
-                paddingBlock: "4px",
-                paddingInline: "12px",
-              },
-              action: {
-                navigate: true,
-                goBack: true,
-              },
-            },
-          },
-        },
-        {
-          id: "SCREEN_3A",
-          force_hide_steps_indicator: true,
-          targeting: "!isEncryptedBackup",
-          content: {
-            logo: {
-              imageURL:
-                "chrome://browser/content/asrouter/assets/fox-with-locked-box.svg",
-              height: "110px",
-            },
-            title: {
-              raw: "Where do you want your backup saved?",
-              paddingBlock: "8px",
-              fontSize: "24px",
-              fontWeight: 600,
-            },
-            isEncryptedBackup: false,
-            screen_style: {
-              width: "650px",
-              height: "560px",
-            },
-            tiles: {
-              type: "fx_backup_file_path",
-              options: {
-                hide_password_input: true,
-                file_path_label: "fx-backup-opt-in-filepath-label",
-                turn_on_backup_header: "fx-backup-opt-in-header",
-                turn_on_backup_confirm_btn_label:
-                  "fx-backup-opt-in-confirm-btn-label",
-              },
-            },
-            additional_button: {
-              style: "secondary",
-              label: {
-                raw: "Back",
-                fontSize: "0.75em",
-                minHeight: "24px",
-                minWidth: "revert",
-                lineHeight: "100%",
-                paddingBlock: "4px",
-                paddingInline: "12px",
-              },
-              action: {
-                navigate: true,
-                goBack: true,
-              },
-            },
-          },
-        },
-        {
-          id: "SCREEN_3B",
-          force_hide_steps_indicator: true,
-          targeting: "isEncryptedBackup",
-          content: {
-            isEncryptedBackup: true,
-            logo: {
-              imageURL:
-                "chrome://browser/content/asrouter/assets/fox-with-locked-box.svg",
-              height: "110px",
-            },
-            title: {
-              raw: "Where do you want your backup saved?",
-            },
-            screen_style: {
-              width: "650px",
-              height: "560px",
-            },
-            tiles: {
-              type: "fx_backup_file_path",
-              options: {
-                hide_password_input: true,
-                hide_secondary_button: true,
-                file_path_label: "fx-backup-opt-in-filepath-label",
-                turn_on_backup_header: "fx-backup-opt-in-header",
-                turn_on_backup_confirm_btn_label:
-                  "fx-backup-opt-in-confirm-btn-label",
-              },
-            },
-            additional_button: {
-              style: "secondary",
-              flow: "row",
-              label: {
-                raw: "Back",
-                fontSize: "0.75em",
-                minHeight: "24px",
-                minWidth: "revert",
-                lineHeight: "100%",
-                paddingBlock: "4px",
-                paddingInline: "12px",
-              },
-              action: {
-                navigate: true,
-                goBack: true,
-              },
-            },
-          },
-        },
-        {
-          id: "FX_BACKUP_ENCRYPTION",
-          force_hide_steps_indicator: true,
-          targeting: "isEncryptedBackup",
-          content: {
-            isEncryptedBackup: true,
-            title: {
-              raw: "Create a backup file password",
-            },
-            subtitle: {
-              raw: "Required to encrypt your data. Store it in a place you’ll remember.",
-              fontSize: "13px",
-            },
-            screen_style: {
-              width: "664px",
-              height: "620px",
-            },
-            logo: {
-              imageURL:
-                "chrome://browser/content/asrouter/assets/fox-with-locked-box.svg",
-              height: "130px",
-            },
-            tiles: {
-              type: "fx_backup_password",
-              options: {
-                hide_secondary_button: true,
-                create_password_label: "fx-backup-opt-in-create-password-label",
-                turn_on_backup_confirm_btn_label:
-                  "fx-backup-opt-in-confirm-btn-label",
-              },
-            },
-            additional_button: {
-              style: "secondary",
-              label: {
-                raw: "Back",
-                fontSize: "0.75em",
-                minHeight: "24px",
-                minWidth: "revert",
-                lineHeight: "100%",
-                paddingBlock: "4px",
-                paddingInline: "12px",
-              },
-              action: {
-                navigate: true,
-                goBack: true,
-              },
-            },
-          },
-        },
-        {
-          id: "BACKUP_CONFIRMATION_SCREEN_EASY",
-          force_hide_steps_indicator: true,
-          targeting: "!isEncryptedBackup",
-          content: {
-            screen_style: {
-              width: "664px",
-              height: "620px",
-            },
-            logo: {
-              imageURL:
-                "chrome://browser/content/asrouter/assets/noemafox-default-illustration.svg",
-              height: "96px",
-            },
-            title: {
-              string_id: "fx-backup-confirmation-screen-title",
-            },
-            tiles: {
-              type: "confirmation-checklist",
-              data: {
-                inert: true,
-                style: { width: "500px" },
-                items: [
-                  {
-                    icon: {
-                      background:
-                        "center / contain no-repeat url('chrome://browser/content/asrouter/assets/checkmark-16.svg')",
-                      height: "18px",
-                      width: "18px",
-                    },
-                    text: {
-                      string_id:
-                        "fx-backup-confirmation-screen-easy-setup-item-text-1",
-                    },
-                    subtext: {
-                      string_id: "fx-backup-confirmation-screen-item-subtext-1",
-                    },
-                    link_keys: ["settings"],
-                  },
-                  {
-                    icon: {
-                      background:
-                        "center / contain no-repeat url('chrome://browser/content/asrouter/assets/checkmark-16.svg')",
-                      height: "18px",
-                      width: "18px",
-                    },
-                    text: {
-                      string_id:
-                        "fx-backup-confirmation-screen-easy-setup-item-text-2",
-                    },
-                    subtext: {
-                      string_id: "fx-backup-confirmation-screen-item-subtext-2",
-                    },
-                  },
-                  {
-                    icon: {
-                      background:
-                        "center / contain no-repeat url('chrome://browser/content/asrouter/assets/subtract-16.svg')",
-                      height: "18px",
-                      width: "18px",
-                    },
-                    text: {
-                      string_id:
-                        "fx-backup-confirmation-screen-easy-setup-item-text-3",
-                    },
-                    subtext: {
-                      string_id:
-                        "fx-backup-confirmation-screen-easy-setup-item-subtext-3",
-                    },
-                    link_keys: ["settings"],
-                  },
-                ],
-              },
-            },
-            settings: {
-              action: {
-                type: "OPEN_ABOUT_PAGE",
-                data: {
-                  args: "preferences#sync-backup",
-                  where: "tab",
-                },
-              },
-            },
-            additional_button: {
-              label: {
-                string_id: "fx-backup-confirmation-screen-close-button",
-              },
-              style: "secondary",
-              action: { dismiss: true },
-            },
-          },
-        },
-        {
-          id: "BACKUP_CONFIRMATION_SCREEN_ENCRYPTED",
-          force_hide_steps_indicator: true,
-          targeting: "isEncryptedBackup",
-          content: {
-            isEncryptedBackup: true,
-            screen_style: {
-              width: "664px",
-              height: "620px",
-            },
-            logo: {
-              imageURL:
-                "chrome://browser/content/asrouter/assets/noemafox-default-illustration.svg",
-              height: "96px",
-            },
-            title: {
-              string_id: "fx-backup-confirmation-screen-title",
-            },
-            tiles: {
-              type: "confirmation-checklist",
-              data: {
-                inert: true,
-                style: { width: "500px" },
-                items: [
-                  {
-                    icon: {
-                      background:
-                        "center / contain no-repeat url('chrome://browser/content/asrouter/assets/checkmark-16.svg')",
-                      height: "18px",
-                      width: "18px",
-                    },
-                    text: {
-                      string_id:
-                        "fx-backup-confirmation-screen-all-data-item-text-1",
-                    },
-                    subtext: {
-                      string_id: "fx-backup-confirmation-screen-item-subtext-1",
-                    },
-                    link_keys: ["settings"],
-                  },
-                  {
-                    icon: {
-                      background:
-                        "center / contain no-repeat url('chrome://browser/content/asrouter/assets/checkmark-16.svg')",
-                      height: "18px",
-                      width: "18px",
-                    },
-                    text: {
-                      string_id:
-                        "fx-backup-confirmation-screen-all-data-item-text-2",
-                    },
-                    subtext: {
-                      string_id: "fx-backup-confirmation-screen-item-subtext-2",
-                    },
-                  },
-                  {
-                    icon: {
-                      background:
-                        "center / contain no-repeat url('chrome://browser/content/asrouter/assets/checkmark-16.svg')",
-                      height: "18px",
-                      width: "18px",
-                    },
-                    text: {
-                      string_id:
-                        "fx-backup-confirmation-screen-all-data-item-text-3",
-                    },
-                  },
-                ],
-              },
-            },
-            settings: {
-              action: {
-                type: "OPEN_ABOUT_PAGE",
-                data: {
-                  args: "preferences#sync-backup",
-                  where: "tab",
-                },
-              },
-            },
-            additional_button: {
-              label: {
-                string_id: "fx-backup-confirmation-screen-close-button",
-              },
-              style: "secondary",
+            title: { raw: "Preview complete" },
+            primary_button: {
+              label: { raw: "Close" },
               action: { dismiss: true },
             },
           },
         },
       ],
     },
-    frequency: {
-      lifetime: 3,
-    },
-    trigger: {
-      id: "newtabMessageCheck",
-    },
+    frequency: { lifetime: 3 },
+    trigger: { id: "newtabMessageCheck" },
   },
   {
     id: "UNIVERSAL_INFOBAR_WITH_EMBEDDED_LINKS",
@@ -3578,12 +1918,12 @@ const MESSAGES = () => [
         "Read the release notes ",
         {
           raw: "here",
-          href: "https://www.mozilla.org/en-US/firefox/releases/",
+          href: "https://github.com/markaperkins/NoemaFox/releases",
         },
         ". ",
         {
           string_id: "cookie-banner-blocker-onboarding-learn-more",
-          href: "https://mozilla.org/privacy/firefox/?v=product",
+          href: "about:preferences#privacy",
         },
         "!",
       ],
@@ -3635,10 +1975,10 @@ const MESSAGES = () => [
           content: {
             logo: {
               imageURL:
-                "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/a3c640c8-7594-4bb2-bc18-8b4744f3aaf2.gif",
+                "chrome://browser/content/asrouter/assets/noemafox-profile-illustration.svg",
             },
             title: {
-              raw: "Firefox profiles Test Message",
+              raw: "NoemaFox profiles preview",
             },
             subtitle: {
               raw: "Profiles keep you organized.",
@@ -3901,7 +2241,7 @@ const MESSAGES = () => [
               raw: {
                 $l10n: {
                   id: "messaging-new-tab-subtitle-tip-save-step-google",
-                  text: "Firefox never tracks your searches. Type what you’re looking for in the address bar to get results from Google.",
+                  text: "Type what you’re looking for in the address bar to search.",
                   comment:
                     "Subtitle for a callout that introduces search suggestions in the address bar (Google)",
                 },
@@ -4014,109 +2354,6 @@ const MESSAGES = () => [
     frequency: {
       lifetime: 2,
     },
-
-  },
-  {
-    id: "WORLD_CUP_TASKBAR_TABS_SPOTLIGHT",
-    groups: ["panel-test-provider"],
-    template: "spotlight",
-    content: {
-      id: "WORLD_CUP_TASKBAR_TABS_SPOTLIGHT",
-      template: "multistage",
-      modal: "tab",
-      transitions: false,
-      screens: [
-        {
-          id: "SCREEN_1",
-          force_hide_steps_indicator: true,
-          content: {
-            position: "split",
-            main_content_style: {
-              paddingBlockStart: "40px",
-            },
-            main_content_style_narrow: {
-              paddingInline: "40px",
-            },
-            background:
-              "center / contain no-repeat light-dark(url('https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/20260602011346--visuals-worldcup-light--12288900-f5e6-4193-8b66-da63b6cfe806.svg'), url('https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/20260602011258--visuals-worldcup-dark--a975f19d-f186-40bb-8d86-98f450ad5462.svg'))",
-            hero_text: {
-              title: {
-                raw: "Follow the World Cup in Firefox",
-              },
-              subtitle: {
-                raw: "One click launches your most used sites in a streamlined window with all of Firefox’s protections.",
-                textAlign: "initial",
-                marginInline: "40px",
-                marginInlineEnd: "6px",
-                fontSize: "13px",
-              },
-            },
-            tiles: {
-              type: "pinnable_sites",
-              title: {
-                raw: "Select to add to your taskbar",
-              },
-              pinButtonLabel: { raw: "Add" },
-              data: [
-                {
-                  id: "fifa-plus",
-                  name: "FIFA+",
-                  description: "plus.fifa.com",
-                  iconUrl:
-                    "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/20260602010406--fifa-plus-icon--a3fb720e-4604-43c9-9c7a-aabca6ba5bbb.png",
-                  url: "https://plus.fifa.com",
-                },
-                {
-                  id: "fox-sports",
-                  name: "Fox Sports",
-                  description: "foxsports.com",
-                  iconUrl:
-                    "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/20260602010635--fox-sports-icon--f0dd8f03-f5c7-4930-94db-f002eca5c3e5.png",
-                  url: "https://www.foxsports.com/",
-                },
-                {
-                  id: "telemundo-deportes",
-                  name: "Telemundo Deportes",
-                  description: "telemundodeportes.com",
-                  iconUrl:
-                    "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/20260602010447--telemundo-deportes-icon--710f3661-b2f2-4e2b-9fa4-c791b9cdb303.png",
-                  url: "https://telemundodeportes.com/",
-                },
-                {
-                  id: "r-soccer-reddit",
-                  name: "r/soccer Reddit",
-                  description: "reddit.com/r/soccer",
-                  iconUrl:
-                    "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/20260602010522--reddit-soccer-icon--63d9ec11-d281-42ff-8382-b635cce58864.png",
-                  url: "http://reddit.com/r/soccer",
-                },
-                {
-                  id: "fubo-tv",
-                  name: "FuboTV",
-                  description: "fubo.tv",
-                  iconUrl:
-                    "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/ms-images/20260602010600--fubo-tv-icon--2f47927e-d29c-4000-bb39-9f4a03e1c2e6.png",
-                  url: "http://fubo.tv/",
-                },
-              ],
-            },
-            primary_button: {
-              label: { raw: "Done" },
-              action: { dismiss: true },
-            },
-            dismiss_button: {
-              action: {
-                dismiss: true,
-              },
-            },
-          },
-        },
-      ],
-    },
-    frequency: {
-      lifetime: 100,
-    },
-    targeting: "true",
   },
 ];
 

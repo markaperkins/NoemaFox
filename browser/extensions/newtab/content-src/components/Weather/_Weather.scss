@@ -113,28 +113,6 @@
   }
 }
 
-// Bug 1959189 - Show mobile QR code modal toggle next to weather widget
-.has-mobile-download-promo {
-  --mobile-download-promo-width: var(--space-xxlarge);
-
-  .weather {
-    @media (min-width: $break-point-medium) {
-      inset-inline-end: calc(var(--mobile-download-promo-width) + var(--space-medium));
-    }
-
-    @media (min-width: $break-point-layout-variant) {
-      inset-inline-end: calc(var(--space-xxlarge) + var(--mobile-download-promo-width) + var(--space-medium));
-    }
-  }
-
-  // Layout when search has been turned off. It will show one breakpoint later than `has-search`
-  &.no-search .weather {
-    @media (min-width: $break-point-large) {
-      inset-inline-end: calc(var(--space-xxlarge) + var(--mobile-download-promo-width) + var(--space-medium));
-    }
-  }
-}
-
 // Edge case: users with weather enabled/search enabled
 .has-weather.has-search {
   // Edge case: medium screens where we hide the weather icon and

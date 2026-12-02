@@ -461,8 +461,6 @@ create-backup-screen-1-title = Upgrading to Windows 11?
 create-backup-screen-1-subtitle = Automatically protect your passwords, bookmarks, and more in 1–2 minutes.
 create-backup-screen-1-flair = Recommended
 create-backup-learn-more-link = <a data-l10n-name="learn-more-label">Learn more</a>
-create-backup-screen-1-sync-label = Sync with { -brand-product-name }
-create-backup-screen-1-sync-body = Backs up all signed in devices
 create-backup-screen-1-backup-label = Back up to PC
 create-backup-screen-1-backup-body = Saves to your device or OneDrive
 create-backup-select-tile-button-label = Select

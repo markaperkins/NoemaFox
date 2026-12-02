@@ -22822,24 +22822,6 @@ function WidgetsSidebar({
   }));
 }
 
-;// CONCATENATED MODULE: ./content-src/components/DownloadModalToggle/DownloadModalToggle.jsx
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this file,
- * You can obtain one at http://mozilla.org/MPL/2.0/. */
-
-
-function DownloadModalToggle({
-  onClick,
-  isActive
-}) {
-  return /*#__PURE__*/external_React_default().createElement("button", {
-    className: `mobile-download-promo ${isActive ? " is-active" : ""}`,
-    onClick: onClick
-  }, /*#__PURE__*/external_React_default().createElement("div", {
-    className: "icon icon-device-phone"
-  }));
-}
-
 ;// CONCATENATED MODULE: ./content-src/components/Notifications/Toasts/SectionToast.jsx
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
@@ -23246,121 +23228,6 @@ function TopicSelection({
   })))));
 }
 
-;// CONCATENATED MODULE: ./content-src/components/DiscoveryStreamComponents/FeatureHighlight/DownloadMobilePromoHighlight.jsx
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this file,
- * You can obtain one at http://mozilla.org/MPL/2.0/. */
-
-
-
-
-
-const PREF_MOBILE_DOWNLOAD_HIGHLIGHT_VARIANT_A = "mobileDownloadModal.variant-a";
-const PREF_MOBILE_DOWNLOAD_HIGHLIGHT_VARIANT_B = "mobileDownloadModal.variant-b";
-const PREF_MOBILE_DOWNLOAD_HIGHLIGHT_VARIANT_C = "mobileDownloadModal.variant-c";
-const FEATURE_ID = "FEATURE_DOWNLOAD_MOBILE_PROMO";
-function DownloadMobilePromoHighlight({
-  position,
-  dispatch,
-  handleDismiss,
-  handleBlock,
-  isIntersecting
-}) {
-  const onDismiss = (0,external_React_namespaceObject.useCallback)(() => {
-    // This event is emitted manually because the feature may be triggered outside the OMC flow,
-    // and may not be captured by the messaging-system’s automatic reporting.
-    dispatch(actionCreators.DiscoveryStreamUserEvent({
-      event: "FEATURE_HIGHLIGHT_DISMISS",
-      source: "FEATURE_HIGHLIGHT",
-      value: {
-        feature: FEATURE_ID
-      }
-    }));
-    handleDismiss();
-    handleBlock();
-  }, [dispatch, handleDismiss, handleBlock]);
-  (0,external_React_namespaceObject.useEffect)(() => {
-    if (isIntersecting) {
-      // This event is emitted manually because the feature may be triggered outside the OMC flow,
-      // and may not be captured by the messaging-system’s automatic reporting.
-      dispatch(actionCreators.DiscoveryStreamUserEvent({
-        event: "FEATURE_HIGHLIGHT_IMPRESSION",
-        source: "FEATURE_HIGHLIGHT",
-        value: {
-          feature: FEATURE_ID
-        }
-      }));
-    }
-  }, [dispatch, isIntersecting]);
-  const prefs = (0,external_ReactRedux_namespaceObject.useSelector)(state => state.Prefs.values);
-  const mobileDownloadPromoVarA = prefs[PREF_MOBILE_DOWNLOAD_HIGHLIGHT_VARIANT_A];
-  const mobileDownloadPromoVarB = prefs[PREF_MOBILE_DOWNLOAD_HIGHLIGHT_VARIANT_B];
-  const mobileDownloadPromoVarC = prefs[PREF_MOBILE_DOWNLOAD_HIGHLIGHT_VARIANT_C];
-  function getActiveVariant() {
-    if (mobileDownloadPromoVarA) {
-      return "A";
-    }
-    if (mobileDownloadPromoVarB) {
-      return "B";
-    }
-    if (mobileDownloadPromoVarC) {
-      return "C";
-    }
-    return null;
-  }
-  function getVariantQRCodeImg() {
-    const variant = getActiveVariant();
-    switch (variant) {
-      case "A":
-        return "chrome://newtab/content/data/content/assets/download-qr-code-var-a.png";
-      case "B":
-        return "chrome://newtab/content/data/content/assets/download-qr-code-var-b.png";
-      case "C":
-        return "chrome://newtab/content/data/content/assets/download-qr-code-var-c.png";
-      default:
-        return null;
-    }
-  }
-  function getVariantCopy() {
-    const variant = getActiveVariant();
-    switch (variant) {
-      case "A":
-        return "newtab-download-mobile-highlight-body-variant-a";
-      case "B":
-        return "newtab-download-mobile-highlight-body-variant-b";
-      case "C":
-        return "newtab-download-mobile-highlight-body-variant-c";
-      default:
-        return null;
-    }
-  }
-  return /*#__PURE__*/external_React_default().createElement("div", {
-    className: "download-firefox-feature-highlight"
-  }, /*#__PURE__*/external_React_default().createElement(FeatureHighlight, {
-    position: position,
-    feature: FEATURE_ID,
-    dispatch: dispatch,
-    message: /*#__PURE__*/external_React_default().createElement("div", {
-      className: "download-firefox-feature-highlight-content"
-    }, /*#__PURE__*/external_React_default().createElement("img", {
-      src: getVariantQRCodeImg(),
-      "data-l10n-id": "newtab-download-mobile-highlight-image",
-      width: "120",
-      height: "191",
-      alt: ""
-    }), /*#__PURE__*/external_React_default().createElement("p", {
-      className: "title",
-      "data-l10n-id": "newtab-download-mobile-highlight-title"
-    }), /*#__PURE__*/external_React_default().createElement("p", {
-      className: "subtitle",
-      "data-l10n-id": getVariantCopy()
-    })),
-    openedOverride: true,
-    showButtonIcon: false,
-    dismissCallback: onDismiss,
-    outsideClickCallback: handleDismiss
-  }));
-}
 ;// CONCATENATED MODULE: ./content-src/components/DiscoveryStreamComponents/FeatureHighlight/WallpaperFeatureHighlight.jsx
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
@@ -23567,8 +23434,6 @@ function Base_extends() { return Base_extends = Object.assign ? Object.assign.bi
 
 
 
-
-
 const Base_VISIBLE = "visible";
 const Base_VISIBILITY_CHANGE_EVENT = "visibilitychange";
 const PREF_INFERRED_PERSONALIZATION_SYSTEM = "discoverystream.sections.personalization.inferred.enabled";
@@ -23634,8 +23499,6 @@ class BaseContent extends (external_React_default()).PureComponent {
     this.prefersDarkQuery = null;
     this.handleColorModeChange = this.handleColorModeChange.bind(this);
     this.onVisible = this.onVisible.bind(this);
-    this.toggleDownloadHighlight = this.toggleDownloadHighlight.bind(this);
-    this.handleDismissDownloadHighlight = this.handleDismissDownloadHighlight.bind(this);
     this.applyBodyClasses = this.applyBodyClasses.bind(this);
     this.toggleSectionsMgmtPanel = this.toggleSectionsMgmtPanel.bind(this);
     this.toggleWidgetsManagementPanel = this.toggleWidgetsManagementPanel.bind(this);
@@ -23648,7 +23511,6 @@ class BaseContent extends (external_React_default()).PureComponent {
       colorMode: "",
       fixedNavStyle: {},
       wallpaperTheme: "",
-      showDownloadHighlightOverride: null,
       visible: false,
       showSectionsMgmtPanel: false,
       showWidgetsManagementPanel: false
@@ -24041,29 +23903,6 @@ class BaseContent extends (external_React_default()).PureComponent {
     __webpack_require__.g.document?.body.classList.remove("lightWallpaper", "darkWallpaper");
     __webpack_require__.g.document?.body.classList.add(newTheme === "dark" ? "darkWallpaper" : "lightWallpaper");
   }
-  toggleDownloadHighlight() {
-    this.setState(prevState => {
-      const override = !(prevState.showDownloadHighlightOverride ?? shouldShowOMCHighlight(this.props.Messages, "DownloadMobilePromoHighlight"));
-      if (override) {
-        // Emit an open event manually since OMC isn't handling it
-        this.props.dispatch(actionCreators.DiscoveryStreamUserEvent({
-          event: "FEATURE_HIGHLIGHT_OPEN",
-          source: "FEATURE_HIGHLIGHT",
-          value: {
-            feature: "FEATURE_DOWNLOAD_MOBILE_PROMO"
-          }
-        }));
-      }
-      return {
-        showDownloadHighlightOverride: override
-      };
-    });
-  }
-  handleDismissDownloadHighlight() {
-    this.setState({
-      showDownloadHighlightOverride: false
-    });
-  }
   getRGBColors(input) {
     if (input.length !== 7) {
       return [];
@@ -24188,14 +24027,6 @@ class BaseContent extends (external_React_default()).PureComponent {
       widgetsMaximized: prefs["widgets.maximized"],
       widgetsMayBeMaximized: prefs["widgets.system.maximized"]
     };
-
-    // Mobile Download Promo Pref Checks
-    const mobileDownloadPromoEnabled = prefs["mobileDownloadModal.enabled"];
-    const mobileDownloadPromoVariantAEnabled = prefs["mobileDownloadModal.variant-a"];
-    const mobileDownloadPromoVariantBEnabled = prefs["mobileDownloadModal.variant-b"];
-    const mobileDownloadPromoVariantCEnabled = prefs["mobileDownloadModal.variant-c"];
-    const mobileDownloadPromoVariantABorC = mobileDownloadPromoVariantAEnabled || mobileDownloadPromoVariantBEnabled || mobileDownloadPromoVariantCEnabled;
-    const mobileDownloadPromoWrapperHeightModifier = prefs["weather.display"] === "detailed" && weatherEnabled && mayHaveWeather ? "is-tall" : "";
     const sectionsEnabled = prefs["discoverystream.sections.enabled"];
     const sectionsCustomizeMenuPanelEnabled = prefs["discoverystream.sections.customizeMenuPanel.enabled"];
     const sectionsPersonalizationEnabled = prefs["discoverystream.sections.personalization.enabled"];
@@ -24204,19 +24035,13 @@ class BaseContent extends (external_React_default()).PureComponent {
     const mayHavePersonalizedTopicSections = sectionsPersonalizationEnabled && sectionsEnabled && sectionsCustomizeMenuPanelEnabled && DiscoveryStream.feeds.loaded;
     const featureClassName = [
     // Nova helper class to target pre-Nova CSS styles
-    "classic-enabled", mobileDownloadPromoEnabled && mobileDownloadPromoVariantABorC && "has-mobile-download-promo",
-    // Mobile download promo modal is enabled/visible
-    weatherEnabled && mayHaveWeather && "has-weather",
+    "classic-enabled", weatherEnabled && mayHaveWeather && "has-weather",
     // Weather widget is enabled/visible
     prefs.showSearch ? "has-search" : "no-search",
     // layoutsVariantAEnabled ? "layout-variant-a" : "", // Layout experiment variant A
     // layoutsVariantBEnabled ? "layout-variant-b" : "", // Layout experiment variant B
     pocketEnabled ? "has-recommended-stories" : "no-recommended-stories", sectionsEnabled ? "has-sections-grid" : ""].filter(v => v).join(" ");
     const outerClassName = ["outer-wrapper", isDiscoveryStream && pocketEnabled && "ds-outer-wrapper-search-alignment", isDiscoveryStream && "ds-outer-wrapper-breakpoint-override", prefs.showSearch && this.state.fixedSearch && !noSectionsEnabled && "fixed-search", prefs.showSearch && noSectionsEnabled && "only-search", topSitesEnabled && !pocketEnabled && !prefs.showSearch && "only-topsites", noSectionsEnabled && "no-sections", prefs["logowordmark.alwaysVisible"] && "visible-logo"].filter(v => v).join(" ");
-
-    // If state.showDownloadHighlightOverride has value, let it override the logic
-    // Otherwise, defer to OMC message display logic
-    const shouldShowDownloadHighlight = this.state.showDownloadHighlightOverride ?? shouldShowOMCHighlight(this.props.Messages, "DownloadMobilePromoHighlight");
     const multistageMessageFeed = shouldShowOMCHighlight(this.props.Messages, "ASRouterMultistageMessage") ? /*#__PURE__*/external_React_default().createElement(ErrorBoundary, null, /*#__PURE__*/external_React_default().createElement(MessageWrapper, {
       dispatch: this.props.dispatch
     }, /*#__PURE__*/external_React_default().createElement(ExternalComponentWrapper, {
@@ -24230,8 +24055,8 @@ class BaseContent extends (external_React_default()).PureComponent {
 
     // @nova-cleanup(remove-conditional): Remove this conditional and
     // always render the Nova layout below. The classic render() return
-    // and all its supporting variables (featureClassName, outerClassName,
-    //  mobileDownloadPromo*, etc.) will become dead code and should
+    // and its supporting variables (featureClassName, outerClassName, etc.)
+    // will become dead code and should
     // be deleted — expect lint errors for unused vars.
     if (novaEnabled) {
       // Logo placement: when there's no Pocket feed and no content-area
@@ -24344,18 +24169,6 @@ class BaseContent extends (external_React_default()).PureComponent {
     }, /*#__PURE__*/external_React_default().createElement("div", {
       className: "weatherWrapper"
     }, !novaEnabled && weatherEnabled && /*#__PURE__*/external_React_default().createElement(ErrorBoundary, null, /*#__PURE__*/external_React_default().createElement(Weather_Weather_Weather, null))), /*#__PURE__*/external_React_default().createElement("div", {
-      className: `mobileDownloadPromoWrapper ${mobileDownloadPromoWrapperHeightModifier}`
-    }, mobileDownloadPromoEnabled && mobileDownloadPromoVariantABorC && /*#__PURE__*/external_React_default().createElement(ErrorBoundary, null, /*#__PURE__*/external_React_default().createElement(DownloadModalToggle, {
-      isActive: shouldShowDownloadHighlight,
-      onClick: this.toggleDownloadHighlight
-    }), shouldShowDownloadHighlight && /*#__PURE__*/external_React_default().createElement(MessageWrapper, {
-      hiddenOverride: shouldShowDownloadHighlight,
-      onDismiss: this.handleDismissDownloadHighlight,
-      dispatch: this.props.dispatch
-    }, /*#__PURE__*/external_React_default().createElement(DownloadMobilePromoHighlight, {
-      position: `inset-inline-start inset-block-end`,
-      dispatch: this.props.dispatch
-    })))), /*#__PURE__*/external_React_default().createElement("div", {
       className: outerClassName
     }, /*#__PURE__*/external_React_default().createElement("main", {
       className: "newtab-main",

@@ -1416,10 +1416,6 @@ pref("browser.topsites.useRemoteSetting", true);
 pref("browser.newtab.preload", true);
 
 // Show "Download Firefox for mobile" QR code modal on newtab
-pref("browser.newtabpage.activity-stream.mobileDownloadModal.enabled", false);
-pref("browser.newtabpage.activity-stream.mobileDownloadModal.variant-a", false);
-pref("browser.newtabpage.activity-stream.mobileDownloadModal.variant-b", false);
-pref("browser.newtabpage.activity-stream.mobileDownloadModal.variant-c", false);
 
 
 // Weather widget for newtab

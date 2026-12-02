@@ -19,6 +19,10 @@ add_task(async function test_backup_excludes_retired_recommendation_preferences(
   const prefs = [
     "browser.discovery.enabled",
     "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons",
+    "browser.newtabpage.activity-stream.mobileDownloadModal.enabled",
+    "browser.newtabpage.activity-stream.mobileDownloadModal.variant-a",
+    "browser.newtabpage.activity-stream.mobileDownloadModal.variant-b",
+    "browser.newtabpage.activity-stream.mobileDownloadModal.variant-c",
   ];
   const dir = await IOUtils.createUniqueDirectory(
     PathUtils.tempDir,

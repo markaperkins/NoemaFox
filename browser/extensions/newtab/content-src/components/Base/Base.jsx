@@ -17,10 +17,8 @@ import { Sections } from "content-src/components/Sections/Sections";
 import { Logo } from "content-src/components/Logo/Logo";
 import { Weather } from "content-src/components/Weather/Weather";
 import { WidgetsSidebar } from "content-src/components/Widgets/WidgetsSidebar";
-import { DownloadModalToggle } from "content-src/components/DownloadModalToggle/DownloadModalToggle";
 import { Notifications } from "content-src/components/Notifications/Notifications";
 import { TopicSelection } from "content-src/components/DiscoveryStreamComponents/TopicSelection/TopicSelection";
-import { DownloadMobilePromoHighlight } from "../DiscoveryStreamComponents/FeatureHighlight/DownloadMobilePromoHighlight";
 import { WallpaperFeatureHighlight } from "../DiscoveryStreamComponents/FeatureHighlight/WallpaperFeatureHighlight";
 import { ActivationWindowMessage } from "../ActivationWindowMessage/ActivationWindowMessage";
 import { MessageWrapper } from "content-src/components/MessageWrapper/MessageWrapper";
@@ -124,9 +122,6 @@ export class BaseContent extends React.PureComponent {
     this.prefersDarkQuery = null;
     this.handleColorModeChange = this.handleColorModeChange.bind(this);
     this.onVisible = this.onVisible.bind(this);
-    this.toggleDownloadHighlight = this.toggleDownloadHighlight.bind(this);
-    this.handleDismissDownloadHighlight =
-      this.handleDismissDownloadHighlight.bind(this);
     this.applyBodyClasses = this.applyBodyClasses.bind(this);
     this.toggleSectionsMgmtPanel = this.toggleSectionsMgmtPanel.bind(this);
     this.toggleWidgetsManagementPanel =
@@ -140,7 +135,6 @@ export class BaseContent extends React.PureComponent {
       colorMode: "",
       fixedNavStyle: {},
       wallpaperTheme: "",
-      showDownloadHighlightOverride: null,
       visible: false,
       showSectionsMgmtPanel: false,
       showWidgetsManagementPanel: false,
@@ -602,37 +596,6 @@ export class BaseContent extends React.PureComponent {
     );
   }
 
-  toggleDownloadHighlight() {
-    this.setState(prevState => {
-      const override = !(
-        prevState.showDownloadHighlightOverride ??
-        shouldShowOMCHighlight(
-          this.props.Messages,
-          "DownloadMobilePromoHighlight"
-        )
-      );
-
-      if (override) {
-        // Emit an open event manually since OMC isn't handling it
-        this.props.dispatch(
-          ac.DiscoveryStreamUserEvent({
-            event: "FEATURE_HIGHLIGHT_OPEN",
-            source: "FEATURE_HIGHLIGHT",
-            value: { feature: "FEATURE_DOWNLOAD_MOBILE_PROMO" },
-          })
-        );
-      }
-
-      return {
-        showDownloadHighlightOverride: override,
-      };
-    });
-  }
-
-  handleDismissDownloadHighlight() {
-    this.setState({ showDownloadHighlightOverride: false });
-  }
-
   getRGBColors(input) {
     if (input.length !== 7) {
       return [];
@@ -801,24 +764,6 @@ export class BaseContent extends React.PureComponent {
       widgetsMayBeMaximized: prefs["widgets.system.maximized"],
     };
 
-    // Mobile Download Promo Pref Checks
-    const mobileDownloadPromoEnabled = prefs["mobileDownloadModal.enabled"];
-    const mobileDownloadPromoVariantAEnabled =
-      prefs["mobileDownloadModal.variant-a"];
-    const mobileDownloadPromoVariantBEnabled =
-      prefs["mobileDownloadModal.variant-b"];
-    const mobileDownloadPromoVariantCEnabled =
-      prefs["mobileDownloadModal.variant-c"];
-    const mobileDownloadPromoVariantABorC =
-      mobileDownloadPromoVariantAEnabled ||
-      mobileDownloadPromoVariantBEnabled ||
-      mobileDownloadPromoVariantCEnabled;
-    const mobileDownloadPromoWrapperHeightModifier =
-      prefs["weather.display"] === "detailed" &&
-      weatherEnabled &&
-      mayHaveWeather
-        ? "is-tall"
-        : "";
     const sectionsEnabled = prefs["discoverystream.sections.enabled"];
     const sectionsCustomizeMenuPanelEnabled =
       prefs["discoverystream.sections.customizeMenuPanel.enabled"];
@@ -835,9 +780,6 @@ export class BaseContent extends React.PureComponent {
     const featureClassName = [
       // Nova helper class to target pre-Nova CSS styles
       "classic-enabled",
-      mobileDownloadPromoEnabled &&
-        mobileDownloadPromoVariantABorC &&
-        "has-mobile-download-promo", // Mobile download promo modal is enabled/visible
       weatherEnabled && mayHaveWeather && "has-weather", // Weather widget is enabled/visible
       prefs.showSearch ? "has-search" : "no-search",
       // layoutsVariantAEnabled ? "layout-variant-a" : "", // Layout experiment variant A
@@ -864,15 +806,6 @@ export class BaseContent extends React.PureComponent {
       .filter(v => v)
       .join(" ");
 
-    // If state.showDownloadHighlightOverride has value, let it override the logic
-    // Otherwise, defer to OMC message display logic
-    const shouldShowDownloadHighlight =
-      this.state.showDownloadHighlightOverride ??
-      shouldShowOMCHighlight(
-        this.props.Messages,
-        "DownloadMobilePromoHighlight"
-      );
-
     const multistageMessageFeed = shouldShowOMCHighlight(
       this.props.Messages,
       "ASRouterMultistageMessage"
@@ -892,8 +825,8 @@ export class BaseContent extends React.PureComponent {
 
     // @nova-cleanup(remove-conditional): Remove this conditional and
     // always render the Nova layout below. The classic render() return
-    // and all its supporting variables (featureClassName, outerClassName,
-    //  mobileDownloadPromo*, etc.) will become dead code and should
+    // and its supporting variables (featureClassName, outerClassName, etc.)
+    // will become dead code and should
     // be deleted — expect lint errors for unused vars.
     if (novaEnabled) {
       // Logo placement: when there's no Pocket feed and no content-area
@@ -1128,31 +1061,6 @@ export class BaseContent extends React.PureComponent {
               </ErrorBoundary>
             )}
           </div>
-          <div
-            className={`mobileDownloadPromoWrapper ${mobileDownloadPromoWrapperHeightModifier}`}
-          >
-            {mobileDownloadPromoEnabled && mobileDownloadPromoVariantABorC && (
-              <ErrorBoundary>
-                <DownloadModalToggle
-                  isActive={shouldShowDownloadHighlight}
-                  onClick={this.toggleDownloadHighlight}
-                />
-                {shouldShowDownloadHighlight && (
-                  <MessageWrapper
-                    hiddenOverride={shouldShowDownloadHighlight}
-                    onDismiss={this.handleDismissDownloadHighlight}
-                    dispatch={this.props.dispatch}
-                  >
-                    <DownloadMobilePromoHighlight
-                      position={`inset-inline-start inset-block-end`}
-                      dispatch={this.props.dispatch}
-                    />
-                  </MessageWrapper>
-                )}
-              </ErrorBoundary>
-            )}
-          </div>
-
           <div className={outerClassName}>
             <main className="newtab-main" style={this.state.fixedNavStyle}>
               {prefs.showSearch && (

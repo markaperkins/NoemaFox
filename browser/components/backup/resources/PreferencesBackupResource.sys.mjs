@@ -66,7 +66,10 @@ export class PreferencesBackupResource extends BackupResource {
     ];
 
     const backupPrefs = Services.prefs.getChildList("browser.backup.");
-    kIgnoredPrefs = kIgnoredPrefs.concat(backupPrefs);
+    const retiredMobilePromoPrefs = Services.prefs.getChildList(
+      "browser.newtabpage.activity-stream.mobileDownloadModal."
+    );
+    kIgnoredPrefs = kIgnoredPrefs.concat(backupPrefs, retiredMobilePromoPrefs);
 
     for (const pref of kIgnoredPrefs) {
       if (Services.prefs.getPrefType(pref) !== Services.prefs.PREF_INVALID) {

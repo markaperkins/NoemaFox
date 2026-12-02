@@ -60,14 +60,14 @@ const Template = ({
 
 export const Default = Template.bind({});
 Default.args = {
-  buttonText: "Sign up",
+  buttonText: "Set as default",
   logoURL: "chrome://branding/content/about-logo.svg",
   imageURL:
-    "chrome://browser/content/asrouter/assets/fox-with-box-on-cloud.svg",
-  primaryText: "Bounce between devices",
+    "chrome://browser/content/asrouter/assets/noemafox-default-illustration.svg",
+  primaryText: "Make NoemaFox your default browser",
   primaryButtonSize: "default",
   secondaryText:
-    "Sync and encrypt your bookmarks, passwords, and more on all your devices.",
+    "Open links from your other apps in NoemaFox.",
   imageVerticalTopOffset: -20,
   imageVerticalBottomOffset: 0,
   containerVerticalBottomOffset: 0,

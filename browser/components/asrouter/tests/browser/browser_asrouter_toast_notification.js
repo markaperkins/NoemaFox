@@ -41,7 +41,7 @@ add_task(async function test_showAlert() {
     "browser/newtab/asrouter.ftl",
   ]);
   let expectedTitle = await l10n.formatValue(
-    "cfr-doorhanger-bookmark-fxa-header"
+    "cfr-doorhanger-feature-heading"
   );
 
   showAlertStub.reset();
