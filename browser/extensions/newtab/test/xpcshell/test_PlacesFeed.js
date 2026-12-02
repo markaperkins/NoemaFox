@@ -34,7 +34,6 @@ const SOURCES = {
 // The event dispatched in NewTabUtils when a link is blocked;
 const BLOCKED_EVENT = "newtab-linkBlocked";
 
-
 function getPlacesFeedForTest(sandbox) {
   let feed = new PlacesFeed();
   feed.store = {
