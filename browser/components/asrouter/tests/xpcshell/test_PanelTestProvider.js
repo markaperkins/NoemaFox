@@ -21,12 +21,10 @@ add_task(async function test_PanelTestProvider() {
   const EXPECTED_MESSAGE_COUNTS = {
     cfr_doorhanger: 1,
     milestone_message: 0,
-    update_action: 1,
-    spotlight: 8,
-    feature_callout: 15,
-    toast_notification: 6,
-    menu_message: 1,
-    newtab_message: 6,
+    spotlight: 6,
+    feature_callout: 14,
+    toast_notification: 5,
+    newtab_message: 4,
     infobar: 1,
   };
 

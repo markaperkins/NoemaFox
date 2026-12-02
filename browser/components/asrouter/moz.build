@@ -64,7 +64,6 @@ TESTING_JS_MODULES += [
     "content-src/templates/OnboardingMessage/UpdateAction.schema.json",
     "content-src/templates/ToastNotification/ToastNotification.schema.json",
     "tests/InflightAssetsMessageProvider.sys.mjs",
-    "tests/NimbusRolloutMessageProvider.sys.mjs",
 ]
 
 SPHINX_TREES["docs"] = "docs"
