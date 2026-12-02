@@ -4,6 +4,8 @@ Build Windows x64 and Linux amd64 from the same NoemaFox source revision. Before
 
 Package the English release before starting other locale repacks. To reuse an object directory after a repack, restore its default locale with `make -C "$objdir/toolkit/locales" misc AB_CD=en-US IS_LANGUAGE_REPACK=1`, using the build environment’s Make executable. Check that `dist/bin/default.locale` contains `en-US` before packaging or running the English browser tests.
 
+Native Windows packaging applies the NoemaFox icon and the current NSIS version information to the self-extracting wrapper. If the vendored wrapper or brand artwork changes, use `python tools/noemafox/refresh_installer_stub.py <path-to-branded-setup.exe>` on Windows to refresh the checked-in wrappers used by cross-builds. Check the outer installer's file properties as well as the setup wizard's artwork.
+
 On Windows, unpack the Windows x64 archive into an isolated staging directory. From a build host that has `mar`, an NSS-enabled `signmar`, and `certutil`, run the following command. The NSS database must contain the release signing key under the nickname `NoemaFox MAR release`. The script verifies the signed update against the certificate checked into the browser branding directory and writes the update manifest only after verification.
 
 ```sh

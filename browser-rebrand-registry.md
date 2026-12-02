@@ -101,6 +101,10 @@ NoemaFox help now covers Privacy Protections, local-network permissions, saved-p
 
 Profile Refresh uses the current application identity to find the active profile’s migration path. Its confirmation dialog links to the NoemaFox refresh instructions.
 
+The published r7 Windows update installed through the default GitHub URL. The public APT archive returned the exact r7 Debian file. An installed Noema guest applied the package from that archive and opened test pages from the desktop entry and the default handler in its graphical session. [NoemaFox r7](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r7)
+
+Windows packaging now takes the outer setup program’s version information from the branded NSIS setup and applies the NoemaFox icon. The checked-in Win32 and ARM64 wrappers carry the same four icon frames. Native executables use the configured Noema publisher name in file properties.
+
 ## Upstream references
 
 - [Firefox branding documentation](https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html)

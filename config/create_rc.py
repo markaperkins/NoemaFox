@@ -279,6 +279,16 @@ def generate_module_rc():
     else:
         overrides = {}
 
+    if buildconfig.substs.get("MOZ_APP_NAME") == "noemafox":
+        overrides["WIN32_MODULE_COMPANYNAME"] = buildconfig.substs["MOZ_APP_VENDOR"]
+        overrides["WIN32_MODULE_TRADEMARKS"] = ""
+        if "WIN32_MODULE_COPYRIGHT" in overrides:
+            overrides["WIN32_MODULE_COPYRIGHT"] = overrides[
+                "WIN32_MODULE_COPYRIGHT"
+            ].replace(
+                "Firefox and Mozilla Developers", "Mozilla and NoemaFox contributors"
+            )
+
     if rcinclude:
         include = f"// From included resource {rcinclude}\n{preprocess(rcinclude, defines).read()}"
     else:

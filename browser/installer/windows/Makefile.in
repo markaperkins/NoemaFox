@@ -5,10 +5,15 @@
 include $(topsrcdir)/toolkit/mozapps/installer/package-name.mk
 
 CONFIG_DIR = instgen
-ifeq ($(TARGET_CPU), aarch64)
-SFX_MODULE = $(topsrcdir)/other-licenses/7zstub/firefox/7zSD.ARM64.sfx
+ifeq ($(MOZ_APP_NAME),noemafox)
+SFX_DIR = $(topsrcdir)/browser/branding/noemafox/installer-sfx
 else
-SFX_MODULE = $(topsrcdir)/other-licenses/7zstub/firefox/7zSD.Win32.sfx
+SFX_DIR = $(topsrcdir)/other-licenses/7zstub/firefox
+endif
+ifeq ($(TARGET_CPU), aarch64)
+SFX_MODULE = $(SFX_DIR)/7zSD.ARM64.sfx
+else
+SFX_MODULE = $(SFX_DIR)/7zSD.Win32.sfx
 endif
 
 INSTALLER_FILES = \
@@ -56,6 +61,12 @@ BRANDING_FILES = \
 	$(NULL)
 
 include $(topsrcdir)/config/config.mk
+
+ifeq ($(MOZ_APP_NAME)-$(HOST_OS_ARCH),noemafox-WINNT)
+SFX_DIR = $(abspath $(CONFIG_DIR)/noemafox-sfx)
+$(SFX_MODULE): $(CONFIG_DIR)/setup.exe $(topsrcdir)/tools/noemafox/refresh_installer_stub.py
+	$(PYTHON3) "$(topsrcdir)/tools/noemafox/refresh_installer_stub.py" "$(CONFIG_DIR)/setup.exe" --output-directory "$(SFX_DIR)"
+endif
 
 ifdef IS_LANGUAGE_REPACK
 PPL_LOCALE_ARGS = \

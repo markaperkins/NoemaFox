@@ -107,3 +107,5 @@ The follow-up audit removed the search-results tracking actors, the ad and resul
 The address bar no longer offers a Labs shortcut to the retired experiments pane. The Windows protocol chooser still falls back to Default apps when the picker fails. Its former usage counters and delayed check of the user’s choice were removed.
 
 Profile Refresh reads the current NoemaFox profile and restores local browser data. Its old account, Sync, and telemetry-state migration paths were removed. The refresh tests use synthetic retired account data and check that it stays out of the refreshed profile.
+
+The r7 package audit covered 6,813 Windows resources and 6,760 Linux resources. Both builds cleared the old categorization database and test Remote Settings records, ran an explicit search, and installed and updated signed uBlock Origin and LastPass. The targeted browser and backup suites finished with zero unexpected results. The two Linux Profile Refresh tests also passed. [NoemaFox r7](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r7)
