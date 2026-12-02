@@ -35,14 +35,9 @@ var gExceptionPaths = [
   "chrome://activity-stream/content/data/content/assets/tabs-top-zap-transparent.svg",
   "chrome://activity-stream/content/data/content/assets/nuo-taborientation.svg",
   "chrome://activity-stream/content/data/content/assets/euo-tab-orientation.svg",
-  "chrome://activity-stream/content/data/content/assets/euo-chatbot.svg",
   "chrome://browser/content/asrouter/assets/fox-with-box-on-cloud.svg",
   "chrome://browser/content/asrouter/assets/fox-with-devices.svg",
   "chrome://browser/content/asrouter/assets/fox-with-locked-box.svg",
-  "chrome://browser/content/asrouter/assets/fox-with-mobile.svg",
-  "chrome://browser/content/asrouter/assets/desktop-to-mobile-banner.svg",
-  "chrome://browser/content/asrouter/assets/desktop-to-mobile-non-eu-QR.svg",
-  "chrome://browser/content/asrouter/assets/desktop-to-mobile-eu-QR.svg",
 
   // toolkit/components/pdfjs/content/build/pdf.js
   "resource://pdf.js/web/images/",

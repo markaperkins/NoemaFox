@@ -61,6 +61,10 @@ The [NoemaFox branding directory](browser/branding/noemafox) contains the origin
 
 > Create a wide premium abstract desktop wallpaper for NoemaFox, an understated dark-first browser in the Noema design style. Original geometric slate folds inspired by folded blue-gray mineral sheets, with impossibly clean crisp diagonal surfaces and restrained soft grazing light. Large dark charcoal-blue open area in the center and upper middle for an overlay search box, subtle sculptural folds curling in from the two lower corners and far edges. Restrained smooth midnight teal and slate gradient, near-black #10171D, raised #172A34, muted #304651. Small faint cool teal highlights at the edges only. Elegant matte surfaces, low contrast in the center, quiet cinematic composition, natural soft ambient shadows. Fill the complete canvas edge to edge, landscape 16:9 or wider. No letters, logo, bright central object, watermarks, patterns, or UI.
 
+The NoemaFox mark is also used in the first-run splash and the retained onboarding illustrations. Windows has its own install and association identifiers, update channel, and MAR signing trust. Linux uses `noemafox.desktop` for application and icon identity and a dedicated APT signing key. The update scripts verified a signed MAR, rejected a modified archive, and checked both signatures and package hashes on a Debian release fixture. [Release instructions](tools/noemafox/README.md)
+
+The companion Noema image was built from the signed Ubuntu ISO, and the repacked image contains the browser provisioning script and public APT key. It reached the GRUB menu in a disposable UEFI guest. Launching the browser on the installed guest and applying an update still require the published package archive. [Noema integration branch](https://github.com/markaperkins/Noema/tree/noemafox-browser)
+
 ## Upstream references
 
 - [Firefox branding documentation](https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html)

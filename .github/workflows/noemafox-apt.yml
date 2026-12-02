@@ -51,7 +51,8 @@ jobs:
           mkdir apt-site
           tar --extract --file noemafox-apt-site.tar --directory apt-site --no-same-owner --no-same-permissions
           gpg --batch --dearmor --output "$RUNNER_TEMP/noemafox.gpg" browser/branding/noemafox/update/noemafox-archive.asc
-          gpgv --keyring "$RUNNER_TEMP/noemafox.gpg" apt-site/dists/noema/InRelease
+          gpgv --keyring "$RUNNER_TEMP/noemafox.gpg" --output "$RUNNER_TEMP/noemafox.Release" apt-site/dists/noema/InRelease
+          cmp "$RUNNER_TEMP/noemafox.Release" apt-site/dists/noema/Release
           gpgv --keyring "$RUNNER_TEMP/noemafox.gpg" apt-site/dists/noema/Release.gpg apt-site/dists/noema/Release
           (
             cd apt-site/dists/noema
