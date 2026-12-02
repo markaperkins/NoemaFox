@@ -267,17 +267,11 @@ mr2022-upgrade-onboarding-pin-private-window-primary-button-label = { PLATFORM()
 
 ## MR2022 Privacy Segmentation screen strings
 
-mr2022-onboarding-privacy-segmentation-title = We always respect your privacy
-mr2022-onboarding-privacy-segmentation-subtitle = From intelligent suggestions to smarter search, we’re constantly working to create a better, more personal { -brand-product-name }.
-mr2022-onboarding-privacy-segmentation-text-cta = What do you want to see when we offer new features that use your data to enhance your browsing?
-mr2022-onboarding-privacy-segmentation-button-primary-label = Use { -brand-product-name } recommendations
-mr2022-onboarding-privacy-segmentation-button-secondary-label = Show detailed information
-
 ## MR2022 Multistage Gratitude screen strings
 
-mr2022-onboarding-gratitude-title = You’re helping us build a better web
-mr2022-onboarding-gratitude-subtitle = Thank you for using { -brand-short-name }, backed by the Mozilla Foundation. With your support, we’re working to make the internet more open, accessible, and better for everyone.
-mr2022-onboarding-gratitude-primary-button-label = See what’s new
+mr2022-onboarding-gratitude-title = You’re ready to browse
+mr2022-onboarding-gratitude-subtitle = Open the tab overview to find your open and recently closed tabs.
+mr2022-onboarding-gratitude-primary-button-label = Open tab overview
 mr2022-onboarding-gratitude-secondary-button-label = Start browsing
 
 ## Onboarding spotlight for infrequent users
@@ -299,11 +293,6 @@ mr2022-onboarding-mobile-download-image-alt =
   .aria-label = Frogs hopping across lily pads with a QR code to download { -brand-product-name } for mobile in the center
 mr2022-onboarding-pin-private-image-alt =
   .aria-label = Magic wand makes { -brand-product-name } private browsing logo appear out of a hat
-mr2022-onboarding-privacy-segmentation-image-alt =
-  .aria-label = Light-skinned and dark-skinned hands high five
-mr2022-onboarding-gratitude-image-alt =
-  .aria-label = View of a sunset through a window with a fox and a house plant on a windowsill
-
 ## Device migration onboarding
 
 onboarding-device-migration-image-alt =
@@ -329,10 +318,6 @@ onboarding-easy-setup-security-and-privacy-subtitle = Our non-profit backed brow
 # Mobile download screen
 onboarding-mobile-download-security-and-privacy-title = Stay encrypted when you hop between devices
 onboarding-mobile-download-security-and-privacy-subtitle = When you’re synced up, { -brand-short-name } encrypts your passwords, bookmarks, and more. Plus you can grab tabs from your other devices.
-
-# Gratitude screen
-onboarding-gratitude-security-and-privacy-title = { -brand-short-name } has your back
-onboarding-gratitude-security-and-privacy-subtitle = Thank you for using { -brand-short-name }, backed by the Mozilla Foundation. With your support, we’re working to make the internet safer and more accessible for everyone.
 
 # Sign up or Sign in screen
 onboarding-sign-up-title = Sync your data across devices

@@ -227,3 +227,32 @@ add_task(
     sandbox.restore();
   }
 );
+
+add_task(
+  async function test_upgrade_uses_noema_brand_without_recommendations() {
+    const retiredPref = "browser.privacySegmentation.preferences.show";
+    Services.prefs.setBoolPref(retiredPref, true);
+    try {
+      const { content } = await OnboardingMessageProvider.getUpgradeMessage();
+      const gratitude = getOnboardingScreenById(
+        content.screens,
+        "UPGRADE_GRATITUDE"
+      );
+      Assert.ok(
+        gratitude.content.background.includes(
+          "chrome://branding/content/noema-wallpaper.webp"
+        ),
+        "The retained upgrade screen uses Noema artwork"
+      );
+      Assert.ok(
+        !getOnboardingScreenById(
+          content.screens,
+          "UPGRADE_DATA_RECOMMENDATION"
+        ),
+        "The retired preference cannot restore data recommendations"
+      );
+    } finally {
+      Services.prefs.clearUserPref(retiredPref);
+    }
+  }
+);

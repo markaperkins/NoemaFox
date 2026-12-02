@@ -459,9 +459,6 @@ Preferences.addAll([
     id: "browser.preferences.config_warning.warningSafeBrowsing.dismissed",
     type: "bool",
   },
-
-  // Privacy segmentation section
-  { id: "browser.dataFeatureRecommendations.enabled", type: "bool" },
 ]);
 
 if (SECURITY_PRIVACY_STATUS_CARD_ENABLED) {

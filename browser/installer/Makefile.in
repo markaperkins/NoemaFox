@@ -114,7 +114,9 @@ stage-package: clean-retired-noemafox-artwork
 clean-retired-noemafox-artwork:
 	$(RM) "$(DIST)/bin/chrome/toolkit/content/global/megalist/icons/cpm-fox-illustration.svg" \
 	  "$(DIST)/bin/browser/chrome/browser/skin/classic/browser/sidebar/firefox.svg" \
-	  "$(DIST)/bin/browser/chrome/browser/skin/classic/browser/sidebar/foxy.svg"
+	  "$(DIST)/bin/browser/chrome/browser/skin/classic/browser/sidebar/foxy.svg" \
+	  "$(DIST)/bin/browser/chrome/browser/content/activity-stream/data/content/assets/mr-gratitude.svg" \
+	  "$(DIST)/bin/browser/chrome/browser/content/activity-stream/data/content/assets/mr-privacysegmentation.svg"
 endif
 
 BINPATH = $(MOZ_PKG_BINPATH)

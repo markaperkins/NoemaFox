@@ -82,6 +82,8 @@ NoemaFox removes the legacy telemetry sender, the Glean network uploader, standa
 
 The diagnostics audit also removes the manual ping submission and tagging controls from `about:glean`, their browser APIs, and the old profile tag. Both diagnostic pages describe local data and omit links to upstream telemetry dashboards and upload settings. The Glean metrics table, local JSON export, and current and archived telemetry snapshots remain available.
 
+The upgrade walkthrough no longer offers personalized recommendations based on browser data. Its message, settings registration, allowed messaging action, and illustration are gone. NoemaFox clears the two retired preferences on startup and drops the unused localization for the former app-menu promotions and search suggestion controls.
+
 NoemaFox removes the desktop account and Sync services, remote product experiments and messaging, installation attribution, personalized add-on recommendations, and the fingerprint telemetry collector. Anti-fingerprinting, signed add-on installation, and ordinary add-on recommendations remain available.
 
 The account audit found remaining Relay email-mask calls in password and address autocomplete after the Relay module was removed. NoemaFox removes those calls along with the mask prompts, request preferences, telemetry schemas, and tests for the retired feature. It also removes the Sync checkbox and preferences left in the built-in form autofill component. Local credential, address, and form-history autocomplete use their own results.

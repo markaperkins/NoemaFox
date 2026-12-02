@@ -397,74 +397,12 @@ const BASE_MESSAGES = () => [
           },
         },
         {
-          id: "UPGRADE_DATA_RECOMMENDATION",
-          content: {
-            position: "split",
-            split_narrow_bkg_position: "-80px",
-            image_alt_text: {
-              string_id: "mr2022-onboarding-privacy-segmentation-image-alt",
-            },
-            progress_bar: "true",
-            background:
-              "url('chrome://activity-stream/content/data/content/assets/mr-privacysegmentation.svg') var(--mr-secondary-position) no-repeat var(--mr-screen-background-color)",
-            logo: {},
-            title: {
-              string_id: "mr2022-onboarding-privacy-segmentation-title",
-            },
-            subtitle: {
-              string_id: "mr2022-onboarding-privacy-segmentation-subtitle",
-            },
-            cta_paragraph: {
-              text: {
-                string_id: "mr2022-onboarding-privacy-segmentation-text-cta",
-              },
-            },
-            primary_button: {
-              label: {
-                string_id:
-                  "mr2022-onboarding-privacy-segmentation-button-primary-label",
-              },
-              action: {
-                type: "SET_PREF",
-                data: {
-                  pref: {
-                    name: "browser.dataFeatureRecommendations.enabled",
-                    value: true,
-                  },
-                },
-                navigate: true,
-              },
-            },
-            additional_button: {
-              label: {
-                string_id:
-                  "mr2022-onboarding-privacy-segmentation-button-secondary-label",
-              },
-              style: "secondary",
-              action: {
-                type: "SET_PREF",
-                data: {
-                  pref: {
-                    name: "browser.dataFeatureRecommendations.enabled",
-                    value: false,
-                  },
-                },
-                navigate: true,
-              },
-            },
-          },
-        },
-        {
           id: "UPGRADE_GRATITUDE",
           content: {
             position: "split",
             progress_bar: "true",
-            split_narrow_bkg_position: "-228px",
-            image_alt_text: {
-              string_id: "mr2022-onboarding-gratitude-image-alt",
-            },
             background:
-              "url('chrome://activity-stream/content/data/content/assets/mr-gratitude.svg') var(--mr-secondary-position) no-repeat var(--mr-screen-background-color)",
+              "url('chrome://branding/content/noema-wallpaper.webp') center / cover no-repeat #10171d",
             logo: {},
             title: {
               string_id: "mr2022-onboarding-gratitude-title",
@@ -1592,12 +1530,6 @@ export const OnboardingMessageProvider = {
     return checkDefault && !isDefault;
   },
 
-  _shouldShowPrivacySegmentationScreen() {
-    return Services.prefs.getBoolPref(
-      "browser.privacySegmentation.preferences.show"
-    );
-  },
-
   _doesHomepageNeedReset() {
     return (
       Services.prefs.prefHasUserValue(HOMEPAGE_PREF) ||
@@ -1628,7 +1560,6 @@ export const OnboardingMessageProvider = {
     const needDefault = await this._doesAppNeedDefault();
     const needPrivatePin =
       !lazy.hidePrivatePin && (await this._doesAppNeedPin(true));
-    const showSegmentation = this._shouldShowPrivacySegmentationScreen();
 
     //If a user has Firefox as default remove import screen
     if (!needDefault) {
@@ -1674,12 +1605,6 @@ export const OnboardingMessageProvider = {
     if (!needPrivatePin || needPin) {
       removeScreens(screen =>
         screen.id?.startsWith("UPGRADE_PIN_PRIVATE_WINDOW")
-      );
-    }
-
-    if (!showSegmentation) {
-      removeScreens(screen =>
-        screen.id?.startsWith("UPGRADE_DATA_RECOMMENDATION")
       );
     }
 

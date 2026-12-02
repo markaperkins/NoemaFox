@@ -8,8 +8,7 @@
 
 perftools-intro-title = Profiler Settings
 perftools-intro-description =
-  Recordings launch profiler.firefox.com in a new tab. All data is stored
-  locally, but you can choose to upload it for sharing.
+  The Profiler website opens recordings in a new tab. The profile stays on your device unless you choose to upload it for sharing.
 
 ## All of the headings for the various sections.
 
@@ -26,8 +25,7 @@ perftools-heading-local-build = Local build
 ##
 
 perftools-description-intro =
-  Recordings launch <a>profiler.firefox.com</a> in a new tab. All data is stored
-  locally, but you can choose to upload it for sharing.
+  The <a>Profiler website</a> opens recordings in a new tab. The profile stays on your device unless you choose to upload it for sharing.
 perftools-description-local-build =
   If you’re profiling a build that you have compiled yourself, on this
   machine, please add your build’s objdir to the list below so that

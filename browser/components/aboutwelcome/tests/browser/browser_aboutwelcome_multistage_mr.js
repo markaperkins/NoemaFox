@@ -282,7 +282,7 @@ add_task(async function test_aboutwelcome_embedded_migration() {
         position: "split",
         split_narrow_bkg_position: "-228px",
         background:
-          "url('chrome://activity-stream/content/data/content/assets/mr-gratitude.svg') var(--mr-secondary-position) no-repeat, var(--mr-screen-background-color)",
+          "url('chrome://branding/content/noema-wallpaper.webp') center / cover no-repeat #10171d",
         progress_bar: true,
         logo: {},
         title: {

@@ -121,6 +121,8 @@ The r10 builds link from the password manager, unsafe-site warnings, Picture-in-
 
 The r11 builds replace the inherited fox illustrations in the password manager and pinned-tabs guide with NoemaFox artwork and use the Noema palette in the guide. Incremental packaging clears the three retired graphic files from its staging directories. The final archive audit checked 7,049 Windows and 6,996 Ubuntu resources, and both builds rendered the updated screens in dark, light, and forced-colors modes. [NoemaFox r11](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r11)
 
+The retained final screen of the upgrade walkthrough uses the Noema wallpaper and describes the tab overview. The DevTools recording instructions refer to the Profiler viewer, which still uses its upstream website.
+
 The public Windows updater installed r11 from GitHub. The signed APT archive served the exact r11 release package, and the Noema test guest upgraded from r10 and opened test pages through its desktop entry and default link handler. The APT deployment was dispatched while the release event was delayed. The targeted browser suites reported 285 expected results on Windows and 237 on Ubuntu. Both builds installed and updated signed uBlock Origin and LastPass. [r11 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46931281545)
 
 ## Upstream references

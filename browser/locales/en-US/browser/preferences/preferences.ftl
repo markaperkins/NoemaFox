@@ -1032,43 +1032,12 @@ addressbar-locbar-shortcuts-option =
 addressbar-locbar-topsites-option =
     .label = Top sites
     .accesskey = T
-addressbar-locbar-showrecentsearches-option-2 =
-    .label = Recent searches
-    .accesskey = r
 addressbar-locbar-engines-option-1 =
     .label = Suggest search engines to use
     .accesskey = a
 addressbar-locbar-quickactions-option =
     .label = Quick actions
     .accesskey = Q
-addressbar-locbar-showtrendingsuggestions-option-2 =
-    .label = Trending search suggestions
-    .accesskey = t
-
-# Toggles whether suggestions are obtained from Firefox Suggest or not (local or online).
-addressbar-locbar-suggest-all-option-2 =
-    .label = Suggestions from { -brand-short-name }
-    .description = Get suggestions from the web related to your search.
-
-addressbar-locbar-suggest-sponsored-option-2 =
-    .label = Suggestions from sponsors
-    .description = Support { -brand-short-name } with occasional sponsored suggestions.
-
-# This string is used for a checkbox in the settings UI that opts the
-# user into "online" Firefox Suggest, allowing them to receive suggestions from
-# Mozilla's Merino server.
-# "Mozilla" is intentionally hardcoded to prevent forks from replacing it
-# with their own vendor name, since the online suggest is created and maintained
-# by Mozilla.
-addressbar-firefox-suggest-online =
-    .label = Retrieve suggestions from Mozilla as you type
-
-addressbar-dismissed-suggestions-label-2 =
-    .label = Dismissed suggestions
-    .description = Restore dismissed suggestions from sponsors and { -brand-short-name }.
-addressbar-restore-dismissed-suggestions-button-2 =
-    .label = Restore suggestions
-
 search-one-click-header2 = Search Shortcuts
 search-one-click-desc = Choose the alternative search engines that appear below the address bar and search bar when you start to enter a keyword.
 search-one-click-header-3 =
@@ -1749,16 +1718,6 @@ settings-redesign-promo =
     .message = We reorganized this page so it’s easier to scan and explore. Your personal settings haven’t changed, and everything’s still here. Tip: use search to jump straight to what you need.
 settings-redesign-promo-dismiss-button =
     .label = Got it
-
-privacy-segmentation-section-header = New features that enhance your browsing
-
-privacy-segmentation-section-description = When we offer features that use your data to give you a more personal experience:
-
-privacy-segmentation-radio-off =
-    .label = Use { -brand-product-name } recommendations
-
-privacy-segmentation-radio-on =
-    .label = Show detailed information
 
 ## Privacy Section - Security
 ##

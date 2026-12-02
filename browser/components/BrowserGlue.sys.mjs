@@ -1567,9 +1567,14 @@ BrowserGlue.prototype = {
 
     if (AppConstants.MOZ_APP_NAME === "noemafox") {
       lazy.ProfileDataUpgrader.removeSidebarChatbotState();
-      const gleanDebugTag = "telemetry.fog.aboutGlean.debugTag";
-      if (!Services.prefs.prefIsLocked(gleanDebugTag)) {
-        Services.prefs.clearUserPref(gleanDebugTag);
+      for (const pref of [
+        "telemetry.fog.aboutGlean.debugTag",
+        "browser.dataFeatureRecommendations.enabled",
+        "browser.privacySegmentation.preferences.show",
+      ]) {
+        if (!Services.prefs.prefIsLocked(pref)) {
+          Services.prefs.clearUserPref(pref);
+        }
       }
       const removedTelemetryQueue = "browser.migration.removedTelemetryQueue";
       if (!Services.prefs.getBoolPref(removedTelemetryQueue, false)) {

@@ -254,19 +254,6 @@ appmenu-developer-tools-extensions =
 appmenuitem-report-broken-site =
   .label = Report Broken Site
 
-## Panel for privacy and security products
-
-appmenuitem-sign-in-account = Sign in to your account
-
-appmenuitem-monitor-title = { -monitor-brand-short-name }
-appmenuitem-monitor-description = Get data breach alerts
-
-appmenu-services-header = My services
-# "Mozilla" is intentionally hardcoded to prevent forks from replacing it
-# with their own vendor name, since these tools are created and maintained by
-# Mozilla.
-appmenu-other-protection-header2 = Try other protection tools from Mozilla:
-
 ## Profiles panel
 
 appmenu-profiles-2 =

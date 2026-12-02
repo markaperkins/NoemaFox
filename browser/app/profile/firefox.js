@@ -717,9 +717,6 @@ pref("browser.spin_cursor_while_busy", false);
 // Enable display of contextual-password-manager option in browser sidebar
 pref("browser.contextual-password-manager.enabled", true);
 
-// Whether the user has opted-in to recommended settings for data features.
-pref("browser.dataFeatureRecommendations.enabled", false);
-
 // Use dark theme variant for PBM windows. This is only supported if the theme
 // sets darkTheme data.
 pref("browser.theme.dark-private-windows", true);
@@ -731,9 +728,6 @@ pref("browser.theme.forced-colors-override.enabled", true);
 // Pref to control whether or not Private Browsing windows show up
 // as separate icons in the Windows taskbar.
 pref("browser.privateWindowSeparation.enabled", true);
-
-// Controls visibility of the privacy segmentation preferences section.
-pref("browser.privacySegmentation.preferences.show", false);
 
 pref("browser.sessionhistory.max_entries", 50);
 
