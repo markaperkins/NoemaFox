@@ -56,6 +56,14 @@ When enabled in **Settings → Privacy & Security**, the Cookie Banner Blocker a
 
 Some websites need to reach a printer, media device, or another service on your network. Others may request access to software running on this computer. Allow a request when you trust the site and expect that connection. You can review device permissions under **Settings → Privacy & Security → Permissions → Local Network Devices**.
 
+## Location permissions
+
+NoemaFox asks for permission before sharing your location with a website. Choose **Allow** when you want the site to use your location or **Block** to deny the request. Review saved choices under **Settings → Privacy & Security → Permissions → Location**.
+
+## Virtual reality permissions
+
+A website can ask to start an immersive experience on a connected headset. NoemaFox asks for permission before the website can use the device. Review saved choices under **Settings → Privacy & Security → Permissions → Virtual reality**.
+
 ## Saved password alerts
 
 NoemaFox can alert you when a saved login may have been exposed in a known breach or when it reuses a password associated with an exposed login. Visit the affected site directly and change the password to a new, unique one. Update the saved login in NoemaFox when prompted. If you used the same password elsewhere, change those passwords too.

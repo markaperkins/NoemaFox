@@ -143,7 +143,7 @@ add_task(async function test_breachedLogin() {
   );
   Assert.strictEqual(
     breachesByLoginGUID.get(BREACHED_LOGIN.guid).breachAlertURL,
-    "https://monitor.firefox.com/breach-details/Breached?utm_source=firefox-desktop&utm_medium=referral&utm_campaign=about-logins&utm_content=about-logins",
+    "https://monitor.mozilla.org/breach-details/Breached",
     "Breach alert link should be equal to the breachAlertURL"
   );
 });
@@ -163,7 +163,7 @@ add_task(async function test_breachedLoginAfterCrashingUriLogin() {
   );
   Assert.strictEqual(
     breachesByLoginGUID.get(BREACHED_LOGIN.guid).breachAlertURL,
-    "https://monitor.firefox.com/breach-details/Breached?utm_source=firefox-desktop&utm_medium=referral&utm_campaign=about-logins&utm_content=about-logins",
+    "https://monitor.mozilla.org/breach-details/Breached",
     "Breach alert link should be equal to the breachAlertURL"
   );
 });

@@ -5,7 +5,7 @@
 import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 
 /**
- * Manages breach alerts for saved logins using data from Firefox Monitor via
+ * Manages breach alerts for saved logins using data from Mozilla Monitor via
  * RemoteSettings.
  */
 
@@ -113,12 +113,7 @@ export const LoginBreaches = {
           continue;
         }
 
-        let breachAlertURL = new URL(breach.Name, baseBreachAlertURL);
-        breachAlertURL.searchParams.set("utm_source", "firefox-desktop");
-        breachAlertURL.searchParams.set("utm_medium", "referral");
-        breachAlertURL.searchParams.set("utm_campaign", "about-logins");
-        breachAlertURL.searchParams.set("utm_content", "about-logins");
-        breach.breachAlertURL = breachAlertURL.href;
+        breach.breachAlertURL = new URL(breach.Name, baseBreachAlertURL).href;
         breachesByLoginGUID.set(login.guid, breach);
       }
     }

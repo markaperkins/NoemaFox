@@ -239,7 +239,6 @@ pref("lightweightThemes.getMoreURL", "https://addons.mozilla.org/%LOCALE%/firefo
 // UI tour experience.
 pref("browser.uitour.enabled", true);
 pref("browser.uitour.loglevel", "Error");
-pref("browser.uitour.url", "https://www.mozilla.org/%LOCALE%/firefox/%VERSION%/tour/");
 // How long to show a Hearbeat survey (two hours, in seconds)
 pref("browser.uitour.surveyDuration", 7200);
 
@@ -1163,8 +1162,8 @@ pref("intl.regional_prefs.use_os_locales", false);
 
 pref("browser.send_pings", false);
 
-pref("browser.geolocation.warning.infoURL", "https://www.mozilla.org/%LOCALE%/firefox/geolocation/");
-pref("browser.xr.warning.infoURL", "https://www.mozilla.org/%LOCALE%/firefox/xr/");
+pref("browser.geolocation.warning.infoURL", "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#location-permissions");
+pref("browser.xr.warning.infoURL", "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#virtual-reality-permissions");
 pref("browser.lna.warning.infoURL", "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#local-network-permissions");
 
 pref("browser.sessionstore.resume_from_crash", true);
@@ -2056,11 +2055,8 @@ pref("signon.management.page.sort", "name");
 pref("signon.management.page.os-auth.locked.enabled", false);
 pref("extensions.formautofill.creditCards.os-auth.locked.enabled", false);
 
-// The utm_creative value is appended within the code (specific to the location on
-// where it is clicked). Be sure that if these two prefs are updated, that
-// the utm_creative param be last.
 pref("signon.management.page.breachAlertUrl",
-     "https://monitor.firefox.com/breach-details/");
+     "https://monitor.mozilla.org/breach-details/");
 pref("signon.passwordEditCapture.enabled", true);
 pref("signon.relatedRealms.enabled", false);
 pref("signon.showAutoCompleteFooter", true);

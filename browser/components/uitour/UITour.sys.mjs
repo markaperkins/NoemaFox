@@ -188,12 +188,6 @@ export var UITour = {
 
   init() {
     lazy.log.debug("Initializing UITour");
-    // Lazy getter is initialized here so it can be replicated any time
-    // in a test.
-    delete this.url;
-    ChromeUtils.defineLazyGetter(this, "url", function () {
-      return Services.urlFormatter.formatURLPref("browser.uitour.url");
-    });
 
     // Clear the availableTargetsCache on widget changes.
     let listenerMethods = [

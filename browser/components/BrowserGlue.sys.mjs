@@ -1587,6 +1587,7 @@ BrowserGlue.prototype = {
         "dap.ohttp.relayURL",
         "services.sync.engine.creditcards.available",
         "browser.startup.homepage_override.once",
+        "browser.uitour.url",
         "startup.homepage_override_url_nimbus",
         "startup.homepage_override_nimbus_maxVersion",
         "startup.homepage_override_nimbus_minVersion",
