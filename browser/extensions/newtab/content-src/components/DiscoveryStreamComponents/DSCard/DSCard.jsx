@@ -249,7 +249,6 @@ export class _DSCard extends React.PureComponent {
                     window.innerWidth,
                     this.props.sectionsClassNames,
                     this.props.section,
-                    null,
                     getNovaColumnLayout(this.contextMenuButtonHostElement)
                   ),
                 }),
@@ -289,7 +288,6 @@ export class _DSCard extends React.PureComponent {
                       window.innerWidth,
                       this.props.sectionsClassNames,
                       this.props.section,
-                      null,
                       getNovaColumnLayout(this.contextMenuButtonHostElement)
                     ),
                   }),
@@ -671,7 +669,6 @@ export class _DSCard extends React.PureComponent {
                       window.innerWidth,
                       this.props.sectionsClassNames,
                       this.props.section,
-                      null,
                       getNovaColumnLayout(this.contextMenuButtonHostElement)
                     )
               }

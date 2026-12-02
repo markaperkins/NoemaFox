@@ -146,4 +146,6 @@ The New Tab mobile download promotion had a separate implementation from first r
 
 The address-bar audit removed the old Suggest onboarding, weather, place, flight, and sports localization from the preview resource. The same change removes the unused Suggest menu command, its result fields, and the dormant Settings header. The preview resource still provides the English aliases for local search, and the address bar labels matching history, bookmarks, and tabs explicitly.
 
+The New Tab advertising audit also removed the unused sponsor menus, ad report action, paid impressions, tile and card styles, and a legacy sponsored-stories setting. Shortcut ranking no longer accounts for paid positions. Incoming story and tile data still passes through the checks that discard sponsored entries. Weather credits its data provider without a sponsorship label.
+
 The r8 packages repeated the archive, profile cleanup, and explicit search checks. The Windows and Linux browser and backup suites reported zero unexpected results. Both signed add-ons installed and updated successfully and stayed active after restart. [NoemaFox r8](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r8)

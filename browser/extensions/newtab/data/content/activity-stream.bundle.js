@@ -99,7 +99,6 @@ const globalImportContext =
 const actionTypes = {};
 
 for (const type of [
-  "ABOUT_SPONSORED_TOP_SITES",
   "ADDONS_INFO_REQUEST",
   "ADDONS_INFO_RESPONSE",
   "ADS_FEED_UPDATE",
@@ -152,7 +151,6 @@ for (const type of [
   "DISCOVERY_STREAM_SPOCS_PLACEMENTS",
   "DISCOVERY_STREAM_SPOCS_UPDATE",
   "DISCOVERY_STREAM_SPOC_BLOCKED",
-  "DISCOVERY_STREAM_SPOC_IMPRESSION",
   "DISCOVERY_STREAM_SPOC_PLACEHOLDER_DURATION",
   "DISCOVERY_STREAM_TOPICS_LOADING",
   "DISCOVERY_STREAM_USER_EVENT",
@@ -211,7 +209,6 @@ for (const type of [
   "PROMO_CARD_IMPRESSION",
   "REFRESH_EXTERNAL_COMPONENTS",
   "REMOVE_DOWNLOAD_FILE",
-  "REPORT_AD_OPEN",
   "REPORT_AD_SUBMIT",
   "REPORT_CLOSE",
   "REPORT_CONTENT_OPEN",
@@ -261,7 +258,6 @@ for (const type of [
   "TOP_SITES_ORGANIC_IMPRESSION_STATS",
   "TOP_SITES_PIN",
   "TOP_SITES_PREFS_UPDATED",
-  "TOP_SITES_SPONSORED_IMPRESSION_STATS",
   "TOP_SITES_UNPIN",
   "TOP_SITES_UPDATED",
   "TOTAL_BOOKMARKS_REQUEST",
@@ -1766,20 +1762,6 @@ const LinkMenuOptions = {
     },
     userEvent: "SHOW_PRIVACY_INFO",
   }),
-  AboutSponsored: site => ({
-    id: "newtab-menu-show-privacy-info",
-    icon: "info",
-    action: actionCreators.AlsoToMain({
-      type: actionTypes.ABOUT_SPONSORED_TOP_SITES,
-      data: {
-        advertiser_name: (site.label || site.hostname).toLocaleLowerCase(),
-        position: site.sponsored_position,
-        tile_id: site.sponsored_tile_id,
-        block_key: site.block_key,
-      },
-    }),
-    userEvent: "TOPSITE_SPONSOR_INFO",
-  }),
   RemoveBookmark: site => ({
     id: "newtab-menu-remove-bookmark",
     icon: "bookmark-added",
@@ -1808,7 +1790,6 @@ const LinkMenuOptions = {
         referrer: site.referrer,
         typedBonus: site.typedBonus,
         url: site.url,
-        is_sponsored: !!site.sponsored_tile_id,
         event_source: "CONTEXT_MENU",
         topic: site.topic,
         tile_id: site.tile_id,
@@ -1818,7 +1799,6 @@ const LinkMenuOptions = {
         received_rank: site.received_rank,
         recommended_at: site.recommended_at,
         format: site.format,
-        ...(site.flight_id ? { flight_id: site.flight_id } : {}),
         is_pocket_card: site.type === "CardGrid",
         ...(site.section
           ? {
@@ -1832,10 +1812,6 @@ const LinkMenuOptions = {
     userEvent: "OPEN_NEW_WINDOW",
   }),
 
-  // This blocks the url for regular stories,
-  // but also sends a message to DiscoveryStream with flight_id.
-  // If DiscoveryStream sees this message for a flight_id
-  // it also blocks it on the flight_id.
   BlockUrl: (site, index, eventSource) => {
     return LinkMenuOptions.BlockUrls([site], index, eventSource);
   },
@@ -1851,29 +1827,14 @@ const LinkMenuOptions = {
         // pocket_id is only for pocket stories being in highlights, and then dismissed.
         pocket_id: site.pocket_id,
         tile_id: site.tile_id,
-        ...(site.block_key ? { block_key: site.block_key } : {}),
         recommendation_id: site.recommendation_id,
         scheduled_corpus_item_id: site.scheduled_corpus_item_id,
         corpus_item_id: site.corpus_item_id,
         received_rank: site.received_rank,
         recommended_at: site.recommended_at,
-        // used by PlacesFeed and TopSitesFeed for sponsored top sites blocking.
-        isSponsoredTopSite: site.sponsored_position,
         type: site.type,
         card_type: site.card_type,
-        ...(site.shim && site.shim.delete ? { shim: site.shim.delete } : {}),
-        ...(site.flight_id ? { flight_id: site.flight_id } : {}),
-        // If not sponsored, hostname could be anything (Cat3 Data!).
-        // So only put in advertiser_name for sponsored topsites.
-        ...(site.sponsored_position
-          ? {
-              advertiser_name: (
-                site.label || site.hostname
-              )?.toLocaleLowerCase(),
-            }
-          : {}),
         position: pos,
-        ...(site.sponsored_tile_id ? { tile_id: site.sponsored_tile_id } : {}),
         is_pocket_card: site.type === "CardGrid",
         ...(site.format ? { format: site.format } : {}),
         ...(site.section
@@ -1891,30 +1852,7 @@ const LinkMenuOptions = {
       tiles: tiles.map((site, index) => ({
         id: site.guid,
         pos: pos + index,
-        ...(site.shim && site.shim.delete ? { shim: site.shim.delete } : {}),
       })),
-    }),
-    userEvent: "BLOCK",
-  }),
-
-  // This is the "Dismiss" action for leaderboard/billboard ads.
-  BlockAdUrl: (site, pos, eventSource) => ({
-    id: "newtab-menu-dismiss",
-    icon: "dismiss",
-    action: actionCreators.AlsoToMain({
-      type: actionTypes.BLOCK_URL,
-      data: [site],
-    }),
-    impression: actionCreators.ImpressionStats({
-      source: eventSource,
-      block: 0,
-      tiles: [
-        {
-          id: site.guid,
-          pos,
-          ...(site.shim && site.shim.save ? { shim: site.shim.save } : {}),
-        },
-      ],
     }),
     userEvent: "BLOCK",
   }),
@@ -2156,11 +2094,6 @@ const LinkMenuOptions = {
     ),
     userEvent: "SECTION_UNFOLLOW",
   }),
-  ManageSponsoredContent: () => ({
-    id: "newtab-menu-manage-sponsored-content",
-    action: actionCreators.OnlyToMain({ type: actionTypes.SETTINGS_OPEN }),
-    userEvent: "OPEN_NEWTAB_PREFS",
-  }),
   SectionLearnMore: ({ learnMoreUrl }) => ({
     id: "newtab-menu-section-learn-more",
     action: actionCreators.OnlyToMain({
@@ -2173,40 +2106,6 @@ const LinkMenuOptions = {
     }),
     userEvent: "CLICK_SECTION_LEARN_MORE",
   }),
-  // eslint-disable-next-line max-params
-  OurSponsorsAndYourPrivacy: (
-    site,
-    index,
-    source,
-    isPrivateBrowsingEnabled,
-    siteInfo,
-    platform,
-    privacyInfoUrl
-  ) => ({
-    id: "newtab-menu-our-sponsors-and-your-privacy",
-    action: actionCreators.OnlyToMain({
-      type: actionTypes.OPEN_LINK,
-      data: {
-        url: privacyInfoUrl,
-      },
-    }),
-    userEvent: "CLICK_PRIVACY_INFO",
-  }),
-  ReportAd: site => {
-    return {
-      id: "newtab-menu-report-this-ad",
-      action: actionCreators.AlsoToMain({
-        type: actionTypes.REPORT_AD_OPEN,
-        data: {
-          card_type: site.card_type,
-          position: site.position,
-          reporting_url: site.shim.report,
-          url: site.url,
-        },
-      }),
-    };
-  },
-
   ReportContent: site => {
     return {
       id: "newtab-menu-report",
@@ -2250,7 +2149,6 @@ class _LinkMenu extends (external_React_default()).PureComponent {
       isPrivateBrowsingEnabled,
       siteInfo,
       platform,
-      privacyInfoUrl,
       dispatch,
       options,
       shouldSendImpressionStats,
@@ -2258,8 +2156,8 @@ class _LinkMenu extends (external_React_default()).PureComponent {
     } = props;
 
     // Handle special case of default site
-    const propOptions = site.isDefault && !site.searchTopSite && !site.sponsored_position ? DEFAULT_SITE_MENU_OPTIONS : options;
-    const linkMenuOptions = propOptions.map(o => LinkMenuOptions[o](site, index, source, isPrivateBrowsingEnabled, siteInfo, platform, privacyInfoUrl)).map(option => {
+    const propOptions = site.isDefault && !site.searchTopSite ? DEFAULT_SITE_MENU_OPTIONS : options;
+    const linkMenuOptions = propOptions.map(o => LinkMenuOptions[o](site, index, source, isPrivateBrowsingEnabled, siteInfo, platform)).map(option => {
       const {
         action,
         impression,
@@ -2331,7 +2229,7 @@ class _LinkMenu extends (external_React_default()).PureComponent {
               };
             } else {
               value = {
-                card_type: site.flight_id ? "spoc" : "organic"
+                card_type: "organic"
               };
             }
             const userEventData = Object.assign({
@@ -2368,8 +2266,7 @@ class _LinkMenu extends (external_React_default()).PureComponent {
 }
 const getState = state => ({
   isPrivateBrowsingEnabled: state.Prefs.values.isPrivateBrowsingEnabled,
-  platform: state.Prefs.values.platform,
-  privacyInfoUrl: state.Prefs.values["privacyInfo.url"]
+  platform: state.Prefs.values.platform
 });
 const LinkMenu = (0,external_ReactRedux_namespaceObject.connect)(getState)(_LinkMenu);
 ;// CONCATENATED MODULE: ./content-src/components/ContextMenu/ContextMenuButton.jsx
@@ -2613,16 +2510,10 @@ function getNovaColumnLayout(el) {
  * @param {number} screenWidth - The current window width (in pixels).
  * @param {string | string[]} classNames - A string or array of class names applied to the sections card.
  * @param {boolean[]} sectionsEnabled - If sections is not enabled, all cards are `medium-card`
- * @param {number} flightId - Error edge case: This function should not be called on spocs, which have flightId
  * @param {string} [columnLayout] - The active column layout (e.g. "col-2")
  * @returns {"small-card" | "medium-card" | "large-card" | null} The active card type, or null if none is matched.
  */
-function getActiveCardSize(screenWidth, classNames, sectionsEnabled, flightId, columnLayout) {
-  // Only applies to sponsored content
-  if (flightId) {
-    return "spoc";
-  }
-
+function getActiveCardSize(screenWidth, classNames, sectionsEnabled, columnLayout) {
   // Default layout only supports `medium-card`
   if (!sectionsEnabled) {
     // Missing arguments
@@ -2812,38 +2703,10 @@ function useSizeSubmenu(onChangeSize) {
   }, []);
 }
 
-;// CONCATENATED MODULE: ./content-src/components/TopSites/TopSitesConstants.mjs
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this file,
- * You can obtain one at http://mozilla.org/MPL/2.0/. */
-
-const TOP_SITES_SOURCE = "TOP_SITES";
-const TOP_SITES_CONTEXT_MENU_OPTIONS = [
-  "CheckPinTopSite",
-  "EditTopSite",
-  "Separator",
-  "OpenInNewWindow",
-  "OpenInPrivateWindow",
-  "Separator",
-  "BlockUrl",
-  "DeleteUrl",
-];
-// the special top site for search shortcut experiment can only have the option to unpin (which removes) the topsite
-const TOP_SITES_SEARCH_SHORTCUTS_CONTEXT_MENU_OPTIONS = [
-  "CheckPinTopSite",
-  "Separator",
-  "BlockUrl",
-];
-// minimum size necessary to show a rich icon instead of a screenshot
-const MIN_RICH_FAVICON_SIZE = 96;
-// minimum size necessary to show any icon
-const MIN_SMALL_FAVICON_SIZE = 16;
-
 ;// CONCATENATED MODULE: ./content-src/components/DiscoveryStreamImpressionStats/ImpressionStats.jsx
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
-
 
 
 
@@ -2898,33 +2761,6 @@ class ImpressionStats_ImpressionStats extends (external_React_default()).PureCom
       props
     } = this;
     const cards = props.rows;
-    if (this.props.flightId) {
-      this.props.dispatch(actionCreators.OnlyToMain({
-        type: actionTypes.DISCOVERY_STREAM_SPOC_IMPRESSION,
-        data: {
-          flightId: this.props.flightId
-        }
-      }));
-
-      // Record sponsored topsites impressions if the source is `TOP_SITES_SOURCE`.
-      if (this.props.source === TOP_SITES_SOURCE) {
-        for (const card of cards) {
-          this.props.dispatch(actionCreators.OnlyToMain({
-            type: actionTypes.TOP_SITES_SPONSORED_IMPRESSION_STATS,
-            data: {
-              type: "impression",
-              tile_id: card.id,
-              source: "newtab",
-              advertiser: card.advertiser,
-              // Keep the 0-based position, can be adjusted by the telemetry
-              // sender if necessary.
-              position: card.pos,
-              attribution: card.attribution
-            }
-          }));
-        }
-      }
-    }
     if (this._needsImpressionStats(cards)) {
       const impressionData = {
         source: props.source.toUpperCase(),
@@ -2933,10 +2769,7 @@ class ImpressionStats_ImpressionStats extends (external_React_default()).PureCom
         tiles: cards.map(link => ({
           id: link.id,
           pos: link.pos,
-          type: props.flightId ? "spoc" : "organic",
-          ...(link.shim ? {
-            shim: link.shim
-          } : {}),
+          type: "organic",
           recommendation_id: link.recommendation_id,
           corpus_item_id: link.corpus_item_id,
           scheduled_corpus_item_id: link.scheduled_corpus_item_id,
@@ -2944,11 +2777,10 @@ class ImpressionStats_ImpressionStats extends (external_React_default()).PureCom
           received_rank: link.received_rank,
           topic: link.topic,
           features: link.features,
-          attribution: link.attribution,
           ...(link.format ? {
             format: link.format
           } : {
-            format: getActiveCardSize(window.innerWidth, link.class_names, link.section, link.flightId, getNovaColumnLayout(this.impressionRef.current))
+            format: getActiveCardSize(window.innerWidth, link.class_names, link.section, getNovaColumnLayout(this.impressionRef.current))
           }),
           ...(link.section ? {
             section: link.section,
@@ -3554,7 +3386,7 @@ class _DSCard extends (external_React_default()).PureComponent {
           ...(this.props.format ? {
             format: this.props.format
           } : {
-            format: getActiveCardSize(window.innerWidth, this.props.sectionsClassNames, this.props.section, null, getNovaColumnLayout(this.contextMenuButtonHostElement))
+            format: getActiveCardSize(window.innerWidth, this.props.sectionsClassNames, this.props.section, getNovaColumnLayout(this.contextMenuButtonHostElement))
           }),
           ...(this.props.section ? {
             section: this.props.section,
@@ -3582,7 +3414,7 @@ class _DSCard extends (external_React_default()).PureComponent {
           ...(this.props.format ? {
             format: this.props.format
           } : {
-            format: getActiveCardSize(window.innerWidth, this.props.sectionsClassNames, this.props.section, null, getNovaColumnLayout(this.contextMenuButtonHostElement))
+            format: getActiveCardSize(window.innerWidth, this.props.sectionsClassNames, this.props.section, getNovaColumnLayout(this.contextMenuButtonHostElement))
           }),
           ...(this.props.section ? {
             section: this.props.section,
@@ -3899,7 +3731,7 @@ class _DSCard extends (external_React_default()).PureComponent {
       section: this.props.section,
       section_position: this.props.sectionPosition,
       is_section_followed: this.props.sectionFollowed,
-      format: format ? format : getActiveCardSize(window.innerWidth, this.props.sectionsClassNames, this.props.section, null, getNovaColumnLayout(this.contextMenuButtonHostElement)),
+      format: format ? format : getActiveCardSize(window.innerWidth, this.props.sectionsClassNames, this.props.section, getNovaColumnLayout(this.contextMenuButtonHostElement)),
       isSectionsCard: this.props.mayHaveSectionsCards,
       topic: this.props.topic,
       selected_topics: this.props.selected_topics,
@@ -5434,6 +5266,33 @@ class MoreRecommendations extends (external_React_default()).PureComponent {
     return null;
   }
 }
+;// CONCATENATED MODULE: ./content-src/components/TopSites/TopSitesConstants.mjs
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+const TOP_SITES_SOURCE = "TOP_SITES";
+const TOP_SITES_CONTEXT_MENU_OPTIONS = [
+  "CheckPinTopSite",
+  "EditTopSite",
+  "Separator",
+  "OpenInNewWindow",
+  "OpenInPrivateWindow",
+  "Separator",
+  "BlockUrl",
+  "DeleteUrl",
+];
+// the special top site for search shortcut experiment can only have the option to unpin (which removes) the topsite
+const TOP_SITES_SEARCH_SHORTCUTS_CONTEXT_MENU_OPTIONS = [
+  "CheckPinTopSite",
+  "Separator",
+  "BlockUrl",
+];
+// minimum size necessary to show a rich icon instead of a screenshot
+const MIN_RICH_FAVICON_SIZE = 96;
+// minimum size necessary to show any icon
+const MIN_SMALL_FAVICON_SIZE = 16;
+
 ;// CONCATENATED MODULE: ./content-src/components/ModalOverlay/ModalOverlay.jsx
 function ModalOverlay_extends() { return ModalOverlay_extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, ModalOverlay_extends.apply(null, arguments); }
 /* This Source Code Form is subject to the terms of the Mozilla Public
@@ -14346,9 +14205,9 @@ function WeatherForecast({
   })()))))), /*#__PURE__*/external_React_default().createElement("div", {
     className: "forecast-footer"
   }, /*#__PURE__*/external_React_default().createElement("span", {
-    className: "sponsored-text",
+    className: "weather-source",
     "aria-hidden": "true",
-    "data-l10n-id": "newtab-weather-sponsored",
+    "data-l10n-id": "newtab-weather-source",
     "data-l10n-args": "{\"provider\": \"AccuWeather\xAE\"}"
   }), /*#__PURE__*/external_React_default().createElement("a", {
     className: "full-forecast",
@@ -14787,9 +14646,9 @@ function Weather_Weather({
   })())))))), !hasError && /*#__PURE__*/external_React_default().createElement("div", {
     className: "forecast-footer"
   }, /*#__PURE__*/external_React_default().createElement("span", {
-    className: "sponsored-text",
+    className: "weather-source",
     "aria-hidden": "true",
-    "data-l10n-id": "newtab-weather-sponsored",
+    "data-l10n-id": "newtab-weather-source",
     "data-l10n-args": "{\"provider\": \"AccuWeather\xAE\"}"
   }), showForecast && /*#__PURE__*/external_React_default().createElement("a", {
     className: "full-forecast",
@@ -22722,10 +22581,10 @@ class _Weather extends (external_React_default()).PureComponent {
       }, /*#__PURE__*/external_React_default().createElement("span", null, WEATHER_SUGGESTION.forecast.high[Prefs.values["weather.temperatureUnits"]], "\xB0", Prefs.values["weather.temperatureUnits"]), /*#__PURE__*/external_React_default().createElement("span", null, "\u2022"), /*#__PURE__*/external_React_default().createElement("span", null, WEATHER_SUGGESTION.forecast.low[Prefs.values["weather.temperatureUnits"]], "\xB0", Prefs.values["weather.temperatureUnits"])), /*#__PURE__*/external_React_default().createElement("span", {
         className: "weatherTextSummary"
       }, WEATHER_SUGGESTION.current_conditions.summary)) : null)), contextMenu()), /*#__PURE__*/external_React_default().createElement("span", {
-        className: "weatherSponsorText",
+        className: "weatherSourceText",
         "aria-hidden": "true"
       }, /*#__PURE__*/external_React_default().createElement("span", {
-        "data-l10n-id": "newtab-weather-sponsored",
+        "data-l10n-id": "newtab-weather-source",
         "data-l10n-args": "{\"provider\": \"AccuWeather\xAE\"}"
       })), shouldShowOptInDialog && /*#__PURE__*/external_React_default().createElement("div", {
         className: "weatherOptIn"

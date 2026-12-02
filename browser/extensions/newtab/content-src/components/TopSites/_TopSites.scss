@@ -343,15 +343,6 @@ $calculated-max-width-twice-widest: $break-point-widest + 2 * $card-width;
       fill: currentColor;
     }
 
-    .sponsored-label {
-      color: var(--newtab-contextual-text-secondary-color);
-      font-size: var(--font-size-xsmall);
-    }
-
-    &:not(.sponsored) .sponsored-label {
-      display: none;
-    }
-
     .search-topsite {
       margin-inline-end: var(--space-xxsmall);
       fill: currentColor;
@@ -793,10 +784,6 @@ $calculated-max-width-twice-widest: $break-point-widest + 2 * $card-width;
         padding: 0 var(--space-xsmall);
       }
 
-      &.sponsored .title-label {
-        -webkit-line-clamp: 1;
-        min-height: 1lh;
-      }
     }
   }
 }

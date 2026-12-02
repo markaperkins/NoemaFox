@@ -28,7 +28,6 @@ export class _LinkMenu extends React.PureComponent {
       isPrivateBrowsingEnabled,
       siteInfo,
       platform,
-      privacyInfoUrl,
       dispatch,
       options,
       shouldSendImpressionStats,
@@ -37,7 +36,7 @@ export class _LinkMenu extends React.PureComponent {
 
     // Handle special case of default site
     const propOptions =
-      site.isDefault && !site.searchTopSite && !site.sponsored_position
+      site.isDefault && !site.searchTopSite
         ? DEFAULT_SITE_MENU_OPTIONS
         : options;
 
@@ -49,8 +48,7 @@ export class _LinkMenu extends React.PureComponent {
           source,
           isPrivateBrowsingEnabled,
           siteInfo,
-          platform,
-          privacyInfoUrl
+          platform
         )
       )
       .map(option => {
@@ -116,7 +114,7 @@ export class _LinkMenu extends React.PureComponent {
                   topic,
                 };
               } else {
-                value = { card_type: site.flight_id ? "spoc" : "organic" };
+                value = { card_type: "organic" };
               }
               const userEventData = Object.assign(
                 {
@@ -160,6 +158,5 @@ export class _LinkMenu extends React.PureComponent {
 const getState = state => ({
   isPrivateBrowsingEnabled: state.Prefs.values.isPrivateBrowsingEnabled,
   platform: state.Prefs.values.platform,
-  privacyInfoUrl: state.Prefs.values["privacyInfo.url"],
 });
 export const LinkMenu = connect(getState)(_LinkMenu);

@@ -638,8 +638,7 @@ export class TopSitesFeed {
       sampledSites = await this.ranker.rankTopSites(
         checkedAdult,
         prefValues,
-        isStartup,
-        0
+        isStartup
       );
     } else {
       sampledSites = checkedAdult;

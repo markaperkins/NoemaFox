@@ -35,7 +35,6 @@ const SOURCES = {
 // The event dispatched in NewTabUtils when a link is blocked;
 const BLOCKED_EVENT = "newtab-linkBlocked";
 
-const TOP_SITES_BLOCKED_SPONSORS_PREF = "browser.topsites.blockedSponsors";
 
 function getPlacesFeedForTest(sandbox) {
   let feed = new PlacesFeed();
@@ -71,82 +70,6 @@ add_task(async function test_PlacesObserver() {
   Assert.ok(feed.store.dispatch.calledOnce, "PlacesFeed.store dispatch called");
   Assert.equal(feed.store.dispatch.firstCall.args[0].type, action.type);
 
-  sandbox.restore();
-});
-
-add_task(async function test_addToBlockedTopSitesSponsors_add_to_blocklist() {
-  info(
-    "PlacesFeed.addToBlockedTopSitesSponsors should add the blocked sponsors " +
-      "to the blocklist"
-  );
-  let sandbox = sinon.createSandbox();
-  let feed = getPlacesFeedForTest(sandbox);
-  Services.prefs.setStringPref(
-    TOP_SITES_BLOCKED_SPONSORS_PREF,
-    `["foo","bar"]`
-  );
-
-  feed.addToBlockedTopSitesSponsors([
-    { url: "test.com" },
-    { url: "test1.com" },
-  ]);
-
-  let blockedSponsors = JSON.parse(
-    Services.prefs.getStringPref(TOP_SITES_BLOCKED_SPONSORS_PREF)
-  );
-  Assert.deepEqual(
-    new Set(["foo", "bar", "test", "test1"]),
-    new Set(blockedSponsors)
-  );
-
-  Services.prefs.clearUserPref(TOP_SITES_BLOCKED_SPONSORS_PREF);
-  sandbox.restore();
-});
-
-add_task(async function test_addToBlockedTopSitesSponsors_no_dupes() {
-  info(
-    "PlacesFeed.addToBlockedTopSitesSponsors should not add duplicate " +
-      "sponsors to the blocklist"
-  );
-  let sandbox = sinon.createSandbox();
-  let feed = getPlacesFeedForTest(sandbox);
-  Services.prefs.setStringPref(
-    TOP_SITES_BLOCKED_SPONSORS_PREF,
-    `["foo","bar"]`
-  );
-
-  feed.addToBlockedTopSitesSponsors([
-    { url: "foo.com" },
-    { url: "bar.com" },
-    { url: "test.com" },
-  ]);
-
-  let blockedSponsors = JSON.parse(
-    Services.prefs.getStringPref(TOP_SITES_BLOCKED_SPONSORS_PREF)
-  );
-  Assert.deepEqual(new Set(["foo", "bar", "test"]), new Set(blockedSponsors));
-
-  Services.prefs.clearUserPref(TOP_SITES_BLOCKED_SPONSORS_PREF);
-  sandbox.restore();
-});
-
-add_task(async function test_addToBlockedTopSitesSponsors_invalid_pref() {
-  info(
-    "PlacesFeed.addToBlockedTopSitesSponsors should treat an invalid pref " +
-      "value as an empty blocklist"
-  );
-  let sandbox = sinon.createSandbox();
-  let feed = getPlacesFeedForTest(sandbox);
-  Services.prefs.setStringPref(TOP_SITES_BLOCKED_SPONSORS_PREF, "");
-
-  feed.addToBlockedTopSitesSponsors([{ url: "test.com" }]);
-
-  let blockedSponsors = JSON.parse(
-    Services.prefs.getStringPref(TOP_SITES_BLOCKED_SPONSORS_PREF)
-  );
-  Assert.deepEqual(new Set(["test"]), new Set(blockedSponsors));
-
-  Services.prefs.clearUserPref(TOP_SITES_BLOCKED_SPONSORS_PREF);
   sandbox.restore();
 });
 
@@ -268,24 +191,6 @@ add_task(async function test_onAction_BLOCK_URL() {
       pocket_id: 1234,
     })
   );
-
-  sandbox.restore();
-});
-
-add_task(async function test_onAction_BLOCK_URL_topsites_sponsors() {
-  info(
-    "PlacesFeed.onAction BLOCK_URL should update the blocked top " +
-      "sites sponsors"
-  );
-  let sandbox = sinon.createSandbox();
-  let feed = getPlacesFeedForTest(sandbox);
-  sandbox.stub(feed, "addToBlockedTopSitesSponsors");
-
-  feed.onAction({
-    type: actionTypes.BLOCK_URL,
-    data: [{ url: "foo.com", pocket_id: 1234, isSponsoredTopSite: 1 }],
-  });
-  Assert.ok(feed.addToBlockedTopSitesSponsors.calledWith([{ url: "foo.com" }]));
 
   sandbox.restore();
 });
@@ -610,31 +515,6 @@ add_task(async function test_onAction_FILL_SEARCH_TERM() {
     feed.fillSearchTopSiteTerm.calledOnce,
     "PlacesFeed.fillSearchTopSiteTerm called"
   );
-  sandbox.restore();
-});
-
-add_task(async function test_onAction_ABOUT_SPONSORED_TOP_SITES() {
-  info(
-    "PlacesFeed.onAction should call openTrustedLinkIn with the " +
-      "correct SUMO url on ABOUT_SPONSORED_TOP_SITES"
-  );
-  let sandbox = sinon.createSandbox();
-  let feed = getPlacesFeedForTest(sandbox);
-  let openTrustedLinkIn = sandbox.stub();
-  let openLinkAction = {
-    type: actionTypes.ABOUT_SPONSORED_TOP_SITES,
-    _target: {
-      window: { openTrustedLinkIn },
-    },
-  };
-
-  feed.onAction(openLinkAction);
-
-  Assert.ok(openTrustedLinkIn.calledOnce, "openTrustedLinkIn called");
-  let [url, where] = openTrustedLinkIn.firstCall.args;
-  Assert.ok(url.endsWith("sponsor-privacy"));
-  Assert.equal(where, "tab");
-
   sandbox.restore();
 });
 

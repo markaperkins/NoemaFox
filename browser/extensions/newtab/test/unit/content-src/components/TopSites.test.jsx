@@ -756,52 +756,6 @@ describe("<TopSite>", () => {
     assert.propertyVal(action.data, "source", "newtab");
     assert.propertyVal(action.data, "position", 3);
   });
-  it("should record impressions for visible sponsored Top Sites", () => {
-    const dispatch = sinon.stub();
-    const wrapper = shallow(
-      <TopSite
-        link={Object.assign({}, link, {
-          sponsored_position: 2,
-          sponsored_tile_id: 12345,
-          sponsored_impression_url: "http://impression.example.com/",
-        })}
-        index={3}
-        dispatch={dispatch}
-        IntersectionObserver={buildIntersectionObserver([
-          {
-            isIntersecting: true,
-            intersectionRatio: INTERSECTION_RATIO,
-          },
-        ])}
-        document={{
-          visibilityState: "visible",
-          addEventListener: sinon.stub(),
-          removeEventListener: sinon.stub(),
-        }}
-      />
-    );
-    const linkWrapper = wrapper.find(TopSiteLink).dive();
-    assert.ok(linkWrapper.exists());
-    const impressionWrapper = linkWrapper.find(TopSiteImpressionWrapper).dive();
-    assert.ok(impressionWrapper.exists());
-
-    assert.calledOnce(dispatch);
-
-    let [action] = dispatch.firstCall.args;
-    assert.equal(action.type, at.TOP_SITES_SPONSORED_IMPRESSION_STATS);
-
-    assert.propertyVal(action.data, "type", "impression");
-    assert.propertyVal(action.data, "tile_id", 12345);
-    assert.propertyVal(action.data, "source", "newtab");
-    assert.propertyVal(action.data, "position", 3);
-    assert.propertyVal(
-      action.data,
-      "reporting_url",
-      "http://impression.example.com/"
-    );
-    assert.propertyVal(action.data, "advertiser", "foo");
-  });
-
   describe("#onLinkClick", () => {
     it("should call dispatch when the link is clicked", () => {
       const dispatch = sinon.stub();
@@ -881,62 +835,6 @@ describe("<TopSite>", () => {
       assert.propertyVal(action.data.value, "card_type", "search");
       assert.propertyVal(action.data.value, "icon_type", "tippytop");
       assert.propertyVal(action.data.value, "search_vendor", "google");
-    });
-    it("should dispatch a UserEventAction with the right data for SPOC top site", () => {
-      const dispatch = sinon.stub();
-      const siteInfo = {
-        id: 1,
-        iconType: "custom_screenshot",
-        type: "SPOC",
-        pos: 1,
-        label: "test advertiser",
-        shim: { click: "shim_click_id" },
-      };
-      const wrapper = shallow(
-        <TopSite
-          link={Object.assign({}, link, siteInfo)}
-          index={0}
-          dispatch={dispatch}
-        />
-      );
-
-      wrapper.find(TopSiteLink).simulate("click", { preventDefault() {} });
-
-      let [action] = dispatch.firstCall.args;
-      assert.isUserEventAction(action);
-
-      assert.propertyVal(action.data, "event", "CLICK");
-      assert.propertyVal(action.data, "source", "TOP_SITES");
-      assert.propertyVal(action.data, "action_position", 0);
-      assert.propertyVal(action.data.value, "card_type", "spoc");
-      assert.propertyVal(action.data.value, "icon_type", "custom_screenshot");
-
-      // Pocket SPOC click event.
-      [action] = dispatch.getCall(2).args;
-      assert.equal(action.type, at.TELEMETRY_IMPRESSION_STATS);
-
-      assert.propertyVal(action.data, "click", 0);
-      assert.propertyVal(action.data, "source", "TOP_SITES");
-
-      [action] = dispatch.getCall(3).args;
-      assert.equal(action.type, at.DISCOVERY_STREAM_USER_EVENT);
-
-      assert.propertyVal(action.data, "event", "CLICK");
-      assert.propertyVal(action.data, "action_position", 1);
-      assert.propertyVal(action.data, "source", "TOP_SITES");
-      assert.propertyVal(action.data.value, "card_type", "spoc");
-      assert.propertyVal(action.data.value, "tile_id", 1);
-      assert.propertyVal(action.data.value, "shim", "shim_click_id");
-
-      // Topsite SPOC click event.
-      [action] = dispatch.getCall(4).args;
-      assert.equal(action.type, at.TOP_SITES_SPONSORED_IMPRESSION_STATS);
-
-      assert.propertyVal(action.data, "type", "click");
-      assert.propertyVal(action.data, "tile_id", 1);
-      assert.propertyVal(action.data, "source", "newtab");
-      assert.propertyVal(action.data, "position", 1);
-      assert.propertyVal(action.data, "advertiser", "test advertiser");
     });
     it("should dispatch OPEN_LINK with the right data", () => {
       const dispatch = sinon.stub();

@@ -134,9 +134,6 @@ newtab-menu-section-learn-more = Learn more
 
 ## Context menu options for sponsored stories and new ad formats on New Tab.
 
-newtab-menu-manage-sponsored-content = Manage sponsored content
-newtab-menu-our-sponsors-and-your-privacy = Our sponsors and your privacy
-newtab-menu-report-this-ad = Report this ad
 
 ##
 
@@ -401,11 +398,11 @@ feature-highlight-wallpaper =
 # Variables:
 #   $provider (string) - Service provider for weather data
 newtab-weather-see-forecast-description =
-    .title = See forecast in { $provider }
-    .aria-description = { $provider } ∙ Sponsored
+    .title = See forecast from { $provider }
+    .aria-description = Weather data from { $provider }
 # Variables:
 #   $provider (string) - Service provider for weather data
-newtab-weather-sponsored = { $provider } ∙ Sponsored
+newtab-weather-source = Weather data from { $provider }
 newtab-weather-menu-change-location = Change location
 newtab-weather-change-location-search-input-placeholder =
     .placeholder = Search location

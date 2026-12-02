@@ -2,9 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-import { actionCreators as ac, actionTypes as at } from "common/Actions.mjs";
+import { actionCreators as ac } from "common/Actions.mjs";
 import { getActiveCardSize, getNovaColumnLayout } from "../../lib/utils";
-import { TOP_SITES_SOURCE } from "../TopSites/TopSitesConstants";
 import React from "react";
 
 const VISIBLE = "visible";
@@ -62,36 +61,6 @@ export class ImpressionStats extends React.PureComponent {
     const { props } = this;
     const cards = props.rows;
 
-    if (this.props.flightId) {
-      this.props.dispatch(
-        ac.OnlyToMain({
-          type: at.DISCOVERY_STREAM_SPOC_IMPRESSION,
-          data: { flightId: this.props.flightId },
-        })
-      );
-
-      // Record sponsored topsites impressions if the source is `TOP_SITES_SOURCE`.
-      if (this.props.source === TOP_SITES_SOURCE) {
-        for (const card of cards) {
-          this.props.dispatch(
-            ac.OnlyToMain({
-              type: at.TOP_SITES_SPONSORED_IMPRESSION_STATS,
-              data: {
-                type: "impression",
-                tile_id: card.id,
-                source: "newtab",
-                advertiser: card.advertiser,
-                // Keep the 0-based position, can be adjusted by the telemetry
-                // sender if necessary.
-                position: card.pos,
-                attribution: card.attribution,
-              },
-            })
-          );
-        }
-      }
-    }
-
     if (this._needsImpressionStats(cards)) {
       const impressionData = {
         source: props.source.toUpperCase(),
@@ -100,8 +69,7 @@ export class ImpressionStats extends React.PureComponent {
         tiles: cards.map(link => ({
           id: link.id,
           pos: link.pos,
-          type: props.flightId ? "spoc" : "organic",
-          ...(link.shim ? { shim: link.shim } : {}),
+          type: "organic",
           recommendation_id: link.recommendation_id,
           corpus_item_id: link.corpus_item_id,
           scheduled_corpus_item_id: link.scheduled_corpus_item_id,
@@ -109,7 +77,6 @@ export class ImpressionStats extends React.PureComponent {
           received_rank: link.received_rank,
           topic: link.topic,
           features: link.features,
-          attribution: link.attribution,
           ...(link.format
             ? { format: link.format }
             : {
@@ -117,7 +84,6 @@ export class ImpressionStats extends React.PureComponent {
                   window.innerWidth,
                   link.class_names,
                   link.section,
-                  link.flightId,
                   getNovaColumnLayout(this.impressionRef.current)
                 ),
               }),

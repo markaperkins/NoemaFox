@@ -945,7 +945,7 @@ export class RankShortcutsProvider {
    * @param {object} isStartup stores the boolean isStartup
    * @returns {Promise<{}>} topsites reordered
    */
-  async rankTopSites(topsites, prefValues, isStartup, numSponsored = 0) {
+  async rankTopSites(topsites, prefValues, isStartup) {
     if (!smartshortcutsEnabled(prefValues)) {
       return topsites;
     }
@@ -1110,7 +1110,7 @@ export class RankShortcutsProvider {
       );
       const stickyGuids = await this.rankShortcutsWorker.post(
         "applyStickyClicks",
-        [positions, sguid, numSponsored]
+        [positions, sguid]
       );
       // Build a lookup table guid -> site object
       const byGuid = new Map(sortedSites.map(site => [site.guid, site]));

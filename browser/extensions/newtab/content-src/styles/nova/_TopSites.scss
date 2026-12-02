@@ -163,11 +163,6 @@
       width: var(--col-width);
     }
 
-    // Allow a bit more character space for sponsored tile labels
-    &.sponsored > .title-label {
-      /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
-      width: calc(var(--col-width) + 8px);
-    }
   }
 }
 
@@ -196,10 +191,6 @@
 
   .nova-enabled .top-site-outer:is(:hover, :focus-within, .active) .tile {
     background-color: var(--button-background-color-hover);
-  }
-
-  .nova-enabled .top-site-outer .sponsored-label {
-    color: var(--text-color);
   }
 
   .nova-enabled .top-site-outer.add-button .tile .icon-wrapper {

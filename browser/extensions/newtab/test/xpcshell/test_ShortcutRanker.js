@@ -1771,12 +1771,9 @@ add_task(
       "resource://newtab/lib/SmartShortcutsRanker/RankShortcutsWorkerClass.mjs"
     );
 
-    // positions aligned with guids; pos[1] is null; pos[2] becomes negative after shift
     const guids = ["g1", "g2", "g3"];
-    const positions = [3, null, 1]; // absolute
-    const numSponsored = 2; // shift by 2 → [1, null, -1] → clamp -1 → 0
-
-    const out = Worker.applyStickyClicks(positions, guids, numSponsored);
+    const positions = [1, null, -1];
+    const out = Worker.applyStickyClicks(positions, guids);
     // After building guid→pos: g1→1, g2→null, g3→0
     // Hard place: out[1]=g1, out[0]=g3; fill hole(s) with g2 → [g3, g1, g2]
     Assert.deepEqual(
@@ -1784,22 +1781,6 @@ add_task(
       ["g3", "g1", "g2"],
       "null preserved, negatives clamped to 0"
     );
-  }
-);
-
-add_task(
-  async function test_applyStickyClicks_undefined_numSponsored_defaults_zero() {
-    const Worker = ChromeUtils.importESModule(
-      "resource://newtab/lib/SmartShortcutsRanker/RankShortcutsWorkerClass.mjs"
-    );
-
-    const guids = ["g1", "g2"];
-    const positions = [4, null]; // shift by undefined → treated as 0 in robust version
-
-    const out = Worker.applyStickyClicks(positions, guids, undefined);
-    // guid→pos: g1→4, g2→null → places g1 at 4 (if your placer grows size) or ignores (if not)
-    // We assert at least the unpositioned stays in order and g1 appears once.
-    Assert.ok(out.includes("g1") && out.includes("g2"), "both guids present");
   }
 );
 

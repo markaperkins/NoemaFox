@@ -601,33 +601,20 @@ export function placeGuidsByPositions(guids, posMap) {
 }
 
 /**
- * Given last-click positions aligned to guids, shift by numSponsored (clamp negatives to 0,
- * preserve nulls), then place GUIDs accordingly.
- *
- * Positions and guids are each arrays in the same order, here we map
- * guid to positions, we do this here to put as much as possible on the promise
- * we shift from "positions" which is absolute shortcut position to array index
- * which ignores the sponsored shortcuts.
- *
- * This function has a known shortcoming where the positions will be incorrect if the number
- * of sponsored shortcuts changes. We accept this because 1) changes should be very rare
- * 2) it fails safely 3) the differences should be off by the change in the number of sponsored
- * shortcuts which is at most 3
+ * Place shortcuts at their last-click positions when those positions are known.
  *
  * @param {(number|null|undefined)[]} positions  // aligned with guids
  * @param {string[]} guids
- * @param {number} numSponsored
  * @returns {string[]} reordered guids
  */
-export function applyStickyClicks(positions, guids, numSponsored) {
+export function applyStickyClicks(positions, guids) {
   const guidToPos = new Map(
     guids.map((g, i) => {
       const pos = positions[i];
       if (pos === null) {
         return [g, null]; // preserve nulls
       }
-      const shifted = pos - numSponsored;
-      return [g, shifted < 0 ? 0 : shifted]; // clamp negatives
+      return [g, Math.max(pos, 0)];
     })
   );
 
@@ -648,7 +635,7 @@ export class RankShortcutsWorker {
   async buildFrecencyFeatures(raw_frec, visit_totals) {
     return buildFrecencyFeatures(raw_frec, visit_totals);
   }
-  async applyStickyClicks(positions, topsites, numSponsored) {
-    return applyStickyClicks(positions, topsites, numSponsored);
+  async applyStickyClicks(positions, topsites) {
+    return applyStickyClicks(positions, topsites);
   }
 }

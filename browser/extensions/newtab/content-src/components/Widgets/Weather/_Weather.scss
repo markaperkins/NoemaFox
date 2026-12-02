@@ -46,7 +46,7 @@
     inset-inline-end: 0;
     font-size: var(--font-size-xsmall);
 
-    .sponsored-text {
+    .weather-source {
       visibility: hidden;
       text-wrap-mode: nowrap;
     }
@@ -70,7 +70,7 @@
   // Hover Rules
   &:hover,
   &:focus-within {
-    .forecast-footer .sponsored-text {
+    .forecast-footer .weather-source {
       visibility: visible;
     }
 

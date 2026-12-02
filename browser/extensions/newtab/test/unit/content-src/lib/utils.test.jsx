@@ -155,11 +155,6 @@ describe("getActiveCardSize", () => {
     assert.isNull(result);
   });
 
-  it("returns 'spoc' when flightId has value", () => {
-    const result = getActiveCardSize(null, null, false, 123);
-    assert.equal(result, "spoc");
-  });
-
   it("uses columnLayout override instead of screenWidth when provided", () => {
     const result = getActiveCardSize(
       1400,

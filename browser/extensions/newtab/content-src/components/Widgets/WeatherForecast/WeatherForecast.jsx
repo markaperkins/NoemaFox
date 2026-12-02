@@ -563,9 +563,9 @@ function WeatherForecast({ dispatch, isMaximized, widgetsMayBeMaximized }) {
 
       <div className="forecast-footer">
         <span
-          className="sponsored-text"
+          className="weather-source"
           aria-hidden="true"
-          data-l10n-id="newtab-weather-sponsored"
+          data-l10n-id="newtab-weather-source"
           data-l10n-args='{"provider": "AccuWeather®"}'
         ></span>
         <a

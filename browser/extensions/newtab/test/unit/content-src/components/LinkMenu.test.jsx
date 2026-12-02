@@ -289,7 +289,6 @@ describe("<LinkMenu>", () => {
         recommended_at: undefined,
         format: undefined,
         is_pocket_card: false,
-        is_sponsored: true,
       },
       "newtab-menu-open-new-private-window": {
         url: FAKE_SITE.url,
@@ -306,7 +305,6 @@ describe("<LinkMenu>", () => {
           corpus_item_id: undefined,
           recommended_at: undefined,
           received_rank: undefined,
-          isSponsoredTopSite: undefined,
           type: "bookmark",
           card_type: FAKE_SITE.card_type,
           position: 3,
@@ -432,93 +430,6 @@ describe("<LinkMenu>", () => {
           }
         });
     });
-    it(`should pin a SPOC with all of the site details sent`, () => {
-      const pinSpocTopSite = "PinTopSite";
-      const { options: spocOptions } = shallow(
-        <LinkMenu
-          site={FAKE_SITE}
-          siteInfo={{ value: { card_type: FAKE_SITE.type } }}
-          dispatch={dispatch}
-          index={FAKE_INDEX}
-          isPrivateBrowsingEnabled={true}
-          platform={"default"}
-          options={[pinSpocTopSite]}
-          source={FAKE_SOURCE}
-          shouldSendImpressionStats={true}
-        />
-      )
-        .find(ContextMenu)
-        .props();
-
-      const [pinSpocOption] = spocOptions;
-      pinSpocOption.onClick(FAKE_EVENT);
-
-      if (pinSpocOption.impression && pinSpocOption.userEvent) {
-        assert.calledThrice(dispatch);
-      } else if (pinSpocOption.impression || pinSpocOption.userEvent) {
-        assert.calledTwice(dispatch);
-      } else {
-        assert.calledOnce(dispatch);
-      }
-
-      // option.action is dispatched
-      assert.ok(dispatch.firstCall.calledWith(pinSpocOption.action));
-
-      assert.deepEqual(pinSpocOption.action.data, {
-        site: FAKE_SITE,
-        index: FAKE_INDEX,
-      });
-    });
-    it(`should create a proper BLOCK_URL action for a sponsored tile`, () => {
-      const site = {
-        hostname: "foo",
-        path: "foo",
-        referrer: "https://foo.com/ref",
-        title: "bar",
-        type: "bookmark",
-        typedBonus: true,
-        url: "https://foo.com",
-        sponsored_position: 1,
-      };
-      const { options: blockOptions } = shallow(
-        <LinkMenu
-          site={site}
-          siteInfo={{ value: { card_type: site.type } }}
-          dispatch={dispatch}
-          index={FAKE_INDEX}
-          isPrivateBrowsingEnabled={true}
-          platform={"default"}
-          options={["BlockUrl"]}
-          source={FAKE_SOURCE}
-          shouldSendImpressionStats={true}
-        />
-      )
-        .find(ContextMenu)
-        .props();
-      const [blockUrlOption] = blockOptions;
-
-      blockUrlOption.onClick(FAKE_EVENT);
-
-      assert.calledThrice(dispatch);
-      assert.ok(dispatch.firstCall.calledWith(blockUrlOption.action));
-      const expected = {
-        url: site.url,
-        pocket_id: undefined,
-        tile_id: undefined,
-        recommendation_id: undefined,
-        scheduled_corpus_item_id: undefined,
-        corpus_item_id: undefined,
-        recommended_at: undefined,
-        received_rank: undefined,
-        advertiser_name: site.hostname,
-        isSponsoredTopSite: 1,
-        type: "bookmark",
-        card_type: undefined,
-        position: 3,
-        is_pocket_card: false,
-      };
-      assert.deepEqual(blockUrlOption.action.data[0], expected);
-    });
     it(`should create a proper BLOCK_URL action for a pocket item`, () => {
       const site = {
         hostname: "foo",
@@ -559,7 +470,6 @@ describe("<LinkMenu>", () => {
         corpus_item_id: undefined,
         recommended_at: undefined,
         received_rank: undefined,
-        isSponsoredTopSite: undefined,
         type: "CardGrid",
         card_type: undefined,
         position: 3,

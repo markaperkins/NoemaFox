@@ -90,14 +90,12 @@
         }
 
         .source,
-        .story-sponsored-label,
         .status-message .story-context-label {
           color: var(--newtab-text-secondary-color);
           -webkit-line-clamp: 2;
         }
 
-        .source,
-        .story-sponsored-label {
+        .source {
           font-size: var(--font-size-small);
         }
 

@@ -72,7 +72,7 @@
   &:hover {
     background: var(--newtab-background-card);
 
-    .sponsored-text {
+    .weather-source {
       visibility: visible;
     }
   }
@@ -367,7 +367,7 @@ hr {
     font-size: var(--font-size-xsmall);
   }
 
-  .sponsored-text {
+  .weather-source {
     visibility: hidden;
   }
 

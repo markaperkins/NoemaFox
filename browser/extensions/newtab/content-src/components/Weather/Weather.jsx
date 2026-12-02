@@ -836,9 +836,9 @@ export class _Weather extends React.PureComponent {
 
             {contextMenu()}
           </div>
-          <span className="weatherSponsorText" aria-hidden="true">
+          <span className="weatherSourceText" aria-hidden="true">
             <span
-              data-l10n-id="newtab-weather-sponsored"
+              data-l10n-id="newtab-weather-source"
               data-l10n-args='{"provider": "AccuWeather®"}'
             ></span>
           </span>
