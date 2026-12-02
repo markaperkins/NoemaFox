@@ -14,7 +14,6 @@ import { SectionsLayoutManager } from "lib/SectionsLayoutFeed.sys.mjs";
 const CONFIG_PREF_NAME = "discoverystream.config";
 const ENDPOINTS_PREF_NAME = "discoverystream.endpoints";
 const DUMMY_ENDPOINT = "https://getpocket.cdn.mozilla.net/dummy";
-const SPOC_IMPRESSION_TRACKING_PREF = "discoverystream.spoc.impressions";
 const THIRTY_MINUTES = 30 * 60 * 1000;
 const ONE_WEEK = 7 * 24 * 60 * 60 * 1000; // 1 week
 
@@ -119,9 +118,6 @@ describe("DiscoveryStreamFeed", () => {
           "discoverystream.enabled": true,
           "feeds.section.topstories": true,
           "feeds.system.topstories": true,
-          "system.showSponsored": false,
-          "discoverystream.spocs.startupCache.enabled": true,
-          "unifiedAds.adsFeed.enabled": false,
         },
       },
     });
@@ -382,10 +378,6 @@ describe("DiscoveryStreamFeed", () => {
 
       await feed.loadLayout(feed.store.dispatch);
 
-      assert.equal(
-        feed.store.getState().DiscoveryStream.spocs.spocs_endpoint,
-        "https://spocs.getpocket.com/spocs"
-      );
       const { layout } = feed.store.getState().DiscoveryStream;
       assert.equal(
         layout[0].components[2].properties.items,
@@ -402,7 +394,6 @@ describe("DiscoveryStreamFeed", () => {
             [ENDPOINTS_PREF_NAME]: DUMMY_ENDPOINT,
             "discoverystream.enabled": true,
             "discoverystream.region-basic-layout": true,
-            "system.showSponsored": false,
           },
         },
       });
@@ -425,7 +416,6 @@ describe("DiscoveryStreamFeed", () => {
             [ENDPOINTS_PREF_NAME]: DUMMY_ENDPOINT,
             "discoverystream.enabled": true,
             "discoverystream.region-basic-layout": false,
-            "system.showSponsored": false,
           },
         },
       });
@@ -448,44 +438,16 @@ describe("DiscoveryStreamFeed", () => {
             [ENDPOINTS_PREF_NAME]: DUMMY_ENDPOINT,
             "discoverystream.enabled": true,
             "discoverystream.hardcoded-basic-layout": true,
-            "system.showSponsored": false,
           },
         },
       });
 
       await feed.loadLayout(feed.store.dispatch);
 
-      assert.equal(
-        feed.store.getState().DiscoveryStream.spocs.spocs_endpoint,
-        "https://spocs.getpocket.com/spocs"
-      );
       const { layout } = feed.store.getState().DiscoveryStream;
       assert.equal(
         layout[0].components[2].properties.items,
         DEFAULT_COLUMN_COUNT
-      );
-    });
-    it("should use new spocs endpoint if in a FF pref", async () => {
-      feed.store = createStore(combineReducers(reducers), {
-        Prefs: {
-          values: {
-            [CONFIG_PREF_NAME]: JSON.stringify({
-              enabled: false,
-            }),
-            [ENDPOINTS_PREF_NAME]: DUMMY_ENDPOINT,
-            "discoverystream.enabled": true,
-            "discoverystream.spocs-endpoint":
-              "https://spocs.getpocket.com/spocs2",
-            "system.showSponsored": false,
-          },
-        },
-      });
-
-      await feed.loadLayout(feed.store.dispatch);
-
-      assert.equal(
-        feed.store.getState().DiscoveryStream.spocs.spocs_endpoint,
-        "https://spocs.getpocket.com/spocs2"
       );
     });
     it("should return enough stories to fill a four card layout", async () => {
@@ -505,11 +467,10 @@ describe("DiscoveryStreamFeed", () => {
         DEFAULT_ROW_COUNT * DEFAULT_COLUMN_COUNT
       );
     });
-    it("should create a layout with spoc and widget positions", async () => {
+    it("should create a layout with widget positions", async () => {
       feed.store = createStore(combineReducers(reducers), {
         Prefs: {
           values: {
-            "discoverystream.spoc-positions": "1, 2",
             pocketConfig: {
               widgetPositions: "3, 4",
             },
@@ -520,105 +481,10 @@ describe("DiscoveryStreamFeed", () => {
       await feed.loadLayout(feed.store.dispatch);
 
       const { layout } = feed.store.getState().DiscoveryStream;
-      assert.deepEqual(layout[0].components[2].spocs.positions, [
-        { index: 1 },
-        { index: 2 },
-      ]);
       assert.deepEqual(layout[0].components[2].widgets.positions, [
         { index: 3 },
         { index: 4 },
       ]);
-    });
-    it("should create a layout with spoc position data", async () => {
-      feed.store = createStore(combineReducers(reducers), {
-        Prefs: {
-          values: {
-            pocketConfig: {
-              spocAdTypes: "1230",
-              spocZoneIds: "4560, 7890",
-            },
-          },
-        },
-      });
-
-      await feed.loadLayout(feed.store.dispatch);
-
-      const { layout } = feed.store.getState().DiscoveryStream;
-      assert.deepEqual(layout[0].components[2].placement.ad_types, [1230]);
-      assert.deepEqual(
-        layout[0].components[2].placement.zone_ids,
-        [4560, 7890]
-      );
-    });
-    it("should create a layout with proper spoc url with a site id", async () => {
-      feed.store = createStore(combineReducers(reducers), {
-        Prefs: {
-          values: {
-            pocketConfig: {
-              spocSiteId: "1234",
-            },
-          },
-        },
-      });
-
-      await feed.loadLayout(feed.store.dispatch);
-      const { spocs } = feed.store.getState().DiscoveryStream;
-      assert.deepEqual(
-        spocs.spocs_endpoint,
-        "https://spocs.getpocket.com/spocs?site=1234"
-      );
-    });
-  });
-
-  describe("#updatePlacements", () => {
-    it("should dispatch DISCOVERY_STREAM_SPOCS_PLACEMENTS", () => {
-      sandbox.spy(feed.store, "dispatch");
-      feed.store.getState = () => ({
-        Prefs: {
-          values: { showSponsored: true, "system.showSponsored": true },
-        },
-      });
-      const fakeComponents = {
-        components: [
-          { placement: { name: "first" }, spocs: {} },
-          { placement: { name: "second" }, spocs: {} },
-        ],
-      };
-      const fakeLayout = [fakeComponents];
-
-      feed.updatePlacements(feed.store.dispatch, fakeLayout);
-
-      assert.calledOnce(feed.store.dispatch);
-      assert.calledWith(feed.store.dispatch, {
-        type: "DISCOVERY_STREAM_SPOCS_PLACEMENTS",
-        data: { placements: [{ name: "first" }, { name: "second" }] },
-        meta: { isStartup: false },
-      });
-    });
-    it("should fire update placements from loadLayout", async () => {
-      sandbox.spy(feed, "updatePlacements");
-
-      await feed.loadLayout(feed.store.dispatch);
-
-      assert.calledOnce(feed.updatePlacements);
-    });
-  });
-
-  describe("#placementsForEach", () => {
-    it("should forEach through placements", () => {
-      feed.store.getState = () => ({
-        DiscoveryStream: {
-          spocs: {
-            placements: [{ name: "first" }, { name: "second" }],
-          },
-        },
-      });
-
-      let items = [];
-
-      feed.placementsForEach(item => items.push(item.name));
-
-      assert.deepEqual(items, ["first", "second"]);
     });
   });
 
@@ -629,7 +495,6 @@ describe("DiscoveryStreamFeed", () => {
       fakeDiscoveryStream = {
         Prefs: {
           values: {
-            "discoverystream.spocs.startupCache.enabled": true,
           },
         },
         DiscoveryStream: {
@@ -767,411 +632,6 @@ describe("DiscoveryStreamFeed", () => {
     });
   });
 
-  describe("#loadSpocs", () => {
-    beforeEach(() => {
-      sandbox.stub(feed, "getPlacements").returns([{ name: "spocs" }]);
-      Object.defineProperty(feed, "showSponsoredStories", { get: () => true });
-    });
-    it("should not fetch or update cache if no spocs endpoint is defined", async () => {
-      feed.store.dispatch(
-        ac.BroadcastToContent({
-          type: at.DISCOVERY_STREAM_SPOCS_ENDPOINT,
-          data: "",
-        })
-      );
-
-      sandbox.spy(feed.cache, "set");
-
-      await feed.loadSpocs(feed.store.dispatch);
-
-      assert.notCalled(global.fetch);
-      assert.calledWith(feed.cache.set, "spocs", {
-        lastUpdated: 0,
-        spocs: {},
-        spocsOnDemand: undefined,
-        spocsCacheUpdateTime: 30 * 60 * 1000,
-      });
-    });
-    it("should fetch fresh spocs data if cache is empty", async () => {
-      sandbox.stub(feed.cache, "get").returns(Promise.resolve());
-      sandbox.stub(feed, "fetchFromEndpoint").resolves({ placement: "data" });
-      sandbox.stub(feed.cache, "set").returns(Promise.resolve());
-
-      await feed.loadSpocs(feed.store.dispatch);
-
-      assert.calledWith(feed.cache.set, "spocs", {
-        spocs: { placement: "data" },
-        lastUpdated: 0,
-        spocsOnDemand: undefined,
-        spocsCacheUpdateTime: 30 * 60 * 1000,
-      });
-      assert.equal(
-        feed.store.getState().DiscoveryStream.spocs.data.placement,
-        "data"
-      );
-    });
-    it("should fetch fresh data if cache is old", async () => {
-      const cachedSpoc = {
-        spocs: { placement: "old" },
-        lastUpdated: Date.now(),
-      };
-      const cachedData = { spocs: cachedSpoc };
-      sandbox.stub(feed.cache, "get").returns(Promise.resolve(cachedData));
-      sandbox.stub(feed, "fetchFromEndpoint").resolves({ placement: "new" });
-      sandbox.stub(feed.cache, "set").returns(Promise.resolve());
-      clock.tick(THIRTY_MINUTES + 1);
-
-      await feed.loadSpocs(feed.store.dispatch);
-
-      assert.equal(
-        feed.store.getState().DiscoveryStream.spocs.data.placement,
-        "new"
-      );
-    });
-    it("should return spoc data from cache if it is fresh", async () => {
-      const cachedSpoc = {
-        spocs: { placement: "old" },
-        lastUpdated: Date.now(),
-      };
-      const cachedData = { spocs: cachedSpoc };
-      sandbox.stub(feed.cache, "get").returns(Promise.resolve(cachedData));
-      sandbox.stub(feed, "fetchFromEndpoint").resolves({ placement: "new" });
-      sandbox.stub(feed.cache, "set").returns(Promise.resolve());
-      clock.tick(THIRTY_MINUTES - 1);
-
-      await feed.loadSpocs(feed.store.dispatch);
-
-      assert.equal(
-        feed.store.getState().DiscoveryStream.spocs.data.placement,
-        "old"
-      );
-    });
-    it("should properly transform spocs using placements", async () => {
-      sandbox.stub(feed.cache, "get").returns(Promise.resolve());
-      sandbox.stub(feed, "fetchFromEndpoint").resolves({
-        spocs: { items: [{ id: "data" }] },
-      });
-      sandbox.stub(feed.cache, "set").returns(Promise.resolve());
-      const loadTimestamp = 100;
-      clock.tick(loadTimestamp);
-
-      await feed.loadSpocs(feed.store.dispatch);
-
-      assert.calledWith(feed.cache.set, "spocs", {
-        spocs: {
-          spocs: {
-            context: "",
-            title: "",
-            sponsor: "",
-            sponsored_by_override: undefined,
-            items: [{ id: "data", score: 1 }],
-          },
-        },
-        lastUpdated: loadTimestamp,
-        spocsOnDemand: undefined,
-        spocsCacheUpdateTime: 30 * 60 * 1000,
-      });
-
-      assert.deepEqual(
-        feed.store.getState().DiscoveryStream.spocs.data.spocs.items[0],
-        { id: "data", score: 1 }
-      );
-    });
-    it("should normalizeSpocsItems for older spoc data", async () => {
-      sandbox.stub(feed.cache, "get").returns(Promise.resolve());
-      sandbox
-        .stub(feed, "fetchFromEndpoint")
-        .resolves({ spocs: [{ id: "data" }] });
-      sandbox.stub(feed.cache, "set").returns(Promise.resolve());
-
-      await feed.loadSpocs(feed.store.dispatch);
-
-      assert.deepEqual(
-        feed.store.getState().DiscoveryStream.spocs.data.spocs.items[0],
-        { id: "data", score: 1 }
-      );
-    });
-    it("should return expected data if normalizeSpocsItems returns no spoc data", async () => {
-      // We don't need this for just this test, we are setting placements
-      // manually.
-      feed.getPlacements.restore();
-
-      sandbox.stub(feed.cache, "get").returns(Promise.resolve());
-      sandbox
-        .stub(feed, "fetchFromEndpoint")
-        .resolves({ placement1: [{ id: "data" }], placement2: [] });
-      sandbox.stub(feed.cache, "set").returns(Promise.resolve());
-
-      const fakeComponents = {
-        components: [
-          { placement: { name: "placement1" }, spocs: {} },
-          { placement: { name: "placement2" }, spocs: {} },
-        ],
-      };
-      feed.updatePlacements(feed.store.dispatch, [fakeComponents]);
-
-      await feed.loadSpocs(feed.store.dispatch);
-
-      assert.deepEqual(feed.store.getState().DiscoveryStream.spocs.data, {
-        placement1: {
-          title: "",
-          context: "",
-          sponsor: "",
-          sponsored_by_override: undefined,
-          items: [{ id: "data", score: 1 }],
-        },
-        placement2: {
-          title: "",
-          context: "",
-          items: [],
-        },
-      });
-    });
-    it("should use title and context on spoc data", async () => {
-      // We don't need this for just this test, we are setting placements
-      // manually.
-      feed.getPlacements.restore();
-      sandbox.stub(feed.cache, "get").returns(Promise.resolve());
-      sandbox.stub(feed, "fetchFromEndpoint").resolves({
-        placement1: {
-          title: "title",
-          context: "context",
-          sponsor: "",
-          sponsored_by_override: undefined,
-          items: [{ id: "data" }],
-        },
-      });
-      sandbox.stub(feed.cache, "set").returns(Promise.resolve());
-
-      const fakeComponents = {
-        components: [{ placement: { name: "placement1" }, spocs: {} }],
-      };
-      feed.updatePlacements(feed.store.dispatch, [fakeComponents]);
-
-      await feed.loadSpocs(feed.store.dispatch);
-
-      assert.deepEqual(feed.store.getState().DiscoveryStream.spocs.data, {
-        placement1: {
-          title: "title",
-          context: "context",
-          sponsor: "",
-          sponsored_by_override: undefined,
-          items: [{ id: "data", score: 1 }],
-        },
-      });
-    });
-    it("should fetch MARS pre flight info", async () => {
-      sandbox
-        .stub(feed, "fetchFromEndpoint")
-        .withArgs("unifiedAdEndpoint/v1/ads-preflight", { method: "GET" })
-        .resolves({
-          normalized_ua: "normalized_ua",
-          geoname_id: "geoname_id",
-          geo_location: "geo_location",
-        });
-
-      feed.store = createStore(combineReducers(reducers), {
-        Prefs: {
-          values: {
-            "unifiedAds.endpoint": "unifiedAdEndpoint/",
-            "unifiedAds.blockedAds": "",
-            "unifiedAds.spocs.enabled": true,
-            "discoverystream.placements.spocs": "newtab_stories_1",
-            "discoverystream.placements.spocs.counts": "1",
-            "unifiedAds.ohttp.enabled": true,
-          },
-        },
-      });
-
-      await feed.loadSpocs(feed.store.dispatch);
-
-      assert.equal(
-        feed.fetchFromEndpoint.firstCall.args[0],
-        "unifiedAdEndpoint/v1/ads-preflight"
-      );
-      assert.equal(feed.fetchFromEndpoint.firstCall.args[1].method, "GET");
-      assert.equal(
-        feed.fetchFromEndpoint.secondCall.args[0],
-        "unifiedAdEndpoint/v1/ads"
-      );
-      assert.equal(
-        feed.fetchFromEndpoint.secondCall.args[1].headers.get("X-User-Agent"),
-        "normalized_ua"
-      );
-      assert.equal(
-        feed.fetchFromEndpoint.secondCall.args[1].headers.get("X-Geoname-ID"),
-        "geoname_id"
-      );
-      assert.equal(
-        feed.fetchFromEndpoint.secondCall.args[1].headers.get("X-Geo-Location"),
-        "geo_location"
-      );
-    });
-    it("should fetch ads with empty flags if adsBackend flags are empty", async () => {
-      feed.store = createStore(combineReducers(reducers), {
-        Prefs: {
-          values: {
-            "unifiedAds.endpoint": "unifiedAdEndpoint/",
-            "unifiedAds.blockedAds": "",
-            "unifiedAds.spocs.enabled": true,
-            "discoverystream.placements.spocs": "newtab_stories_1",
-            "discoverystream.placements.spocs.counts": "1",
-            "unifiedAds.ohttp.enabled": true,
-          },
-        },
-      });
-
-      sandbox.stub(feed, "fetchFromEndpoint").resolves({
-        newtab_stories_1: [
-          {
-            format: "spoc",
-            title: "ad title",
-          },
-        ],
-      });
-
-      await feed.loadSpocs(feed.store.dispatch);
-
-      assert.equal(
-        feed.fetchFromEndpoint.secondCall.args[0],
-        "unifiedAdEndpoint/v1/ads"
-      );
-      assert.equal(
-        feed.fetchFromEndpoint.secondCall.args[1].body,
-        JSON.stringify({
-          context_id: "ContextId",
-          flags: {},
-          placements: [
-            {
-              placement: "newtab_stories_1",
-              count: 1,
-            },
-          ],
-          blocks: [""],
-        })
-      );
-    });
-    it("should fetch ads with adsBackend flags", async () => {
-      feed.store = createStore(combineReducers(reducers), {
-        Prefs: {
-          values: {
-            "unifiedAds.endpoint": "unifiedAdEndpoint/",
-            "unifiedAds.blockedAds": "",
-            "unifiedAds.spocs.enabled": true,
-            "discoverystream.placements.spocs": "newtab_stories_1",
-            "discoverystream.placements.spocs.counts": "1",
-            "unifiedAds.ohttp.enabled": true,
-            adsBackendConfig: {
-              feature1: true,
-              feature2: false,
-            },
-          },
-        },
-      });
-
-      sandbox.stub(feed, "fetchFromEndpoint").resolves({
-        newtab_stories_1: [
-          {
-            format: "spoc",
-            title: "ad title",
-          },
-        ],
-      });
-
-      await feed.loadSpocs(feed.store.dispatch);
-
-      assert.equal(
-        feed.fetchFromEndpoint.secondCall.args[0],
-        "unifiedAdEndpoint/v1/ads"
-      );
-      assert.equal(
-        feed.fetchFromEndpoint.secondCall.args[1].body,
-        JSON.stringify({
-          context_id: "ContextId",
-          flags: {
-            feature1: true,
-            feature2: false,
-          },
-          placements: [
-            {
-              placement: "newtab_stories_1",
-              count: 1,
-            },
-          ],
-          blocks: [""],
-        })
-      );
-    });
-  });
-
-  describe("#normalizeSpocsItems", () => {
-    it("should return correct data if new data passed in", async () => {
-      const spocs = {
-        title: "title",
-        context: "context",
-        sponsor: "sponsor",
-        sponsored_by_override: "override",
-        items: [{ id: "id" }],
-      };
-      const result = feed.normalizeSpocsItems(spocs);
-      assert.deepEqual(result, spocs);
-    });
-    it("should return normalized data if new data passed in without title or context", async () => {
-      const spocs = {
-        items: [{ id: "id" }],
-      };
-      const result = feed.normalizeSpocsItems(spocs);
-      assert.deepEqual(result, {
-        title: "",
-        context: "",
-        sponsor: "",
-        sponsored_by_override: undefined,
-        items: [{ id: "id" }],
-      });
-    });
-    it("should return normalized data if old data passed in", async () => {
-      const spocs = [{ id: "id" }];
-      const result = feed.normalizeSpocsItems(spocs);
-      assert.deepEqual(result, {
-        title: "",
-        context: "",
-        sponsor: "",
-        sponsored_by_override: undefined,
-        items: [{ id: "id" }],
-      });
-    });
-  });
-
-  describe("#showSponsoredStories", () => {
-    it("should return false from showSponsoredStories if user pref showSponsored is false", async () => {
-      feed.store.getState = () => ({
-        Prefs: {
-          values: { showSponsored: false, "system.showSponsored": true },
-        },
-      });
-
-      assert.isFalse(feed.showSponsoredStories);
-    });
-    it("should return false from showSponsoredStories if DiscoveryStream pref system.showSponsored is false", async () => {
-      feed.store.getState = () => ({
-        Prefs: {
-          values: { showSponsored: true, "system.showSponsored": false },
-        },
-      });
-
-      assert.isFalse(feed.showSponsoredStories);
-    });
-    it("should return true from showSponsoredStories if both prefs are true", async () => {
-      feed.store.getState = () => ({
-        Prefs: {
-          values: { showSponsored: true, "system.showSponsored": true },
-        },
-      });
-
-      assert.isTrue(feed.showSponsoredStories);
-    });
-  });
-
   describe("#showStories", () => {
     it("should return false from showStories if user pref is false", async () => {
       feed.store.getState = () => ({
@@ -1205,96 +665,6 @@ describe("DiscoveryStreamFeed", () => {
         },
       });
       assert.isTrue(feed.showStories);
-    });
-  });
-
-  describe("#clearSpocs", () => {
-    let defaultState;
-    let DiscoveryStream;
-    let Prefs;
-    beforeEach(() => {
-      DiscoveryStream = {
-        layout: [],
-      };
-      Prefs = {
-        values: {
-          "feeds.section.topstories": true,
-          "feeds.system.topstories": true,
-          showSponsored: true,
-          "system.showSponsored": true,
-        },
-      };
-      defaultState = {
-        DiscoveryStream,
-        Prefs,
-      };
-      feed.store.getState = () => defaultState;
-    });
-    it("should not fail with no endpoint", async () => {
-      sandbox.stub(feed.store, "getState").returns({
-        Prefs: {
-          values: { PREF_SPOCS_CLEAR_ENDPOINT: null },
-        },
-      });
-      sandbox.stub(feed, "fetchFromEndpoint").resolves(null);
-
-      await feed.clearSpocs();
-
-      assert.notCalled(feed.fetchFromEndpoint);
-    });
-    it("should call DELETE with endpoint", async () => {
-      sandbox.stub(feed.store, "getState").returns({
-        Prefs: {
-          values: {
-            "discoverystream.endpointSpocsClear": "https://spocs/user",
-          },
-        },
-      });
-      sandbox.stub(feed, "fetchFromEndpoint").resolves(null);
-      feed._impressionId = "1234";
-
-      await feed.clearSpocs();
-
-      assert.equal(
-        feed.fetchFromEndpoint.firstCall.args[0],
-        "https://spocs/user"
-      );
-      assert.equal(feed.fetchFromEndpoint.firstCall.args[1].method, "DELETE");
-      assert.equal(
-        feed.fetchFromEndpoint.firstCall.args[1].body,
-        '{"pocket_id":"1234"}'
-      );
-    });
-    it("should properly call clearSpocs when sponsored content is changed", async () => {
-      sandbox.stub(feed, "clearSpocs").returns(Promise.resolve());
-      sandbox.stub(feed, "loadSpocs").returns();
-
-      await feed.onAction({
-        type: at.PREF_CHANGED,
-        data: { name: "showSponsored" },
-      });
-
-      assert.notCalled(feed.clearSpocs);
-
-      Prefs.values.showSponsored = false;
-
-      await feed.onAction({
-        type: at.PREF_CHANGED,
-        data: { name: "showSponsored" },
-      });
-
-      assert.calledOnce(feed.clearSpocs);
-    });
-    it("should call clearSpocs when top stories are turned off", async () => {
-      sandbox.stub(feed, "clearSpocs").returns(Promise.resolve());
-      Prefs.values["feeds.section.topstories"] = false;
-
-      await feed.onAction({
-        type: at.PREF_CHANGED,
-        data: { name: "feeds.section.topstories" },
-      });
-
-      assert.calledOnce(feed.clearSpocs);
     });
   });
 
@@ -1351,23 +721,20 @@ describe("DiscoveryStreamFeed", () => {
   });
 
   describe("#resetCache", () => {
-    it("should set .feeds and .spocs and to {}", async () => {
-      sandbox.stub(feed.cache, "set").returns(Promise.resolve());
+    it("should clear feed and recommendation impression data", async () => {
+      sandbox.stub(feed.cache, "set").resolves();
 
       await feed.resetCache();
 
-      assert.callCount(feed.cache.set, 3);
-      const firstCall = feed.cache.set.getCall(0);
-      const secondCall = feed.cache.set.getCall(1);
-      const thirdCall = feed.cache.set.getCall(2);
-      assert.deepEqual(firstCall.args, ["feeds", {}]);
-      assert.deepEqual(secondCall.args, ["spocs", {}]);
-      assert.deepEqual(thirdCall.args, ["recsImpressions", {}]);
+      assert.deepEqual(feed.cache.set.getCalls().map(call => call.args), [
+        ["feeds", {}],
+        ["recsImpressions", {}],
+      ]);
     });
   });
 
   describe("#filterBlocked", () => {
-    it("should return initial data from filterBlocked if spocs are empty", async () => {
+    it("should leave empty recommendations unchanged", async () => {
       const { data: result } = await feed.filterBlocked([]);
 
       assert.equal(result.length, 0);
@@ -1379,42 +746,27 @@ describe("DiscoveryStreamFeed", () => {
       ]);
       assert.equal(result.length, 2);
     });
-    it("should return filtered data if links are blocked", async () => {
-      const fakeBlocks = {
-        flight_id_3: 1,
-      };
-      sandbox.stub(feed, "readDataPref").returns(fakeBlocks);
+    it("should discard blocked and sponsored recommendations", async () => {
       sandbox
         .stub(fakeNewTabUtils.blockedLinks, "isBlocked")
-        .callsFake(({ url }) => url === "https://blocked_url.com");
-      const cache = {
-        recsBlocks: {
-          id_4: 1,
-        },
-      };
-      sandbox.stub(feed.cache, "get").returns(Promise.resolve());
-      sandbox.stub(feed.cache, "set");
-      feed.cache.get.resolves(cache);
-      const { data: result } = await feed.filterBlocked([
-        {
-          url: "https://not_blocked.com",
-          flight_id: "flight_id_1",
-          id: "id_1",
-        },
-        {
-          url: "https://blocked_url.com",
-          flight_id: "flight_id_2",
-          id: "id_2",
-        },
-        {
-          url: "https://blocked_flight.com",
-          flight_id: "flight_id_3",
-          id: "id_3",
-        },
-        { url: "https://blocked_id.com", flight_id: "flight_id_4", id: "id_4" },
+        .callsFake(({ url }) => url === "https://example.com/blocked");
+      sandbox.stub(feed.cache, "get").resolves({
+        recsBlocks: { blockedId: 1 },
+      });
+      const recommendation = { url: "https://example.com/story", id: "story" };
+
+      const { data } = await feed.filterBlocked([
+        recommendation,
+        { url: "https://example.com/blocked" },
+        { url: "https://example.com/blocked-by-id", id: "blockedId" },
+        { url: "https://example.com/flight", flight_id: "flight" },
+        { url: "https://example.com/campaign", campaign_id: "campaign" },
+        { url: "https://example.com/sponsored", sponsored: true },
+        { url: "https://example.com/ad", isSponsored: true },
+        { url: "https://example.com/paid-story", type: "spoc" },
       ]);
-      assert.equal(result.length, 1);
-      assert.equal(result[0].url, "https://not_blocked.com");
+
+      assert.deepEqual(data, [recommendation]);
     });
     it("filterRecommendations based on blockedlist by passing feed data", () => {
       fakeNewTabUtils.blockedLinks.links = [{ url: "https://foo.com" }];
@@ -1435,175 +787,6 @@ describe("DiscoveryStreamFeed", () => {
         result.data.recommendations,
         fakeNewTabUtils.blockedLinks.links[0]
       );
-    });
-  });
-
-  describe("#frequencyCapSpocs", () => {
-    it("should return filtered out spocs based on frequency caps", () => {
-      const fakeSpocs = [
-        {
-          id: 1,
-          flight_id: "seen",
-          caps: {
-            lifetime: 3,
-            flight: {
-              count: 1,
-              period: 1,
-            },
-          },
-        },
-        {
-          id: 2,
-          flight_id: "not-seen",
-          caps: {
-            lifetime: 3,
-            flight: {
-              count: 1,
-              period: 1,
-            },
-          },
-        },
-      ];
-      const fakeImpressions = {
-        seen: [Date.now() - 1],
-      };
-      sandbox.stub(feed, "readDataPref").returns(fakeImpressions);
-
-      const { data: result, filtered } = feed.frequencyCapSpocs(fakeSpocs);
-
-      assert.equal(result.length, 1);
-      assert.equal(result[0].flight_id, "not-seen");
-      assert.deepEqual(filtered, [fakeSpocs[0]]);
-    });
-    it("should return simple structure and do nothing with no spocs", () => {
-      const { data: result, filtered } = feed.frequencyCapSpocs([]);
-
-      assert.equal(result.length, 0);
-      assert.equal(filtered.length, 0);
-    });
-  });
-
-  describe("#migrateFlightId", () => {
-    it("should migrate campaign to flight if no flight exists", () => {
-      const fakeSpocs = [
-        {
-          id: 1,
-          campaign_id: "campaign",
-          caps: {
-            lifetime: 3,
-            campaign: {
-              count: 1,
-              period: 1,
-            },
-          },
-        },
-      ];
-      const { data: result } = feed.migrateFlightId(fakeSpocs);
-
-      assert.deepEqual(result[0], {
-        id: 1,
-        flight_id: "campaign",
-        campaign_id: "campaign",
-        caps: {
-          lifetime: 3,
-          flight: {
-            count: 1,
-            period: 1,
-          },
-          campaign: {
-            count: 1,
-            period: 1,
-          },
-        },
-      });
-    });
-    it("should not migrate campaign to flight if caps or id don't exist", () => {
-      const fakeSpocs = [{ id: 1 }];
-      const { data: result } = feed.migrateFlightId(fakeSpocs);
-
-      assert.deepEqual(result[0], { id: 1 });
-    });
-    it("should return simple structure and do nothing with no spocs", () => {
-      const { data: result } = feed.migrateFlightId([]);
-
-      assert.equal(result.length, 0);
-    });
-  });
-
-  describe("#isBelowFrequencyCap", () => {
-    it("should return true if there are no flight impressions", () => {
-      const fakeImpressions = {
-        seen: [Date.now() - 1],
-      };
-      const fakeSpoc = {
-        flight_id: "not-seen",
-        caps: {
-          lifetime: 3,
-          flight: {
-            count: 1,
-            period: 1,
-          },
-        },
-      };
-
-      const result = feed.isBelowFrequencyCap(fakeImpressions, fakeSpoc);
-
-      assert.isTrue(result);
-    });
-    it("should return true if there are no flight caps", () => {
-      const fakeImpressions = {
-        seen: [Date.now() - 1],
-      };
-      const fakeSpoc = {
-        flight_id: "seen",
-        caps: {
-          lifetime: 3,
-        },
-      };
-
-      const result = feed.isBelowFrequencyCap(fakeImpressions, fakeSpoc);
-
-      assert.isTrue(result);
-    });
-
-    it("should return false if lifetime cap is hit", () => {
-      const fakeImpressions = {
-        seen: [Date.now() - 1],
-      };
-      const fakeSpoc = {
-        flight_id: "seen",
-        caps: {
-          lifetime: 1,
-          flight: {
-            count: 3,
-            period: 1,
-          },
-        },
-      };
-
-      const result = feed.isBelowFrequencyCap(fakeImpressions, fakeSpoc);
-
-      assert.isFalse(result);
-    });
-
-    it("should return false if time based cap is hit", () => {
-      const fakeImpressions = {
-        seen: [Date.now() - 1],
-      };
-      const fakeSpoc = {
-        flight_id: "seen",
-        caps: {
-          lifetime: 3,
-          flight: {
-            count: 1,
-            period: 1,
-          },
-        },
-      };
-
-      const result = feed.isBelowFrequencyCap(fakeImpressions, fakeSpoc);
-
-      assert.isFalse(result);
     });
   });
 
@@ -1680,65 +863,6 @@ describe("DiscoveryStreamFeed", () => {
     });
   });
 
-  describe("#writeDataPref", () => {
-    it("should call Services.prefs.setStringPref", () => {
-      sandbox.spy(feed.store, "dispatch");
-      const fakeImpressions = {
-        foo: [Date.now() - 1],
-        bar: [Date.now() - 1],
-      };
-
-      feed.writeDataPref(SPOC_IMPRESSION_TRACKING_PREF, fakeImpressions);
-
-      assert.calledWithMatch(feed.store.dispatch, {
-        data: {
-          name: SPOC_IMPRESSION_TRACKING_PREF,
-          value: JSON.stringify(fakeImpressions),
-        },
-        type: at.SET_PREF,
-      });
-    });
-  });
-
-  describe("#addEndpointQuery", () => {
-    const url = "https://spocs.getpocket.com/spocs";
-
-    it("should return same url with no query", () => {
-      const result = feed.addEndpointQuery(url, "");
-      assert.equal(result, url);
-    });
-
-    it("should add multiple query params to standard url", () => {
-      const params = "?first=first&second=second";
-      const result = feed.addEndpointQuery(url, params);
-      assert.equal(result, url + params);
-    });
-
-    it("should add multiple query params to url with a query already", () => {
-      const params = "first=first&second=second";
-      const initialParams = "?zero=zero";
-      const result = feed.addEndpointQuery(
-        `${url}${initialParams}`,
-        `?${params}`
-      );
-      assert.equal(result, `${url}${initialParams}&${params}`);
-    });
-  });
-
-  describe("#readDataPref", () => {
-    it("should return what's in Services.prefs.getStringPref", () => {
-      const fakeImpressions = {
-        foo: [Date.now() - 1],
-        bar: [Date.now() - 1],
-      };
-      setPref(SPOC_IMPRESSION_TRACKING_PREF, fakeImpressions);
-
-      const result = feed.readDataPref(SPOC_IMPRESSION_TRACKING_PREF);
-
-      assert.deepEqual(result, fakeImpressions);
-    });
-  });
-
   describe("#setupPrefs", () => {
     it("should call setupPrefs", async () => {
       sandbox.spy(feed, "setupPrefs");
@@ -1765,7 +889,6 @@ describe("DiscoveryStreamFeed", () => {
               hideDescriptionsRegions: "US,CA,GB",
               compactImages: true,
               imageGradient: true,
-              newSponsoredLabel: true,
               titleLines: "1",
               descLines: "1",
               readTime: true,
@@ -1783,7 +906,6 @@ describe("DiscoveryStreamFeed", () => {
         hideDescriptions: true,
         compactImages: true,
         imageGradient: true,
-        newSponsoredLabel: true,
         titleLines: "1",
         descLines: "1",
         readTime: true,
@@ -1804,104 +926,33 @@ describe("DiscoveryStreamFeed", () => {
   });
 
   describe("#onAction: PLACES_LINK_BLOCKED", () => {
-    beforeEach(() => {
-      const spocsData = {
-        data: {
-          spocs: {
-            items: [
-              {
-                id: 1,
-                flight_id: "foo",
-                url: "foo.com",
-              },
-              {
-                id: 2,
-                flight_id: "bar",
-                url: "bar.com",
-              },
-            ],
-          },
-        },
-        placements: [{ name: "spocs" }],
-      };
-      const feedsData = {
-        data: {},
-      };
-      sandbox.stub(feed.store, "getState").returns({
-        DiscoveryStream: {
-          spocs: spocsData,
-          feeds: feedsData,
-        },
-      });
-    });
-    it("should call dispatch if found a blocked spoc", async () => {
-      Object.defineProperty(feed, "showSponsoredStories", { get: () => true });
-      Object.defineProperty(feed, "spocsOnDemand", { get: () => false });
-      Object.defineProperty(feed, "spocsCacheUpdateTime", {
-        get: () => 30 * 60 * 1000,
-      });
-
+    it("should broadcast the blocked link to open tabs", async () => {
+      const data = { url: "https://example.com/blocked" };
+      sandbox.stub(feed.cache, "set").resolves();
       sandbox.spy(feed.store, "dispatch");
 
-      await feed.onAction({
-        type: at.PLACES_LINK_BLOCKED,
-        data: { url: "foo.com" },
-      });
+      await feed.onAction({ type: at.PLACES_LINK_BLOCKED, data });
 
-      assert.deepEqual(
-        feed.store.dispatch.firstCall.args[0].data.url,
-        "foo.com"
-      );
-    });
-    it("should dispatch once if the blocked is not a SPOC", async () => {
-      Object.defineProperty(feed, "showSponsoredStories", { get: () => true });
-      sandbox.spy(feed.store, "dispatch");
-
-      await feed.onAction({
-        type: at.PLACES_LINK_BLOCKED,
-        data: { url: "not_a_spoc.com" },
-      });
-
-      assert.calledOnce(feed.store.dispatch);
-      assert.deepEqual(
-        feed.store.dispatch.firstCall.args[0].data.url,
-        "not_a_spoc.com"
-      );
-    });
-    it("should dispatch a DISCOVERY_STREAM_SPOC_BLOCKED for a blocked spoc", async () => {
-      Object.defineProperty(feed, "showSponsoredStories", { get: () => true });
-      Object.defineProperty(feed, "spocsOnDemand", { get: () => false });
-      Object.defineProperty(feed, "spocsCacheUpdateTime", {
-        get: () => 30 * 60 * 1000,
-      });
-      sandbox.spy(feed.store, "dispatch");
-
-      await feed.onAction({
-        type: at.PLACES_LINK_BLOCKED,
-        data: { url: "foo.com" },
-      });
-
-      assert.equal(
-        feed.store.dispatch.secondCall.args[0].type,
-        "DISCOVERY_STREAM_SPOC_BLOCKED"
+      assert.calledWith(
+        feed.store.dispatch,
+        ac.BroadcastToContent({
+          type: at.DISCOVERY_STREAM_LINK_BLOCKED,
+          data,
+        })
       );
     });
   });
 
   describe("#onAction: BLOCK_URL", () => {
-    it("should call recordBlockFlightId whith BLOCK_URL", async () => {
-      sandbox.stub(feed, "recordBlockFlightId").returns();
+    it("should record the blocked recommendation ID", async () => {
+      sandbox.stub(feed, "recordBlockRecId").resolves();
 
       await feed.onAction({
         type: at.BLOCK_URL,
-        data: [
-          {
-            flight_id: "1234",
-          },
-        ],
+        data: [{ tile_id: "1234" }, { url: "https://example.com/site" }],
       });
 
-      assert.calledWith(feed.recordBlockFlightId, "1234");
+      assert.calledOnceWithExactly(feed.recordBlockRecId, "1234");
     });
   });
 
@@ -2069,16 +1120,6 @@ describe("DiscoveryStreamFeed", () => {
         api_key_pref: "foo",
       });
     });
-    it("should fire loadSpocs is showSponsored pref changes", async () => {
-      sandbox.stub(feed, "loadSpocs").returns(Promise.resolve());
-
-      await feed.onAction({
-        type: at.PREF_CHANGED,
-        data: { name: "showSponsored" },
-      });
-
-      assert.calledOnce(feed.loadSpocs);
-    });
     it("should fire onPrefChange when pocketConfig pref changes", async () => {
       sandbox.stub(feed, "onPrefChange").returns(Promise.resolve());
 
@@ -2202,23 +1243,6 @@ describe("DiscoveryStreamFeed", () => {
     });
   });
 
-  describe("#onAction: PREF_SHOW_SPONSORED", () => {
-    it("should call loadSpocs when preference changes", async () => {
-      sandbox.stub(feed, "loadSpocs").resolves();
-      sandbox.stub(feed.store, "dispatch");
-
-      await feed.onAction({
-        type: at.PREF_CHANGED,
-        data: { name: "showSponsored" },
-      });
-
-      assert.calledOnce(feed.loadSpocs);
-      const [dispatchFn] = feed.loadSpocs.firstCall.args;
-      dispatchFn({});
-      assert.calledWith(feed.store.dispatch, ac.BroadcastToContent({}));
-    });
-  });
-
   describe("#onAction: DISCOVERY_STREAM_DEV_SYNC_RS", () => {
     it("should fire remote settings pollChanges", async () => {
       sandbox.stub(global.RemoteSettings, "pollChanges").returns();
@@ -2264,205 +1288,62 @@ describe("DiscoveryStreamFeed", () => {
     });
   });
 
-  describe("#spocsCacheUpdateTime", () => {
-    it("should return default cache time", () => {
-      const defaultCacheTime = 30 * 60 * 1000;
-      const cacheTime = feed.spocsCacheUpdateTime;
-      assert.equal(feed._spocsCacheUpdateTime, defaultCacheTime);
-      assert.equal(cacheTime, defaultCacheTime);
-    });
-    it("should return _spocsCacheUpdateTime", () => {
-      const testCacheTime = 123;
-      feed._spocsCacheUpdateTime = testCacheTime;
-      const cacheTime = feed.spocsCacheUpdateTime;
-      assert.equal(feed._spocsCacheUpdateTime, testCacheTime);
-      assert.equal(cacheTime, testCacheTime);
-    });
-    it("should set _spocsCacheUpdateTime with min", () => {
-      const defaultCacheTime = 30 * 60 * 1000;
-      feed.store.getState = () => ({
-        Prefs: {
-          values: {
-            "discoverystream.spocs.cacheTimeout": 1,
-            showSponsored: true,
-            "system.showSponsored": true,
-          },
-        },
-      });
-      const cacheTime = feed.spocsCacheUpdateTime;
-      assert.equal(feed._spocsCacheUpdateTime, defaultCacheTime);
-      assert.equal(cacheTime, defaultCacheTime);
-    });
-    it("should set _spocsCacheUpdateTime with max", () => {
-      const defaultCacheTime = 30 * 60 * 1000;
-      feed.store.getState = () => ({
-        Prefs: {
-          values: {
-            "discoverystream.spocs.cacheTimeout": 31,
-            showSponsored: true,
-            "system.showSponsored": true,
-          },
-        },
-      });
-      const cacheTime = feed.spocsCacheUpdateTime;
-      assert.equal(feed._spocsCacheUpdateTime, defaultCacheTime);
-      assert.equal(cacheTime, defaultCacheTime);
-    });
-    it("should set _spocsCacheUpdateTime with spocsCacheTimeout", () => {
-      const defaultCacheTime = 20 * 60 * 1000;
-      feed.store.getState = () => ({
-        Prefs: {
-          values: {
-            "discoverystream.spocs.cacheTimeout": 20,
-            showSponsored: true,
-            "system.showSponsored": true,
-          },
-        },
-      });
-      const cacheTime = feed.spocsCacheUpdateTime;
-      assert.equal(feed._spocsCacheUpdateTime, defaultCacheTime);
-      assert.equal(cacheTime, defaultCacheTime);
-    });
-    it("should set _spocsCacheUpdateTime with spocsCacheTimeout and onDemand", () => {
-      const defaultCacheTime = 4 * 60 * 1000;
-      feed.store.getState = () => ({
-        Prefs: {
-          values: {
-            "discoverystream.spocs.onDemand": true,
-            "discoverystream.spocs.cacheTimeout": 4,
-            showSponsored: true,
-            "system.showSponsored": true,
-          },
-        },
-      });
-      const cacheTime = feed.spocsCacheUpdateTime;
-      assert.equal(feed._spocsCacheUpdateTime, defaultCacheTime);
-      assert.equal(cacheTime, defaultCacheTime);
-    });
-    it("should set _spocsCacheUpdateTime with spocsCacheTimeout without max", () => {
-      const defaultCacheTime = 31 * 60 * 1000;
-      feed.store.getState = () => ({
-        Prefs: {
-          values: {
-            "discoverystream.spocs.onDemand": true,
-            "discoverystream.spocs.cacheTimeout": 31,
-            showSponsored: true,
-            "system.showSponsored": true,
-          },
-        },
-      });
-      const cacheTime = feed.spocsCacheUpdateTime;
-      assert.equal(feed._spocsCacheUpdateTime, defaultCacheTime);
-      assert.equal(cacheTime, defaultCacheTime);
-    });
-    it("should set _spocsCacheUpdateTime with spocsCacheTimeout without min", () => {
-      const defaultCacheTime = 1 * 60 * 1000;
-      feed.store.getState = () => ({
-        Prefs: {
-          values: {
-            "discoverystream.spocs.onDemand": true,
-            "discoverystream.spocs.cacheTimeout": 1,
-            showSponsored: true,
-            "system.showSponsored": true,
-          },
-        },
-      });
-      const cacheTime = feed.spocsCacheUpdateTime;
-      assert.equal(feed._spocsCacheUpdateTime, defaultCacheTime);
-      assert.equal(cacheTime, defaultCacheTime);
-    });
-  });
-
   describe("#isExpired", () => {
-    it("should throw if the key is not valid", () => {
-      assert.throws(() => {
-        feed.isExpired({}, "foo");
-      });
-    });
-    it("should return false for spocs on startup for content under 1 week", () => {
-      const spocs = { lastUpdated: Date.now() };
-      const result = feed.isExpired({
-        cachedData: { spocs },
-        key: "spocs",
-        isStartup: true,
-      });
+    const url = "https://example.com/recommendations";
 
-      assert.isFalse(result);
+    it("should report a missing entry as expired", () => {
+      assert.isTrue(feed.isExpired({ cachedData: { feeds: {} }, url }));
     });
-    it("should return true for spocs for isStartup=false after 30 mins", () => {
-      const spocs = { lastUpdated: Date.now() };
-      clock.tick(THIRTY_MINUTES + 1);
-      const result = feed.isExpired({ cachedData: { spocs }, key: "spocs" });
 
-      assert.isTrue(result);
+    it("should allow older recommendations on startup", () => {
+      const cachedData = { feeds: { [url]: { lastUpdated: Date.now() } } };
+
+      clock.tick(THIRTY_MINUTES);
+
+      assert.isTrue(feed.isExpired({ cachedData, url }));
+      assert.isFalse(feed.isExpired({ cachedData, url, isStartup: true }));
+
+      clock.tick(ONE_WEEK - THIRTY_MINUTES);
+
+      assert.isTrue(feed.isExpired({ cachedData, url, isStartup: true }));
     });
-    it("should return true for spocs on startup for content over 1 week", () => {
-      const spocs = { lastUpdated: Date.now() };
-      clock.tick(ONE_WEEK + 1);
-      const result = feed.isExpired({
-        cachedData: { spocs },
-        key: "spocs",
-        isStartup: true,
-      });
 
-      assert.isTrue(result);
+    it("should expire an entry when its sections preference differs", () => {
+      const cachedData = {
+        feeds: { [url]: { lastUpdated: Date.now(), sectionsEnabled: true } },
+      };
+
+      assert.isTrue(feed.isExpired({ cachedData, url }));
     });
   });
 
-  describe("#_checkExpirationPerComponent", () => {
-    let cache;
-    beforeEach(() => {
-      cache = {
-        feeds: { "foo.com": { lastUpdated: Date.now() } },
-        spocs: { lastUpdated: Date.now() },
-      };
-      Object.defineProperty(feed, "showSponsoredStories", { get: () => true });
-      sandbox.stub(feed.cache, "get").resolves(cache);
+  describe("#feedsHaveExpired", () => {
+    const url = "https://example.com/recommendations";
+
+    it("should check feed age when stories are visible", async () => {
+      sandbox.stub(feed.cache, "get").resolves({
+        feeds: { [url]: { lastUpdated: Date.now() } },
+      });
+
+      assert.isFalse(await feed.feedsHaveExpired());
+
+      clock.tick(THIRTY_MINUTES);
+
+      assert.isTrue(await feed.feedsHaveExpired());
     });
 
-    it("should return false if nothing in the cache is expired", async () => {
-      const results = await feed._checkExpirationPerComponent();
-      assert.isFalse(results.spocs);
-      assert.isFalse(results.feeds);
-    });
-    it("should return true if .spocs is missing", async () => {
-      delete cache.spocs;
+    it("should treat a missing feed cache as expired", async () => {
+      sandbox.stub(feed.cache, "get").resolves({});
 
-      const results = await feed._checkExpirationPerComponent();
-      assert.isTrue(results.spocs);
-      assert.isFalse(results.feeds);
+      assert.isTrue(await feed.feedsHaveExpired());
     });
-    it("should return true if .feeds is missing", async () => {
-      delete cache.feeds;
 
-      const results = await feed._checkExpirationPerComponent();
-      assert.isFalse(results.spocs);
-      assert.isTrue(results.feeds);
-    });
-    it("should return true if spocs are expired", async () => {
-      clock.tick(THIRTY_MINUTES + 1);
-      // Update other caches we aren't testing
-      cache.feeds["foo.com"].lastUpdated = Date.now();
+    it("should skip expiration checks when stories are hidden", async () => {
+      setPref("feeds.section.topstories", false);
+      sandbox.stub(feed.cache, "get").resolves({});
 
-      const results = await feed._checkExpirationPerComponent();
-      assert.isTrue(results.spocs);
-      assert.isFalse(results.feeds);
-    });
-    it("should return true if data for .feeds[url] is missing", async () => {
-      cache.feeds["foo.com"] = null;
-
-      const results = await feed._checkExpirationPerComponent();
-      assert.isFalse(results.spocs);
-      assert.isTrue(results.feeds);
-    });
-    it("should return true if data for .feeds[url] is expired", async () => {
-      clock.tick(THIRTY_MINUTES + 1);
-      // Update other caches we aren't testing
-      cache.spocs.lastUpdated = Date.now();
-
-      const results = await feed._checkExpirationPerComponent();
-      assert.isFalse(results.spocs);
-      assert.isTrue(results.feeds);
+      assert.isFalse(await feed.feedsHaveExpired());
+      assert.notCalled(feed.cache.get);
     });
   });
 
@@ -2470,21 +1351,18 @@ describe("DiscoveryStreamFeed", () => {
     beforeEach(() => {
       sandbox.stub(feed, "loadLayout").resolves();
       sandbox.stub(feed, "loadComponentFeeds").resolves();
-      sandbox.stub(feed, "loadSpocs").resolves();
       sandbox.spy(feed.store, "dispatch");
-      Object.defineProperty(feed, "showSponsoredStories", { get: () => true });
     });
 
-    it("should call layout, component, spocs update and telemetry reporting functions", async () => {
+    it("should load the layout and component feeds", async () => {
       await feed.refreshAll();
 
       assert.calledOnce(feed.loadLayout);
       assert.calledOnce(feed.loadComponentFeeds);
-      assert.calledOnce(feed.loadSpocs);
     });
     it("should pass in dispatch wrapped with broadcast if options.updateOpenTabs is true", async () => {
       await feed.refreshAll({ updateOpenTabs: true });
-      [feed.loadLayout, feed.loadComponentFeeds, feed.loadSpocs].forEach(fn => {
+      [feed.loadLayout, feed.loadComponentFeeds].forEach(fn => {
         assert.calledOnce(fn);
         const result = fn.firstCall.args[0]({ type: "FOO" });
         assert.isTrue(au.isBroadcastToContent(result));
@@ -2492,28 +1370,18 @@ describe("DiscoveryStreamFeed", () => {
     });
     it("should pass in dispatch with regular actions if options.updateOpenTabs is false", async () => {
       await feed.refreshAll({ updateOpenTabs: false });
-      [feed.loadLayout, feed.loadComponentFeeds, feed.loadSpocs].forEach(fn => {
+      [feed.loadLayout, feed.loadComponentFeeds].forEach(fn => {
         assert.calledOnce(fn);
         const result = fn.firstCall.args[0]({ type: "FOO" });
         assert.deepEqual(result, { type: "FOO" });
       });
     });
-    it("should set loaded to true if loadSpocs and loadComponentFeeds fails", async () => {
+    it("should mark the feed loaded if component loading fails", async () => {
       feed.loadComponentFeeds.rejects("loadComponentFeeds error");
-      feed.loadSpocs.rejects("loadSpocs error");
 
       await feed.enable();
 
       assert.isTrue(feed.loaded);
-    });
-    it("should call loadComponentFeeds and loadSpocs in Promise.all", async () => {
-      sandbox.stub(global.Promise, "all").resolves();
-
-      await feed.refreshAll();
-
-      assert.calledOnce(global.Promise.all);
-      const { args } = global.Promise.all.firstCall;
-      assert.equal(args[0].length, 2);
     });
     describe("test startup cache behaviour", () => {
       beforeEach(() => {
@@ -2526,34 +1394,6 @@ describe("DiscoveryStreamFeed", () => {
           layout: { lastUpdated: Date.now(), layout: {} },
         });
         sandbox.stub(feed, "fetchFromEndpoint").resolves({ layout: {} });
-
-        await feed.refreshAll({ isStartup: true });
-
-        assert.notCalled(feed.fetchFromEndpoint);
-      });
-      it("should refresh spocs on startup if it was served from cache", async () => {
-        feed.loadSpocs.restore();
-        sandbox.stub(feed, "getPlacements").returns([{ name: "spocs" }]);
-        sandbox.stub(feed.cache, "get").resolves({
-          spocs: { lastUpdated: Date.now() },
-        });
-        clock.tick(THIRTY_MINUTES + 1);
-
-        await feed.refreshAll({ isStartup: true });
-
-        // Once from cache, once to update the store
-        assert.calledTwice(feed.store.dispatch);
-        assert.equal(
-          feed.store.dispatch.firstCall.args[0].type,
-          at.DISCOVERY_STREAM_SPOCS_UPDATE
-        );
-      });
-      it("should not refresh spocs on startup if it is under THIRTY_MINUTES", async () => {
-        feed.loadSpocs.restore();
-        sandbox.stub(feed.cache, "get").resolves({
-          spocs: { lastUpdated: Date.now() },
-        });
-        sandbox.stub(feed, "fetchFromEndpoint").resolves("data");
 
         await feed.refreshAll({ isStartup: true });
 
@@ -3135,248 +1975,4 @@ describe("DiscoveryStreamFeed", () => {
     });
   });
 
-  describe("#getContextualAdsPlacements", () => {
-    let prefs;
-    let feedsData;
-    let expected;
-
-    beforeEach(() => {
-      prefs = {
-        "discoverystream.placements.contextualSpocs":
-          "newtab_stories_1, newtab_stories_2, newtab_stories_3, newtab_stories_4, newtab_stories_5, newtab_stories_6",
-        "discoverystream.placements.contextualSpocs.counts": "1, 1, 1, 1, 1, 1",
-        "discoverystream.placements.contextualBanners": "",
-        "discoverystream.placements.contextualBanners.counts": "",
-        "newtabAdSize.leaderboard": false,
-        "newtabAdSize.billboard": false,
-        "newtabAdSize.leaderboard.position": 3,
-        "newtabAdSize.billboard.position": 3,
-      };
-
-      feedsData = {
-        "https://merino.services.mozilla.com/api/v1/curated-recommendations": {
-          data: {
-            sections: [
-              {
-                receivedRank: 0,
-                layout: {
-                  responsiveLayouts: [{ tiles: [{ hasAd: true }] }],
-                },
-              },
-              {
-                iab: { taxonomy: "IAB-3.0", categories: ["386"] },
-                receivedRank: 1,
-                layout: {
-                  responsiveLayouts: [{ tiles: [{ hasAd: true }] }],
-                },
-              },
-              {
-                iab: { taxonomy: "IAB-3.0", categories: ["52"] },
-                receivedRank: 2,
-                layout: {
-                  responsiveLayouts: [{ tiles: [{ hasAd: true }] }],
-                },
-              },
-              {
-                receivedRank: 3,
-                layout: {
-                  responsiveLayouts: [{ tiles: [{ hasAd: true }] }],
-                },
-              },
-              {
-                iab: { taxonomy: "IAB-3.0", categories: ["464"] },
-                receivedRank: 4,
-                layout: {
-                  responsiveLayouts: [{ tiles: [{ hasAd: true }] }],
-                },
-              },
-              {
-                receivedRank: 5,
-                layout: {
-                  responsiveLayouts: [{ tiles: [{ hasAd: true }] }],
-                },
-              },
-            ],
-          },
-        },
-      };
-
-      expected = [
-        {
-          placement: "newtab_stories_1",
-          count: 1,
-        },
-        {
-          placement: "newtab_stories_2",
-          count: 1,
-          content: {
-            taxonomy: "IAB-3.0",
-            categories: ["386"],
-          },
-        },
-        {
-          placement: "newtab_stories_3",
-          count: 1,
-          content: {
-            taxonomy: "IAB-3.0",
-            categories: ["52"],
-          },
-        },
-        {
-          placement: "newtab_stories_4",
-          count: 1,
-        },
-        {
-          placement: "newtab_stories_5",
-          count: 1,
-          content: {
-            taxonomy: "IAB-3.0",
-            categories: ["464"],
-          },
-        },
-        {
-          placement: "newtab_stories_6",
-          count: 1,
-        },
-      ];
-    });
-
-    it("should only return SPOC placements", async () => {
-      feed.store.getState = () => ({
-        Prefs: {
-          values: prefs,
-        },
-        DiscoveryStream: {
-          feeds: {
-            data: feedsData,
-          },
-        },
-      });
-
-      const placements = feed.getContextualAdsPlacements();
-
-      assert.deepEqual(placements, expected);
-    });
-
-    it("should return SPOC placements AND banner placements when leaderboard is enabled", async () => {
-      // Updating the prefs object keys to have the banner values ready for the test
-      prefs["discoverystream.placements.contextualBanners"] =
-        "newtab_leaderboard";
-      prefs["discoverystream.placements.contextualBanners.counts"] = "1";
-      prefs["newtabAdSize.leaderboard"] = true;
-      prefs["newtabAdSize.leaderboard.position"] = 2;
-
-      feed.store.getState = () => ({
-        Prefs: {
-          values: prefs,
-        },
-        DiscoveryStream: {
-          feeds: {
-            data: feedsData,
-          },
-        },
-      });
-
-      let placements = feed.getContextualAdsPlacements();
-
-      assert.deepEqual(placements, [
-        ...expected,
-        ...[
-          {
-            placement: "newtab_leaderboard",
-            count: 1,
-          },
-        ],
-      ]);
-
-      prefs["newtabAdSize.leaderboard.position"] = 3;
-
-      feed.store.getState = () => ({
-        Prefs: {
-          values: prefs,
-        },
-        DiscoveryStream: {
-          feeds: {
-            data: feedsData,
-          },
-        },
-      });
-
-      placements = feed.getContextualAdsPlacements();
-
-      assert.deepEqual(placements, [
-        ...expected,
-        ...[
-          {
-            placement: "newtab_leaderboard",
-            count: 1,
-            content: {
-              taxonomy: "IAB-3.0",
-              categories: ["386"],
-            },
-          },
-        ],
-      ]);
-    });
-
-    it("should return SPOC placements AND banner placements when billboard is enabled", async () => {
-      // Updating the prefs object keys to have the banner values ready for the test
-      prefs["discoverystream.placements.contextualBanners"] =
-        "newtab_billboard";
-      prefs["discoverystream.placements.contextualBanners.counts"] = "1";
-      prefs["newtabAdSize.billboard"] = true;
-      prefs["newtabAdSize.billboard.position"] = 2;
-
-      feed.store.getState = () => ({
-        Prefs: {
-          values: prefs,
-        },
-        DiscoveryStream: {
-          feeds: {
-            data: feedsData,
-          },
-        },
-      });
-
-      let placements = feed.getContextualAdsPlacements();
-
-      assert.deepEqual(placements, [
-        ...expected,
-        ...[
-          {
-            placement: "newtab_billboard",
-            count: 1,
-          },
-        ],
-      ]);
-      prefs["newtabAdSize.billboard.position"] = 3;
-
-      feed.store.getState = () => ({
-        Prefs: {
-          values: prefs,
-        },
-        DiscoveryStream: {
-          feeds: {
-            data: feedsData,
-          },
-        },
-      });
-
-      placements = feed.getContextualAdsPlacements();
-
-      assert.deepEqual(placements, [
-        ...expected,
-        ...[
-          {
-            placement: "newtab_billboard",
-            count: 1,
-            content: {
-              taxonomy: "IAB-3.0",
-              categories: ["386"],
-            },
-          },
-        ],
-      ]);
-    });
-  });
 });

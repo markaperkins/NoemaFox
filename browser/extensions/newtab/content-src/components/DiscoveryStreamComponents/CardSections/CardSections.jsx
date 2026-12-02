@@ -600,7 +600,7 @@ function CardSections({
   type,
 }) {
   const prefs = useSelector(state => state.Prefs.values);
-  const { spocs, sectionPersonalization } = useSelector(
+  const { sectionPersonalization } = useSelector(
     state => state.DiscoveryStream
   );
   const Messages = useSelector(state => state.Messages);

@@ -34,7 +34,6 @@ export class StartupCacheInit {
       this.sendTopsitesUpdatedReply(target);
     }
     // Reply with any updates if we have them.
-    // Reply with any updates if we have them.
     if (this.WeatherUpdateReply) {
       this.sendWeatherUpdateReply(target);
     }

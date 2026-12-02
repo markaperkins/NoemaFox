@@ -68,23 +68,10 @@ add_task(async function test_no_startup_actions() {
     Assert.ok(!!startupActions.length, "Should have seen startup actions.");
     info(`Saw ${startupActions.length} startup actions.`);
 
-    Assert.equal(
-      nonStartupActions.length,
-      1,
-      "Should be no non-ads non-startup actions."
+    Assert.deepEqual(
+      nonStartupActions.map(action => action.type),
+      [],
+      "Cached Home receives no non-startup actions during initialization."
     );
-
-    // We expect 1 startup action for ads.
-    Assert.equal(
-      nonStartupActions[0].type,
-      "DISCOVERY_STREAM_SPOCS_UPDATE",
-      "Should be a single DISCOVERY_STREAM_SPOCS_UPDATE action"
-    );
-
-    if (nonStartupActions.length) {
-      for (let action of nonStartupActions) {
-        info(`Non-startup action: ${action.type}`);
-      }
-    }
   });
 });

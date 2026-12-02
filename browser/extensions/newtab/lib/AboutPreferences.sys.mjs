@@ -1314,7 +1314,7 @@ export class AboutPreferences {
       pref: "browser.newtabpage.activity-stream.topSitesRows",
     });
 
-    // Dependency prefs for stories & sponsored stories visibility
+    // Preferences that control story visibility
     Preferences.addSetting({
       id: "systemTopstories",
       pref: "browser.newtabpage.activity-stream.feeds.system.topstories",

@@ -83,7 +83,6 @@ export const selectLayoutRender = ({ state = {}, prefs = {} }) => {
     return { ...component, data };
   };
 
-  // TODO update devtools to show placements
   const handleSections = (sections = [], recommendations = []) => {
     let result = sections.sort((a, b) => a.receivedRank - b.receivedRank);
 

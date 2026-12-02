@@ -355,7 +355,7 @@ export class TopStoriesFeed {
   }
 
   /**
-   * Cleans up the provided impression pref (spocs or recs).
+   * Removes expired impressions from the recommendation preference.
    *
    * @param isExpired predicate (boolean-valued function) that returns whether or not
    * the impression for the given key is expired.
@@ -493,10 +493,7 @@ export class TopStoriesFeed {
         }
         break;
       case at.TELEMETRY_IMPRESSION_STATS: {
-        // We want to make sure we only track impressions from Top Stories,
-        // otherwise unexpected things that are not properly handled can happen.
-        // Example: Impressions from spocs on Discovery Stream can cause the
-        // Top Stories impressions pref to continuously grow, see bug #1523408
+        // Only Top Stories impressions belong in this preference.
         if (action.data.source === IMPRESSION_SOURCE) {
           const payload = action.data;
           const viewImpression = !(

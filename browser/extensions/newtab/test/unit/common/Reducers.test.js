@@ -695,13 +695,6 @@ describe("Reducers", () => {
         INITIAL_STATE.Pocket
       );
     });
-    it("should set waitingForSpoc on a POCKET_WAITING_FOR_SPOC action", () => {
-      const state = Pocket(undefined, {
-        type: at.POCKET_WAITING_FOR_SPOC,
-        data: false,
-      });
-      assert.isFalse(state.waitingForSpoc);
-    });
     it("should set pocketCta with correct object on a POCKET_CTA", () => {
       const data = {
         cta_button: "cta button",
@@ -732,24 +725,18 @@ describe("Reducers", () => {
     });
     it("should reset layout data with DISCOVERY_STREAM_LAYOUT_RESET", () => {
       const layoutData = { layout: ["test"], lastUpdated: 123 };
-      const feedsData = {
-        "https://foo.com/feed1": { lastUpdated: 123, data: [1, 2, 3] },
-      };
-      const spocsData = {
-        lastUpdated: 123,
-        spocs: [1, 2, 3],
-      };
+      const url = "https://foo.com/feed1";
+      const feed = { lastUpdated: 123, data: [1, 2, 3] };
       let state = DiscoveryStream(undefined, {
         type: at.DISCOVERY_STREAM_LAYOUT_UPDATE,
         data: layoutData,
       });
       state = DiscoveryStream(state, {
-        type: at.DISCOVERY_STREAM_FEEDS_UPDATE,
-        data: feedsData,
+        type: at.DISCOVERY_STREAM_FEED_UPDATE,
+        data: { url, feed },
       });
       state = DiscoveryStream(state, {
-        type: at.DISCOVERY_STREAM_SPOCS_UPDATE,
-        data: spocsData,
+        type: at.DISCOVERY_STREAM_FEEDS_UPDATE,
       });
       state = DiscoveryStream(state, {
         type: at.DISCOVERY_STREAM_LAYOUT_RESET,
@@ -783,106 +770,6 @@ describe("Reducers", () => {
       });
       assert.isTrue(state.feeds.loaded);
     });
-    it("should set spoc_endpoint with DISCOVERY_STREAM_SPOCS_ENDPOINT", () => {
-      const state = DiscoveryStream(undefined, {
-        type: at.DISCOVERY_STREAM_SPOCS_ENDPOINT,
-        data: { url: "foo.com" },
-      });
-      assert.equal(state.spocs.spocs_endpoint, "foo.com");
-    });
-    it("should use initial state with DISCOVERY_STREAM_SPOCS_PLACEMENTS", () => {
-      const state = DiscoveryStream(undefined, {
-        type: at.DISCOVERY_STREAM_SPOCS_PLACEMENTS,
-        data: {},
-      });
-      assert.deepEqual(state.spocs.placements, []);
-    });
-    it("should set placements with DISCOVERY_STREAM_SPOCS_PLACEMENTS", () => {
-      const state = DiscoveryStream(undefined, {
-        type: at.DISCOVERY_STREAM_SPOCS_PLACEMENTS,
-        data: {
-          placements: [1, 2, 3],
-        },
-      });
-      assert.deepEqual(state.spocs.placements, [1, 2, 3]);
-    });
-    it("should set spocs with DISCOVERY_STREAM_SPOCS_UPDATE", () => {
-      const data = {
-        lastUpdated: 123,
-        spocs: [1, 2, 3],
-        spocsCacheUpdateTime: 10 * 60 * 1000,
-        spocsOnDemand: true,
-      };
-      const state = DiscoveryStream(undefined, {
-        type: at.DISCOVERY_STREAM_SPOCS_UPDATE,
-        data,
-      });
-      assert.deepEqual(state.spocs, {
-        spocs_endpoint: "",
-        data: data.spocs,
-        lastUpdated: data.lastUpdated,
-        loaded: true,
-        frequency_caps: [],
-        blocked: [],
-        placements: [],
-        cacheUpdateTime: data.spocsCacheUpdateTime,
-        onDemand: {
-          enabled: data.spocsOnDemand,
-          loaded: false,
-        },
-      });
-    });
-    it("should default to a single spoc placement", () => {
-      const deleteAction = {
-        type: at.DISCOVERY_STREAM_LINK_BLOCKED,
-        data: { url: "https://foo.com" },
-      };
-      const oldState = {
-        spocs: {
-          data: {
-            spocs: {
-              items: [
-                {
-                  url: "test-spoc.com",
-                },
-              ],
-            },
-          },
-          loaded: true,
-        },
-        feeds: {
-          data: {},
-          loaded: true,
-        },
-      };
-
-      const newState = DiscoveryStream(oldState, deleteAction);
-
-      assert.equal(newState.spocs.data.spocs.items.length, 1);
-    });
-    it("should handle no data from DISCOVERY_STREAM_SPOCS_UPDATE", () => {
-      const data = null;
-      const state = DiscoveryStream(undefined, {
-        type: at.DISCOVERY_STREAM_SPOCS_UPDATE,
-        data,
-      });
-      assert.deepEqual(state.spocs, INITIAL_STATE.DiscoveryStream.spocs);
-    });
-    it("should add blocked spocs to blocked array with DISCOVERY_STREAM_SPOC_BLOCKED", () => {
-      const firstState = DiscoveryStream(undefined, {
-        type: at.DISCOVERY_STREAM_SPOC_BLOCKED,
-        data: { url: "https://foo.com" },
-      });
-      const secondState = DiscoveryStream(firstState, {
-        type: at.DISCOVERY_STREAM_SPOC_BLOCKED,
-        data: { url: "https://bar.com" },
-      });
-      assert.deepEqual(firstState.spocs.blocked, ["https://foo.com"]);
-      assert.deepEqual(secondState.spocs.blocked, [
-        "https://foo.com",
-        "https://bar.com",
-      ]);
-    });
     it("should not update state for empty action.data on DISCOVERY_STREAM_LINK_BLOCKED", () => {
       const newState = DiscoveryStream(undefined, {
         type: at.DISCOVERY_STREAM_LINK_BLOCKED,
@@ -897,17 +784,12 @@ describe("Reducers", () => {
       const newState = DiscoveryStream(undefined, deleteAction);
       assert.equal(newState, INITIAL_STATE.DiscoveryStream);
     });
-    it("should not update state if spocs and feeds data is undefined", () => {
+    it("should leave an empty feed unchanged", () => {
       const deleteAction = {
         type: at.DISCOVERY_STREAM_LINK_BLOCKED,
         data: { url: "foo.com" },
       };
       const oldState = {
-        spocs: {
-          data: {},
-          loaded: true,
-          placements: [{ name: "spocs" }],
-        },
         feeds: {
           data: {},
           loaded: true,
@@ -916,42 +798,12 @@ describe("Reducers", () => {
       const newState = DiscoveryStream(oldState, deleteAction);
       assert.deepEqual(newState, oldState);
     });
-    it("should remove the site on DISCOVERY_STREAM_LINK_BLOCKED from spocs if feeds data is empty", () => {
+    it("should remove the blocked site from the feed", () => {
       const deleteAction = {
         type: at.DISCOVERY_STREAM_LINK_BLOCKED,
         data: { url: "https://foo.com" },
       };
       const oldState = {
-        spocs: {
-          data: {
-            spocs: {
-              items: [{ url: "https://foo.com" }, { url: "test-spoc.com" }],
-            },
-          },
-          loaded: true,
-          placements: [{ name: "spocs" }],
-        },
-        feeds: {
-          data: {},
-          loaded: true,
-        },
-      };
-      const newState = DiscoveryStream(oldState, deleteAction);
-      assert.deepEqual(newState.spocs.data.spocs.items, [
-        { url: "test-spoc.com" },
-      ]);
-    });
-    it("should remove the site on DISCOVERY_STREAM_LINK_BLOCKED from feeds if spocs data is empty", () => {
-      const deleteAction = {
-        type: at.DISCOVERY_STREAM_LINK_BLOCKED,
-        data: { url: "https://foo.com" },
-      };
-      const oldState = {
-        spocs: {
-          data: {},
-          loaded: true,
-          placements: [{ name: "spocs" }],
-        },
         feeds: {
           data: {
             "https://foo.com/feed1": {
@@ -972,7 +824,7 @@ describe("Reducers", () => {
         [{ url: "test.com" }]
       );
     });
-    it("should remove the site on DISCOVERY_STREAM_LINK_BLOCKED from both feeds and spocs", () => {
+    it("should add bookmark details to a feed recommendation", () => {
       const oldState = {
         feeds: {
           data: {
@@ -986,53 +838,6 @@ describe("Reducers", () => {
             },
           },
           loaded: true,
-        },
-        spocs: {
-          data: {
-            spocs: {
-              items: [{ url: "https://foo.com" }, { url: "test-spoc.com" }],
-            },
-          },
-          loaded: true,
-          placements: [{ name: "spocs" }],
-        },
-      };
-      const deleteAction = {
-        type: at.DISCOVERY_STREAM_LINK_BLOCKED,
-        data: { url: "https://foo.com" },
-      };
-      const newState = DiscoveryStream(oldState, deleteAction);
-      assert.deepEqual(newState.spocs.data.spocs.items, [
-        { url: "test-spoc.com" },
-      ]);
-      assert.deepEqual(
-        newState.feeds.data["https://foo.com/feed1"].data.recommendations,
-        [{ url: "test.com" }]
-      );
-    });
-    it("should add boookmark details on PLACES_BOOKMARK_ADDED in both feeds and spocs", () => {
-      const oldState = {
-        feeds: {
-          data: {
-            "https://foo.com/feed1": {
-              data: {
-                recommendations: [
-                  { url: "https://foo.com" },
-                  { url: "test.com" },
-                ],
-              },
-            },
-          },
-          loaded: true,
-        },
-        spocs: {
-          data: {
-            spocs: {
-              items: [{ url: "https://foo.com" }, { url: "test-spoc.com" }],
-            },
-          },
-          loaded: true,
-          placements: [{ name: "spocs" }],
         },
       };
       const bookmarkAction = {
@@ -1046,17 +851,6 @@ describe("Reducers", () => {
       };
 
       const newState = DiscoveryStream(oldState, bookmarkAction);
-
-      assert.lengthOf(newState.spocs.data.spocs.items, 2);
-      assert.equal(
-        newState.spocs.data.spocs.items[0].bookmarkGuid,
-        bookmarkAction.data.bookmarkGuid
-      );
-      assert.equal(
-        newState.spocs.data.spocs.items[0].bookmarkTitle,
-        bookmarkAction.data.bookmarkTitle
-      );
-      assert.isUndefined(newState.spocs.data.spocs.items[1].bookmarkGuid);
 
       assert.lengthOf(
         newState.feeds.data["https://foo.com/feed1"].data.recommendations,
@@ -1078,7 +872,7 @@ describe("Reducers", () => {
       );
     });
 
-    it("should remove boookmark details on PLACES_BOOKMARKS_REMOVED in both feeds and spocs", () => {
+    it("should remove bookmark details from a feed recommendation", () => {
       const oldState = {
         feeds: {
           data: {
@@ -1097,22 +891,6 @@ describe("Reducers", () => {
           },
           loaded: true,
         },
-        spocs: {
-          data: {
-            spocs: {
-              items: [
-                {
-                  url: "https://foo.com",
-                  bookmarkGuid: "bookmark123",
-                  bookmarkTitle: "Title for bar.com",
-                },
-                { url: "test-spoc.com" },
-              ],
-            },
-          },
-          loaded: true,
-          placements: [{ name: "spocs" }],
-        },
       };
       const action = {
         type: at.PLACES_BOOKMARKS_REMOVED,
@@ -1122,10 +900,6 @@ describe("Reducers", () => {
       };
 
       const newState = DiscoveryStream(oldState, action);
-
-      assert.lengthOf(newState.spocs.data.spocs.items, 2);
-      assert.isUndefined(newState.spocs.data.spocs.items[0].bookmarkGuid);
-      assert.isUndefined(newState.spocs.data.spocs.items[0].bookmarkTitle);
 
       assert.lengthOf(
         newState.feeds.data["https://foo.com/feed1"].data.recommendations,

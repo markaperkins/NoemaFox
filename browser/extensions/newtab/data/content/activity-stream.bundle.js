@@ -101,10 +101,6 @@ const actionTypes = {};
 for (const type of [
   "ADDONS_INFO_REQUEST",
   "ADDONS_INFO_RESPONSE",
-  "ADS_FEED_UPDATE",
-  "ADS_INIT",
-  "ADS_RESET",
-  "ADS_UPDATE_TILES",
   "BLOCK_SECTION",
   "BLOCK_URL",
   "BOOKMARK_URL",
@@ -142,11 +138,6 @@ for (const type of [
   "DISCOVERY_STREAM_LOADED_CONTENT",
   "DISCOVERY_STREAM_PREFS_SETUP",
   "DISCOVERY_STREAM_RETRY_FEED",
-  "DISCOVERY_STREAM_SPOCS_CAPS",
-  "DISCOVERY_STREAM_SPOCS_ENDPOINT",
-  "DISCOVERY_STREAM_SPOCS_PLACEMENTS",
-  "DISCOVERY_STREAM_SPOCS_UPDATE",
-  "DISCOVERY_STREAM_SPOC_BLOCKED",
   "DISCOVERY_STREAM_TOPICS_LOADING",
   "DISCOVERY_STREAM_USER_EVENT",
   "DOWNLOAD_CHANGED",
@@ -193,7 +184,6 @@ for (const type of [
   "PLACES_LINKS_DELETED",
   "PLACES_LINK_BLOCKED",
   "POCKET_CTA",
-  "POCKET_WAITING_FOR_SPOC",
   "PREFS_INITIAL_VALUES",
   "PREF_CHANGED",
   "PREVIEW_REQUEST",
@@ -204,7 +194,6 @@ for (const type of [
   "PROMO_CARD_IMPRESSION",
   "REFRESH_EXTERNAL_COMPONENTS",
   "REMOVE_DOWNLOAD_FILE",
-  "REPORT_AD_SUBMIT",
   "REPORT_CLOSE",
   "REPORT_CONTENT_OPEN",
   "REPORT_CONTENT_SUBMIT",
@@ -8996,7 +8985,6 @@ const selectLayoutRender = ({ state = {}, prefs = {} }) => {
     return { ...component, data };
   };
 
-  // TODO update devtools to show placements
   const handleSections = (sections = [], recommendations = []) => {
     let result = sections.sort((a, b) => a.receivedRank - b.receivedRank);
 
@@ -10336,7 +10324,6 @@ function CardSections({
 }) {
   const prefs = (0,external_ReactRedux_namespaceObject.useSelector)(state => state.Prefs.values);
   const {
-    spocs,
     sectionPersonalization
   } = (0,external_ReactRedux_namespaceObject.useSelector)(state => state.DiscoveryStream);
   const Messages = (0,external_ReactRedux_namespaceObject.useSelector)(state => state.Messages);

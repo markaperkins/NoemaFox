@@ -20,7 +20,6 @@ add_task(async function test_construction() {
   Assert.ok(feed, "Could construct a StartupCacheInit");
   Assert.ok(!feed.loaded, "StartupCacheInit is not loaded");
   Assert.ok(!feed.TopsitesUpdatedReply, "topsites have not replied");
-  Assert.ok(!feed.DiscoveryStreamSpocsUpdateReply, "spocs have not replied");
   Assert.ok(!feed.WeatherUpdateReply, "weather has not replied");
   Assert.ok(
     !feed.CustomWallpaperUpdateReply,
@@ -148,69 +147,6 @@ add_task(async function test_onAction_TOP_SITES_UPDATED() {
           type: actionTypes.TOP_SITES_UPDATED,
           data: {
             links: ["topsite1", "topsite2"],
-          },
-        },
-        "fromTarget"
-      )
-    )
-  );
-  sandbox.restore();
-});
-
-add_task(async function test_onAction_DISCOVERY_STREAM_SPOCS_UPDATE() {
-  let sandbox = sinon.createSandbox();
-
-  let feed = new StartupCacheInit();
-
-  feed.store = {
-    dispatch: sinon.spy(),
-    uninitFeed: sinon.spy(),
-    getState() {
-      return this.state;
-    },
-    state: {
-      DiscoveryStream: {
-        spocs: {
-          data: ["spoc1", "spoc2"],
-          lastUpdated: "lastUpdated",
-          onDemand: { enabled: false },
-          cacheUpdateTime: 30 * 60 * 1000,
-        },
-      },
-      Prefs: {
-        values: {
-          "discoverystream.spocs.startupCache.enabled": false,
-        },
-      },
-    },
-  };
-
-  info(
-    "StartupCacheInit.onAction DISCOVERY_STREAM_SPOCS_UPDATE should forward spocs info"
-  );
-
-  await feed.onAction({
-    type: actionTypes.INIT,
-  });
-  await feed.onAction({
-    type: actionTypes.DISCOVERY_STREAM_SPOCS_UPDATE,
-  });
-  await feed.onAction({
-    type: actionTypes.NEW_TAB_STATE_REQUEST_STARTUPCACHE,
-    meta: { fromTarget: "fromTarget" },
-  });
-
-  Assert.ok(feed.store.dispatch.calledOnce);
-  Assert.ok(
-    feed.store.dispatch.calledWith(
-      actionCreators.OnlyToOneContent(
-        {
-          type: actionTypes.DISCOVERY_STREAM_SPOCS_UPDATE,
-          data: {
-            spocs: ["spoc1", "spoc2"],
-            lastUpdated: "lastUpdated",
-            spocsOnDemand: false,
-            spocsCacheUpdateTime: 30 * 60 * 1000,
           },
         },
         "fromTarget"
