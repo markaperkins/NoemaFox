@@ -65,7 +65,7 @@ export class FormHistoryParent extends JSWindowActorParent {
 
     // The search bar manages its own history and is not served here.
     if (!lazy.FormHistory.isAllowedFieldname(params?.fieldname)) {
-      return { formHistoryEntries: [], externalEntries: [] };
+      return { formHistoryEntries: [] };
     }
 
     let formHistoryPromise;
@@ -93,7 +93,7 @@ export class FormHistoryParent extends JSWindowActorParent {
     this.previousSearchString = searchString;
     this.previousSearchResult = formHistoryEntries;
 
-    return { formHistoryEntries, externalEntries: [] };
+    return { formHistoryEntries };
   }
 
   #onRemoveEntry({ inputName, value, guid }) {

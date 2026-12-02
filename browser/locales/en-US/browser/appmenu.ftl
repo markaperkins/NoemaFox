@@ -74,60 +74,8 @@ appmenuitem-zoom-reduce =
 appmenuitem-fullscreen =
   .label = Full Screen
 
-## Firefox Account toolbar button and Sync panel in App menu.
-
-appmenu-remote-tabs-sign-into-sync =
-  .label = Sign in to sync…
-appmenu-remote-tabs-turn-on-sync =
-  .label = Turn on sync…
-
-# This is shown after the tabs list if we can display more tabs by clicking on the button
-appmenu-remote-tabs-showmore =
-  .label = Show more tabs
-  .tooltiptext = Show more tabs from this device
-
-# This is shown as the label for an element to show inactive tabs from this device.
-appmenu-remote-tabs-show-inactive-tabs =
-  .label = Inactive tabs
-  .tooltiptext = See inactive tabs on this device
-
-# This is shown beneath the name of a device when that device has no open tabs
-appmenu-remote-tabs-notabs = No open tabs
-
-# This is shown when Sync is configured but syncing tabs is disabled.
-appmenu-remote-tabs-tabsnotsyncing = Turn on tab syncing to view a list of tabs from your other devices.
-
-appmenu-remote-tabs-opensettings =
-  .label = Settings
-
-# This is shown when Sync is configured but this appears to be the only device attached to
-# the account. We also show links to download Firefox for android/ios.
-appmenu-remote-tabs-noclients = Want to see your tabs from other devices here?
-
-appmenu-remote-tabs-connectdevice =
-  .label = Connect Another Device
-appmenu-remote-tabs-welcome = View a list of tabs from your other devices.
-appmenu-remote-tabs-unverified = Your account needs to be verified.
-
-appmenuitem-fxa-toolbar-sync-now2 = Sync now
-appmenuitem-fxa-sign-in = Sign in to { -brand-product-name }
-appmenuitem-fxa-manage-account = Manage account
-appmenu-account-header = Account
-# Variables
-# $time (string) - Localized relative time since last sync (e.g. 1 second ago,
-# 3 hours ago, etc.)
-appmenu-fxa-last-sync = Last synced { $time }
-    .label = Last synced { $time }
-appmenu-fxa-sync-and-save-data2 = Sync and save data
-appmenu-fxa-signed-in-label = Sign In
-appmenu-fxa-setup-sync =
-    .label = Turn On Syncing…
-appmenu-fxa-setup-sync-new = Turn On
 appmenuitem-save-page =
     .label = Save Page As…
-
-appmenuitem-fxa-sync-off-title = Sync is off
-appmenuitem-fxa-sync-off-description = Protect and access your bookmarks, passwords, and more anywhere.
 
 ## The Firefox Profiler – The popup is the UI to turn on the profiler, and record
 ## performance profiles. To enable it go to profiler.firefox.com and click
@@ -312,9 +260,6 @@ appmenuitem-sign-in-account = Sign in to your account
 
 appmenuitem-monitor-title = { -monitor-brand-short-name }
 appmenuitem-monitor-description = Get data breach alerts
-appmenuitem-relay-title = { -relay-brand-short-name }
-appmenuitem-relay-description = Mask your real email and phone
-appmenuitem-services-relay-description = Launch email masks dashboard
 
 appmenu-services-header = My services
 # "Mozilla" is intentionally hardcoded to prevent forks from replacing it

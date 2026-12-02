@@ -10,7 +10,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   FormHistory: "resource://gre/modules/FormHistory.sys.mjs",
   FormHistoryAutoCompleteResult:
     "resource://gre/modules/FormHistoryAutoComplete.sys.mjs",
-  GenericAutocompleteItem: "resource://gre/modules/FillHelpers.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
 });
 
@@ -191,7 +190,6 @@ export class FormHistoryChild extends JSWindowActorChild {
     }
 
     const entries = records.formHistoryEntries;
-    const externalEntries = records.externalEntries;
 
     if (input?.maxLength > -1) {
       acResult.entries = entries.filter(
@@ -200,19 +198,6 @@ export class FormHistoryChild extends JSWindowActorChild {
     } else {
       acResult.entries = entries;
     }
-
-    acResult.externalEntries.push(
-      ...externalEntries.map(
-        entry =>
-          new lazy.GenericAutocompleteItem(
-            entry.image,
-            entry.label,
-            entry.secondary,
-            entry.fillMessageName,
-            entry.fillMessageData
-          )
-      )
-    );
 
     acResult.removeDuplicateHistoryEntries();
     return acResult;

@@ -42,6 +42,4 @@ run-if = [
 
 ["test_history_sources.js"]
 
-["test_isOriginInList.js"]
-
 ["test_notify.js"]

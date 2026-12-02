@@ -3,14 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /**
- * This autocomplete result combines 3 arrays of entries, fixedEntries and
- * externalEntries.
- * Entries are Form History entries, they can be removed.
- * Fixed entries are "appended" to entries, they are used for datalist items,
- * search suggestions and extra items from integrations.
- * External entries are meant for integrations, like Firefox Relay.
- * Internally entries and fixed entries are kept separated so we can
- * reuse and filter them.
+ * Combines removable form history entries and fixed datalist options.
  *
  * @implements {nsIAutoCompleteResult}
  */
@@ -32,7 +25,6 @@ export class FormHistoryAutoCompleteResult {
   entries = null;
   inputName = null;
   #fixedEntries = [];
-  externalEntries = [];
 
   set fixedEntries(value) {
     this.#fixedEntries = value;
@@ -53,11 +45,7 @@ export class FormHistoryAutoCompleteResult {
   }
 
   getAt(index) {
-    for (const group of [
-      this.entries,
-      this.#fixedEntries,
-      this.externalEntries,
-    ]) {
+    for (const group of [this.entries, this.#fixedEntries]) {
       if (index < group.length) {
         return group[index];
       }
@@ -91,11 +79,7 @@ export class FormHistoryAutoCompleteResult {
   }
 
   get matchCount() {
-    return (
-      this.entries.length +
-      this.#fixedEntries.length +
-      this.externalEntries.length
-    );
+    return this.entries.length + this.#fixedEntries.length;
   }
 
   getValueAt(index) {

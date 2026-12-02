@@ -374,8 +374,6 @@ const PanelUI = {
       case "appMenu-update-banner":
         this._onBannerItemSelected(aEvent);
         break;
-      case "appMenu-fxa-label2":
-        break;
       case "appMenu-bookmarks-button":
         BookmarkingUI.showSubView(target);
         break;

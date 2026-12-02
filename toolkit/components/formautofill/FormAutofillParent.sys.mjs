@@ -47,8 +47,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   FormAutofillPreferences:
     "resource://autofill/FormAutofillPreferences.sys.mjs",
   FormAutofillPrompter: "resource://autofill/FormAutofillPrompter.sys.mjs",
-  FirefoxRelay: "resource://gre/modules/FirefoxRelay.sys.mjs",
-  LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
   NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
 });
 
@@ -419,12 +417,6 @@ export class FormAutofillParent extends JSWindowActorParent {
 
   static getActor(browsingContext) {
     return browsingContext?.currentWindowGlobal?.getActor("FormAutofill");
-  }
-
-  get formOrigin() {
-    return lazy.LoginHelper.getLoginOrigin(
-      this.manager.documentPrincipal?.originNoSuffix
-    );
   }
 
   /**
@@ -1032,15 +1024,10 @@ export class FormAutofillParent extends JSWindowActorParent {
    *                 The name of the field for which autocomplete entries are being fetched.
    * @param {string} options.elementId
    *                 The id of the element for which we are searching for an autocomplete entry.
-   * @param {string} options.scenarioName
-   *                 The scenario name used in the autocomplete operation to fetch external entries.
-   * @returns {Promise<object>} A promise that resolves to an object containing two properties: `records` and `externalEntries`.
-   *         `records` is an array of autofill records from the form's internal data, sorted by `timeLastUsed`.
-   *         `externalEntries` is an array of external autocomplete items fetched based on the scenario.
-   *         `allFieldNames` is an array containing all the matched field name found in this section.
+   * @returns {Promise<object>} Matching records and recognized field names, or null.
    */
   async searchAutoCompleteEntries(searchString, options) {
-    const { fieldName, elementId, scenarioName } = options;
+    const { fieldName, elementId } = options;
 
     const section = this.getSectionByElementId(elementId);
     if (!section.isValidSection() || !section.isEnabled()) {
@@ -1052,26 +1039,11 @@ export class FormAutofillParent extends JSWindowActorParent {
       return null;
     }
 
-    const relayPromise = lazy.FirefoxRelay.autocompleteItemsAsync({
-      origin: this.formOrigin,
-      scenarioName,
-      hasInput: !!searchString?.length,
-    });
+    const records = await this.getRecords({ searchString, fieldName });
 
-    // Retrieve information for the autocomplete entry
-    const recordsPromise = this.getRecords({
-      searchString,
-      fieldName,
-    });
-
-    const [records, externalEntries] = await Promise.all([
-      recordsPromise,
-      relayPromise,
-    ]);
-
-    // Sort addresses by timeLastUsed for showing the lastest used address at top.
+    // Show the most recently used address first.
     records.sort((a, b) => b.timeLastUsed - a.timeLastUsed);
-    return { records, externalEntries, allFieldNames: section.allFieldNames };
+    return { records, allFieldNames: section.allFieldNames };
   }
 
   /**

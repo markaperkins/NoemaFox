@@ -17,8 +17,6 @@ confirmation-hint-credit-card-updated = Card updated
 confirmation-hint-pin-tab = Pinned!
 confirmation-hint-pin-tab-description = Right-click the tab to unpin it.
 confirmation-hint-send-to-device = Sent!
-confirmation-hint-firefox-relay-mask-created = New mask created!
-confirmation-hint-firefox-relay-mask-reused = Existing mask reused!
 confirmation-hint-screenshot-copied = Screenshot copied!
 # Variables:
 #   $tabCount (Number): The number of duplicate tabs closed, at least 1.

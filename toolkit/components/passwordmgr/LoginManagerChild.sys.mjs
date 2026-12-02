@@ -1413,11 +1413,6 @@ export class LoginManagerChild extends JSWindowActorChild {
         this.filledWithGeneratedPassword(controlledElement);
         break;
       }
-      case "PasswordManager:FillRelayUsername": {
-        const { controlledElement } = lazy.gFormFillService;
-        this.fillRelayUsername(controlledElement, msg.data);
-        break;
-      }
     }
 
     return undefined;
@@ -2592,13 +2587,6 @@ export class LoginManagerChild extends JSWindowActorChild {
     });
     let docState = this.stateForDocument(passwordField.ownerDocument);
     docState.fillConfirmFieldWithGeneratedPassword(passwordField);
-  }
-
-  /**
-   * Fill the relay generated username to a username field.
-   */
-  fillRelayUsername(usernameField, value) {
-    usernameField.setUserInput(value);
   }
 
   /**

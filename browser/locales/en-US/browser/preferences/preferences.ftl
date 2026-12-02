@@ -18,11 +18,6 @@ do-not-track-removal3 =
 non-technical-privacy-heading =
     .label = Additional protections
 
-preferences-privacy-relay-available =
-    .label = Suggest { -relay-brand-name } email masks
-    .description = Hides your real email address to protect your inbox from spam.
-
-
 # Do not translate.
 # "Global Privacy Control" or "GPC" are a web platform feature name and abbreviation
 # included to facilitate power-user search of the about:preferences page.
@@ -1206,10 +1201,6 @@ privacy-panel-settings-header =
 privacy-panel-breach-alerts =
     .label = Show breach messages
     .accesskey = s
-preferences-relay-integration-checkbox2 =
-    .label = Suggest { -relay-brand-name } email masks to protect your email address
-    .accesskey = r
-relay-integration-learn-more-link = Learn more
 
 # Checkbox which controls filling saved logins into fields automatically when they appear, in some cases without user interaction.
 forms-fill-usernames-and-passwords =

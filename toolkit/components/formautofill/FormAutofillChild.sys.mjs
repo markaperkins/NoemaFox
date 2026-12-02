@@ -12,7 +12,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
     "resource://gre/modules/shared/AutofillFormFactory.sys.mjs",
   AutofillTelemetry: "resource://gre/modules/shared/AutofillTelemetry.sys.mjs",
   CreditCardResult: "resource://autofill/ProfileAutoCompleteResult.sys.mjs",
-  GenericAutocompleteItem: "resource://gre/modules/FillHelpers.sys.mjs",
   InsecurePasswordUtils: "resource://gre/modules/InsecurePasswordUtils.sys.mjs",
   FieldDetail: "resource://gre/modules/shared/FieldScanner.sys.mjs",
   FormAutofill: "resource://autofill/FormAutofill.sys.mjs",
@@ -23,7 +22,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
     "resource://gre/modules/shared/FormAutofillHandler.sys.mjs",
   FormAutofillUtils: "resource://gre/modules/shared/FormAutofillUtils.sys.mjs",
   FormLikeFactory: "resource://gre/modules/FormLikeFactory.sys.mjs",
-  FormScenarios: "resource://gre/modules/FormScenarios.sys.mjs",
   FormStateManager: "resource://gre/modules/shared/FormStateManager.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
   FORM_SUBMISSION_REASON: "resource://gre/actors/FormHandlerChild.sys.mjs",
@@ -1083,13 +1081,9 @@ export class FormAutofillChild extends JSWindowActorChild {
       .getFormHandler(input)
       ?.getFieldDetailByElement(input);
 
-    const scenarioName = lazy.FormScenarios.detect({ input }).signUpForm
-      ? "SignUpFormScenario"
-      : "";
     return {
       fieldName: fieldDetail?.fieldName,
       elementId: fieldDetail?.elementId,
-      scenarioName,
     };
   }
 
@@ -1160,30 +1154,13 @@ export class FormAutofillChild extends JSWindowActorChild {
       ? lazy.AddressResult
       : lazy.CreditCardResult;
 
-    const acResult = new AutocompleteResult(
+    return new AutocompleteResult(
       searchString,
       fieldDetail,
       records.allFieldNames,
       adaptedRecords,
       { isSecure, isInputAutofilled }
     );
-
-    const externalEntries = records.externalEntries;
-
-    acResult.externalEntries.push(
-      ...externalEntries.map(
-        entry =>
-          new lazy.GenericAutocompleteItem(
-            entry.image,
-            entry.label,
-            entry.secondary,
-            entry.fillMessageName,
-            entry.fillMessageData
-          )
-      )
-    );
-
-    return acResult;
   }
 
   #getHandlerByElementId(elementId) {

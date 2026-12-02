@@ -19,8 +19,6 @@ ChromeUtils.defineLazyGetter(
 );
 
 class ProfileAutoCompleteResult {
-  externalEntries = [];
-
   constructor(
     searchString,
     focusedFieldDetail,
@@ -81,11 +79,8 @@ class ProfileAutoCompleteResult {
   }
 
   getAt(index) {
-    for (const group of [this._popupLabels, this.externalEntries]) {
-      if (index < group.length) {
-        return group[index];
-      }
-      index -= group.length;
+    if (index < this._popupLabels.length) {
+      return this._popupLabels[index];
     }
 
     throw Components.Exception(
@@ -98,7 +93,7 @@ class ProfileAutoCompleteResult {
    * @returns {number} The number of results
    */
   get matchCount() {
-    return this._popupLabels.length + this.externalEntries.length;
+    return this._popupLabels.length;
   }
 
   /**

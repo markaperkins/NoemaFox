@@ -67,11 +67,13 @@ The NoemaFox mark is also used in the first-run splash, the retained onboarding 
 
 The Windows offline installer registered NoemaFox’s HTML, PDF, and URL handlers in a scratch installation. Uninstall removed those registrations and preserved the active system defaults. Packaged Windows and Linux builds showed the NoemaFox identity on Welcome, New Tab, Settings, About, and Private Browsing at standard and 150% scaling. NoemaFox completed a Windows upgrade through its default GitHub URL. The offline installer is unsigned. The Windows update archive and the APT index have independent NoemaFox signatures. [NoemaFox releases](https://github.com/markaperkins/NoemaFox/releases)
 
+On Windows and Linux, NoemaFox ran beside a verified copy of the upstream ESR release. Each browser opened its own link in its running instance and kept the other browser’s link and profile data separate. The routing check used extracted packages with disposable profiles on both platforms. [Mozilla ESR packages](https://archive.mozilla.org/pub/firefox/releases/153.8.0esr/)
+
 The remaining upstream references in product packages identify external tools such as Firefox for Android, an import source, components used for website and extension compatibility, or upstream licensing. Those references have to remain accurate when the ESR source is refreshed.
 
 The Noema 26.10 installer image includes the browser provisioning script, APT source, and signing key. An installed VM target downloaded the original package and then applied the revised package from the public signed feed. Its desktop configuration selects NoemaFox for HTTP, HTTPS, and HTML and includes `noemafox.desktop` in GNOME favorites. [Signed APT index](https://markaperkins.github.io/NoemaFox/dists/noema/InRelease)
 
-The companion Noema image was built from the signed Ubuntu ISO, and the repacked image contains the browser provisioning script and public APT key. It reached the GRUB menu in a disposable UEFI guest. Launching the browser on the installed guest and applying an update still require the published package archive. [Noema integration branch](https://github.com/markaperkins/Noema/tree/noemafox-browser)
+The companion Noema image was built from the signed Ubuntu ISO. A disposable UEFI guest booted the image, provisioned the browser from the signed package archive, then launched NoemaFox after applying an APT update. [Noema installer](https://github.com/markaperkins/Noema)
 
 ## Upstream references
 

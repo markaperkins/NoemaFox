@@ -28,7 +28,6 @@ ChromeUtils.defineLazyGetter(lazy, "PasswordRulesManager", () => {
 
 ChromeUtils.defineESModuleGetters(lazy, {
   ChromeMigrationUtils: "resource:///modules/ChromeMigrationUtils.sys.mjs",
-  FirefoxRelay: "resource://gre/modules/FirefoxRelay.sys.mjs",
   LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
   MigrationUtils: "resource:///modules/MigrationUtils.sys.mjs",
   NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
@@ -512,16 +511,6 @@ export class LoginManagerParent extends JSWindowActorParent {
     }
   }
 
-  async #offerRelayIntegration(origin) {
-    const browser = lazy.LoginHelper.getBrowserForPrompt(this.getRootBrowser());
-    return lazy.FirefoxRelay.offerRelayIntegration(browser, origin);
-  }
-
-  async #generateRelayUsername(origin) {
-    const browser = lazy.LoginHelper.getBrowserForPrompt(this.getRootBrowser());
-    return lazy.FirefoxRelay.generateUsername(browser, origin);
-  }
-
   async #promptForAuthenticator(selection) {
     const browser = lazy.LoginHelper.getBrowserForPrompt(this.getRootBrowser());
     return lazy.WebAuthnFeature.promptForAuthenticator(browser, selection);
@@ -815,15 +804,6 @@ export class LoginManagerParent extends JSWindowActorParent {
 
     let autocompleteItems = [];
 
-    if (!hasBeenTypePassword) {
-      autocompleteItems.push(
-        ...(await lazy.FirefoxRelay.autocompleteItemsAsync({
-          origin: formOrigin,
-          scenarioName,
-          hasInput: !!searchStringLower.length,
-        }))
-      );
-    }
     // This check is only used to init webauthn in tests, which causes
     // intermittent like Bug 1890419.
     if (LoginManagerParent._webAuthnAutoComplete) {
@@ -1558,30 +1538,6 @@ export class LoginManagerParent extends JSWindowActorParent {
 
       case "PasswordManager:HandleImportable": {
         this.#onHandleImportable(data.browserId);
-        break;
-      }
-
-      case "PasswordManager:offerRelayIntegration": {
-        Glean.relayIntegration.clickedOfferRelay.record({
-          value: data.telemetry.flowId,
-          scenario: data.telemetry.scenarioName,
-        });
-        const username = await this.#offerRelayIntegration(this.origin);
-        if (username) {
-          this.sendAsyncMessage("PasswordManager:FillRelayUsername", username);
-        }
-        break;
-      }
-
-      case "PasswordManager:generateRelayUsername": {
-        Glean.relayIntegration.clickedFillUsername.record({
-          value: data.telemetry.flowId,
-          error_code: 0,
-        });
-        const username = await this.#generateRelayUsername(this.origin);
-        if (username) {
-          this.sendAsyncMessage("PasswordManager:FillRelayUsername", username);
-        }
         break;
       }
 
