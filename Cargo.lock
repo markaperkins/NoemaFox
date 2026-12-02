@@ -5467,19 +5467,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "nmhproxy"
-version = "0.1.0"
-dependencies = [
- "dirs",
- "mozbuild",
- "mozilla-central-workspace-hack",
- "serde",
- "serde_json",
- "tempfile",
- "url",
-]
-
-[[package]]
 name = "noemafox-minidump-analyzer"
 version = "0.1.0"
 dependencies = [

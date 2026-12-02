@@ -2227,7 +2227,6 @@ pref("network.trr_ui.fallback_was_checked", true);
 
 pref("browser.engagement.recent_visited_origins.expiry", 86400); // 24 * 60 * 60 (24 hours in seconds)
 pref("browser.engagement.downloads-button.has-used", false);
-pref("browser.engagement.fxa-toolbar-menu-button.has-used", false);
 pref("browser.engagement.home-button.has-used", false);
 pref("browser.engagement.sidebar-button.has-used", false);
 pref("browser.engagement.library-button.has-used", false);
@@ -2688,20 +2687,6 @@ pref("browser.shareqrcode.enabled", true);
 
 // Whether to embed a logo in the center of generated QR codes.
 pref("browser.shareqrcode.embed_logo", true);
-
-// Mozilla-controlled domains that are allowed to use non-standard
-// context properties for SVG images for use in the browser UI. Please
-// keep this list short. This preference (and SVG `context-` keyword support)
-// are expected to go away once a standardized alternative becomes
-// available.
-pref("svg.context-properties.content.allowed-domains", "profile.accounts.firefox.com,profile.stage.mozaws.net");
-
-#if defined(XP_MACOSX) || defined(XP_WIN)
-pref("browser.firefoxbridge.enabled", false);
-pref("browser.firefoxbridge.extensionOrigins",
-    "chrome-extension://gkcbmfjnnjoambnfmihmnkneakghogca/"
-);
-#endif
 
 // Turn on interaction measurements
 pref("browser.places.interactions.enabled", true);

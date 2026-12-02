@@ -501,8 +501,6 @@ Section "-Application" APP_IDX
 
   StrCpy $0 "Software\Microsoft\MediaPlayer\ShimInclusionList\$R9"
   ${CreateRegKey} "$RegHive" "$0" 0
-  StrCpy $0 "Software\Microsoft\MediaPlayer\ShimInclusionList\plugin-container.exe"
-  ${CreateRegKey} "$RegHive" "$0" 0
 
   ${If} $RegHive == "HKLM"
     ; Set the permitted LSP Categories
@@ -702,15 +700,6 @@ Section "-InstallEndCleanup"
 
   ; Refresh desktop icons
   ${RefreshShellIcons}
-
-  ; Remove old unsupported firefox and firefox-private extension protocol
-  ; handlers which were added in FX122 for the dual browser extension, since
-  ; renamed to FirefoxBridge
-  Push $1
-  ${GetLongPath} "$INSTDIR\${FileMainEXE}" $1
-  ${DeleteProtocolRegistryIfSetToInstallation} "$1" "firefox"
-  ${DeleteProtocolRegistryIfSetToInstallation} "$1" "firefox-private"
-  Pop $1
 
   ${InstallEndCleanupCommon}
 

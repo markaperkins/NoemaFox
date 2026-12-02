@@ -51,6 +51,8 @@ Keep the editable master and licensing or generation provenance with the assets.
 
 ## Release review
 
+The Windows installer and uninstaller use application-specific file associations. They no longer create or delete the upstream browser’s legacy plug-in and extension-install registrations. NoemaFox also drops the optional dual-browser bridge to Chrome and its bundled proxy. Standard WebExtension native messaging retains the host discovery paths existing add-ons use.
+
 Approve the mark and the product identifiers before producing all raster exports and finalizing installer registrations. Apply the approved assets to the retained browser surfaces, then inspect the packaged resources, localization files, generated bundles, XPI, executables, installer, and Linux desktop metadata. Search for unintended Firefox, Nightly, and Mozilla product branding in those artifacts and review the remaining references for accuracy.
 
 Capture screenshots of the app, About window, private window, first run, New Tab, and Windows installer at normal and high scaling. Verify clean install, a NoemaFox-to-NoemaFox upgrade, default-browser selection, uninstall, and signed add-on updates with Firefox present. Re-run the branding and coexistence checks after each ESR refresh.

@@ -23,8 +23,6 @@ XPCOMUtils.defineLazyServiceGetters(lazy, {
 });
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  FirefoxBridgeExtensionUtils:
-    "resource:///modules/FirefoxBridgeExtensionUtils.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
   ShellService: "moz-src:///browser/components/shell/ShellService.sys.mjs",
   WindowsLaunchOnLogin: "resource://gre/modules/WindowsLaunchOnLogin.sys.mjs",
@@ -158,28 +156,11 @@ export let StartupOSIntegration = {
     // these individual calls are independent and can run without
     // waiting for each other.
 
-    // Currently we only support Firefox bridge on Windows and macOS.
-    safeCall(() => this.ensureBridgeRegistered());
-
     if (AppConstants.platform == "win") {
       if (Services.sysinfo.getProperty("hasWinPackageId")) {
         safeCall(() => this.maybePinMSIXToStartMenu());
       }
       safeCall(() => this.ensurePrivateBrowsingShortcutExists());
-    }
-  },
-
-  async ensureBridgeRegistered() {
-    if (!Services.prefs.getBoolPref("browser.firefoxbridge.enabled", false)) {
-      return;
-    }
-    let { defaultProfile, currentProfile } = lazy.profileService;
-    if (defaultProfile && currentProfile == defaultProfile) {
-      await lazy.FirefoxBridgeExtensionUtils.ensureRegistered();
-    } else {
-      lazy.log.debug(
-        "FirefoxBridgeExtensionUtils failed to register due to non-default current profile."
-      );
     }
   },
 
