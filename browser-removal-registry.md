@@ -128,4 +128,6 @@ The r10 audit removed leftover Sync instructions and account image origins from 
 
 The r11 audit removed the unused Smart Window splitter and sidebar containers from the main browser window. The final Windows and Ubuntu resource archives contain none of those containers. Both packages started normally and opened the retained vertical sidebar. [NoemaFox r11](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r11)
 
+The r12 audit checked 7,047 Windows and 6,994 Ubuntu resources. Both packages cleared the old debug tag and recommendation preferences in a disposable upgrade profile. Both displayed the Glean metrics table, wrote the local JSON export, and opened current and archived telemetry snapshots. The targeted browser suites reported 120 expected results on Windows and 123 on Ubuntu, and three xpcshell files passed on each platform. Signed uBlock Origin and LastPass updated and remained active after restart. [NoemaFox r12](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r12)
+
 The r8 packages repeated the archive, profile cleanup, and explicit search checks. The Windows and Linux browser and backup suites reported zero unexpected results. Both signed add-ons installed and updated successfully and stayed active after restart. [NoemaFox r8](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r8)

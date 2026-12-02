@@ -125,6 +125,12 @@ The retained final screen of the upgrade walkthrough uses the Noema wallpaper an
 
 The public Windows updater installed r11 from GitHub. The signed APT archive served the exact r11 release package, and the Noema test guest upgraded from r10 and opened test pages through its desktop entry and default link handler. The APT deployment was dispatched while the release event was delayed. The targeted browser suites reported 285 expected results on Windows and 237 on Ubuntu. Both builds installed and updated signed uBlock Origin and LastPass. [r11 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46931281545)
 
+Both r12 packages rendered the branded upgrade dialog from the shipped wallpaper. A disposable Windows installation applied the signed r12 update through the default GitHub endpoint. Signature checks accepted each product’s own update archive and rejected the other product’s archive. The public APT feed verified against the archive signing key, selected r12 for an r11 installation, and returned the exact release package. [NoemaFox r12](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r12) · [Signed APT index](https://markaperkins.github.io/NoemaFox/dists/noema/InRelease)
+
+Two Noema desktop guests upgraded to r12 from r10 and r11. Both retained the default HTTP, HTTPS, and HTML associations and opened test pages through the desktop entry and GIO’s default browser handler. The r11 fixture initially opened in Troubleshoot Mode after accumulating startup crash counts. Removing the stale lock from the stopped fixture allowed the ordinary startup and desktop navigation checks to pass.
+
+The remaining artwork audit includes the default-browser, taskbar pinning, profile, and backup prompts. The Windows update store still uses an upstream-named `ProgramData` parent with a distinct hash for each installation. Rebranding that parent requires the browser, installer, and updater to agree on the path and preserve upgrade and uninstall behavior on existing NoemaFox installations.
+
 ## Upstream references
 
 - [Firefox branding documentation](https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html)
