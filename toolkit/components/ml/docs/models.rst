@@ -81,29 +81,13 @@ Records in `ml-inference-options` are uniquely identified by `featureId`. When n
 it falls back to `taskName`. This collection will provide all the options required for that
 feature.
 
-For example, the PDF.js image-to-text record is:
-
-.. code-block:: json
-
-   {
-   "featureId": "pdfjs-alt-text"
-   "dtype":"q8",
-   "modelId":"mozilla/distilvit",
-   "taskName":"image-to-text",
-   "processorId":"mozilla/distilvit",
-   "tokenizerId":"mozilla/distilvit",
-   "modelRevision":"v0.5.0",
-   "processorRevision":"v0.5.0"
-   }
-
-
 If you are adding in Firefox a new inference call, create a new unique `featureId` in :searchfox:`FEATURES <toolkit/components/ml/content/EngineProcess.sys.mjs>` and add a record in `ml-inference-options` with the task settings.
 
 By doing this, you will be able to create an engine with this simple call:
 
 .. code-block:: javascript
 
-  const engine = await createEngine({featureId: "pdfjs-alt-text"});
+  const engine = await createEngine({featureId: "formfill-classification"});
 
 
 

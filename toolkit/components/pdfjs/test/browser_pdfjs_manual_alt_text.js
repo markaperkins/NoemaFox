@@ -1,0 +1,74 @@
+/* Any copyright is dedicated to the Public Domain.
+   https://creativecommons.org/publicdomain/zero/1.0/ */
+
+add_task(async function test_manual_alt_text_survives_pdf_save() {
+  await SpecialPowers.pushPrefEnv({
+    set: [
+      ["pdfjs.annotationEditorMode", 0],
+      ["pdfjs.enableUpdatedAddImage", true],
+      ["pdfjs.enableNewAltTextWhenAddingImage", true],
+      ["pdfjs.enableGuessAltText", true],
+      ["pdfjs.enableAltTextModelDownload", true],
+    ],
+  });
+
+  const filePicker = SpecialPowers.MockFilePicker;
+  filePicker.init();
+  filePicker.setFiles([new FileUtils.File(getTestFilePath("moz.png"))]);
+  filePicker.returnValue = filePicker.returnOK;
+  registerCleanupFunction(() => filePicker.cleanup());
+
+  const url =
+    "https://example.com/browser/toolkit/components/pdfjs/test/file_pdfjs_test.pdf";
+  await BrowserTestUtils.withNewTab(
+    { gBrowser, url: "about:blank" },
+    async browser => {
+      await waitForPdfJSAllLayers(browser, url, [
+        ["annotationEditorLayer", "annotationLayer", "textLayer", "canvasWrapper"],
+        ["annotationEditorLayer", "textLayer", "canvasWrapper"],
+      ]);
+
+      await enableEditor(browser, "Stamp", 1);
+      await clickOn(browser, "#editorStampAddImage");
+      await waitForSelector(browser, "#newAltTextDialog[open]");
+      const description = "A manually described test image.";
+      await SpecialPowers.spawn(browser, [description], text => {
+        const dialog = content.document.getElementById("newAltTextDialog");
+        Assert.ok(!dialog.querySelector("#newAltTextCreateAutomaticallyButton"));
+        dialog.querySelector("textarea").value = text;
+      });
+      await clickOn(browser, "#newAltTextSave");
+
+      const savedDescription = await SpecialPowers.spawn(
+        browser,
+        [description],
+        async expected => {
+          const { PDFViewerApplication, pdfjsLib } = content.wrappedJSObject;
+          const data = await PDFViewerApplication.pdfDocument.saveDocument();
+          const reopened = pdfjsLib.getDocument(data);
+          try {
+            const page = await (await reopened.promise).getPage(1);
+            const tree = await page.getStructTree();
+            function findAltText(node) {
+              if (node?.alt === expected) {
+                return node.alt;
+              }
+              for (const child of node?.children ?? []) {
+                const answer = findAltText(child);
+                if (answer) {
+                  return answer;
+                }
+              }
+              return null;
+            }
+            return findAltText(tree);
+          } finally {
+            await reopened.destroy();
+          }
+        }
+      );
+      Assert.equal(savedDescription, description, "Saved alt text survives reopening");
+      await waitForPdfJSClose(browser);
+    }
+  );
+});

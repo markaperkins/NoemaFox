@@ -65,7 +65,6 @@ Preferences.addSetting({
   id: "onDeviceGroup",
   deps: [
     "aiControlTranslationsSelect",
-    "aiControlPdfjsAltTextSelect",
   ],
   getControlConfig(config, deps) {
     for (let option of config.options) {
@@ -194,9 +193,6 @@ class BlockAiConfirmationDialog extends MozLitElement {
       <ul>
         <li
           data-l10n-id="preferences-ai-controls-block-confirmation-translations"
-        ></li>
-        <li
-          data-l10n-id="preferences-ai-controls-block-confirmation-pdfjs"
         ></li>
         <li
           data-l10n-id="preferences-ai-controls-block-confirmation-smart-window"
@@ -479,11 +475,6 @@ makeAiControlSetting({
     config.supportPage = isBlocked ? "website-translation" : null;
     return config;
   },
-});
-makeAiControlSetting({
-  id: "aiControlPdfjsAltTextSelect",
-  pref: "browser.ai.control.pdfjsAltText",
-  feature: OnDeviceModelManager.features.PdfAltText,
 });
 // sidebar chatbot
 Preferences.addSetting({ id: "chatbotProviderItem" });
@@ -1310,21 +1301,6 @@ SettingGroupManager.registerGroups({
                         },
                       },
                     ],
-                  },
-                ],
-              },
-              {
-                control: "moz-box-item",
-                items: [
-                  {
-                    id: "aiControlPdfjsAltTextSelect",
-                    l10nId: "preferences-ai-controls-pdfjs-control",
-                    control: "moz-select",
-                    controlAttrs: {
-                      inputlayout: "inline-end",
-                    },
-                    supportPage: "pdf-alt-text",
-                    options: [...AI_CONTROL_OPTIONS],
                   },
                 ],
               },

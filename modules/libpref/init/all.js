@@ -3634,7 +3634,6 @@ pref("browser.translations.chaos.timeoutMS", 0);
 // AI controls
 pref("browser.ai.control.default", "available");
 pref("browser.ai.control.translations", "default");
-pref("browser.ai.control.pdfjsAltText", "default");
 pref("browser.ai.control.sidebarChatbot", "default");
 pref("browser.ai.control.smartWindow", "default");
 

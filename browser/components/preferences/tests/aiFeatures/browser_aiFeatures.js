@@ -11,7 +11,6 @@ add_setup(async function setupPrefs() {
       ["browser.preferences.aiControls", true],
       ["browser.ai.control.default", "available"],
       ["browser.ai.control.translations", "default"],
-      ["browser.ai.control.pdfjsAltText", "default"],
       ["browser.ai.control.sidebarChatbot", "default"],
       ["browser.ai.control.smartWindow", "default"],
       ["browser.smartwindow.enabled", true],

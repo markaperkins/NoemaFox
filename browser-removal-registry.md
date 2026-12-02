@@ -50,6 +50,8 @@ AI-generated link preview summaries have been removed from source, including inf
 
 Semantic history search has been removed from the source, including the address-bar provider, Places vector database and indexer, and Smart Window integration. NoemaFox removes the retired index files and preferences from its active profile. A regression test covers repeated cleanup and an unrelated file. Package and runtime verification are pending.
 
+Automatic PDF image alt text has been removed from the source, including the model, viewer controls, download paths, preferences, and browser actor messages. The manual description editor remains. Its save-and-reopen regression test still needs to run on the packaged browser.
+
 The Page Assist prototype has been removed from source, including its actors, sidebar registration, localization, and tests. The source audit found no remaining feature references in `browser`, `toolkit`, or `services`. Package and runtime verification are pending.
 
 ## Upstream references

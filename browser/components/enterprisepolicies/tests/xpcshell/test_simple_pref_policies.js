@@ -1350,7 +1350,6 @@ const POLICIES_TESTS = [
       AIControls: {
         Default: { Value: "blocked", Locked: true },
         Translations: { Value: "available" },
-        PDFAltText: { Value: "available" },
         SidebarChatbot: { Value: "blocked" },
       },
     },
@@ -1358,8 +1357,6 @@ const POLICIES_TESTS = [
       "browser.ai.control.default": "blocked",
       "browser.ai.control.translations": "available",
       "browser.translations.enable": true,
-      "browser.ai.control.pdfjsAltText": "available",
-      "pdfjs.enableAltText": true,
       "browser.ai.control.sidebarChatbot": "blocked",
       "browser.ml.chat.enabled": false,
       "browser.ml.chat.page": false,
@@ -1376,8 +1373,6 @@ const POLICIES_TESTS = [
     },
     lockedPrefs: {
       "browser.ai.control.default": "blocked",
-      "browser.ai.control.pdfjsAltText": "blocked",
-      "pdfjs.enableAltText": false,
       "browser.ai.control.sidebarChatbot": "blocked",
       "browser.ml.chat.enabled": false,
       "browser.ml.chat.page": false,

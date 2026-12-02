@@ -110,7 +110,6 @@ Preferences.addAll([
   // have base Settings here
   { id: "browser.ai.control.default", type: "string" },
   { id: "browser.ai.control.translations", type: "string" },
-  { id: "browser.ai.control.pdfjsAltText", type: "string" },
   { id: "browser.ai.control.sidebarChatbot", type: "string" },
   { id: "browser.ai.control.smartWindow", type: "string" },
 
@@ -585,10 +584,6 @@ Preferences.addSetting({
 Preferences.addSetting({
   id: "aiControlTranslations",
   pref: "browser.ai.control.translations",
-});
-Preferences.addSetting({
-  id: "aiControlPdfjsAltText",
-  pref: "browser.ai.control.pdfjsAltText",
 });
 Preferences.addSetting({
   id: "aiControlSidebarChatbot",

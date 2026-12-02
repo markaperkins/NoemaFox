@@ -63,7 +63,7 @@ add_task(async function test_ml_engine_pick_feature_id() {
       id: "74a71cfd-1734-44e6-85c0-69cf3e874138",
     },
     {
-      featureId: "pdfjs-alt-text",
+      featureId: "formfill-classification",
       taskName: "moz-echo",
       modelId: "mozilla/distilvit",
       processorId: "mozilla/distilvit",
@@ -80,7 +80,7 @@ add_task(async function test_ml_engine_pick_feature_id() {
 
   info("Get the engine");
   const engineInstance = await createEngine({
-    featureId: "pdfjs-alt-text",
+    featureId: "formfill-classification",
     taskName: "moz-echo",
   });
 
@@ -426,7 +426,7 @@ add_task(async function test_ml_engine_two_tasknames_in_rs() {
 
   info("Get the engine");
   const engineInstance = await createEngine({
-    featureId: "pdfjs-alt-text",
+    featureId: "formfill-classification",
     taskName: "moz-echo",
   });
 
@@ -492,7 +492,7 @@ function getValidOptions(overrides = {}) {
   return Object.assign(
     {
       engineId: "validEngine1",
-      featureId: "pdfjs-alt-text",
+      featureId: "formfill-classification",
       taskName: "valid_task",
       modelHubRootUrl: "https://example.com",
       modelHubUrlTemplate: "https://example.com/{modelId}",

@@ -734,17 +734,6 @@ See https://github.com/adobe-type-tools/cmap-resources
                         </button>
                       </div>
 
-                      <div id="imageAltTextSettingsSeparator" class="horizontalToolbarSeparator hidden"></div>
-                      <button
-                        id="imageAltTextSettings"
-                        type="button"
-                        class="toolbarButton labeled hidden"
-                        tabindex="0"
-                        data-l10n-id="pdfjs-image-alt-text-settings-button"
-                        aria-controls="altTextSettingsDialog"
-                      >
-                        <span data-l10n-id="pdfjs-image-alt-text-settings-button-label"></span>
-                      </button>
 
                       <div class="horizontalToolbarSeparator"></div>
 
@@ -903,58 +892,17 @@ See https://github.com/adobe-type-tools/cmap-resources
               <div id="descriptionAndSettings">
                 <div id="descriptionInstruction">
                   <div id="newAltTextDescriptionContainer">
-                    <div class="altTextSpinner" role="status" aria-live="polite"></div>
                     <textarea
                       id="newAltTextDescriptionTextarea"
-                      aria-labelledby="descriptionAreaLabel"
+                      aria-labelledby="newAltTextTitle"
                       data-l10n-id="pdfjs-editor-new-alt-text-textarea"
                       tabindex="0"
                     ></textarea>
                   </div>
                   <span id="newAltTextDescription" role="note" data-l10n-id="pdfjs-editor-new-alt-text-description"></span>
-                  <div id="newAltTextDisclaimer" role="note">
-                    <div>
-                      <span data-l10n-id="pdfjs-editor-new-alt-text-disclaimer1"></span>
-                      <a
-                        href="https://support.mozilla.org/en-US/kb/pdf-alt-text"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        id="newAltTextLearnMore"
-                        data-l10n-id="pdfjs-editor-new-alt-text-disclaimer-learn-more-url"
-                        tabindex="0"
-                      ></a>
-                    </div>
-                  </div>
-                </div>
-                <div id="newAltTextCreateAutomatically" class="toggler">
-                  <button id="newAltTextCreateAutomaticallyButton" class="toggle-button" type="button" aria-pressed="true" tabindex="0"></button>
-                  <label
-                    for="newAltTextCreateAutomaticallyButton"
-                    class="togglerLabel"
-                    data-l10n-id="pdfjs-editor-new-alt-text-create-automatically-button-label"
-                  ></label>
-                </div>
-                <div id="newAltTextDownloadModel" class="hidden">
-                  <span
-                    id="newAltTextDownloadModelDescription"
-                    data-l10n-id="pdfjs-editor-new-alt-text-ai-model-downloading-progress"
-                    aria-valuemin="0"
-                    data-l10n-args='{ "totalSize": 0, "downloadedSize": 0 }'
-                  ></span>
                 </div>
               </div>
               <div id="newAltTextImagePreview"></div>
-            </div>
-            <div id="newAltTextError" class="messageBar">
-              <div>
-                <div>
-                  <span class="title" data-l10n-id="pdfjs-editor-new-alt-text-error-title"></span>
-                  <span class="description" data-l10n-id="pdfjs-editor-new-alt-text-error-description"></span>
-                </div>
-                <button id="newAltTextCloseButton" class="closeButton" type="button" tabindex="0">
-                  <span data-l10n-id="pdfjs-editor-new-alt-text-error-close-button"></span>
-                </button>
-              </div>
             </div>
             <div id="newAltTextButtons" class="dialogButtonsGroup">
               <button id="newAltTextCancel" type="button" class="secondaryButton hidden" tabindex="0">
@@ -965,54 +913,6 @@ See https://github.com/adobe-type-tools/cmap-resources
               </button>
               <button id="newAltTextSave" type="button" class="primaryButton" tabindex="0">
                 <span data-l10n-id="pdfjs-editor-alt-text-save-button"></span>
-              </button>
-            </div>
-          </div>
-        </dialog>
-
-        <dialog class="dialog" id="altTextSettingsDialog" aria-labelledby="altTextSettingsTitle">
-          <div id="altTextSettingsContainer" class="mainContainer">
-            <div class="title">
-              <span id="altTextSettingsTitle" data-l10n-id="pdfjs-editor-alt-text-settings-dialog-label" role="sectionhead" tabindex="0" class="title"></span>
-            </div>
-            <div id="automaticAltText">
-              <span data-l10n-id="pdfjs-editor-alt-text-settings-automatic-title"></span>
-              <div id="automaticSettings">
-                <div id="createModelSetting">
-                  <div class="toggler">
-                    <button id="createModelButton" type="button" class="toggle-button" aria-pressed="true" tabindex="0"></button>
-                    <label for="createModelButton" class="togglerLabel" data-l10n-id="pdfjs-editor-alt-text-settings-create-model-button-label"></label>
-                  </div>
-                  <div id="createModelDescription" class="description">
-                    <span data-l10n-id="pdfjs-editor-alt-text-settings-create-model-description"></span>
-                    <a
-                      href="https://support.mozilla.org/en-US/kb/pdf-alt-text"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      id="altTextSettingsLearnMore"
-                      data-l10n-id="pdfjs-editor-new-alt-text-disclaimer-learn-more-url"
-                      tabindex="0"
-                    ></a>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="dialogSeparator"></div>
-            <div id="altTextEditor">
-              <span data-l10n-id="pdfjs-editor-alt-text-settings-editor-title"></span>
-              <div id="showAltTextEditor">
-                <div class="toggler">
-                  <button id="showAltTextDialogButton" type="button" class="toggle-button" aria-pressed="true" tabindex="0"></button>
-                  <label for="showAltTextDialogButton" class="togglerLabel" data-l10n-id="pdfjs-editor-alt-text-settings-show-dialog-button-label"></label>
-                </div>
-                <div id="showAltTextDialogDescription" class="description">
-                  <span data-l10n-id="pdfjs-editor-alt-text-settings-show-dialog-description"></span>
-                </div>
-              </div>
-            </div>
-            <div id="buttons" class="dialogButtonsGroup">
-              <button id="altTextSettingsCloseButton" type="button" class="primaryButton" tabindex="0">
-                <span data-l10n-id="pdfjs-editor-alt-text-settings-close-button"></span>
               </button>
             </div>
           </div>

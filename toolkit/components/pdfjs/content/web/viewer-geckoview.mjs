@@ -620,14 +620,6 @@ const defaultOptions = {
     value: false,
     kind: OptionKind.VIEWER + OptionKind.PREFERENCE
   },
-  enableAltText: {
-    value: false,
-    kind: OptionKind.VIEWER + OptionKind.PREFERENCE
-  },
-  enableAltTextModelDownload: {
-    value: true,
-    kind: OptionKind.VIEWER + OptionKind.PREFERENCE + OptionKind.EVENT_DISPATCH
-  },
   enableAutoLinking: {
     value: true,
     kind: OptionKind.VIEWER + OptionKind.PREFERENCE
@@ -639,10 +631,6 @@ const defaultOptions = {
   enableDetailCanvas: {
     value: true,
     kind: OptionKind.VIEWER
-  },
-  enableGuessAltText: {
-    value: true,
-    kind: OptionKind.VIEWER + OptionKind.PREFERENCE + OptionKind.EVENT_DISPATCH
   },
   enableHighlightFloatingButton: {
     value: false,
@@ -1899,165 +1887,6 @@ class FirefoxScripting {
     FirefoxCom.request("destroySandbox", null);
   }
 }
-class MLManager {
-  #abortSignal = null;
-  #enabled = null;
-  #eventBus = null;
-  #ready = null;
-  #requestResolvers = null;
-  hasProgress = false;
-  static #AI_ALT_TEXT_MODEL_NAME = "moz-image-to-text";
-  constructor({
-    altTextLearnMoreUrl,
-    enableGuessAltText,
-    enableAltTextModelDownload
-  }) {
-    this.altTextLearnMoreUrl = altTextLearnMoreUrl;
-    this.enableAltTextModelDownload = enableAltTextModelDownload;
-    this.enableGuessAltText = enableGuessAltText;
-  }
-  setEventBus(eventBus, abortSignal) {
-    this.#eventBus = eventBus;
-    this.#abortSignal = abortSignal;
-    const evtOpts = {
-      signal: abortSignal,
-      ...internalOpt
-    };
-    eventBus.on("enablealttextmodeldownload", ({
-      value
-    }) => {
-      if (this.enableAltTextModelDownload === value) {
-        return;
-      }
-      if (value) {
-        this.downloadModel("altText");
-      } else {
-        this.deleteModel("altText");
-      }
-    }, evtOpts);
-    eventBus.on("enableguessalttext", ({
-      value
-    }) => {
-      this.toggleService("altText", value);
-    }, evtOpts);
-  }
-  async isEnabledFor(name) {
-    return this.enableGuessAltText && !!(await this.#enabled?.get(name));
-  }
-  isReady(name) {
-    return this.#ready?.has(name) ?? false;
-  }
-  async deleteModel(name) {
-    if (name !== "altText" || !this.enableAltTextModelDownload) {
-      return;
-    }
-    this.enableAltTextModelDownload = false;
-    this.#ready?.delete(name);
-    this.#enabled?.delete(name);
-    await this.toggleService("altText", false);
-    await FirefoxCom.requestAsync("mlDelete", MLManager.#AI_ALT_TEXT_MODEL_NAME);
-  }
-  async loadModel(name) {
-    if (name === "altText" && this.enableAltTextModelDownload) {
-      await this.#loadAltTextEngine(false);
-    }
-  }
-  async downloadModel(name) {
-    if (name !== "altText" || this.enableAltTextModelDownload) {
-      return null;
-    }
-    this.enableAltTextModelDownload = true;
-    return this.#loadAltTextEngine(true);
-  }
-  async guess(data) {
-    if (data?.name !== "altText") {
-      return null;
-    }
-    const resolvers = this.#requestResolvers ||= new Set();
-    const resolver = Promise.withResolvers();
-    resolvers.add(resolver);
-    data.service = MLManager.#AI_ALT_TEXT_MODEL_NAME;
-    FirefoxCom.requestAsync("mlGuess", data).then(response => {
-      if (resolvers.has(resolver)) {
-        resolver.resolve(response);
-        resolvers.delete(resolver);
-      }
-    }).catch(reason => {
-      if (resolvers.has(resolver)) {
-        resolver.reject(reason);
-        resolvers.delete(resolver);
-      }
-    });
-    return resolver.promise;
-  }
-  async #cancelAllRequests() {
-    if (!this.#requestResolvers) {
-      return;
-    }
-    for (const resolver of this.#requestResolvers) {
-      resolver.resolve({
-        cancel: true
-      });
-    }
-    this.#requestResolvers.clear();
-    this.#requestResolvers = null;
-  }
-  async toggleService(name, enabled) {
-    if (name !== "altText" || this.enableGuessAltText === enabled) {
-      return;
-    }
-    this.enableGuessAltText = enabled;
-    if (enabled) {
-      if (this.enableAltTextModelDownload) {
-        await this.#loadAltTextEngine(false);
-      }
-    } else {
-      this.#cancelAllRequests();
-    }
-  }
-  async #loadAltTextEngine(listenToProgress) {
-    if (this.#enabled?.has("altText")) {
-      return;
-    }
-    this.#ready ||= new Set();
-    const promise = FirefoxCom.requestAsync("loadAIEngine", {
-      service: MLManager.#AI_ALT_TEXT_MODEL_NAME,
-      listenToProgress
-    }).then(ok => {
-      if (ok) {
-        this.#ready.add("altText");
-      }
-      return ok;
-    });
-    (this.#enabled ||= new Map()).set("altText", promise);
-    if (listenToProgress) {
-      const ac = new AbortController();
-      const signal = AbortSignal.any([this.#abortSignal, ac.signal]);
-      this.hasProgress = true;
-      window.addEventListener("loadAIEngineProgress", ({
-        detail
-      }) => {
-        this.#eventBus.dispatch("loadaiengineprogress", {
-          source: this,
-          detail
-        });
-        if (detail.finished) {
-          ac.abort();
-          this.hasProgress = false;
-        }
-      }, {
-        signal
-      });
-      promise.then(ok => {
-        if (!ok) {
-          ac.abort();
-          this.hasProgress = false;
-        }
-      });
-    }
-    await promise;
-  }
-}
 class SignatureStorage {
   #eventBus = null;
   #signatures = null;
@@ -2221,7 +2050,6 @@ class ExternalServices extends BaseExternalServices {
 ;// ./web/stubs-geckoview.js
 const AltTextManager = null;
 const AnnotationEditorParams = null;
-const ImageAltTextSettings = null;
 const NewAltTextManager = null;
 const PDFAttachmentViewer = null;
 const PDFCursorTools = null;
@@ -8654,7 +8482,6 @@ class PDFViewer {
   #abortSignal = null;
   #eventAC = null;
   #minDurationToUpdateCanvas = 0;
-  #mlManager = null;
   #printingAllowed = true;
   #scrollTimeoutId = null;
   #switchAnnotationEditorModeAC = null;
@@ -8712,7 +8539,6 @@ class PDFViewer {
     this.l10n = options.l10n;
     this.#enablePermissions = options.enablePermissions || false;
     this.pageColors = options.pageColors || null;
-    this.#mlManager = options.mlManager || null;
     this.#supportsPinchToZoom = options.supportsPinchToZoom !== false;
     this.#enableAutoLinking = options.enableAutoLinking !== false;
     this.#minDurationToUpdateCanvas = options.minDurationToUpdateCanvas ?? 500;
@@ -9139,7 +8965,7 @@ class PDFViewer {
         if (pdfDocument.isPureXfa) {
           console.warn("Warning: XFA-editing is not implemented.");
         } else if (isValidAnnotationEditorMode(mode)) {
-          this.#annotationEditorUIManager = new AnnotationEditorUIManager(this.container, viewer, this.#viewerAlert, this.#altTextManager, this.#commentManager, this.#signatureManager, eventBus, pdfDocument, pageColors, this.#annotationEditorHighlightColors, this.#enableHighlightFloatingButton, this.#enableUpdatedAddImage, this.#enableNewAltTextWhenAddingImage, this.#mlManager, this.#editorUndoBar, this.#supportsPinchToZoom);
+          this.#annotationEditorUIManager = new AnnotationEditorUIManager(this.container, viewer, this.#viewerAlert, this.#altTextManager, this.#commentManager, this.#signatureManager, eventBus, pdfDocument, pageColors, this.#annotationEditorHighlightColors, this.#enableHighlightFloatingButton, this.#enableUpdatedAddImage, this.#enableNewAltTextWhenAddingImage, this.#editorUndoBar, this.#supportsPinchToZoom);
           eventBus.dispatch("annotationeditoruimanager", {
             source: this,
             uiManager: this.#annotationEditorUIManager
@@ -10255,7 +10081,6 @@ class PDFViewer {
   #preloadEditingData(mode) {
     switch (mode) {
       case AnnotationEditorType.STAMP:
-        this.#mlManager?.loadModel("altText");
         break;
       case AnnotationEditorType.SIGNATURE:
         this.#signatureManager?.loadSignatures();
@@ -10554,12 +10379,10 @@ const PDFViewerApplication = {
   eventBus: null,
   l10n: null,
   annotationEditorParams: null,
-  imageAltTextSettings: null,
   isInitialViewSet: false,
   isViewerEmbedded: window.parent !== window,
   url: "",
   baseUrl: "",
-  mlManager: null,
   _downloadUrl: "",
   _eventBusAC: null,
   _windowAC: null,
@@ -10604,13 +10427,6 @@ const PDFViewerApplication = {
     }
     if (mode) {
       docStyle.setProperty("color-scheme", mode);
-    }
-    if (AppOptions.get("enableAltText")) {
-      this.mlManager = new MLManager({
-        enableGuessAltText: AppOptions.get("enableGuessAltText"),
-        enableAltTextModelDownload: AppOptions.get("enableAltTextModelDownload"),
-        altTextLearnMoreUrl: AppOptions.get("altTextLearnMoreUrl")
-      });
     }
     this.l10n = await this.externalServices.createL10n();
     document.getElementsByTagName("html")[0].dir = this.l10n.getDirection();
@@ -10713,12 +10529,10 @@ const PDFViewerApplication = {
       appConfig,
       externalServices,
       l10n,
-      mlManager
     } = this;
     const abortSignal = this._globalAbortController.signal;
     const eventBus = new FirefoxEventBus(AppOptions.get("allowedGlobalEvents"), externalServices, AppOptions.get("isInAutomation"));
     this.eventBus = AppOptions.eventBus = eventBus;
-    mlManager?.setEventBus(eventBus, abortSignal);
     const overlayManager = this.overlayManager = new OverlayManager();
     const renderingQueue = this.pdfRenderingQueue = new PDFRenderingQueue();
     renderingQueue.onIdle = this._cleanup.bind(this);
@@ -10812,7 +10626,7 @@ const PDFViewerApplication = {
       enableSelectionRendering: AppOptions.get("enableSelectionRendering"),
       imagesRightClickMinSize: AppOptions.get("imagesRightClickMinSize"),
       pageColors,
-      mlManager,
+
       abortSignal,
       supportsPinchToZoom: this.supportsPinchToZoom,
       enableAutoLinking: AppOptions.get("enableAutoLinking"),
@@ -10872,9 +10686,6 @@ const PDFViewerApplication = {
         }
       }
     }
-    if (mlManager && appConfig.secondaryToolbar?.imageAltTextSettingsButton) {
-      this.imageAltTextSettings = new ImageAltTextSettings(appConfig.altTextSettingsDialog, overlayManager, eventBus, mlManager);
-    }
     if (appConfig.documentProperties) {
       this.pdfDocumentProperties = new PDFDocumentProperties(appConfig.documentProperties, overlayManager, eventBus, l10n, () => this._docFilename, () => this._docTitle);
     }
@@ -10890,10 +10701,6 @@ const PDFViewerApplication = {
       this.toolbar = new Toolbar(appConfig.toolbar, eventBus, nimbusData);
     }
     if (appConfig.secondaryToolbar) {
-      if (AppOptions.get("enableAltText")) {
-        appConfig.secondaryToolbar.imageAltTextSettingsButton?.classList.remove("hidden");
-        appConfig.secondaryToolbar.imageAltTextSettingsSeparator?.classList.remove("hidden");
-      }
       this.secondaryToolbar = new SecondaryToolbar(appConfig.secondaryToolbar, eventBus);
     }
     if (this.supportsFullscreen && appConfig.secondaryToolbar?.presentationModeButton) {
@@ -11785,7 +11592,6 @@ const PDFViewerApplication = {
     eventBus.on("scrollmodechanged", onViewerModesChanged.bind(this, "scrollMode"), opts);
     eventBus.on("switchspreadmode", evt => pdfViewer.spreadMode = evt.mode, opts);
     eventBus.on("spreadmodechanged", onViewerModesChanged.bind(this, "spreadMode"), opts);
-    eventBus.on("imagealttextsettings", onImageAltTextSettings.bind(this), opts);
     eventBus.on("documentproperties", () => pdfDocumentProperties?.open(), opts);
     eventBus.on("findfromurlhash", onFindFromUrlHash.bind(this), opts);
     eventBus.on("updatefindmatchescount", onUpdateFindMatchesCount.bind(this), opts);
@@ -12132,12 +11938,6 @@ function onPageNumberChanged(evt) {
   if (evt.value !== pdfViewer.currentPageNumber.toString() && evt.value !== pdfViewer.currentPageLabel) {
     this.toolbar?.setPageNumber(pdfViewer.currentPageNumber, pdfViewer.currentPageLabel);
   }
-}
-function onImageAltTextSettings() {
-  this.imageAltTextSettings?.open({
-    enableGuessAltText: AppOptions.get("enableGuessAltText"),
-    enableNewAltTextWhenAddingImage: AppOptions.get("enableNewAltTextWhenAddingImage")
-  });
 }
 function onFindFromUrlHash(evt) {
   this.eventBus.dispatch("find", {

@@ -1657,10 +1657,6 @@ export var UITour = {
             "browser.ai.control.translations",
             "default"
           ),
-          pdfjsAltText: Services.prefs.getStringPref(
-            "browser.ai.control.pdfjsAltText",
-            "default"
-          ),
           sidebarChatbot: Services.prefs.getStringPref(
             "browser.ai.control.sidebarChatbot",
             "default"

@@ -2500,7 +2500,6 @@ class AnnotationEditorUIManager {
   #lastActiveElement = null;
   #mainHighlightColorPicker = null;
   #missingCanvases = null;
-  #mlManager = null;
   #mode = AnnotationEditorType.NONE;
   #selectedEditors = new Set();
   #selectedTextNode = null;
@@ -2582,7 +2581,7 @@ class AnnotationEditorUIManager {
       checker: arrowChecker
     }]]));
   }
-  constructor(container, viewer, viewerAlert, altTextManager, commentManager, signatureManager, eventBus, pdfDocument, pageColors, highlightColors, enableHighlightFloatingButton, enableUpdatedAddImage, enableNewAltTextWhenAddingImage, mlManager, editorUndoBar, supportsPinchToZoom) {
+  constructor(container, viewer, viewerAlert, altTextManager, commentManager, signatureManager, eventBus, pdfDocument, pageColors, highlightColors, enableHighlightFloatingButton, enableUpdatedAddImage, enableNewAltTextWhenAddingImage, editorUndoBar, supportsPinchToZoom) {
     const signal = this._signal = this.#abortController.signal;
     this.#container = container;
     this.#viewer = viewer;
@@ -2628,7 +2627,6 @@ class AnnotationEditorUIManager {
     this.#enableHighlightFloatingButton = enableHighlightFloatingButton;
     this.#enableUpdatedAddImage = enableUpdatedAddImage;
     this.#enableNewAltTextWhenAddingImage = enableNewAltTextWhenAddingImage;
-    this.#mlManager = mlManager || null;
     this.viewParameters = {
       realScale: PixelsPerInch.PDF_TO_CSS_UNITS,
       rotation: 0
@@ -2675,9 +2673,6 @@ class AnnotationEditorUIManager {
   }
   combinedSignal(ac) {
     return AbortSignal.any([this._signal, ac.signal]);
-  }
-  get mlManager() {
-    return this.#mlManager;
   }
   get useNewAltTextFlow() {
     return this.#enableUpdatedAddImage;
@@ -4178,8 +4173,6 @@ class AltText {
   #altTextWasFromKeyBoard = false;
   #badge = null;
   #editor = null;
-  #guessedText = null;
-  #textWithDisclaimer = null;
   #useNewAltTextFlow = false;
   static #l10nNewButton = null;
   static _l10n = null;
@@ -4190,9 +4183,7 @@ class AltText {
       added: "pdfjs-editor-new-alt-text-added-button",
       "added-label": "pdfjs-editor-new-alt-text-added-button-label",
       missing: "pdfjs-editor-new-alt-text-missing-button",
-      "missing-label": "pdfjs-editor-new-alt-text-missing-button-label",
-      review: "pdfjs-editor-new-alt-text-to-review-button",
-      "review-label": "pdfjs-editor-new-alt-text-to-review-button-label"
+      "missing-label": "pdfjs-editor-new-alt-text-missing-button-label"
     });
   }
   static initialize(l10n) {
@@ -4247,7 +4238,7 @@ class AltText {
     return altText;
   }
   get #label() {
-    return this.#altText && "added" || this.#altText === null && this.guessedText && "review" || "missing";
+    return this.#altText ? "added" : "missing";
   }
   finish() {
     if (!this.#altTextButton) {
@@ -4266,22 +4257,9 @@ class AltText {
   }
   hasData() {
     if (this.#useNewAltTextFlow) {
-      return this.#altText !== null || !!this.#guessedText;
+      return this.#altText !== null;
     }
     return this.isEmpty();
-  }
-  get guessedText() {
-    return this.#guessedText;
-  }
-  async setGuessedText(guessedText) {
-    if (this.#altText !== null) {
-      return;
-    }
-    this.#guessedText = guessedText;
-    this.#textWithDisclaimer = await AltText._l10n.get("pdfjs-editor-new-alt-text-generated-alt-text-with-disclaimer", {
-      generatedAltText: guessedText
-    });
-    this.#setState();
   }
   toggleAltTextBadge(visibility = false) {
     if (!this.#useNewAltTextFlow || this.#altText) {
@@ -4296,17 +4274,8 @@ class AltText {
     }
     this.#badge.classList.toggle("hidden", !visibility);
   }
-  serialize(isForCopying) {
-    let altText = this.#altText;
-    if (!isForCopying && this.#guessedText === altText) {
-      altText = this.#textWithDisclaimer;
-    }
-    return {
-      altText,
-      decorative: this.#altTextDecorative,
-      guessedText: this.#guessedText,
-      textWithDisclaimer: this.#textWithDisclaimer
-    };
+  serialize() {
+    return this.data;
   }
   get data() {
     return {
@@ -4317,14 +4286,8 @@ class AltText {
   set data({
     altText,
     decorative,
-    guessedText,
-    textWithDisclaimer,
     cancel = false
   }) {
-    if (guessedText) {
-      this.#guessedText = guessedText;
-      this.#textWithDisclaimer = textWithDisclaimer;
-    }
     if (this.#altText === altText && this.#altTextDecorative === decorative) {
       return;
     }
@@ -5641,12 +5604,6 @@ class AnnotationEditor {
       return;
     }
     this.#altText.data = data;
-  }
-  get guessedAltText() {
-    return this.#altText?.guessedText;
-  }
-  async setGuessedAltText(text) {
-    await this.#altText?.setGuessedText(text);
   }
   serializeAltText(isForCopying) {
     return this.#altText?.serialize(isForCopying);
@@ -24612,60 +24569,8 @@ class StampEditor extends AnnotationEditor {
           alt_text_type: "empty"
         }
       });
-      try {
-        this.mlGuessAltText();
-      } catch {}
     }
     this.div.focus();
-  }
-  async mlGuessAltText(imageData = null, updateAltTextData = true) {
-    if (this.hasAltTextData()) {
-      return null;
-    }
-    const {
-      mlManager
-    } = this._uiManager;
-    if (!mlManager) {
-      throw new Error("No ML.");
-    }
-    if (!(await mlManager.isEnabledFor("altText"))) {
-      throw new Error("ML isn't enabled for alt text.");
-    }
-    const {
-      data,
-      width,
-      height
-    } = imageData || this.copyCanvas(null, null, true).imageData;
-    const response = await mlManager.guess({
-      name: "altText",
-      request: {
-        data,
-        width,
-        height,
-        channels: data.length / (width * height)
-      }
-    });
-    if (!response) {
-      throw new Error("No response from the AI service.");
-    }
-    if (response.error) {
-      throw new Error("Error from the AI service.");
-    }
-    if (response.cancel) {
-      return null;
-    }
-    if (!response.output) {
-      throw new Error("No valid response from the AI service.");
-    }
-    const altText = response.output;
-    await this.setGuessedAltText(altText);
-    if (updateAltTextData && !this.hasAltTextData()) {
-      this.altTextData = {
-        alt: altText,
-        decorative: false
-      };
-    }
-    return altText;
   }
   #getBitmap() {
     if (this.#bitmapId) {
@@ -24870,10 +24775,7 @@ class StampEditor extends AnnotationEditor {
       this._uiManager.a11yAlert(AnnotationEditor._l10nAlert.stamp);
     }
   }
-  copyCanvas(maxDataDimension, maxPreviewDimension, createImageData = false) {
-    if (!maxDataDimension) {
-      maxDataDimension = 224;
-    }
+  copyCanvas(maxPreviewDimension) {
     const {
       width: bitmapWidth,
       height: bitmapHeight
@@ -24919,39 +24821,10 @@ class StampEditor extends AnnotationEditor {
       ctx.fillRect(0, 0, scaledWidth, scaledHeight);
       ctx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, scaledWidth, scaledHeight);
     }
-    let imageData = null;
-    if (createImageData) {
-      let dataWidth, dataHeight;
-      if (outputScale.symmetric && bitmap.width < maxDataDimension && bitmap.height < maxDataDimension) {
-        dataWidth = bitmap.width;
-        dataHeight = bitmap.height;
-      } else {
-        bitmap = this.#bitmap;
-        if (bitmapWidth > maxDataDimension || bitmapHeight > maxDataDimension) {
-          const ratio = Math.min(maxDataDimension / bitmapWidth, maxDataDimension / bitmapHeight);
-          dataWidth = Math.floor(bitmapWidth * ratio);
-          dataHeight = Math.floor(bitmapHeight * ratio);
-          if (!this.#isSvg) {
-            bitmap = this.#scaleBitmap(dataWidth, dataHeight);
-          }
-        }
-      }
-      const offscreen = new OffscreenCanvas(dataWidth, dataHeight);
-      const offscreenCtx = offscreen.getContext("2d", {
-        willReadFrequently: true
-      });
-      offscreenCtx.drawImage(bitmap, 0, 0, bitmap.width, bitmap.height, 0, 0, dataWidth, dataHeight);
-      imageData = {
-        width: dataWidth,
-        height: dataHeight,
-        data: offscreenCtx.getImageData(0, 0, dataWidth, dataHeight).data
-      };
-    }
     return {
       canvas,
       width,
-      height,
-      imageData
+      height
     };
   }
   #scaleBitmap(width, height) {

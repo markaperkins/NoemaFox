@@ -198,44 +198,8 @@ export class PdfJsTelemetry {
 
     switch (action) {
       // New alt text telemetry.
-      case "info":
-        Glean.pdfjsImageAltText.info.record(data);
-        break;
-      case "ai_generation_check":
-        Glean.pdfjsImageAltText.aiGenerationCheck.record(data);
-        break;
-      case "settings_displayed":
-        Glean.pdfjsImageAltText.settingsDisplayed.record(data);
-        break;
-      case "settings_ai_generation_check":
-        Glean.pdfjsImageAltText.settingsAiGenerationCheck.record(data);
-        break;
-      case "settings_edit_alt_text_check":
-        Glean.pdfjsImageAltText.settingsEditAltTextCheck.record(data);
-        break;
       case "save":
         Glean.pdfjsImageAltText.save.record(data);
-        break;
-      case "dismiss":
-        Glean.pdfjsImageAltText.dismiss.record(data);
-        break;
-      case "model_download_start":
-        Glean.pdfjsImageAltText.modelDownloadStart.record(data);
-        break;
-      case "model_download_complete":
-        Glean.pdfjsImageAltText.modelDownloadComplete.record(data);
-        break;
-      case "model_download_error":
-        Glean.pdfjsImageAltText.modelDownloadError.record(data);
-        break;
-      case "model_deleted":
-        Glean.pdfjsImageAltText.modelDeleted.record(data);
-        break;
-      case "model_result":
-        Glean.pdfjsImageAltText.modelResult.record(data);
-        break;
-      case "user_edit":
-        Glean.pdfjsImageAltText.userEdit.record(data);
         break;
       case "image_status_label_displayed":
         Glean.pdfjsImageAltText.imageStatusLabelDisplayed.record(data);
@@ -262,10 +226,6 @@ export class PdfJsTelemetry {
         Glean.pdfjsImage.added.with_no_alt_text.add(hasNoAltText);
         break;
       }
-      case "alt_text_edit":
-        Glean.pdfjsImage.altTextEdit.ask_to_edit.set(data.ask_to_edit);
-        Glean.pdfjsImage.altTextEdit.ai_generation.set(data.ai_generation);
-        break;
     }
   }
 

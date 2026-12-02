@@ -2261,12 +2261,6 @@ pdfjs:
   exposureDescription: >-
     Exposure is sent each time a pdf is displayed.
   variables:
-    enableAltText:
-      description: Set to true to enable alt text generation.
-      type: boolean
-      setPref:
-        branch: default
-        pref: pdfjs.enableAltText
     enableUpdatedAddImage:
       description: Set to true to enable updated add image with alt text flow.
       type: boolean

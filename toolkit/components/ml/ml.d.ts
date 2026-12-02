@@ -35,7 +35,6 @@ type UntypedEngineRequest = {
 
 export type EngineRequests = EnsureAllFeatures<{
   "about-inference": UntypedEngineRequest;
-  "pdfjs-alt-text": UntypedEngineRequest;
   "simple-text-embedder": UntypedEngineRequest;
   "smart-intent": UntypedEngineRequest;
   "formfill-classification": UntypedEngineRequest;
@@ -72,7 +71,6 @@ export type EngineRequests = EnsureAllFeatures<{
  */
 export type EngineFeatureIds =
   | "about-inference"
-  | "pdfjs-alt-text"
   | "simple-text-embedder"
   | "smart-intent"
   | "formfill-classification"
@@ -98,7 +96,6 @@ type BasicEngineOptions = Partial<{
  */
 export type EngineCreateOptions = EnsureAllFeatures<{
   "about-inference": BasicEngineOptions;
-  "pdfjs-alt-text": BasicEngineOptions;
   "simple-text-embedder": BasicEngineOptions;
   "smart-intent": BasicEngineOptions;
   "formfill-classification": BasicEngineOptions;
@@ -154,7 +151,6 @@ interface ClassificationMetrics extends BaseMetrics {
 export type EngineResponses = EnsureAllFeatures<{
   "about-inference": UntypedEngineResponse;
   chat: ChatEngineResponse;
-  "pdfjs-alt-text": UntypedEngineResponse;
   "simple-text-embedder": UntypedEngineResponse;
   "smart-intent": UntypedEngineResponse;
   "formfill-classification": UntypedEngineResponse;

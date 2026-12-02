@@ -109,7 +109,6 @@ firefox.ai.runtime:
     expires: never
     labels: &engine_labels
       - autofill-ml
-      - pdfjs
       - ml-suggest-intent
       - ml-suggest-ner
       - about-inference

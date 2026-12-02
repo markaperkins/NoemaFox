@@ -2451,10 +2451,6 @@ preferences-ai-controls-translations-control =
     .description = Seamlessly browse the web in your preferred language.
 preferences-ai-controls-translations-more-link = More translations settings
 
-preferences-ai-controls-pdfjs-control =
-    .label = Image alt text in { -brand-short-name } PDF viewer
-    .description = When you add images to PDFs, this adds descriptions to make them accessible.
-
 preferences-ai-controls-sidebar-chatbot-group =
     .label = AI chatbot providers in sidebar
     .description = Keep a chatbot in view as you browse. Choose from Anthropic Claude, ChatGPT, Copilot, Google Gemini, and Le Chat Mistral.
@@ -2482,7 +2478,6 @@ preferences-ai-controls-block-confirmation-description = You won’t see new or 
 
 preferences-ai-controls-block-confirmation-features-start = What will be blocked:
 preferences-ai-controls-block-confirmation-translations = Translations
-preferences-ai-controls-block-confirmation-pdfjs = Image alt text in { -brand-short-name } PDF viewer
 preferences-ai-controls-block-confirmation-sidebar-chatbot = Chatbot providers in sidebar
 preferences-ai-controls-block-confirmation-features-after = Blocking also affects extensions that use AI provided by { -brand-short-name }.
 

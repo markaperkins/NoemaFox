@@ -137,34 +137,6 @@ describe("settings ai features", () => {
         "Telemetry recorded blocked=true"
       );
 
-      // Enable PDF alt text to confirm it stays enabled on un-block
-      let pdfAltTextSetting = win.Preferences.getSetting(
-        "aiControlPdfjsAltTextSelect"
-      );
-      Assert.equal(
-        pdfAltTextSetting.value,
-        "blocked",
-        "PDF alt text is blocked after global block"
-      );
-      await waitForAnimationFrame();
-      const pdfAltTextControl = doc.getElementById("aiControlPdfjsAltTextSelect");
-      pdfAltTextControl.focus();
-      let pickerOpened = BrowserTestUtils.waitForSelectPopupShown(
-        win.docShell.chromeEventHandler.documentGlobal
-      );
-      EventUtils.sendKey("space");
-      const selectPopup = await pickerOpened;
-      await waitForSettingChange(pdfAltTextSetting, () => {
-        if (selectPopup.isNativeMenu) {
-          selectPopup.activateItem(selectPopup.childNodes[1]);
-        } else {
-          EventUtils.sendKey("up");
-          EventUtils.sendKey("return");
-        }
-      });
-      Assert.equal(pdfAltTextSetting.value, "enabled", "PDF alt text is now enabled");
-
-      // Unblock to confirm reset to available and PDF alt text is still enabled
       toggle.buttonEl.scrollIntoView();
       await waitForAnimationFrame();
       await waitForSettingChange(defaultSetting, () =>
@@ -185,7 +157,6 @@ describe("settings ai features", () => {
         "available",
         "Translations are now available"
       );
-      Assert.equal(pdfAltTextSetting.value, "enabled", "PDF alt text stayed enabled");
       telemetryEvents = Glean.browser.globalAiControlToggled.testGetValue();
       Assert.equal(telemetryEvents.length, 2, "Two telemetry events recorded");
       Assert.equal(

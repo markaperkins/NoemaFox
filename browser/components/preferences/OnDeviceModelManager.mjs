@@ -14,7 +14,6 @@ const lazy = XPCOMUtils.declareLazy({
   AIWindow:
     "moz-src:///browser/components/aiwindow/ui/modules/AIWindow.sys.mjs",
   GenAI: "resource:///modules/GenAI.sys.mjs",
-  PdfJsGuessAltTextFeature: "resource://pdf.js/PdfJsAIFeature.sys.mjs",
   TranslationsFeature:
     "chrome://global/content/translations/TranslationsFeature.sys.mjs",
 });
@@ -23,7 +22,6 @@ const lazy = XPCOMUtils.declareLazy({
  * Features that support on-device AI models.
  */
 const OnDeviceModelFeatures = Object.freeze({
-  PdfAltText: "pdfjsAltText",
   Translations: "translations",
   SidebarChatbot: "sidebarChatbot",
   SmartWindow: "smartWindow",
@@ -31,11 +29,6 @@ const OnDeviceModelFeatures = Object.freeze({
 
 /** @type {Record<OnDeviceModelFeaturesEnum, string[]>} */
 const FeaturePrefs = Object.freeze({
-  [OnDeviceModelFeatures.PdfAltText]: [
-    "pdfjs.enableGuessAltText",
-    "pdfjs.enableAltTextModelDownload",
-    "pdfjs.enableAltText",
-  ],
   [OnDeviceModelFeatures.Translations]: ["browser.translations.enable"],
   [OnDeviceModelFeatures.SidebarChatbot]: [
     "browser.ml.chat.provider",
@@ -106,8 +99,6 @@ export const OnDeviceModelManager = {
    */
   getAIFeature(feature) {
     switch (feature) {
-      case OnDeviceModelFeatures.PdfAltText:
-        return lazy.PdfJsGuessAltTextFeature;
       case OnDeviceModelFeatures.Translations:
         return lazy.TranslationsFeature;
       case OnDeviceModelFeatures.SidebarChatbot:
@@ -126,8 +117,6 @@ export const OnDeviceModelManager = {
    */
   getFeaturePref(feature) {
     switch (feature) {
-      case OnDeviceModelFeatures.PdfAltText:
-        return "browser.ai.control.pdfjsAltText";
       case OnDeviceModelFeatures.Translations:
         return "browser.ai.control.translations";
       case OnDeviceModelFeatures.SidebarChatbot:

@@ -141,11 +141,6 @@ export var Policies = {
           ["browser.translations.enable"],
           "browser.ai.control.translations",
         ],
-        [
-          "PDFAltText",
-          ["pdfjs.enableAltText"],
-          "browser.ai.control.pdfjsAltText",
-        ],
         ["SmartWindow", [], "browser.ai.control.smartWindow"],
       ];
 
