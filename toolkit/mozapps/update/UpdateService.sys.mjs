@@ -1960,7 +1960,7 @@ function updateIsAtLeastAsOldAs(update, version, buildID) {
   let versionComparison = Services.vc.compare(update.appVersion, version);
   return (
     versionComparison < 0 ||
-    (versionComparison == 0 && update.buildID == buildID)
+    (versionComparison == 0 && update.buildID <= buildID)
   );
 }
 
@@ -3775,7 +3775,7 @@ export class UpdateService {
 
     for (const update of updates) {
       // Ignore updates for older versions of the application and updates for
-      // the same version of the application with the same build ID.
+      // the same version of the application with an older or equal build ID.
       if (updateIsAtLeastAsOldAsCurrentVersion(update)) {
         LOG(
           "UpdateService:selectUpdate - skipping update because the " +

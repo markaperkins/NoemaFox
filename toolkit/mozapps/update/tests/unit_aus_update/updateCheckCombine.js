@@ -33,6 +33,29 @@ add_task(async function testUpdateCheckCombine() {
   Assert.equal(gUpdateCheckCount, 1, "Should only have made a single request");
 });
 
+add_task(async function testSameVersionBuildOrder() {
+  const appVersion = Services.appinfo.version;
+  const buildID = Services.appinfo.appBuildID;
+  const earlierBuild = String(BigInt(buildID) - 1n).padStart(buildID.length, "0");
+  const laterBuild = String(BigInt(buildID) + 1n).padStart(buildID.length, "0");
+  const patches = getRemotePatchString({});
+
+  for (const [candidate, accepted] of [
+    [earlierBuild, false],
+    [buildID, false],
+    [laterBuild, true],
+  ]) {
+    gResponseBody = getRemoteUpdatesXMLString(
+      getRemoteUpdateString({ appVersion, buildID: candidate }, patches)
+    );
+    const check = gUpdateChecker.checkForUpdates(gUpdateChecker.FOREGROUND_CHECK);
+    const result = await check.result;
+    Assert.ok(result.succeeded, "The update manifest was available");
+    const update = await gAUS.selectUpdate(result.updates);
+    Assert.equal(!!update, accepted, `Update selection for build ${candidate}`);
+  }
+});
+
 add_task(async function finish() {
   stop_httpserver(doTestFinish);
 });
