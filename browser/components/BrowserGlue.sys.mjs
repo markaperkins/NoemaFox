@@ -55,8 +55,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   ScreenshotsUtils:
     "moz-src:///browser/components/screenshots/ScreenshotsUtils.sys.mjs",
   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
-  SearchSERPTelemetry:
-    "moz-src:///browser/components/search/SearchSERPTelemetry.sys.mjs",
   SessionStartup: "resource:///modules/sessionstore/SessionStartup.sys.mjs",
   SessionWindowUI: "resource:///modules/sessionstore/SessionWindowUI.sys.mjs",
   ShortcutUtils: "resource://gre/modules/ShortcutUtils.sys.mjs",
@@ -909,7 +907,6 @@ BrowserGlue.prototype = {
     this._windowsWereRestored = true;
 
     lazy.BrowserUsageTelemetry.init();
-    lazy.SearchSERPTelemetry.init();
 
     lazy.Interactions.init();
     lazy.PageDataService.init();
@@ -1644,6 +1641,14 @@ BrowserGlue.prototype = {
       if (!Services.prefs.getBoolPref(removedSearchSuggestions, false)) {
         lazy.ProfileDataUpgrader.removeSearchSuggestionData()
           .then(() => Services.prefs.setBoolPref(removedSearchSuggestions, true))
+          .catch(console.error);
+      }
+
+      const removedSearchPageTracking =
+        "browser.migration.removedSearchPageTracking";
+      if (!Services.prefs.getBoolPref(removedSearchPageTracking, false)) {
+        lazy.ProfileDataUpgrader.removeSearchPageTracking()
+          .then(() => Services.prefs.setBoolPref(removedSearchPageTracking, true))
           .catch(console.error);
       }
 

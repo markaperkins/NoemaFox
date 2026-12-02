@@ -7,7 +7,6 @@ if CONFIG["MOZ_BUILD_APP"] == "browser":
     FINAL_TARGET_FILES.defaults.settings.main += [
         "language-dictionaries.json",
         "newtab-wallpapers-v2.json",
-        "search-telemetry-v2.json",
         "sites-classification.json",
         "top-sites.json",
         "urlbar-persisted-search-terms.json"

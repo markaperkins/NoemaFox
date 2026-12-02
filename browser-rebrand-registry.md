@@ -93,6 +93,10 @@ The Noema 26.10 installer image includes the browser provisioning script, APT so
 
 The companion Noema image was built from the signed Ubuntu ISO. A disposable UEFI guest booted the image, provisioned the browser from the signed package archive, then launched NoemaFox after applying an APT update. [Noema installer](https://github.com/markaperkins/Noema)
 
+A graphical session in the installed Noema guest applied r6 from the signed APT archive and kept NoemaFox as its HTTP, HTTPS, and HTML handler. The guest listed NoemaFox in GNOME favorites. Launching the installed desktop entry opened a test page, then the default handler opened a second link in the running browser. The test invoked the desktop entry through GIO without clicking the dock.
+
+NoemaFox help now covers Privacy Protections, local-network permissions, saved-password alerts, PDF editing, and default-browser setup on Windows. Address-bar Help opens the project’s issue tracker, and local backup archives use the NoemaFox release URL. The Windows and Linux packages resolved the same help destinations, and GitHub rendered each topic anchor. [NoemaFox browser help](tools/noemafox/browser-help.md)
+
 ## Upstream references
 
 - [Firefox branding documentation](https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html)

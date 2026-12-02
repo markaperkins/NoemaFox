@@ -101,3 +101,7 @@ Privacy Protections now describes passwords stored in the local browser. Its for
 The first-run renderer omits the former mobile-download promotion. The removal includes the email eligibility hook, store badges and their locale repack rules, promotion styles, and tests for the retired controls.
 
 The r6 package audit checked 6,818 Windows entries and 6,765 Linux entries. Both packages kept the user’s password-card setting, cleared the retired email preference, and displayed the local password card with a saved test login. The native Privacy Protections and Tab Overview suite passed 131 checks on Windows and 133 on Linux, including breach-warning fixtures. Both builds installed and updated signed uBlock Origin and LastPass, with the updated extensions active after restart. [NoemaFox r6](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r6)
+
+The follow-up audit removed the search-results tracking actors, the ad and results metrics, the categorization ping and provider list, and the code that stored classification data. The profile upgrade removes the old categorization database and cached telemetry collections. Explicit searches still use the existing search engine configuration.
+
+The address bar no longer offers a Labs shortcut to the retired experiments pane. The Windows protocol chooser still falls back to Default apps when the picker fails. Its former usage counters and delayed check of the user’s choice were removed.

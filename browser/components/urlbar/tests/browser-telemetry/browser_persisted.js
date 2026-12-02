@@ -8,10 +8,6 @@
 
 "use strict";
 
-const { SearchSERPTelemetry } = ChromeUtils.importESModule(
-  "moz-src:///browser/components/search/SearchSERPTelemetry.sys.mjs"
-);
-
 const SCALAR_URLBAR_PERSISTED =
   "browser.engagement.navigation.urlbar_persisted";
 

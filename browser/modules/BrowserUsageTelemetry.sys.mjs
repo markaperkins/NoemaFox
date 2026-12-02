@@ -15,10 +15,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
   PageActions: "resource:///modules/PageActions.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
-  SearchSERPTelemetry:
-    "moz-src:///browser/components/search/SearchSERPTelemetry.sys.mjs",
-  SearchSERPTelemetryUtils:
-    "moz-src:///browser/components/search/SearchSERPTelemetry.sys.mjs",
   SessionStore: "resource:///modules/sessionstore/SessionStore.sys.mjs",
   TabMetrics: "moz-src:///browser/components/tabbrowser/TabMetrics.sys.mjs",
   WindowsInstallsInfo:
@@ -331,17 +327,6 @@ export let URICountListener = {
   },
 
   onLocationChange(browser, webProgress, request, uri, flags) {
-    if (
-      !(flags & Ci.nsIWebProgressListener.LOCATION_CHANGE_SAME_DOCUMENT) &&
-      webProgress.isTopLevel
-    ) {
-      // By default, assume we no longer need to track this tab.
-      lazy.SearchSERPTelemetry.stopTrackingBrowser(
-        browser,
-        lazy.SearchSERPTelemetryUtils.ABANDONMENTS.NAVIGATION
-      );
-    }
-
     // Don't count this URI if it's an error page.
     if (flags & Ci.nsIWebProgressListener.LOCATION_CHANGE_ERROR_PAGE) {
       return;
@@ -408,17 +393,6 @@ export let URICountListener = {
 
     if (!this.isHttpURI(uri)) {
       return;
-    }
-
-    if (!(flags & Ci.nsIWebProgressListener.LOCATION_CHANGE_SAME_DOCUMENT)) {
-      lazy.SearchSERPTelemetry.updateTrackingStatus(browser, uri, webProgress);
-    } else {
-      lazy.SearchSERPTelemetry.updateTrackingSinglePageApp(
-        browser,
-        uriSpec,
-        webProgress,
-        flags
-      );
     }
 
     // Update total URI count, including when in private mode.

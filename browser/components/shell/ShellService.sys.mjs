@@ -571,21 +571,21 @@ let ShellServiceInternal = {
   },
 
   /**
-   * Set Firefox as the Windows default handler for a protocol (scheme).
+   * Set the browser as the Windows default handler for a protocol (scheme).
    *
    * @param {string} protocol - The scheme to claim, e.g. "https" or "mailto".
-   * Selects the default URL and is the telemetry / isDefaultHandlerFor key.
+   * Selects the default URL.
    * @param {string} [url] - The URL handed to the OS picker (the openWithArg).
    * Defaults to the DEFAULT_PROTOCOL_URLS entry for protocol.
-   * @param {boolean} [openInFirefox] - After the user picks Firefox, the OS
-   * relaunches Firefox with that URL; this flag decides whether we then open
+   * @param {boolean} [openInBrowser] - After the user picks the browser, the OS
+   * relaunches it with that URL; this flag decides whether we then open
    * the protocol's default URL in a new tab (true) or suppress that relaunch
    * (false).
    */
   async setAsDefaultProtocolHandler(
     protocol,
     url = DEFAULT_PROTOCOL_URLS[protocol],
-    openInFirefox = false
+    openInBrowser = false
   ) {
     if (AppConstants.platform != "win") {
       throw new Error("Windows-only");
@@ -597,20 +597,13 @@ let ShellServiceInternal = {
       );
     }
 
-    // Arm the round-trip for once the user picks a default: the OS hands `url`
-    // back when Firefox becomes the handler. When opening in Firefox we then
-    // open the protocol's default URL; otherwise the relaunch is suppressed.
+    // The OS hands `url` back when the browser becomes the handler.
     lazy.WindowsSetDefaultRedirect.arm(
       url,
-      openInFirefox ? DEFAULT_PROTOCOL_URLS[protocol] : null,
+      openInBrowser ? DEFAULT_PROTOCOL_URLS[protocol] : null,
       lazy.WindowsSetDefaultRedirect.TYPE.PROTOCOL
     );
 
-    // Tracks the last method attempted and whether its API call succeeded.
-    // These feed into the consolidated set_default_protocol_handler_attempt
-    // event recorded at the bottom of this function.
-    let method = "open_with";
-    let success = false;
     const flags =
       (this._isWindows11()
         ? Ci.nsIWindowsShellService.OPEN_WITH_SET_HANDLER
@@ -618,7 +611,7 @@ let ShellServiceInternal = {
       Ci.nsIWindowsShellService.OPEN_WITH_PROTOCOL_MESSAGING;
     try {
       this.shellService.launchSetDefaultAppPicker(url, flags);
-      success = true;
+      return;
     } catch (e) {
       lazy.WindowsSetDefaultRedirect.clear();
       lazy.log.debug(
@@ -628,41 +621,15 @@ let ShellServiceInternal = {
       );
     }
 
-    if (!success) {
-      method = "settings";
-      try {
-        this.shellService.launchModernSettingsDialogDefaultApps();
-        Glean.browser.setDefaultProtocolHandlerModernSettingsResult.Success.add(
-          1
-        );
-        success = true;
-      } catch (e) {
-        Glean.browser.setDefaultProtocolHandlerModernSettingsResult.Failure.add(
-          1
-        );
-        lazy.log.debug(
-          "Last attempt to set as default protocol handler failed through " +
-            "modern settings",
-          e
-        );
-      }
+    try {
+      this.shellService.launchModernSettingsDialogDefaultApps();
+    } catch (e) {
+      lazy.log.debug(
+        "Last attempt to set as default protocol handler failed through " +
+          "modern settings",
+        e
+      );
     }
-
-    // Record the consolidated attempt event after a delay so the user has
-    // time to interact with the launched picker or settings dialog before we
-    // sample isDefaultHandlerFor.
-    const waitTimeMs = Services.prefs.getIntPref(
-      "browser.shell.setDefaultProtocolHandler.attemptWaitTimeMs",
-      30000
-    );
-    new lazy.ScheduledTask(() => {
-      Glean.browser.setDefaultProtocolHandlerAttempt.record({
-        method,
-        success,
-        protocol,
-        result_is_default: this.isDefaultHandlerFor(protocol),
-      });
-    }, Date.now() + waitTimeMs).arm();
   },
 
   /**

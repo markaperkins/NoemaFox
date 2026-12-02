@@ -697,14 +697,6 @@ pref("browser.search.separatePrivateDefault.ui.enabled", false);
 // The maximum amount of times the private default banner is shown.
 pref("browser.search.separatePrivateDefault.ui.banner.max", 0);
 
-// Enables search SERP telemetry page categorization.
-pref("browser.search.serpEventTelemetryCategorization.enabled", true);
-
-// A count of Glean SERP categorization event metrics that have been recorded
-// but not yet submitted in a ping. Needed to prevent sending a ping with only
-// experiment info (and not actual SERP categorizations) at startup.
-pref("browser.search.serpMetricsRecordedCounter", 0);
-
 // Search Bar removal from the toolbar for users who haven’t used it in 120
 // days
 pref("browser.search.widget.removeAfterDaysUnused", 120);
@@ -1170,7 +1162,6 @@ pref("accessibility.typeaheadfind.linksonly", false);
 pref("accessibility.typeaheadfind.flashBar", 1);
 
 // Whether we had to hide the "Firefox Labs" section because it would be empty.
-pref("browser.preferences.experimental.hidden", false);
 // Whether we show the "More from Mozilla" section.
 
 

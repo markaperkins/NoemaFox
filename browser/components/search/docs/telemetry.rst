@@ -43,22 +43,6 @@ Persisted Search
 
   the search term will persist in the Urlbar, causing it to enter a Persisted Search state.
 
-.. _serp-definitions:
-
-Definitions
------------
-
-``organic``
-  A search that a user performs by visiting a search engine directly.
-
-``tagged``
-  Refers to a page that is tagged with an associated partner code.
-  It may or may not have originated via a SAP.
-
-``tagged-follow-on``
-  Refers to a page that is tagged with an associated partner code and has been identified
-  as a follow-on search. It may or may not have originated via a SAP.
-
 Search probes relevant to front-end searches
 --------------------------------------------
 
@@ -145,66 +129,6 @@ browser.engagement.navigation.*
       For ``urlbar`` or ``searchbar``, indicates the user confirmed a search
       suggestion.
 
-SearchSERPTelemetry.sys.mjs
-~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-This telemetry is handled by `SearchSERPTelemetry.sys.mjs and the associated parent/child actors`_.
-
-browser.search.content.*
-^^^^^^^^^^^^^^^^^^^^^^^^
-
-  These keyed scalars track counts of SERP page loads.
-
-  The key format is ``<provider>:[tagged|tagged-follow-on|organic]:[<code>|other|none]``.
-  The values in angled brackets will be replaced by real values based on the URL of the
-  SERP page. The key format is built from:
-
-  - ``<provider>`` The name of the provider. This is not linked to search engine
-    ids, as the search may have been generated organically.
-  - ``[tagged|tagged-follow-on|organic]`` The type of SERP load. See the
-    :ref:`definitions section above <serp-definitions>`.
-  - ``[<code>|other|none]`` Details of the code associated with the SERP load:
-
-    - ``<code>`` The partner code found in the URL. This is only for partners
-      associated with the product.
-    - ``other`` The SERP load had a partner code, but it is not recognised as
-      an associated partner or an organic code.
-    - ``none`` The SERP load had no partner codes, or it was a recognised organic code,
-      e.g. some sites assign their own codes for searches.
-
-  They are broken down by the originating SAP where known:
-
-  - ``urlbar``  Except search mode.
-  - ``urlbar_handoff`` Used when searching from about:newtab.
-  - ``urlbar_persisted`` Used when searching from the Urlbar while it
-    was in a Persisted Search state.
-  - ``urlbar_searchmode``  Used when the Urlbar is in search mode.
-  - ``searchbar``
-  - ``about_home``
-  - ``about_newtab``
-  - ``contextmenu``
-  - ``webextension``
-  - ``system`` Indicates a search from the command line.
-  - ``tabhistory`` Indicates a search was counted as a result of the user loading it from the tab history.
-  - ``reload`` Indicates a search was counted as a result of reloading the page.
-  - ``unknown`` Indicates the origin was unknown.
-
-browser.search.withads.*
-^^^^^^^^^^^^^^^^^^^^^^^^
-
-  These keyed scalar track counts of SERP pages with adverts displayed. The key
-  format is ``<provider>:<tagged|organic>``.
-
-  They are broken down by the originating SAP where known, the list of SAP
-  is the same as for ``browser.search.content.*``.
-
-browser.search.adclicks.*
-^^^^^^^^^^^^^^^^^^^^^^^^^
-
-  This is the same as ```browser.search.withads.*`` but tracks counts for them
-  clicks of adverts on SERP pages.
-
 .. _additional telemetry of its own: /browser/urlbar/telemetry.html
-.. _SearchSERPTelemetry.sys.mjs and the associated parent/child actors: https://searchfox.org/mozilla-central/search?q=&path=SearchSERPTelemetry*.sys.mjs&case=false&regexp=false
 .. _BrowserSearchTelemetry: :searchfox:`browser/components/search/BrowserSearchTelemetry.sys.mjs`
 .. _sap.counts Event documentation: https://dictionary.telemetry.mozilla.org/apps/firefox_desktop/metrics/sap_counts

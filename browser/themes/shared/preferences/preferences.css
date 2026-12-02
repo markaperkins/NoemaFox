@@ -938,22 +938,6 @@ richlistitem .text-link:hover {
   height: 20px;
 }
 
-#pane-experimental-featureGates > .featureGate:not(.visually-hidden) ~ .featureGate:not(.visually-hidden) {
-  margin-top: var(--space-xlarge);
-}
-
-#pane-experimental-featureGates moz-fieldset::part(label) {
-  font-size: var(--font-size-large);
-}
-
-#experimentalCategory-reset {
-  margin-top: var(--space-small);
-}
-
-.featureGateDescription {
-  white-space: pre-wrap;
-}
-
 .checkbox-row {
   display: flex;
   align-items: baseline;

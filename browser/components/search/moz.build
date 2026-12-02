@@ -6,9 +6,7 @@ MOZ_SRC_FILES += [
     "BrowserSearchTelemetry.sys.mjs",
     "OpenSearchManager.sys.mjs",
     "SearchOneOffs.sys.mjs",
-    "SearchSERPTelemetry.sys.mjs",
     "SearchUIUtils.sys.mjs",
-    "SERPCategorization.sys.mjs",
 ]
 
 BROWSER_CHROME_MANIFESTS += [
@@ -18,10 +16,7 @@ BROWSER_CHROME_MANIFESTS += [
 
 MARIONETTE_MANIFESTS += [
     "test/marionette/manifest.toml",
-    "test/marionette/telemetry/manifest.toml",
 ]
-
-XPCSHELL_TESTS_MANIFESTS += ["test/unit/xpcshell.toml"]
 
 TESTING_JS_MODULES += [
     "test/SearchUITestUtils.sys.mjs",

@@ -3,48 +3,11 @@
 
 "use strict";
 
-const { SearchSERPTelemetry } = ChromeUtils.importESModule(
-  "moz-src:///browser/components/search/SearchSERPTelemetry.sys.mjs"
-);
-
-const TEST_PROVIDER_INFO = [
-  {
-    telemetryId: "example",
-    searchPageRegexp:
-      /^https:\/\/example.com\/browser\/browser\/components\/search\/test\/browser\/searchTelemetry(?:Ad)?.html/,
-    queryParamNames: ["s"],
-    codeParamName: "abc",
-    taggedCodes: ["ff"],
-    followOnParamNames: ["a"],
-    extraAdServersRegexps: [/^https:\/\/example\.com\/ad2?/],
-  },
-];
-
-function getPageUrl(useAdPage = false) {
-  let page = useAdPage ? "searchTelemetryAd.html" : "searchTelemetry.html";
-  return `https://example.com/browser/browser/components/search/test/browser/${page}`;
-}
-
-// sharedData messages are only passed to the child on idle. Therefore
-// we wait for a few idles to try and ensure the messages have been able
-// to be passed across and handled.
-async function waitForIdle() {
-  for (let i = 0; i < 10; i++) {
-    await new Promise(resolve => Services.tm.idleDispatchToMainThread(resolve));
-  }
-}
-
 add_setup(async function () {
-  SearchSERPTelemetry.overrideSearchTelemetryForTests(TEST_PROVIDER_INFO);
-  await waitForIdle();
-
   await SearchTestUtils.installSearchExtension(
     {
-      search_url: getPageUrl(true),
-      search_url_get_params: "s={searchTerms}&abc=ff",
-      suggest_url:
-        "https://example.com/browser/browser/components/search/test/browser/searchSuggestionEngine.sjs",
-      suggest_url_get_params: "query={searchTerms}",
+      search_url: "https://example.com/",
+      search_url_get_params: "q={searchTerms}",
     },
     { setAsDefault: true }
   );
@@ -57,7 +20,6 @@ add_setup(async function () {
 
     Services.telemetry.canRecordExtended = oldCanRecord;
 
-    SearchSERPTelemetry.overrideSearchTelemetryForTests();
 
     Services.telemetry.clearScalars();
     Services.telemetry.clearEvents();
@@ -149,7 +111,6 @@ add_task(async function test_search_private_mode() {
 async function assertHandoffResult() {
   await assertScalars([
     ["browser.engagement.navigation.urlbar_handoff", "search_enter", 1],
-    ["browser.search.content.urlbar_handoff", "example:tagged:ff", 1],
   ]);
 
   await SearchUITestUtils.assertSAPTelemetry({

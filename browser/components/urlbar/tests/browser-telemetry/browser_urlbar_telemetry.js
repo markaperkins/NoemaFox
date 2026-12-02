@@ -14,11 +14,6 @@ const SCALAR_SEARCHMODE = "browser.engagement.navigation.urlbar_searchmode";
 // The preference to enable suggestions in the urlbar.
 const SUGGEST_URLBAR_PREF = "browser.urlbar.suggest.searches";
 
-ChromeUtils.defineESModuleGetters(this, {
-  SearchSERPTelemetry:
-    "moz-src:///browser/components/search/SearchSERPTelemetry.sys.mjs",
-});
-
 function searchInAwesomebar(value, win = window) {
   return UrlbarTestUtils.promiseAutocompleteResultPopup({
     window: win,
@@ -423,16 +418,6 @@ add_task(async function test_privateWindow() {
     set: [["browser.urlbar.showSearchTerms.featureGate", false]],
   });
 
-  // Override the search telemetry search provider info to
-  // count in-content SAP telemetry for our test engine.
-  SearchSERPTelemetry.overrideSearchTelemetryForTests([
-    {
-      telemetryId: "example",
-      searchPageRegexp: "^https://example\\.com/",
-      queryParamNames: ["q"],
-    },
-  ]);
-
   clearSAPTelemetry();
 
   // First, do a bunch of searches in a private window.
@@ -449,13 +434,6 @@ add_task(async function test_privateWindow() {
     source: "urlbar",
     count: 1,
   });
-  let scalars = TelemetryTestUtils.getProcessScalars("parent", true);
-  TelemetryTestUtils.assertKeyedScalar(
-    scalars,
-    "browser.search.content.urlbar",
-    "example:organic:none",
-    1
-  );
 
   info("Search again in a private window after setting the pref to true");
   Services.prefs.setBoolPref("browser.engagement.search_counts.pbm", true);
@@ -470,13 +448,6 @@ add_task(async function test_privateWindow() {
     source: "urlbar",
     count: 1,
   });
-  scalars = TelemetryTestUtils.getProcessScalars("parent", true);
-  TelemetryTestUtils.assertKeyedScalar(
-    scalars,
-    "browser.search.content.urlbar",
-    "example:organic:none",
-    1
-  );
 
   info("Search again in a private window after setting the pref to false");
   Services.prefs.setBoolPref("browser.engagement.search_counts.pbm", false);
@@ -490,13 +461,6 @@ add_task(async function test_privateWindow() {
     source: "urlbar",
     count: 2,
   });
-  scalars = TelemetryTestUtils.getProcessScalars("parent", true);
-  TelemetryTestUtils.assertKeyedScalar(
-    scalars,
-    "browser.search.content.urlbar",
-    "example:organic:none",
-    2
-  );
 
   info("Search again in a private window after clearing the pref");
   Services.prefs.clearUserPref("browser.engagement.search_counts.pbm");
@@ -510,13 +474,6 @@ add_task(async function test_privateWindow() {
     source: "urlbar",
     count: 3,
   });
-  scalars = TelemetryTestUtils.getProcessScalars("parent", true);
-  TelemetryTestUtils.assertKeyedScalar(
-    scalars,
-    "browser.search.content.urlbar",
-    "example:organic:none",
-    3
-  );
 
   await BrowserTestUtils.closeWindow(win);
 
@@ -535,13 +492,6 @@ add_task(async function test_privateWindow() {
     source: "urlbar",
     count: 4,
   });
-  scalars = TelemetryTestUtils.getProcessScalars("parent", true);
-  TelemetryTestUtils.assertKeyedScalar(
-    scalars,
-    "browser.search.content.urlbar",
-    "example:organic:none",
-    4
-  );
 
   info("Search again in a non-private window after setting the pref to true");
   Services.prefs.setBoolPref("browser.engagement.search_counts.pbm", true);
@@ -555,13 +505,6 @@ add_task(async function test_privateWindow() {
     source: "urlbar",
     count: 5,
   });
-  scalars = TelemetryTestUtils.getProcessScalars("parent", true);
-  TelemetryTestUtils.assertKeyedScalar(
-    scalars,
-    "browser.search.content.urlbar",
-    "example:organic:none",
-    5
-  );
 
   info("Search again in a non-private window after setting the pref to false");
   Services.prefs.setBoolPref("browser.engagement.search_counts.pbm", false);
@@ -575,13 +518,6 @@ add_task(async function test_privateWindow() {
     source: "urlbar",
     count: 6,
   });
-  scalars = TelemetryTestUtils.getProcessScalars("parent", true);
-  TelemetryTestUtils.assertKeyedScalar(
-    scalars,
-    "browser.search.content.urlbar",
-    "example:organic:none",
-    6
-  );
 
   info("Search again in a non-private window after clearing the pref");
   Services.prefs.clearUserPref("browser.engagement.search_counts.pbm");
@@ -595,18 +531,9 @@ add_task(async function test_privateWindow() {
     source: "urlbar",
     count: 7,
   });
-  scalars = TelemetryTestUtils.getProcessScalars("parent", true);
-  TelemetryTestUtils.assertKeyedScalar(
-    scalars,
-    "browser.search.content.urlbar",
-    "example:organic:none",
-    7
-  );
 
   await BrowserTestUtils.closeWindow(win);
 
-  // Reset the search provider info.
-  SearchSERPTelemetry.overrideSearchTelemetryForTests();
   await UrlbarTestUtils.formHistory.clear();
   await SpecialPowers.popPrefEnv();
 });

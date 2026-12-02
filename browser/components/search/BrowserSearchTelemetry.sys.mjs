@@ -9,8 +9,6 @@ const lazy = XPCOMUtils.declareLazy({
     "moz-src:///toolkit/components/search/ConfigSearchEngine.sys.mjs",
   ContextId: "moz-src:///browser/modules/ContextId.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
-  SearchSERPTelemetry:
-    "moz-src:///browser/components/search/SearchSERPTelemetry.sys.mjs",
   SearchUtils: "moz-src:///toolkit/components/search/SearchUtils.sys.mjs",
   UrlbarSearchUtils:
     "moz-src:///browser/components/urlbar/UrlbarSearchUtils.sys.mjs",
@@ -40,11 +38,7 @@ class BrowserSearchTelemetryHandler {
    * - sap.deprecated_counts (deprecated), and associated SEARCH_COUNTS histogram
    * - sap.search_form_counts
    * - sap.impression_counts (currently only used for context menu items)
-   * - serp.impression
    * - browser.engagement.navigation.*
-   * - browser.search.content.* (deprecated, some may need to be mirrored)
-   * - browser.search.withads.* (deprecated, some may need to be mirrored)
-   * - browser.search.adclicks.* (deprecated, some may need to be mirrored)
    *
    * When legacy telemetry stops being reported, we should replace this map with
    * an array of strings - We still want to keep a list of valid sources, to
@@ -241,14 +235,14 @@ class BrowserSearchTelemetryHandler {
         case "urlbar_searchmode":
         case "urlbar_persisted":
         case "urlbar_handoff":
-          this._handleSearchAndUrlbar(browser, engine, source, details);
+          this._handleSearchAndUrlbar(source, details);
           break;
         case "about_home":
         case "about_newtab":
-          this.#recordSearch(browser, source, "enter");
+          this.#recordSearch(source, "enter");
           break;
         default:
-          this.#recordSearch(browser, source);
+          this.#recordSearch(source);
           break;
       }
       if (["urlbar_handoff", "about_home", "about_newtab"].includes(source)) {
@@ -257,10 +251,6 @@ class BrowserSearchTelemetryHandler {
           search_access_point: source,
           telemetry_id: engine.telemetryId,
         });
-        lazy.SearchSERPTelemetry.recordBrowserNewtabSession(
-          browser,
-          details.newtabSessionId
-        );
       }
     } catch (ex) {
       // Catch any errors here, so that search actions are not broken if
@@ -314,19 +304,14 @@ class BrowserSearchTelemetryHandler {
   }
 
   /**
-   * This function handles the "urlbar", "urlbar-oneoff", "searchbar" and
-   * "searchbar-oneoff" sources.
+   * Records navigation from the address bar or the search box.
    *
-   * @param {MozBrowser} browser
-   *   The browser where the search originated.
-   * @param {SearchEngine} engine
-   *   The engine handling the search.
    * @param {keyof typeof BrowserSearchTelemetry.KNOWN_SEARCH_SOURCES} source
    *   Where the search originated from.
    * @param {object} details
    *   See {@link BrowserSearchTelemetryHandler.recordSearch}
    */
-  _handleSearchAndUrlbar(browser, engine, source, details) {
+  _handleSearchAndUrlbar(source, details) {
     const isOneOff = !!details.isOneOff;
     let action = "enter";
     if (isOneOff) {
@@ -339,20 +324,16 @@ class BrowserSearchTelemetryHandler {
       action = "alias";
     }
 
-    this.#recordSearch(browser, source, action);
+    this.#recordSearch(source, action);
   }
 
   /**
-   * Records source information to the SERP telemetry, and records
-   * the browser engagement navigation data.
+   * Records browser navigation counts.
    *
-   * @param {MozBrowser} browser
    * @param {keyof typeof BrowserSearchTelemetry.KNOWN_SEARCH_SOURCES} source
    * @param {string} [action]
    */
-  #recordSearch(browser, source, action = null) {
-    lazy.SearchSERPTelemetry.recordBrowserSource(browser, source);
-
+  #recordSearch(source, action = null) {
     let label = action ? "search_" + action : "search";
     let name = source.replace(/_([a-z])/g, (m, p) => p.toUpperCase());
     Glean.browserEngagementNavigation[name][label].add(1);

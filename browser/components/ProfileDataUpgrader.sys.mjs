@@ -436,6 +436,39 @@ export let ProfileDataUpgrader = {
     }
   },
 
+  async removeSearchPageTracking() {
+    const prefs = Services.prefs;
+    for (const pref of [
+      ...prefs.getChildList("browser.search.serpEventTelemetryCategorization."),
+      "browser.search.serpMetricsRecordedCounter",
+    ]) {
+      if (!prefs.prefIsLocked(pref)) {
+        prefs.clearUserPref(pref);
+      }
+    }
+
+    const databasePath = PathUtils.join(
+      PathUtils.profileDir,
+      "domain_to_categories.sqlite"
+    );
+    await Promise.all(
+      ["", "-journal", "-wal", "-shm"].map(suffix =>
+        IOUtils.remove(databasePath + suffix, { ignoreAbsent: true })
+      )
+    );
+
+    if (!(await indexedDB.databases()).some(db => db.name === "remote-settings")) {
+      return;
+    }
+    for (const bucket of ["main", "main-preview"]) {
+      for (const collection of ["search-telemetry-v2", "search-categorization"]) {
+        const database = new lazy.Database(bucket + "/" + collection);
+        await database.clear();
+        await database.pruneAttachments([]);
+      }
+    }
+  },
+
   async removeSemanticHistoryIndex() {
     const path = PathUtils.join(PathUtils.profileDir, "places_semantic.sqlite");
     await Promise.all(
