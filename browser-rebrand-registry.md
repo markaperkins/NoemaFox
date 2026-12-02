@@ -169,6 +169,10 @@ The r21 build updates the bundled New Tab package description and support links 
 
 Windows upgraded from r20 to r21 through the default GitHub update endpoint. The signed APT archive also offered r21 to the r20 installation and served the exact Debian release package. A disposable Noema desktop guest applied that upgrade through APT and opened pages from its launcher and default link handler. [NoemaFox r21](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r21) · [r21 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46981179917)
 
+The r22 Windows installer and uninstaller preserve other browsers’ legacy URL registrations. An offline Windows Sandbox reproduced the deletion with the published r21 installer. The same fixture passed with r22 and verified that the seeded registrations survived both installation and removal in the user and system registry hives. The packaged uninstaller’s Refresh help link points to the NoemaFox profile guide. [Refresh a profile](tools/noemafox/browser-help.md#refresh-a-profile)
+
+Windows upgraded from r21 to r22 through the default GitHub endpoint. The public APT archive verified with the NoemaFox signing key and served the exact release package. The Noema desktop guest upgraded through APT and opened pages through both its launcher and its default link handler. [NoemaFox r22](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r22) · [r22 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46986687943)
+
 ## Upstream references
 
 - [Firefox branding documentation](https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html)
