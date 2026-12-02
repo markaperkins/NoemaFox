@@ -109,6 +109,14 @@ The packaged r8 Windows installer and all six bundled application executables re
 
 Windows installed the signed r8 update through its default GitHub URL. It rejected the older signed r7 archive. NoemaFox and the upstream ESR updater each rejected the other product’s archive. The signed public APT archive selected r8 and returned the exact release package. The installed Noema guest applied it and opened pages through both the desktop entry and the running browser’s default link handler. [r8 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46917058344)
 
+The Windows setup wizard and uninstaller now use the NoemaFox icon. In an offline Windows Sandbox, the elevated wizard displayed the new title-bar icon, the original welcome artwork, and the matching Setup Type header at 96 DPI (100%). The sandbox display exposed a single scaling level, so the elevated 150% preview remains open.
+
+Help now opens the NoemaFox browser guide, and Move to a New Device opens the local backup and restore instructions without campaign parameters. Packaged Windows and Linux checks exercised the menu and application command routes. GitHub serves the migration heading at the expected anchor. [NoemaFox browser help](tools/noemafox/browser-help.md)
+
+The published r9 Windows archive upgraded an r8 installation through the browser’s default GitHub update URL. The Windows installer has verified NoemaFox icon frames and Noema publisher metadata. The installer is unsigned, and the update archive verifies against NoemaFox’s own signing key. GitHub did not queue the APT deploy on publication, so the existing workflow was dispatched for r9. The live signed APT archive selected r9 as the upgrade for r8 and served the exact release package. [NoemaFox r9](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r9) [r9 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46925253164)
+
+The disposable Noema desktop guest upgraded from r8 to r9 through the public APT archive. NoemaFox remained the HTTP, HTTPS, and HTML handler, kept its GNOME favorite, and reached both the desktop-entry and default-handler test pages from the graphical session.
+
 ## Upstream references
 
 - [Firefox branding documentation](https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html)

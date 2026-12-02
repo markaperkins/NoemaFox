@@ -7,7 +7,7 @@ const SUGGEST_URL =
   "https://example.com/browser/browser/components/search/test/browser/searchSuggestionEngine.sjs";
 
 add_task(async function explicitSearchWithoutSuggestions() {
-  const extension = await SearchTestUtils.installSearchExtension(
+  await SearchTestUtils.installSearchExtension(
     {
       name: "NoemaFox Search Test",
       search_url: RESULT_URL,
@@ -70,21 +70,32 @@ add_task(async function explicitSearchWithoutSuggestions() {
 
     await BrowserTestUtils.closeWindow(privateWindow);
     for (const url of ["about:home", "about:newtab"]) {
-      await BrowserTestUtils.withNewTab({ gBrowser, url }, async browser => {
-        gURLBar.blur();
-        await SpecialPowers.spawn(browser, [], async () => {
-          const search = await ContentTaskUtils.waitForCondition(
-            () => content.document.querySelector("content-search-handoff-ui")
+      await BrowserTestUtils.withNewTab(
+        { gBrowser, url, waitForLoad: url !== "about:newtab" },
+        async browser => {
+          await TestUtils.waitForCondition(
+            () =>
+              browser.browsingContext.currentWindowGlobal?.documentURI.spec ===
+              url
           );
-          await search.updateComplete;
-          search.shadowRoot.querySelector(".search-handoff-button").click();
-        });
-        await TestUtils.waitForCondition(() => gURLBar.focused);
-        EventUtils.sendString("home query", window);
-        await TestUtils.waitForCondition(() => gURLBar.value === "home query");
-        await UrlbarTestUtils.promiseSearchComplete(window);
-        await submit(window, "home query");
-      });
+          gURLBar.blur();
+          await SpecialPowers.spawn(browser, [], async () => {
+            const search = await ContentTaskUtils.waitForCondition(
+              () =>
+                !content.document.hidden &&
+                content.document.querySelector("content-search-handoff-ui")
+            );
+            await search.updateComplete;
+            search.shadowRoot.querySelector(".search-handoff-button").click();
+          });
+          await TestUtils.waitForCondition(() => gURLBar.focused);
+          const query = url === "about:home" ? "home query" : "new tab query";
+          EventUtils.sendString(query, window);
+          await TestUtils.waitForCondition(() => gURLBar.value === query);
+          await UrlbarTestUtils.promiseSearchComplete(window);
+          await submit(window, query);
+        }
+      );
     }
     Assert.deepEqual(requests, [], "Typing never requested engine suggestions");
   } finally {
@@ -92,7 +103,6 @@ add_task(async function explicitSearchWithoutSuggestions() {
     if (!privateWindow.closed) {
       await BrowserTestUtils.closeWindow(privateWindow);
     }
-    await extension.unload();
   }
 
   async function submit(win, value) {
