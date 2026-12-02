@@ -1,18 +1,13 @@
-![Firefox Browser](./docs/readme/readme-banner.svg)
+# NoemaFox
 
-[Firefox](https://firefox.com/) is a fast, reliable and private web browser from the non-profit [Mozilla organization](https://mozilla.org/).
+NoemaFox is the Firefox-based browser for Noema, an AI-centric remix of Ubuntu. It is also meant to be a daily browser on Windows. The two builds should feel like the same browser, with Noema’s dark blue-charcoal surfaces, restrained mint accents, an original geometric fox mark, and a quiet new-tab page. Each installation starts with its own profile so it can sit alongside Firefox and start fresh.
 
-### Contributing
+The project begins with Firefox Extended Support Release (ESR) 153.8.0, tagged [`FIREFOX_153_8_0esr_RELEASE`](https://github.com/mozilla-firefox/firefox/tree/FIREFOX_153_8_0esr_RELEASE). Staying close to Gecko and Firefox’s extension APIs gives us a practical way to bring in Mozilla’s security fixes and keep the Firefox add-ons people already rely on. uBlock Origin and LastPass are the first compatibility checks. Both should install from Mozilla Add-ons and update normally on Windows and Linux.
 
-To learn how to contribute to Firefox read the [Firefox Contributors' Quick Reference document](https://firefox-source-docs.mozilla.org/contributing/contribution_quickref.html).
+The first development pass will make room for Noema’s own features. The [removal registry](browser-removal-registry.md) records which Firefox features are slated to come out of the build and how we’ll check that each one is gone. That includes the built-in VPN, Firefox Sync, sponsored new-tab content, search suggestions, Mozilla’s data collection and crash submission, and the AI features we intend to replace with Noema’s own work. The registry is awaiting approval, and the checked-in browser source is the upstream baseline.
 
-We use [bugzilla.mozilla.org](https://bugzilla.mozilla.org/) as our issue tracker, please file bugs there.
+One of the first NoemaFox features will be browser-native agent control. The idea is to give an agent a tab and a cursor of its own so it can navigate and interact with pages while you keep using your computer. An early test will check whether an agent can work in its tab while the browser is covered or minimized, on both operating systems.
 
-### Resources
+NoemaFox will rebuild from supported Firefox ESR releases as security updates arrive. GitHub is the intended release and build automation home. The plan is for Windows to receive signed browser updates and for Noema to update its Linux package through APT. For work on the current baseline, start with Mozilla’s [Windows build guide](https://firefox-source-docs.mozilla.org/setup/windows_build.html) or [Linux build guide](https://firefox-source-docs.mozilla.org/setup/linux_build.html) and use the project’s existing `mach` tooling.
 
-* [Firefox Source Docs](https://firefox-source-docs.mozilla.org/) is our primary documentation repository
-* Nightly development builds can be downloaded from [Firefox Nightly page](https://www.mozilla.org/firefox/channel/desktop/#nightly)
-
-If you have a question about developing Firefox, and can't find the solution
-on [Firefox Source Docs](https://firefox-source-docs.mozilla.org/), you can try asking your question on Matrix at
-chat.mozilla.org in the [Introduction channel](https://chat.mozilla.org/#/room/#introduction:mozilla.org).
+The upstream source and its license notices remain in this repository. See the [licensing notice](LICENSE), the [full license texts](toolkit/content/license.html), and notices for individual files and dependencies.
