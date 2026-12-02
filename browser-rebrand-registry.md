@@ -153,6 +153,10 @@ The r17 packages give Tab Overview and the Settings update panel new internal re
 
 Windows applied the signed r17 package through the public update URL after the new manifest reached the endpoint. The signed APT feed returned the exact r17 package, and a Noema desktop guest upgraded from r16 and opened test pages through its launcher and default handler. [r17 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46957816521)
 
+The r18 browser packages use `noemafox.js` and `noemafox-branding.js` for desktop preferences. Both archives omit the old preference filenames and the inherited product-name tooltip in the messaging administration page. Both packaged browsers opened the branded Welcome, New Tab, Settings, Tab Overview, About, and Private Browsing pages. [NoemaFox r18](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r18)
+
+Windows applied the signed r18 update from GitHub. The signed public APT archive served the exact r18 Debian file. A disposable Noema desktop guest installed that package over r17 and opened test pages through its launcher and default browser handler. [r18 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46967414988)
+
 ## Upstream references
 
 - [Firefox branding documentation](https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html)
