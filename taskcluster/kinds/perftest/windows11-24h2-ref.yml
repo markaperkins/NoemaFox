@@ -98,7 +98,7 @@ ml-llama-summarizer-perf:
             toolkit/components/ml/tests/browser/browser_ml_llama_summarizer_perf.js
 
 
-ml-security-perf:
+l-security-perf:
     fetches:
         fetch:
             - wllama.wasm

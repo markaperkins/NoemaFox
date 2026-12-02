@@ -611,7 +611,6 @@ existing_tasks:
   perftest-linux-ml-perf-linux1804-64-shippable/opt: BBLKZwi9TEO1MKx29Lpj4A
   perftest-linux-ml-perf-speecht5-tts-linux1804-64-shippable/opt: bxzfJ3kWR6W2pyKgvVr0HA
   perftest-linux-ml-perf-suggest-ft-linux1804-64-shippable/opt: TJvy5tV7RJ-XXT5jaxUasg
-  perftest-linux-ml-security-perf-linux1804-64-shippable/opt: eFy-suEFRTyOlJpw9yiTfQ
   perftest-linux-ml-summarizer-perf-linux1804-64-shippable/opt: b8v5DkI-T8KrvyK8ehlJEQ
   perftest-linux-perftest-accessibility-linux1804-64-shippable/opt: fEtsVppRSyqKWS85FDZpLA
   perftest-linux-perftest-accessibility-linux2404-64-shippable/opt: OZhlJW_PQGuhoFY0vwLIAA
@@ -629,7 +628,6 @@ existing_tasks:
   perftest-macosx-ml-perf-autofill: TMXRfEUxS9itBGyxeK9wYg
   perftest-macosx-ml-perf-speecht5-tts: OdJIKKKXTkCzyR0IXSAwtg
   perftest-macosx-ml-perf-suggest-ft: CYVjXy0LQyGuN_gqGoiT2g
-  perftest-macosx-ml-security-perf: ehwH4hf-TMmLOFtusiXwqw
   perftest-macosx-ml-summarizer-perf: b2kgyhXhSpmpWIUgvk5edw
   perftest-macosx-perftest-accessibility: FeHiNuLwTR646w0KNWtpnQ
   perftest-macosx-perftest-places: YC-_ovhQRAKZrOHvokcRNw
@@ -644,7 +642,6 @@ existing_tasks:
   perftest-windows11-24h2-ml-perf-autofill: exVDFyBcTEOydkeN9-VScg
   perftest-windows11-24h2-ml-perf-speecht5-tts: UUdm5XTKQH2kqCvZvXPnVw
   perftest-windows11-24h2-ml-perf-suggest-ft: W_r3ltSLS6ChJsFwk-5-vw
-  perftest-windows11-24h2-ml-security-perf: akI8Gz9nTJqi3ApAXpv7AA
   perftest-windows11-24h2-ml-summarizer-perf: a9wBVsUbS1yD64M1stMmfQ
   perftest-windows11-24h2-perftest-accessibility: VmDLXICvTDO5rWkEDNKhjg
   perftest-windows11-24h2-ref-ml-llama-summarizer-perf: a-BfkcIIR0qdpi4kntc2qQ
@@ -653,7 +650,6 @@ existing_tasks:
   perftest-windows11-24h2-ref-ml-perf-autofill: FRYov4NzSYKWk1iUuK9CDw
   perftest-windows11-24h2-ref-ml-perf-speecht5-tts: XyfFrAd3RZ2CI39d9jXHrQ
   perftest-windows11-24h2-ref-ml-perf-suggest-ft: NeNWkYFIQoCgwSV5v3YM6Q
-  perftest-windows11-24h2-ref-ml-security-perf: Ne4X3CoQSxaWT61EoArqSQ
   perftest-windows11-24h2-ref-ml-summarizer-perf: V1QIeymhQ5Ka64NXIJe5Ig
   perftest-windows11-24h2-ref-perftest-accessibility: aZv_PCTzRkSG0O8UQVmLVg
   perftest-windows11-24h2-service-worker: L3l9BPXCS8yZ6XYAsXGD9A
