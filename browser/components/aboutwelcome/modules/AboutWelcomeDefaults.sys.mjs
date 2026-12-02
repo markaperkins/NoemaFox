@@ -13,7 +13,8 @@ const NOEMAFOX_WELCOME = {
       content: {
         position: "center",
         logo: {
-          imageURL: "chrome://activity-stream/content/data/content/assets/splash-logo.svg",
+          imageURL:
+            "chrome://activity-stream/content/data/content/assets/splash-logo.svg",
           height: "96px",
           width: "96px",
         },

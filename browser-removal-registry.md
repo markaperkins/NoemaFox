@@ -93,3 +93,5 @@ The follow-up audit seeded old settings and profile data for account, ads, telem
 Some inherited headless browser-chrome cases still report undefined promise rejections or focus and animation timeouts. The shipped-browser checks were run separately to verify the corresponding visible surfaces. LastPass verification ended at the sign-in form because a test vault was unavailable.
 
 The r5 package audit removed the remaining account-pairing and promotional artwork and styles, the obsolete data-reporting notification, and experiment schema entries for retired New Tab ads and address-bar suggestion services. The Windows package audit checked 6,820 entries for the removed artwork, browser scripts, and registrations. The Settings test harness now uses ordinary preferences for Windows launch-on-login coverage and can open Settings without importing the removed experiments service.
+
+The r5 packages also installed older signed versions of uBlock Origin and LastPass and updated them through Mozilla Add-ons on both platforms. The updated extensions were active with valid signatures.
