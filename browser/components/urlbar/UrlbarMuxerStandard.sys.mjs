@@ -95,8 +95,7 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
       usedResultSpan: 0,
       strippedUrlToTopPrefixAndTitle: new Map(),
       baseAndTitleToTopRef: new Map(),
-      urlToTabResultType: new Map(),
-      addedRemoteTabUrls: new Set(),
+      switchTabUrls: new Set(),
       addedSwitchTabUrls: new Set(),
       addedResultUrls: new Set(),
       canShowPrivateSearch: unsortedResults.length > 1,
@@ -262,8 +261,7 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
         state.strippedUrlToTopPrefixAndTitle
       ),
       baseAndTitleToTopRef: new Map(state.baseAndTitleToTopRef),
-      urlToTabResultType: new Map(state.urlToTabResultType),
-      addedRemoteTabUrls: new Set(state.addedRemoteTabUrls),
+      switchTabUrls: new Set(state.switchTabUrls),
       addedSwitchTabUrls: new Set(state.addedSwitchTabUrls),
       suggestions: new Set(state.suggestions),
       addedResultUrls: new Set(state.addedResultUrls),
@@ -868,18 +866,6 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
       return false;
     }
 
-    // Discard remote tab results that dupes another remote tab or a
-    // switch-to-tab result.
-    if (result.type == UrlbarUtils.RESULT_TYPE.REMOTE_TAB) {
-      if (state.addedRemoteTabUrls.has(result.payload.url)) {
-        return false;
-      }
-      let maybeDupeType = state.urlToTabResultType.get(result.payload.url);
-      if (maybeDupeType == UrlbarUtils.RESULT_TYPE.TAB_SWITCH) {
-        return false;
-      }
-    }
-
     // Discard switch-to-tab results that dupes another switch-to-tab result.
     if (
       result.type == UrlbarUtils.RESULT_TYPE.TAB_SWITCH &&
@@ -888,12 +874,12 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
       return false;
     }
 
-    // Discard history results that dupe either remote or switch-to-tab results.
+    // Discard history results that duplicate switch-to-tab results.
     if (
       !result.heuristic &&
       result.type == UrlbarUtils.RESULT_TYPE.URL &&
       result.payload.url &&
-      state.urlToTabResultType.has(result.payload.url)
+      state.switchTabUrls.has(result.payload.url)
     ) {
       return false;
     }
@@ -1134,15 +1120,8 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
       }
     }
 
-    // Save some state we'll use later to dedupe results from open/remote tabs.
-    if (
-      result.payload.url &&
-      (result.type == UrlbarUtils.RESULT_TYPE.TAB_SWITCH ||
-        (result.type == UrlbarUtils.RESULT_TYPE.REMOTE_TAB &&
-          !state.urlToTabResultType.has(makeMapKeyForTabResult(result))))
-    ) {
-      // url => result type
-      state.urlToTabResultType.set(makeMapKeyForTabResult(result), result.type);
+    if (result.payload.url && result.type == UrlbarUtils.RESULT_TYPE.TAB_SWITCH) {
+      state.switchTabUrls.add(makeMapKeyForTabResult(result));
     }
 
     // If we find results other than the heuristic, "Search in Private
@@ -1227,13 +1206,6 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
     // TODO (Bug 1670185): figure out better strategies to manage this case.
     if (result.providerName == "UrlbarProviderTabToSearch") {
       state.canAddTabToSearch = false;
-    }
-
-    // Sync will send us duplicate remote tabs if multiple copies of a tab are
-    // open on a synced client. Keep track of which remote tabs we've added to
-    // dedupe these.
-    if (result.type == UrlbarUtils.RESULT_TYPE.REMOTE_TAB) {
-      state.addedRemoteTabUrls.add(result.payload.url);
     }
 
     // Keep track of which switch tabs we've added to dedupe switch tabs.

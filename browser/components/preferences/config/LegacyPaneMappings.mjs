@@ -20,7 +20,9 @@ export const LEGACY_PANE_MAPPINGS = new Map([
   ["privacy-doh", { category: "privacy", subcategory: "dnsOverHttps" }],
   ["search-addressBar", { category: "search", subcategory: "locationBar" }],
 
-  ["general", { category: "sync" }],
+  ["sync", { category: "profileData" }],
+  ["sync-backup", { category: "profileData", subcategory: "backup" }],
+  ["general", { category: "profileData" }],
   ["general-layout", { category: "appearance", subcategory: "layout" }],
   [
     "general-update-box-group",
@@ -39,10 +41,10 @@ export const LEGACY_PANE_MAPPINGS = new Map([
     { category: "tabsBrowsing", subcategory: "link-preview" },
   ],
 
-  ["general-migrate", { category: "sync", subcategory: "migrate" }],
+  ["general-migrate", { category: "profileData", subcategory: "migrate" }],
   [
     "general-migrate-autoclose",
-    { category: "sync", subcategory: "migrate-autoclose" },
+    { category: "profileData", subcategory: "migrate-autoclose" },
   ],
 
   ["general-drm", { category: "tabsBrowsing", subcategory: "drm" }],

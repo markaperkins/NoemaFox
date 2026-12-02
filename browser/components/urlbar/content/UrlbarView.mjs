@@ -2119,8 +2119,6 @@ export class UrlbarView {
         "type",
         result.isRichSuggestion ? "rich-search" : "search"
       );
-    } else if (result.type == lazy.UrlbarUtils.RESULT_TYPE.REMOTE_TAB) {
-      item.setAttribute("type", "remotetab");
     } else if (result.type == lazy.UrlbarUtils.RESULT_TYPE.TAB_SWITCH) {
       item.setAttribute("type", "switchtab");
     } else if (result.type == lazy.UrlbarUtils.RESULT_TYPE.TIP) {
@@ -2227,13 +2225,6 @@ export class UrlbarView {
             this.#setSwitchTabActionChiclet(result, action);
           };
         }
-        setURL = true;
-        break;
-      case lazy.UrlbarUtils.RESULT_TYPE.REMOTE_TAB:
-        actionSetter = () => {
-          this.#l10nCache.removeElementL10n(action);
-          action.textContent = result.payload.device;
-        };
         setURL = true;
         break;
       case lazy.UrlbarUtils.RESULT_TYPE.SEARCH:
@@ -2858,7 +2849,6 @@ export class UrlbarView {
 
     switch (row.result.type) {
       case lazy.UrlbarUtils.RESULT_TYPE.KEYWORD:
-      case lazy.UrlbarUtils.RESULT_TYPE.REMOTE_TAB:
       case lazy.UrlbarUtils.RESULT_TYPE.TAB_SWITCH:
       case lazy.UrlbarUtils.RESULT_TYPE.URL:
         return { id: "urlbar-group-firefox-suggest" };

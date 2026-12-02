@@ -11,8 +11,6 @@ import "chrome://browser/content/firefoxview/opentabs.mjs";
 // eslint-disable-next-line import/no-unassigned-import
 import "chrome://browser/content/firefoxview/recentlyclosed.mjs";
 // eslint-disable-next-line import/no-unassigned-import
-import "chrome://browser/content/firefoxview/syncedtabs.mjs";
-// eslint-disable-next-line import/no-unassigned-import
 import "chrome://global/content/elements/moz-page-nav.mjs";
 
 let pageList = [];
@@ -20,10 +18,6 @@ let viewsDeck = null;
 let pageNav = null;
 let activeComponent = null;
 let searchKeyboardShortcut = null;
-
-const lazy = {};
-ChromeUtils.defineESModuleGetters(lazy, {
-});
 
 const { topChromeWindow } = window.browsingContext;
 
@@ -70,7 +64,6 @@ async function updateSearchTextboxSize() {
     { id: "firefoxview-search-text-box-recentbrowsing" },
     { id: "firefoxview-search-text-box-opentabs" },
     { id: "firefoxview-search-text-box-recentlyclosed" },
-    { id: "firefoxview-search-text-box-tabs" },
     { id: "firefoxview-search-text-box-history" },
   ];
   let maxLength = 30;
@@ -89,16 +82,6 @@ async function updateSearchKeyboardShortcut() {
   ]);
   const key = message.attributes[0].value;
   searchKeyboardShortcut = key.toLocaleLowerCase();
-}
-
-function updateSyncVisibility() {
-  const syncEnabled = Services.prefs.getBoolPref(
-    "identity.fxaccounts.enabled",
-    false
-  );
-  for (const el of document.querySelectorAll(".sync-ui-item")) {
-    el.hidden = !syncEnabled;
-  }
 }
 
 window.addEventListener("DOMContentLoaded", async () => {
@@ -127,7 +110,6 @@ window.addEventListener("DOMContentLoaded", async () => {
   onViewsDeckViewChange();
   await updateSearchTextboxSize();
   await updateSearchKeyboardShortcut();
-  updateSyncVisibility();
 
   if (Cu.isInAutomation) {
     Services.obs.notifyObservers(null, "firefoxview-entered");
@@ -166,17 +148,12 @@ window.addEventListener(
     document.body.textContent = "";
     topChromeWindow.removeEventListener("command", onCommand);
     Services.obs.removeObserver(onLocalesChanged, "intl:app-locales-changed");
-    Services.prefs.removeObserver(
-      "identity.fxaccounts.enabled",
-      updateSyncVisibility
-    );
   },
   { once: true }
 );
 
 topChromeWindow.addEventListener("command", onCommand);
 Services.obs.addObserver(onLocalesChanged, "intl:app-locales-changed");
-Services.prefs.addObserver("identity.fxaccounts.enabled", updateSyncVisibility);
 
 function onCommand(e) {
   if (document.hidden || !e.target.closest("#contentAreaContextMenu")) {

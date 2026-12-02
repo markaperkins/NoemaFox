@@ -114,7 +114,6 @@ export var UrlbarUtils = {
     OMNIBOX: "extension",
     RECENT_SEARCH: "recentSearch",
     REMOTE_SUGGESTION: "remoteSuggestion",
-    REMOTE_TAB: "remoteTab",
     RESTRICT_SEARCH_KEYWORD: "restrictSearchKeyword",
     SUGGESTED_INDEX: "suggestedIndex",
     TAIL_SUGGESTION: "tailSuggestion",
@@ -149,7 +148,6 @@ export var UrlbarUtils = {
     // A WebExtension Omnibox result.
     OMNIBOX: 5,
     // A tab from another synced device.
-    REMOTE_TAB: 6,
     // An actionable message to help the user with their query.
     TIP: 7,
     // A type of result which layout is defined at runtime.
@@ -649,8 +647,6 @@ export var UrlbarUtils = {
         break;
       case this.RESULT_TYPE.OMNIBOX:
         return this.RESULT_GROUP.OMNIBOX;
-      case this.RESULT_TYPE.REMOTE_TAB:
-        return this.RESULT_GROUP.REMOTE_TAB;
       case this.RESULT_TYPE.RESTRICT:
         return this.RESULT_GROUP.RESTRICT_SEARCH_KEYWORD;
     }
@@ -1825,8 +1821,6 @@ export var UrlbarUtils = {
         return "keyword";
       case this.RESULT_TYPE.OMNIBOX:
         return "extension";
-      case this.RESULT_TYPE.REMOTE_TAB:
-        return "remotetab";
       case this.RESULT_TYPE.TIP:
         return "tip";
       case this.RESULT_TYPE.DYNAMIC:
@@ -1973,9 +1967,6 @@ export var UrlbarUtils = {
         }
         return group;
       }
-      case this.RESULT_GROUP.REMOTE_TAB: {
-        return "remote_tab";
-      }
       case this.RESULT_GROUP.HEURISTIC_EXTENSION:
       case this.RESULT_GROUP.HEURISTIC_OMNIBOX:
       case this.RESULT_GROUP.OMNIBOX: {
@@ -2055,8 +2046,6 @@ export var UrlbarUtils = {
         return "keyword";
       case this.RESULT_TYPE.OMNIBOX:
         return "addon";
-      case this.RESULT_TYPE.REMOTE_TAB:
-        return "remote_tab";
       case this.RESULT_TYPE.SEARCH:
         if (result.providerName === "UrlbarProviderTabToSearch") {
           return "tab_to_search";
@@ -2806,27 +2795,6 @@ UrlbarUtils.RESULT_PAYLOAD_SCHEMA = {
         type: "string",
       },
       title: {
-        type: "string",
-      },
-    },
-  },
-  [UrlbarUtils.RESULT_TYPE.REMOTE_TAB]: {
-    type: "object",
-    required: ["device", "url", "lastUsed"],
-    properties: {
-      device: {
-        type: "string",
-      },
-      icon: {
-        type: "string",
-      },
-      lastUsed: {
-        type: "number",
-      },
-      title: {
-        type: "string",
-      },
-      url: {
         type: "string",
       },
     },

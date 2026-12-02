@@ -344,7 +344,6 @@ var CustomizableUIInternal = {
       "spring",
       "downloads-button",
       AppConstants.MOZ_DEV_EDITION ? "developer-button" : null,
-      "fxa-toolbar-menu-button",
       lazy.resetPBMToolbarButtonEnabled ? "reset-pbm-toolbar-button" : null,
     ].filter(name => name);
 
@@ -584,7 +583,6 @@ var CustomizableUIInternal = {
         "preferences-button",
         // This widget no longer exists as of 2023, see Bug 1799009.
         "add-ons-button",
-        "sync-button",
       ];
 
       if (!AppConstants.MOZ_DEV_EDITION) {
@@ -726,9 +724,6 @@ var CustomizableUIInternal = {
     if (currentVersion < 16) {
       let navbarPlacements = gSavedState.placements[CustomizableUI.AREA_NAVBAR];
       // Place the menu item as the first item to the left of the hamburger menu
-      if (navbarPlacements) {
-        navbarPlacements.push("fxa-toolbar-menu-button");
-      }
     }
 
     // Add firefox-view if not present

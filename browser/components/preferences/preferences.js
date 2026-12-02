@@ -7,7 +7,6 @@
 /* import-globals-from home.js */
 /* import-globals-from search.js */
 /* import-globals-from privacy.js */
-/* import-globals-from sync.js */
 /* import-globals-from moreFromMozilla.js */
 /* import-globals-from findInPage.js */
 /* import-globals-from /browser/base/content/utilityOverlay.js */
@@ -53,15 +52,6 @@ Integration.downloads.defineESModuleGetter(
 var { PrivateBrowsingUtils } = ChromeUtils.importESModule(
   "resource://gre/modules/PrivateBrowsingUtils.sys.mjs"
 );
-
-var { Weave } = ChromeUtils.importESModule(
-  "resource://services-sync/main.sys.mjs"
-);
-
-var { FxAccounts, getFxAccountsSingleton } = ChromeUtils.importESModule(
-  "resource://gre/modules/FxAccounts.sys.mjs"
-);
-var fxAccounts = getFxAccountsSingleton();
 
 var TAB_SESSION_ID = crypto.randomUUID();
 
@@ -116,7 +106,6 @@ ChromeUtils.defineESModuleGetters(this, {
   ShortcutUtils: "resource://gre/modules/ShortcutUtils.sys.mjs",
   SiteDataManager: "resource:///modules/SiteDataManager.sys.mjs",
   TransientPrefs: "resource:///modules/TransientPrefs.sys.mjs",
-  UIState: "resource://services-sync/UIState.sys.mjs",
   UpdateUtils: "resource://gre/modules/UpdateUtils.sys.mjs",
 });
 
@@ -335,7 +324,7 @@ const CONFIG_PANES = Object.freeze({
       "chrome://browser/content/preferences/config/passwords-autofill.mjs",
   },
   profiles: {
-    parent: srdSectionEnabled("sync") ? "sync" : "general",
+    parent: srdSectionPrefs.all ? "profileData" : "general",
     l10nId: "preferences-profiles-group-header",
     groupIds: ["profilePane"],
   },
@@ -381,20 +370,17 @@ const CONFIG_PANES = Object.freeze({
     module: "chrome://browser/content/preferences/config/search.mjs",
     replaces: "search",
   },
-  sync: {
-    l10nId: "account-sync-section",
-    iconSrc: "chrome://browser/skin/fxa/avatar-empty.svg",
+  profileData: {
+    l10nId: "pane-profile-data-title",
+    iconSrc: "chrome://global/skin/icons/folder.svg",
     groupIds: [
-      "defaultBrowserSync",
-      "accountDisabled",
-      "account",
-      "sync",
+      "profileDataDefaultBrowser",
       "importBrowserData",
       "profiles",
       "backup",
     ],
-    module: "chrome://browser/content/preferences/config/account-sync.mjs",
-    replaces: "sync",
+    module: "chrome://browser/content/preferences/config/profile-data.mjs",
+    replaces: "profileData",
   },
   moreFromMozilla: {
     l10nId: "more-from-moz-page-header",
@@ -499,21 +485,7 @@ function init_all() {
       );
   }
 
-  // The Sync category needs to be the last of the "real" categories
-  // registered and initialized since many tests wait for the
-  // "sync-pane-loaded" observer notification before starting the test.
-  let accountsEnabled = Services.prefs.getBoolPref(
-    "identity.fxaccounts.enabled"
-  );
-  let categorySync = document.getElementById("category-sync");
-  if (redesignEnabled) {
-    categorySync.setAttribute("data-l10n-id", "pane-account-sync-title2");
-    categorySync.iconSrc = "chrome://browser/skin/fxa/avatar-empty.svg";
-    categorySync.hidden = false;
-  } else if (accountsEnabled) {
-    categorySync.hidden = false;
-    register_module("paneSync", gSyncPane);
-  }
+  document.getElementById("category-profileData").hidden = !redesignEnabled;
   register_module("paneSearchResults", gSearchResultsPane);
   for (let [id, config] of Object.entries(CONFIG_PANES)) {
     if (!redesignEnabled && config.replaces) {
@@ -615,9 +587,9 @@ async function gotoPref(
   let redesignEnabled = srdSectionPrefs.all;
   let categories = document.getElementById("categories");
   const kDefaultCategoryInternalName = redesignEnabled
-    ? "paneSync"
+    ? "paneProfileData"
     : "paneGeneral";
-  const kDefaultCategory = redesignEnabled ? "sync" : "general";
+  const kDefaultCategory = redesignEnabled ? "profileData" : "general";
   let hash = document.location.hash;
   let category = aCategory || hash.substring(1) || kDefaultCategoryInternalName;
 

@@ -10648,7 +10648,6 @@ var TabContextMenu = {
     let selectAllTabs = document.getElementById("context_selectAllTabs");
     selectAllTabs.disabled = gBrowser.allTabsSelected();
 
-    gSync.updateTabContextMenu(aPopupMenu, this.contextTab);
 
     let reopenInContainer = document.getElementById(
       "context_reopenInContainer"

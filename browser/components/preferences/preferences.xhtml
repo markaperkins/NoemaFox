@@ -88,8 +88,6 @@
   <script type="module" src="chrome://browser/content/preferences/widgets/setting-control.mjs"></script>
   <script type="module" src="chrome://browser/content/preferences/widgets/security-privacy-card.mjs"></script>
   <script type="module" src="chrome://global/content/elements/moz-input-color.mjs"></script>
-  <script type="module" src="chrome://browser/content/preferences/widgets/sync-device-name.mjs"></script>
-  <script type="module" src="chrome://browser/content/preferences/widgets/sync-engines-list.mjs"></script>
   <script type="module" src="chrome://browser/content/preferences/widgets/update-information.mjs"></script>
   <script type="module" src="chrome://browser/content/preferences/widgets/update-state.mjs"></script>
 </head>
@@ -112,11 +110,11 @@
         iconsrc="chrome://browser/skin/preferences/category-general.svg"
         data-l10n-id="pane-general-title">
       </html:moz-page-nav-button>
-      <html:moz-page-nav-button id="category-sync"
+      <html:moz-page-nav-button id="category-profileData"
         hidden="true"
-        view="paneSync"
-        iconsrc="chrome://browser/skin/preferences/category-sync.svg"
-        data-l10n-id="pane-sync-title3">
+        view="paneProfileData"
+        iconsrc="chrome://global/skin/icons/folder.svg"
+        data-l10n-id="pane-profile-data-title">
       </html:moz-page-nav-button>
       <html:moz-page-nav-button id="category-home"
         view="paneHome"
@@ -234,7 +232,6 @@
 #include home.inc.xhtml
 #include search.inc.xhtml
 #include privacy.inc.xhtml
-#include sync.inc.xhtml
 #include moreFromMozilla.inc.xhtml
         </vbox>
       </vbox>

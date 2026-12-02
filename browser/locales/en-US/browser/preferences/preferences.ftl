@@ -71,7 +71,7 @@ pane-privacy-title3 = Privacy and security
 pane-privacy-section =
     .heading = Privacy and security
 
-pane-sync-title3 = Sync
+pane-profile-data-title = Profiles and backup
 
   .title = AI controls
 

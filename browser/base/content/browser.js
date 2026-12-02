@@ -93,8 +93,6 @@ ChromeUtils.defineESModuleGetters(this, {
   SubDialog: "resource://gre/modules/SubDialog.sys.mjs",
   SubDialogManager: "resource://gre/modules/SubDialog.sys.mjs",
   TabCrashHandler: "resource:///modules/ContentCrashHandlers.sys.mjs",
-  TabsSetupFlowManager:
-    "resource:///modules/firefox-view-tabs-setup-manager.sys.mjs",
   TaskbarTabsChrome:
     "resource:///modules/taskbartabs/TaskbarTabsChrome.sys.mjs",
   TelemetryEnvironment: "resource://gre/modules/TelemetryEnvironment.sys.mjs",
@@ -112,17 +110,10 @@ ChromeUtils.defineESModuleGetters(this, {
   UrlbarTokenizer:
     "moz-src:///browser/components/urlbar/UrlbarTokenizer.sys.mjs",
   UrlbarUtils: "moz-src:///browser/components/urlbar/UrlbarUtils.sys.mjs",
-  Weave: "resource://services-sync/main.sys.mjs",
   WebNavigationFrames: "resource://gre/modules/WebNavigationFrames.sys.mjs",
   webrtcUI: "resource:///modules/webrtcUI.sys.mjs",
   WebsiteFilter: "resource:///modules/policies/WebsiteFilter.sys.mjs",
   ZoomUI: "resource:///modules/ZoomUI.sys.mjs",
-});
-
-ChromeUtils.defineLazyGetter(this, "fxAccounts", () => {
-  return ChromeUtils.importESModule(
-    "resource://gre/modules/FxAccounts.sys.mjs"
-  ).getFxAccountsSingleton();
 });
 
 XPCOMUtils.defineLazyScriptGetter(
@@ -225,11 +216,6 @@ XPCOMUtils.defineLazyScriptGetter(
   this,
   "gSafeBrowsing",
   "chrome://browser/content/browser-safebrowsing.js"
-);
-XPCOMUtils.defineLazyScriptGetter(
-  this,
-  "gSync",
-  "chrome://browser/content/browser-sync.js"
 );
 XPCOMUtils.defineLazyScriptGetter(
   this,
@@ -551,26 +537,6 @@ XPCOMUtils.defineLazyPreferenceGetter(
 
 XPCOMUtils.defineLazyPreferenceGetter(
   this,
-  "gFxaToolbarEnabled",
-  "identity.fxaccounts.toolbar.enabled",
-  false,
-  (aPref, aOldVal, aNewVal) => {
-    updateFxaToolbarMenu(aNewVal);
-  }
-);
-
-XPCOMUtils.defineLazyPreferenceGetter(
-  this,
-  "gFxaToolbarAccessed",
-  "identity.fxaccounts.toolbar.accessed",
-  false,
-  () => {
-    updateFxaToolbarMenu(gFxaToolbarEnabled);
-  }
-);
-
-XPCOMUtils.defineLazyPreferenceGetter(
-  this,
   "gAddonAbuseReportEnabled",
   "extensions.abuseReport.enabled",
   false
@@ -755,45 +721,6 @@ var gNavigatorBundle = {
     return gBrowserBundle.formatStringFromName(key, array);
   },
 };
-
-function updateFxaToolbarMenu(enable, isInitialUpdate = false) {
-  // We only show the Firefox Account toolbar menu if the feature is enabled and
-  // if sync is enabled.
-  const syncEnabled = Services.prefs.getBoolPref(
-    "identity.fxaccounts.enabled",
-    false
-  );
-
-  const mainWindowEl = document.documentElement;
-  const fxaPanelEl = PanelMultiView.getViewNode(document, "PanelUI-fxa");
-  const taskbarTab = mainWindowEl.hasAttribute("taskbartab");
-
-  // To minimize the toolbar button flickering or appearing/disappearing during startup,
-  // we use this pref to anticipate the likely FxA status.
-  const statusGuess = !!Services.prefs.getStringPref(
-    "identity.fxaccounts.account.device.name",
-    ""
-  );
-  mainWindowEl.setAttribute(
-    "fxastatus",
-    statusGuess ? "signed_in" : "not_configured"
-  );
-
-  fxaPanelEl.addEventListener("ViewShowing", gSync.updateSendToDeviceTitle);
-
-  if (enable && syncEnabled && !taskbarTab) {
-    mainWindowEl.setAttribute("fxatoolbarmenu", "visible");
-
-    // We have to manually update the sync state UI when toggling the FxA toolbar
-    // because it could show an invalid icon if the user is logged in and no sync
-    // event was performed yet.
-    if (!isInitialUpdate) {
-      gSync.maybeUpdateUIState();
-    }
-  } else {
-    mainWindowEl.removeAttribute("fxatoolbarmenu");
-  }
-}
 
 function UpdateBackForwardCommands(aWebNavigation) {
   var backCommand = document.getElementById("Browser:Back");
@@ -4778,10 +4705,6 @@ var FirefoxViewHandler = {
   },
   init() {
     CustomizableUI.addListener(this);
-
-    ChromeUtils.defineESModuleGetters(this, {
-      SyncedTabs: "resource://services-sync/SyncedTabs.sys.mjs",
-    });
   },
   uninit() {
     CustomizableUI.removeListener(this);
@@ -4820,13 +4743,9 @@ var FirefoxViewHandler = {
       this.tab = gBrowser.addTrustedTab(viewURL);
       this.tab.addEventListener("TabClose", this, { once: true });
       gBrowser.tabContainer.addEventListener("TabSelect", this);
-      window.addEventListener("activate", this);
       gBrowser.hideTab(this.tab);
       this.button.setAttribute("aria-controls", this.tab.linkedPanel);
     }
-    // we put this here to avoid a race condition that would occur
-    // if this was called in response to "TabSelect"
-    this._closeDeviceConnectedTab();
     gBrowser.selectedTab = this.tab;
   },
   openToolbarMouseEvent(event, section) {
@@ -4842,7 +4761,6 @@ var FirefoxViewHandler = {
         this.button?.toggleAttribute("open", selected);
         this.button?.setAttribute("aria-pressed", selected);
         this._recordViewIfTabSelected();
-        this._onTabForegrounded();
         // If Fx View is opened, add temporary style to make first available tab focusable
         // When Fx View is closed, remove temporary -moz-user-focus style from first available tab
         gBrowser.visibleTabs[0].style.MozUserFocus =
@@ -4855,40 +4773,7 @@ var FirefoxViewHandler = {
         this.button?.removeAttribute("aria-controls");
         break;
       case "activate":
-        this._onTabForegrounded();
         break;
-    }
-  },
-  _closeDeviceConnectedTab() {
-    if (!TabsSetupFlowManager.didFxaTabOpen) {
-      return;
-    }
-    // close the tab left behind after a user pairs a device and
-    // is redirected back to the Firefox View tab
-    const fxaRoot = Services.prefs.getCharPref(
-      "identity.fxaccounts.remote.root"
-    );
-    const fxDeviceConnectedTab = gBrowser.tabs.find(tab =>
-      tab.linkedBrowser.currentURI.displaySpec.startsWith(
-        `${fxaRoot}pair/auth/complete`
-      )
-    );
-
-    if (!fxDeviceConnectedTab) {
-      return;
-    }
-
-    if (gBrowser.tabs.length <= 2) {
-      // if its the only tab besides the Firefox View tab,
-      // open a new tab first so the browser doesn't close
-      gBrowser.addTrustedTab("about:newtab");
-    }
-    gBrowser.removeTab(fxDeviceConnectedTab);
-    TabsSetupFlowManager.didFxaTabOpen = false;
-  },
-  _onTabForegrounded() {
-    if (this.tab?.selected) {
-      this.SyncedTabs.syncTabs();
     }
   },
   _recordViewIfTabSelected() {

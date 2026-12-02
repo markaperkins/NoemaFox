@@ -607,7 +607,6 @@ class HistoryMenu extends PlacesMenu {
       undoTabMenu: "historyUndoMenu",
       hiddenTabsMenu: "hiddenTabsMenu",
       undoWindowMenu: "historyUndoWindowMenu",
-      syncTabsMenuitem: "sync-tabs-menuitem",
     };
     for (let [key, elemId] of Object.entries(elements)) {
       this[key] = document.getElementById(elemId);
@@ -698,21 +697,6 @@ class HistoryMenu extends PlacesMenu {
     undoPopup.appendChild(windowsFragment);
   }
 
-  toggleTabsFromOtherComputers() {
-    // Enable/disable the Tabs From Other Computers menu. Some of the menus handled
-    // by HistoryMenu do not have this menuitem.
-    if (!this.syncTabsMenuitem) {
-      return;
-    }
-
-    if (!PlacesUIUtils.shouldShowTabsFromOtherComputersMenuitem()) {
-      this.syncTabsMenuitem.hidden = true;
-      return;
-    }
-
-    this.syncTabsMenuitem.hidden = false;
-  }
-
   _onPopupShowing(aEvent) {
     super._onPopupShowing(aEvent);
 
@@ -724,7 +708,6 @@ class HistoryMenu extends PlacesMenu {
     this.toggleHiddenTabs();
     this.toggleRecentlyClosedTabs();
     this.toggleRecentlyClosedWindows();
-    this.toggleTabsFromOtherComputers();
   }
 
   _onCommand(aEvent) {

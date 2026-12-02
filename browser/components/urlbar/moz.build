@@ -34,7 +34,6 @@ MOZ_SRC_FILES += [
     "UrlbarProviderOpenTabs.sys.mjs",
     "UrlbarProviderPlaces.sys.mjs",
     "UrlbarProviderPrivateSearch.sys.mjs",
-    "UrlbarProviderRemoteTabs.sys.mjs",
     "UrlbarProviderRestrictKeywords.sys.mjs",
     "UrlbarProviderRestrictKeywordsAutofill.sys.mjs",
     "UrlbarProviderSearchTips.sys.mjs",

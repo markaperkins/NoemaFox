@@ -484,7 +484,6 @@ function makeDefaultResultGroups() {
       {
         flexChildren: true,
         children: [
-          { flex: 1, group: lazy.UrlbarUtils.RESULT_GROUP.REMOTE_TAB },
           generalChild,
           {
             // These results only appear when a query starts with "about:".

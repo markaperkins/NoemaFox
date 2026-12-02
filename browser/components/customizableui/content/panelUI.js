@@ -279,7 +279,6 @@ const PanelUI = {
 
   observe(subject, topic, status) {
     switch (topic) {
-
       case "fullscreen-nav-toolbox":
         if (this._notifications) {
           this.updateNotifications(false);
@@ -376,7 +375,6 @@ const PanelUI = {
         this._onBannerItemSelected(aEvent);
         break;
       case "appMenu-fxa-label2":
-        gSync.toggleAccountPanel(target, aEvent);
         break;
       case "appMenu-bookmarks-button":
         BookmarkingUI.showSubView(target);
