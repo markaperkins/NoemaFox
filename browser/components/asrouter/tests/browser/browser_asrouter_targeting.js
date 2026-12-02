@@ -1304,25 +1304,6 @@ add_task(async function checkCFRFeaturesUserPref() {
   await SpecialPowers.popPrefEnv();
 });
 
-add_task(async function checkCFRAddonsUserPref() {
-  await pushPrefs([
-    "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons",
-    false,
-  ]);
-  is(
-    ASRouterTargeting.Environment.userPrefs.cfrAddons,
-    false,
-    "cfrFeature should be false according to pref"
-  );
-  const message = { id: "foo", targeting: "userPrefs.cfrAddons == false" };
-  is(
-    await ASRouterTargeting.findMatchingMessage({ messages: [message] }),
-    message,
-    "should select correct item by cfrAddons"
-  );
-  await SpecialPowers.popPrefEnv();
-});
-
 add_task(async function check_blockedCountByType() {
   const message = {
     id: "foo",
@@ -1522,15 +1503,14 @@ add_task(async function check_newTabSettings_webExtension() {
 
 add_task(async function check_openUrlTrigger_context() {
   const message = {
-    ...(await CFRMessageProvider.getMessages()).find(
-      m => m.id === "YOUTUBE_ENHANCE_3"
-    ),
+    id: "test-open-url",
     targeting: "visitsCount == 3",
+    trigger: { id: "openURL", params: ["example.com"] },
   };
   const trigger = {
     id: "openURL",
     context: { visitsCount: 3 },
-    param: { host: "youtube.com", url: "https://www.youtube.com" },
+    param: { host: "example.com", url: "https://example.com/" },
   };
 
   is(

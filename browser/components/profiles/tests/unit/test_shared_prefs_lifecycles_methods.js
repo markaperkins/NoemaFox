@@ -26,6 +26,22 @@ add_setup(async () => {
   await SelectableProfileService.maybeSetupDataStore();
 });
 
+add_task(async function test_retired_recommendation_prefs_are_discarded() {
+  const service = getSelectableProfileService();
+  const retiredPrefs = [
+    "browser.discovery.enabled",
+    "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons",
+  ];
+  for (const pref of retiredPrefs) {
+    await service.setDBPref(pref, true);
+  }
+  await service.loadSharedPrefsFromDatabase();
+  for (const pref of retiredPrefs) {
+    Assert.ok(!Services.prefs.prefHasUserValue(pref));
+    await Assert.rejects(service.getDBPref(pref), /Unknown preference/);
+  }
+});
+
 add_task(async function test_SharedPrefsLifecycle() {
   const SelectableProfileService = getSelectableProfileService();
   let prefs = await SelectableProfileService.getAllDBPrefs();

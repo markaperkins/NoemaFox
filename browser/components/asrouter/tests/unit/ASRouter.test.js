@@ -178,7 +178,6 @@ describe("ASRouter", () => {
         hasAccessedFxAPanel: false,
         userPrefs: {
           cfrFeatures: true,
-          cfrAddons: true,
         },
         totalBlockedCount: {},
         blockedCountByType: {},
@@ -2596,7 +2595,7 @@ describe("ASRouter", () => {
           id: "provider-group",
           enabled: true,
           type: "remote",
-          userPreferences: ["cfrAddons"],
+          userPreferences: ["testRecommendationPref"],
         },
       ]);
       await Router.setState({
@@ -2620,7 +2619,7 @@ describe("ASRouter", () => {
     it("should enable the group if at least one pref is true", async () => {
       sandbox
         .stub(ASRouterPreferences, "getUserPreference")
-        .withArgs("cfrAddons")
+        .withArgs("testRecommendationPref")
         .returns(false)
         .withArgs("cfrFeatures")
         .returns(true);
@@ -2629,7 +2628,7 @@ describe("ASRouter", () => {
           id: "provider-group",
           enabled: true,
           type: "remote",
-          userPreferences: ["cfrAddons", "cfrFeatures"],
+          userPreferences: ["testRecommendationPref", "cfrFeatures"],
         },
       ]);
       await Router.setState({
@@ -2657,7 +2656,7 @@ describe("ASRouter", () => {
           id: "provider-group",
           enabled: false,
           type: "remote",
-          userPreferences: ["cfrAddons"],
+          userPreferences: ["testRecommendationPref"],
         },
       ]);
       await Router.setState({
@@ -2711,7 +2710,7 @@ describe("ASRouter", () => {
             enabled: true,
             collection: "collection",
             type: "remote-settings",
-            userPreferences: ["cfrAddons"],
+            userPreferences: ["testRecommendationPref"],
           },
         ],
       });

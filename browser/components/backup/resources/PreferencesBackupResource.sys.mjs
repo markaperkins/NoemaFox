@@ -44,12 +44,6 @@ export class PreferencesBackupResource extends BackupResource {
     return false;
   }
 
-  static get dataCollectionPrefs() {
-    return [
-      "browser.discovery.enabled",
-    ];
-  }
-
   /**
    * Adds prefs to the override map that are currently set but should not be
    * included in the backup.  Override them with null values to prevent
@@ -62,6 +56,8 @@ export class PreferencesBackupResource extends BackupResource {
     // List of prefs we never backup.
     let kIgnoredPrefs = [
       "app.normandy.user_id",
+      "browser.discovery.enabled",
+      "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons",
       "toolkit.telemetry.cachedClientID",
       "toolkit.telemetry.cachedProfileGroupID",
       // We don't want any recovered profiles to manage the original profile's shortcut.
@@ -308,31 +304,6 @@ export class PreferencesBackupResource extends BackupResource {
       lazy.logConsole.debug(
         `We're recovering into a profile group, let's make sure to set the right selectable profile prefs`
       );
-
-      // Before adding prefs to the db, let's make sure we choose the most restrictive settings
-      // for data collection in the group.
-      const dataCollectionPrefs = PreferencesBackupResource.dataCollectionPrefs;
-
-      const prefsFilePath = PathUtils.join(recoveryPath, "prefs.js");
-      const prefsBuffer = await IOUtils.read(prefsFilePath);
-      const backupPrefs = PreferencesBackupResource.getPrefsFromBuffer(
-        prefsBuffer,
-        dataCollectionPrefs
-      );
-      const defaults = Services.prefs.getDefaultBranch(null);
-
-      for (let pref of dataCollectionPrefs) {
-        let groupPrefValue =
-          await lazy.SelectableProfileService.getDBPref(pref);
-        let backupPrefValue = backupPrefs.has(pref)
-          ? backupPrefs.get(pref)
-          : defaults.getBoolPref(pref, false);
-
-        // the group has it enabled, but our backup has it disabled!
-        if (groupPrefValue && !backupPrefValue) {
-          Services.prefs.setBoolPref(pref, false);
-        }
-      }
 
       // Since the user might have messed with their prefs, let's make sure to
       // update the selectable profile specific ones (including the shared prefs db)

@@ -2030,10 +2030,6 @@ export var Policies = {
         if (!param.Default) {
           manager.disallowFeature("installTemporaryAddon");
           setAndLockPref(
-            "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons",
-            false
-          );
-          setAndLockPref(
             "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features",
             false
           );
@@ -3262,13 +3258,6 @@ export var Policies = {
 
   UserMessaging: {
     onBeforeAddons(manager, param) {
-      if ("ExtensionRecommendations" in param) {
-        PoliciesUtils.setDefaultPref(
-          "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons",
-          param.ExtensionRecommendations,
-          param.Locked
-        );
-      }
       if ("FeatureRecommendations" in param) {
         PoliciesUtils.setDefaultPref(
           "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features",

@@ -803,9 +803,6 @@ browsing-media-control =
 recommendations-group =
     .label = Recommendations
 
-browsing-cfr-recommendations =
-    .label = Recommend extensions as you browse
-    .accesskey = R
 browsing-cfr-features =
     .label = Recommend features as you browse
     .accesskey = f

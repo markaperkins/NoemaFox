@@ -9,8 +9,6 @@ const PROVIDER_PREF_BRANCH =
   "browser.newtabpage.activity-stream.asrouter.providers.";
 const DEVTOOLS_PREF =
   "browser.newtabpage.activity-stream.asrouter.devtoolsEnabled";
-const CFR_USER_PREF_ADDONS =
-  "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons";
 const CFR_USER_PREF_FEATURES =
   "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features";
 
@@ -18,11 +16,10 @@ const CFR_USER_PREF_FEATURES =
  * NUMBER_OF_PREFS_TO_OBSERVE includes:
  *  1. asrouter.providers. pref branch
  *  2. asrouter.devtoolsEnabled
- *  3. browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons (user preference - cfr)
- *  4. browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features (user preference - cfr)
- *  5. services.sync.username
+ *  3. browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features (user preference - cfr)
+ *  4. services.sync.username
  */
-const NUMBER_OF_PREFS_TO_OBSERVE = 5;
+const NUMBER_OF_PREFS_TO_OBSERVE = 4;
 
 describe("ASRouterPreferences", () => {
   let ASRouterPreferences;
@@ -326,11 +323,9 @@ describe("ASRouterPreferences", () => {
   });
   describe("#getAllUserPreferences", () => {
     it("should return all user preferences", () => {
-      boolPrefStub.withArgs(CFR_USER_PREF_ADDONS).returns(false);
       boolPrefStub.withArgs(CFR_USER_PREF_FEATURES).returns(true);
       const result = ASRouterPreferences.getAllUserPreferences();
       assert.deepEqual(result, {
-        cfrAddons: false,
         cfrFeatures: true,
       });
     });
@@ -381,8 +376,8 @@ describe("ASRouterPreferences", () => {
     });
     it("should set the given pref", () => {
       const setStub = sandbox.stub(global.Services.prefs, "setBoolPref");
-      ASRouterPreferences.setUserPreference("cfrAddons", true);
-      assert.calledWith(setStub, CFR_USER_PREF_ADDONS, true);
+      ASRouterPreferences.setUserPreference("cfrFeatures", true);
+      assert.calledWith(setStub, CFR_USER_PREF_FEATURES, true);
     });
   });
   describe("#resetProviderPref", () => {
@@ -391,7 +386,6 @@ describe("ASRouterPreferences", () => {
       FAKE_PROVIDERS.forEach(provider => {
         assert.calledWith(resetStub, getPrefNameForProvider(provider.id));
       });
-      assert.calledWith(resetStub, CFR_USER_PREF_ADDONS);
       assert.calledWith(resetStub, CFR_USER_PREF_FEATURES);
     });
   });

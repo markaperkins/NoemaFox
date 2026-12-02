@@ -1705,9 +1705,6 @@
         "WhatsNew": {
           "type": "boolean"
         },
-        "ExtensionRecommendations": {
-          "type": "boolean"
-        },
         "FeatureRecommendations": {
           "type": "boolean"
         },

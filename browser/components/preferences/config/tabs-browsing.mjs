@@ -86,10 +86,6 @@ Preferences.addAll([
 
   // CFR
   {
-    id: "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons",
-    type: "bool",
-  },
-  {
     id: "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features",
     type: "bool",
   },
@@ -487,10 +483,6 @@ Preferences.addSetting({
 
 // Recommendations settings
 Preferences.addSetting({
-  id: "cfrRecommendations",
-  pref: "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons",
-});
-Preferences.addSetting({
   id: "cfrRecommendations-features",
   pref: "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features",
 });
@@ -710,12 +702,6 @@ SettingGroupManager.registerGroups({
     iconSrc: "chrome://browser/skin/trending.svg",
     items: [
       {
-        id: "cfrRecommendations",
-        l10nId: "browsing-cfr-recommendations",
-        supportPage: "extensionrecommendations",
-        subcategory: "cfraddons",
-      },
-      {
         id: "cfrRecommendations-features",
         l10nId: "browsing-cfr-features",
         supportPage: "extensionrecommendations",
@@ -753,12 +739,6 @@ SettingGroupManager.registerGroups({
             l10nId: "browsing-picture-in-picture-enable-when-switching-tabs",
           },
         ],
-      },
-      {
-        id: "cfrRecommendations",
-        l10nId: "browsing-cfr-recommendations",
-        supportPage: "extensionrecommendations",
-        subcategory: "cfraddons",
       },
       {
         id: "cfrRecommendations-features",

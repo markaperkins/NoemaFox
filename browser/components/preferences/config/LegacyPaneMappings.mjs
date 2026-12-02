@@ -30,7 +30,6 @@ export const LEGACY_PANE_MAPPINGS = new Map([
   ],
   ["general-update-state", { category: "about", subcategory: "update-state" }],
 
-  ["general-cfraddons", { category: "tabsBrowsing", subcategory: "cfraddons" }],
   [
     "general-cfrfeatures",
     { category: "tabsBrowsing", subcategory: "cfrfeatures" },

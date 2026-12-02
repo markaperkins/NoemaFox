@@ -33,7 +33,6 @@ pref("browser.newtabpage.activity-stream.asrouter.providers.snippets", "null");
 // disabled, but belt and braces: disable extension recommendations and feature
 // recommendations.  Neither of these make sense in background tasks, and they
 // could trigger telemetry.
-pref("browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons", false);
 pref(
   "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features",
   false

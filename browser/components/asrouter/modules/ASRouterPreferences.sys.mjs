@@ -40,7 +40,6 @@ const DEFAULT_STATE = {
 };
 
 const USER_PREFERENCES = {
-  cfrAddons: "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons",
   cfrFeatures:
     "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features",
 };

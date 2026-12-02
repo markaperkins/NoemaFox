@@ -87,22 +87,29 @@ const L10N_CONTENT = {
 };
 
 describe("ExtensionDoorhanger", () => {
-  it("should validate DEFAULT_CONTENT", async () => {
-    const messages = await CFRMessageProvider.getMessages();
-    let doorhangerMessage = messages.find(m => m.id === "FACEBOOK_CONTAINER_3");
-    assert.ok(doorhangerMessage, "Message found");
+  const template = {
+    id: "ADDON_DOORHANGER_FIXTURE",
+    template: "cfr_doorhanger",
+  };
+
+  it("should validate DEFAULT_CONTENT", () => {
     assert.jsonSchema(
-      { ...doorhangerMessage, content: DEFAULT_CONTENT },
+      { ...template, content: DEFAULT_CONTENT },
       CFRDoorhangerSchema
     );
   });
-  it("should validate L10N_CONTENT", async () => {
-    const messages = await CFRMessageProvider.getMessages();
-    let doorhangerMessage = messages.find(m => m.id === "FACEBOOK_CONTAINER_3");
-    assert.ok(doorhangerMessage, "Message found");
+  it("should validate L10N_CONTENT", () => {
     assert.jsonSchema(
-      { ...doorhangerMessage, content: L10N_CONTENT },
+      { ...template, content: L10N_CONTENT },
       CFRDoorhangerSchema
+    );
+  });
+  it("does not include browsing-based add-on promotions", async () => {
+    const messages = await CFRMessageProvider.getMessages();
+    assert.ok(
+      messages.every(
+        message => message.content.layout !== "addon_recommendation"
+      )
     );
   });
   it("should validate all messages from CFRMessageProvider", async () => {

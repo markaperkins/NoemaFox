@@ -355,7 +355,6 @@ class SelectableProfileServiceClass extends EventEmitter {
   static permanentSharedPrefs = [
     "app.shield.optoutstudies.enabled",
     "browser.crashReports.unsubmittedCheck.autoSubmit2",
-    "browser.discovery.enabled",
     "browser.shell.checkDefaultBrowser",
     "browser.backup.enabled_on.profiles",
     DAU_GROUPID_PREF_NAME,
@@ -377,8 +376,14 @@ class SelectableProfileServiceClass extends EventEmitter {
     GROUPID_PREF_NAME,
   ];
 
+  static retiredRecommendationPrefs = [
+    "browser.discovery.enabled",
+    "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons",
+  ];
+
   // Preferences that were previously shared but should now be ignored.
   static ignoredSharedPrefs = [
+    ...SelectableProfileServiceClass.retiredRecommendationPrefs,
     "browser.profiles.enabled",
     "browser.urlbar.quicksuggest.dataCollection.enabled",
     "toolkit.profiles.storeID",
@@ -1236,6 +1241,15 @@ class SelectableProfileServiceClass extends EventEmitter {
     this.clearPrefObservers();
 
     for (let { name, value, type } of await this.getAllDBPrefs()) {
+      if (
+        SelectableProfileServiceClass.retiredRecommendationPrefs.includes(name)
+      ) {
+        await this.#connection.executeCached(
+          "DELETE FROM SharedPrefs WHERE name = :name;",
+          { name }
+        );
+        continue;
+      }
       if (SelectableProfileServiceClass.ignoredSharedPrefs.includes(name)) {
         continue;
       }

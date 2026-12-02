@@ -87,12 +87,6 @@ XPCOMUtils.defineLazyPreferenceGetter(
 );
 XPCOMUtils.defineLazyPreferenceGetter(
   lazy,
-  "cfrAddonsUserPref",
-  "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons",
-  true
-);
-XPCOMUtils.defineLazyPreferenceGetter(
-  lazy,
   "devtoolsSelfXSSCount",
   "devtools.selfxss.count",
   0

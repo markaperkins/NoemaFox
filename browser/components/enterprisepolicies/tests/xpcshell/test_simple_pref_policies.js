@@ -196,7 +196,6 @@ const POLICIES_TESTS = [
     },
     lockedPrefs: {
       "xpinstall.enabled": false,
-      "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons": false,
       "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features": false,
     },
   },
@@ -738,18 +737,6 @@ const POLICIES_TESTS = [
   {
     policies: {
       UserMessaging: {
-        ExtensionRecommendations: false,
-        Locked: false,
-      },
-    },
-    unlockedPrefs: {
-      "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons": false,
-    },
-  },
-
-  {
-    policies: {
-      UserMessaging: {
         FeatureRecommendations: false,
         Locked: false,
       },
@@ -1168,16 +1155,12 @@ const POLICIES_TESTS = [
   {
     policies: {
       Preferences: {
-        "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons": {
-          Value: true,
-        },
         "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features": {
           Value: true,
         },
       },
     },
     lockedPrefs: {
-      "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.addons": true,
       "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features": true,
     },
   },
