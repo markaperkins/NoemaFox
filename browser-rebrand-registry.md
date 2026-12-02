@@ -157,6 +157,12 @@ The r18 browser packages use `noemafox.js` and `noemafox-branding.js` for deskto
 
 Windows applied the signed r18 update from GitHub. The signed public APT archive served the exact r18 Debian file. A disposable Noema desktop guest installed that package over r17 and opened test pages through its launcher and default browser handler. [r18 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46967414988)
 
+Windows applied the signed r19 update through its default URL. GitHub Pages twice failed to find the APT artifact immediately after upload. The revised workflow verifies and uploads the artifact in a preparation job and starts deployment only after that job succeeds. It deployed r19 on its first run, and the signed public APT feed returned the exact release package. A disposable Noema desktop guest installed the package over r18 and opened test pages through both the launcher and default browser handler. [r19 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46969279507)
+
+The r20 packages point the location and virtual-reality permission prompts to the NoemaFox guide. Both topics are available at their public GitHub anchors. The packages omit the old tour URL and its unused getter. The r20 localization scan found the upstream name in resource identifiers and a developer documentation URL. [NoemaFox browser help](tools/noemafox/browser-help.md)
+
+Windows applied the signed r20 update from the default GitHub URL. The Windows update archives for NoemaFox and the upstream ESR release each passed verification with their own release key and were rejected by the other product’s trust store. [NoemaFox r20](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r20)
+
 ## Upstream references
 
 - [Firefox branding documentation](https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html)
