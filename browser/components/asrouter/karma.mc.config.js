@@ -146,9 +146,6 @@ module.exports = function (config) {
               functions: 75,
               branches: 37.5,
             },
-            "content-src/components/MobileDownloads.jsx": {
-              branches: 56.25,
-            },
             "content-src/components/Themes.jsx": {
               branches: 50,
             },

@@ -2,7 +2,6 @@ import React from "react";
 import { shallow, mount } from "enzyme";
 import { ContentTiles } from "content-src/components/ContentTiles";
 import { ActionChecklist } from "content-src/components/ActionChecklist";
-import { MobileDownloads } from "content-src/components/MobileDownloads";
 import { EmbeddedBackupRestore } from "content-src/components/EmbeddedBackupRestore";
 import { EmbeddedMigrationWizard } from "content-src/components/EmbeddedMigrationWizard";
 import { TextBoxTile } from "content-src/components/TextBoxTile";
@@ -47,35 +46,25 @@ describe("ContentTiles component", () => {
     ],
   };
 
-  const MOBILE_TILE = {
-    type: "mobile_downloads",
+  const RESTORE_TILE = {
+    type: "backup_restore",
     header: {
-      title: "Mobile Header",
+      title: "Restore Header",
       style: {
         backgroundColor: "#e0e0e0",
         border: "1px solid #999",
       },
     },
-    data: {
-      email: {
-        link_text: "Email yourself a link",
-      },
-    },
   };
 
   const TITLE_TILE = {
-    type: "mobile_downloads",
+    type: "backup_restore",
     title: "Tile Title",
     subtitle: "Tile Subtitle",
-    data: {
-      email: {
-        link_text: "Email yourself a link",
-      },
-    },
   };
 
   const TEST_CONTENT = {
-    tiles: [CHECKLIST_TILE, MOBILE_TILE],
+    tiles: [CHECKLIST_TILE, RESTORE_TILE],
   };
 
   const EMBEDDED_BACKUP_RESTORE_TILE = {
@@ -90,9 +79,6 @@ describe("ContentTiles component", () => {
     setActiveMultiSelect = sandbox.stub();
     setActiveSingleSelectSelection = sandbox.stub();
     globals = new GlobalOverrider();
-    globals.set({
-      AWSendToDeviceEmailsSupported: () => Promise.resolve(),
-    });
     globals.set({ AWSendToParent: sandbox.stub() });
     globals.set({
       AWSendToParent: sandbox.stub(),
@@ -162,7 +148,7 @@ describe("ContentTiles component", () => {
 
   it("should toggle all tiles and send telemetry when the tiles header is clicked", () => {
     const TEST_CONTENT_HEADER = {
-      tiles: [CHECKLIST_TILE, MOBILE_TILE],
+      tiles: [CHECKLIST_TILE, RESTORE_TILE],
       tiles_header: {
         title: "Toggle Tiles Header",
       },
@@ -261,21 +247,6 @@ describe("ContentTiles component", () => {
         },
       },
     ]);
-  });
-
-  it("should render MobileDownloads for 'mobile_downloads' tile type", () => {
-    const secondTileButton = wrapper.find(".tile-header").at(1);
-    assert.ok(secondTileButton.exists(), "Tile header button should exist");
-    secondTileButton.simulate("click");
-
-    const mobileDownloads = wrapper.find(MobileDownloads);
-    assert.ok(mobileDownloads.exists());
-    assert.deepEqual(mobileDownloads.prop("data"), {
-      email: {
-        link_text: "Email yourself a link",
-      },
-    });
-    assert.equal(mobileDownloads.prop("handleAction"), handleAction);
   });
 
   it("should render EmbeddedBackupRestore for 'backup_restore' tile type", () => {
@@ -418,8 +389,6 @@ describe("ContentTiles component", () => {
   });
 
   it("should render title and subtitle if present", () => {
-    sandbox.stub(window, "AWSendToDeviceEmailsSupported").resolves(true);
-
     let TEST_TILE_CONTENT = {
       tiles: [TITLE_TILE],
     };
@@ -454,16 +423,10 @@ describe("ContentTiles component", () => {
   });
 
   it("should render multiple title and subtitles if multiple tiles contain them", () => {
-    sandbox.stub(window, "AWSendToDeviceEmailsSupported").resolves(true);
     const SECOND_TITLE_TILE = {
-      type: "mobile_downloads",
+      type: "backup_restore",
       title: "Tile Title 2",
       subtitle: "Tile Subtitle 2",
-      data: {
-        email: {
-          link_text: "Email yourself a link",
-        },
-      },
     };
 
     let MULTIPLE_TILES_CONTENT = {
@@ -1061,7 +1024,7 @@ describe("ContentTiles component", () => {
     const SINGLE_TILE_NO_CONTAINER = {
       tiles: {
         tile_items: {
-          type: "mobile_downloads",
+          type: "backup_restore",
           data: { email: { link_text: "Email!" } },
         },
         container: {},

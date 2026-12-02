@@ -22,8 +22,6 @@ fail-if = [
 
 ["browser_aboutwelcome_impression_action.js"]
 
-["browser_aboutwelcome_mobile_downloads.js"]
-
 ["browser_aboutwelcome_multiselect.js"]
 
 ["browser_aboutwelcome_multistage_addonspicker.js"]

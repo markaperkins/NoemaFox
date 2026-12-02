@@ -9,24 +9,6 @@ const { sinon } = ChromeUtils.importESModule(
   "resource://testing-common/Sinon.sys.mjs"
 );
 
-function setLanguage(language) {
-  Services.locale.availableLocales = [language];
-  Services.locale.requestedLocales = [language];
-}
-
-add_task(async function test_sendToDeviceEmailsSupported() {
-  const allowedLanguage = "en-US";
-  const disallowedLanguage = "ar";
-
-  // Return true if language is en-US
-  setLanguage(allowedLanguage);
-  Assert.ok(BrowserUtils.sendToDeviceEmailsSupported());
-
-  // Return false if language is ar
-  setLanguage(disallowedLanguage);
-  Assert.ok(!BrowserUtils.sendToDeviceEmailsSupported());
-});
-
 add_task(function test_getShareableURL() {
   // Some test suites, specifically android, don't have this setup properly -- so we add it manually
   if (!Preferences.get("services.sync.engine.tabs.filteredSchemes")) {

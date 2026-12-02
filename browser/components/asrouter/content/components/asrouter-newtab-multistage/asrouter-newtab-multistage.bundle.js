@@ -1356,55 +1356,6 @@ const SingleSelect = ({
     }) : ""));
   }))));
 };
-;// ./content-src/components/MobileDownloads.jsx
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this file,
- * You can obtain one at http://mozilla.org/MPL/2.0/. */
-
-
-
-
-const MarketplaceButtons = props => {
-  return /*#__PURE__*/external_React_default().createElement("ul", {
-    className: "mobile-download-buttons"
-  }, props.buttons.includes("ios") ? /*#__PURE__*/external_React_default().createElement("li", {
-    className: "ios"
-  }, /*#__PURE__*/external_React_default().createElement("button", {
-    "data-l10n-id": "spotlight-ios-marketplace-button",
-    value: "ios",
-    onClick: props.handleAction
-  })) : null, props.buttons.includes("android") ? /*#__PURE__*/external_React_default().createElement("li", {
-    className: "android"
-  }, /*#__PURE__*/external_React_default().createElement("button", {
-    "data-l10n-id": "spotlight-android-marketplace-button",
-    value: "android",
-    onClick: props.handleAction
-  })) : null);
-};
-const MobileDownloads = props => {
-  const {
-    QR_code: QRCode
-  } = props.data;
-  const showEmailLink = props.data.email && window.AWSendToDeviceEmailsSupported();
-  return /*#__PURE__*/external_React_default().createElement("div", {
-    className: "mobile-downloads"
-  }, QRCode ? /*#__PURE__*/external_React_default().createElement("img", {
-    "data-l10n-id": QRCode.alt_text.string_id ? QRCode.alt_text.string_id : null,
-    className: "qr-code-image",
-    alt: typeof QRCode.alt_text === "string" ? QRCode.alt_text : "",
-    src: QRCode.image_url,
-    loading: MultiStageUtils.getLoadingStrategyFor(QRCode.image_url)
-  }) : null, showEmailLink ? /*#__PURE__*/external_React_default().createElement("div", null, /*#__PURE__*/external_React_default().createElement(Localized, {
-    text: props.data.email.link_text
-  }, /*#__PURE__*/external_React_default().createElement("button", {
-    className: "email-link",
-    value: "email_link",
-    onClick: props.handleAction
-  }))) : null, props.data.marketplace_buttons ? /*#__PURE__*/external_React_default().createElement(MarketplaceButtons, {
-    buttons: props.data.marketplace_buttons,
-    handleAction: props.handleAction
-  }) : null);
-};
 ;// ./content-src/components/MultiSelect.jsx
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
@@ -2311,7 +2262,6 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
 
 
 
-
 const HEADER_STYLES = ["backgroundColor", "border", "padding", "margin", "width", "height"];
 const ContentTiles_TILE_STYLES = ["marginBlock", "marginInline", "paddingBlock", "paddingInline"];
 const CONTAINER_STYLES = ["padding", "margin", "marginBlock", "marginInline", "paddingBlock", "paddingInline", "flexDirection", "flexWrap", "flexFlow", "flexGrow", "flexShrink", "justifyContent", "alignItems", "gap"];
@@ -2531,9 +2481,6 @@ const ContentTiles = props => {
       activeSingleSelectSelections: props.activeSingleSelectSelections,
       setActiveSingleSelectSelection: props.setActiveSingleSelectSelection,
       singleSelectId: `single-select-${index}`
-    }), tile.type === "mobile_downloads" && tile.data && /*#__PURE__*/external_React_default().createElement(MobileDownloads, {
-      data: tile.data,
-      handleAction: props.handleAction
     }), tile.type === "multiselect" && tile.data && /*#__PURE__*/external_React_default().createElement(MultiSelect, {
       content: {
         tiles: tile

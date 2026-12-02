@@ -128,10 +128,6 @@ export class AboutWelcomeChild extends JSWindowActorChild {
       defineAs: "AWSetRequestedLocales",
     });
 
-    Cu.exportFunction(this.AWSendToDeviceEmailsSupported.bind(this), window, {
-      defineAs: "AWSendToDeviceEmailsSupported",
-    });
-
     Cu.exportFunction(this.AWNewScreen.bind(this), window, {
       defineAs: "AWNewScreen",
     });
@@ -351,12 +347,6 @@ export class AboutWelcomeChild extends JSWindowActorChild {
     return this.sendQueryAndCloneForContent(
       "AWPage:NEGOTIATE_LANGPACK",
       appAndSystemLocaleInfo
-    );
-  }
-
-  AWSendToDeviceEmailsSupported() {
-    return this.wrapPromise(
-      this.sendQuery("AWPage:SEND_TO_DEVICE_EMAILS_SUPPORTED")
     );
   }
 

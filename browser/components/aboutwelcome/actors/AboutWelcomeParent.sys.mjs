@@ -11,7 +11,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   ASRouterScreenUtils:
     "resource:///modules/asrouter/ASRouterScreenUtils.sys.mjs",
   BackupService: "resource:///modules/backup/BackupService.sys.mjs",
-  BrowserUtils: "resource://gre/modules/BrowserUtils.sys.mjs",
   BuiltInThemes: "resource:///modules/BuiltInThemes.sys.mjs",
   LangPackMatcher: "resource://gre/modules/LangPackMatcher.sys.mjs",
   ShellService: "moz-src:///browser/components/shell/ShellService.sys.mjs",
@@ -243,9 +242,6 @@ export class AboutWelcomeParent extends JSWindowActorParent {
         return lazy.LangPackMatcher.ensureLangPackInstalled(data);
       case "AWPage:SET_REQUESTED_LOCALES":
         return lazy.LangPackMatcher.setRequestedAppLocales(data);
-      case "AWPage:SEND_TO_DEVICE_EMAILS_SUPPORTED": {
-        return lazy.BrowserUtils.sendToDeviceEmailsSupported();
-      }
       case "AWPage:BACKUP_FIND_WELL_KNOWN": {
         // Ask the BackupService to probe default locations.
         let bs;

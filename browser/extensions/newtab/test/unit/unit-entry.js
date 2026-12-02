@@ -117,9 +117,6 @@ const TEST_GLOBAL = {
     platform: "win",
   },
   BrowserUtils: {
-    sendToDeviceEmailsSupported() {
-      return true;
-    },
   },
   UpdateUtils: { getUpdateChannel() {} },
   BasePromiseWorker: class {

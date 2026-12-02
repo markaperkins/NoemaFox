@@ -97,3 +97,5 @@ The r5 package audit removed the remaining account-pairing and promotional artwo
 The r5 packages also installed older signed versions of uBlock Origin and LastPass and updated them through Mozilla Add-ons on both platforms. The updated extensions were active with valid signatures.
 
 Privacy Protections now describes passwords stored in the local browser. Its former account, mobile-device, and Monitor links, styles, and metrics were removed. NoemaFox carries forward the prior preference for showing the password card and clears the obsolete link preferences. The card still opens the password manager and can warn about affected saved logins using the local breach data.
+
+The first-run renderer omits the former mobile-download promotion. The removal includes the email eligibility hook, store badges and their locale repack rules, promotion styles, and tests for the retired controls.

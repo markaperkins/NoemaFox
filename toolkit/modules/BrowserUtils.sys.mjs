@@ -122,15 +122,6 @@ ChromeUtils.defineLazyGetter(lazy, "gLocalization", () => {
   return new Localization(["toolkit/global/browser-utils.ftl"], true);
 });
 
-function stringPrefToSet(prefVal) {
-  return new Set(
-    prefVal
-      .toLowerCase()
-      .split(/\s*,\s*/g) // split on commas, ignoring whitespace
-      .filter(v => !!v) // discard any falsey values
-  );
-}
-
 /**
  * @class BrowserUtils
  *
@@ -824,11 +815,6 @@ export var BrowserUtils = {
     return Promise.allSettled(allTasks);
   },
 
-  // Return true if Send to Device emails are supported for user's locale
-  sendToDeviceEmailsSupported() {
-    const userLocale = Services.locale.appLocaleAsBCP47.toLowerCase();
-    return this.emailSupportedLocales.has(userLocale);
-  },
 };
 
 XPCOMUtils.defineLazyPreferenceGetter(
@@ -836,13 +822,4 @@ XPCOMUtils.defineLazyPreferenceGetter(
   "navigationRequireUserInteraction",
   "browser.navigation.requireUserInteraction",
   false
-);
-
-XPCOMUtils.defineLazyPreferenceGetter(
-  BrowserUtils,
-  "emailSupportedLocales",
-  "browser.send_to_device_locales",
-  "de,en-GB,en-US,es-AR,es-CL,es-ES,es-MX,fr,id,pl,pt-BR,ru,zh-TW",
-  null,
-  stringPrefToSet
 );

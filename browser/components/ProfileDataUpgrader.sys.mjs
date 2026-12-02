@@ -1384,6 +1384,10 @@ export let ProfileDataUpgrader = {
           prefs.clearUserPref(pref);
         }
       }
+      const legacyEmailLocales = "browser.send_to_device_locales";
+      if (!prefs.prefIsLocked(legacyEmailLocales)) {
+        prefs.clearUserPref(legacyEmailLocales);
+      }
     }
 
     // Update the migration version.

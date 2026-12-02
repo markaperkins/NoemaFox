@@ -1675,9 +1675,6 @@ export class FeatureCallout {
       AWEnsureAddonInstalled: getActionHandler("ENSURE_ADDON_INSTALLED"),
       // Do not send telemetry if message config sets metrics as 'block'.
       AWSendEventTelemetry,
-      AWSendToDeviceEmailsSupported: getActionHandler(
-        "SEND_TO_DEVICE_EMAILS_SUPPORTED"
-      ),
       AWSendToParent: (name, data) => getActionHandler(name)(data),
       AWFinish: () => this.endTour(),
       AWAdvanceScreens: options => this._advanceScreens(options),

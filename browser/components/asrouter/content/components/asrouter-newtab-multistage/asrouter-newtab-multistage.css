@@ -55,7 +55,6 @@
   --arrow-corner-inset: calc(var(--arrow-corner-distance) + (var(--extra-width-from-rotation) / 2));
   --arrow-overlap-magnitude: 5px;
   --button-min-height: 24px;
-  /* dark theme only */
 }
 @media (prefers-color-scheme: dark) {
   #feature-callout {
@@ -1129,8 +1128,6 @@ panel#feature-callout[arrow-position=inline-start-bottom] {
   margin-left: calc(-1 * (var(--panel-box-shadow-margin) + var(--arrow-overlap-magnitude)));
 }
 
-
-
 /* stylelint-disable max-nesting-depth */
 html {
   height: 100%;
@@ -1795,18 +1792,6 @@ html {
 }
 .onboardingContainer .screen[pos=split] .section-main .main-content .main-content-inner {
   min-height: 330px;
-}
-.onboardingContainer .screen[pos=split] .section-main .main-content .main-content-inner .mobile-download-buttons {
-  padding: 0;
-  margin-inline-start: -5px;
-  display: flex;
-}
-.onboardingContainer .screen[pos=split] .section-main .main-content .main-content-inner .mobile-download-buttons button {
-  cursor: pointer;
-}
-.onboardingContainer .screen[pos=split] .section-main .main-content .main-content-inner .qr-code-image {
-  margin: 5px 0 10px;
-  display: flex;
 }
 .onboardingContainer .screen[pos=split] .section-main .main-content .main-content-inner .language-switcher-container .primary {
   margin-bottom: 5px;
@@ -3295,60 +3280,6 @@ html {
   text-align: start;
   font-size: 14px;
 }
-.onboardingContainer .mobile-downloads .qr-code-image {
-  margin: var(--space-xlarge) 0 10px;
-  width: 113px;
-  height: 113px;
-}
-.onboardingContainer .mobile-downloads .email-link {
-  background: none;
-  text-decoration: underline;
-  cursor: pointer;
-  color: var(--link-color);
-  font-size: 16px;
-  font-weight: normal;
-}
-.onboardingContainer .mobile-downloads .email-link:hover {
-  color: var(--link-color-hover);
-}
-.onboardingContainer .mobile-downloads .email-link:active {
-  color: var(--link-color-active);
-}
-@media (prefers-contrast) {
-  .onboardingContainer .mobile-downloads .email-link:active {
-    text-decoration: none;
-  }
-}
-.onboardingContainer .mobile-downloads .email-link:hover {
-  background: none;
-}
-.onboardingContainer .mobile-downloads .ios button {
-  background-image: url("chrome://app-marketplace-icons/locale/ios.svg");
-}
-.onboardingContainer .mobile-downloads .android button {
-  background-image: url("chrome://app-marketplace-icons/locale/android.png");
-}
-.onboardingContainer .mobile-download-buttons {
-  list-style: none;
-  padding: 10px 0;
-  margin: 0;
-}
-.onboardingContainer .mobile-download-buttons li {
-  display: inline-block;
-}
-.onboardingContainer .mobile-download-buttons li button {
-  display: inline-block;
-  height: 45px;
-  width: 152px;
-  background-repeat: no-repeat;
-  background-size: contain;
-  background-position: center;
-  box-shadow: none;
-  border: 0;
-}
-.onboardingContainer .mobile-download-buttons li:not(:first-child) {
-  margin-inline: 5px 0;
-}
 .onboardingContainer .onboardingContainer .main-content.no-steps:has(button.content-tiles-header[aria-expanded=false]) {
   padding-bottom: 0;
 }
@@ -4185,7 +4116,6 @@ html {
 .onboardingContainer .main-content:has(> .animation-play-pause-button) {
   position: relative;
 }
-
 
 .onboardingContainer {
   height: auto;

@@ -137,9 +137,6 @@ const TEST_GLOBAL = {
     },
   },
   BrowserUtils: {
-    sendToDeviceEmailsSupported() {
-      return true;
-    },
   },
   UpdateUtils: { getUpdateChannel() {} },
   BasePromiseWorker: class {
