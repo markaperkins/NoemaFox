@@ -674,7 +674,7 @@ var gPageIcons = {
 var gInitialPages = [
   "about:blank",
   "about:home",
-  "about:firefoxview",
+  "about:taboverview",
   "about:newtab",
   "about:opentabs",
   "about:privatebrowsing",
@@ -4727,7 +4727,7 @@ var FirefoxViewHandler = {
         CustomizableUI.getPlacementOfWidget("tabbrowser-tabs").position
       );
     }
-    let viewURL = "about:firefoxview";
+    let viewURL = "about:taboverview";
     if (section) {
       viewURL = `${viewURL}#${section}`;
     }

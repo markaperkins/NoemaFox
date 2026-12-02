@@ -488,7 +488,7 @@ let JSWINDOWACTORS = {
       "chrome://browser/content/sidebar/sidebar-history.html",
       "chrome://browser/content/sidebar/sidebar-customize.html",
       "chrome://browser/content/sidebar/sidebar-opentabs.html",
-      "about:firefoxview",
+      "about:taboverview",
       "about:editprofile",
       "about:deleteprofile",
       "about:newprofile",

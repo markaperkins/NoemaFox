@@ -64,7 +64,7 @@ export class AboutProtectionsParent extends JSWindowActorParent {
       ));
 
     let potentiallyBreachedLogins = null;
-    // Get the stats for number of potentially breached Lockwise passwords
+    // Get the number of saved logins with potentially breached passwords.
     // if the Primary Password isn't locked.
     if (userFacingLogins && Services.logins.isLoggedIn) {
       const logins = await lazy.LoginHelper.getAllUserFacingLogins();

@@ -1565,7 +1565,7 @@ BrowserGlue.prototype = {
     // Use an increasing number to keep track of the current state of the user's
     // profile, so we can move data around as needed as the browser evolves.
     // Completely unrelated to the current Firefox release number.
-    const APP_DATA_VERSION = 175;
+    const APP_DATA_VERSION = 176;
     const PREF = "browser.migration.version";
 
     if (AppConstants.MOZ_APP_NAME === "noemafox") {

@@ -206,14 +206,13 @@ export let RemotePageAccessManager = {
       RPMSendQuery: [
         "FetchUserLoginsData",
         "FetchContentBlockingEvents",
-        "FetchMobileDeviceConnected",
         "FetchEntryPoint",
         "FetchPrivacyMetrics",
       ],
       RPMAddMessageListener: ["*"],
       RPMRemoveMessageListener: ["*"],
       RPMGetBoolPref: [
-        "browser.contentblocking.report.lockwise.enabled",
+        "browser.contentblocking.report.passwords.enabled",
         "privacy.fingerprintingProtection",
         "privacy.socialtracking.block_cookies.enabled",
         "browser.contentblocking.report.privacy_metrics.enabled",
@@ -223,14 +222,9 @@ export let RemotePageAccessManager = {
         "privacy.trackingprotection.enabled",
         "privacy.trackingprotection.socialtracking.enabled",
       ],
-      RPMGetStringPref: [
-        "browser.contentblocking.category",
-        "browser.contentblocking.report.lockwise.mobile-android.url",
-        "browser.contentblocking.report.lockwise.mobile-ios.url",
-      ],
+      RPMGetStringPref: ["browser.contentblocking.category"],
       RPMGetIntPref: ["network.cookie.cookieBehavior"],
       RPMGetFormatURLPref: [
-        "browser.contentblocking.report.lockwise.how_it_works.url",
         "browser.contentblocking.report.social.url",
         "browser.contentblocking.report.cookie.url",
         "browser.contentblocking.report.tracker.url",

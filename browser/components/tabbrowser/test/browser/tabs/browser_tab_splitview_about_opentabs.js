@@ -876,7 +876,7 @@ add_task(async function test_open_link_in_split_view_hidden_on_hidden_tab() {
   await BrowserTestUtils.browserLoaded(
     fxviewTab.linkedBrowser,
     false,
-    "about:firefoxview"
+    "about:taboverview"
   );
 
   ok(fxviewTab.hidden, "Firefox View tab is a hidden tab");

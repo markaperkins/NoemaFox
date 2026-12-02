@@ -326,7 +326,7 @@ class RecentlyClosedTabsInView extends ViewPage {
         "firefoxview-recentlyclosed-empty-description-two",
       ];
       descriptionLink = {
-        url: "about:firefoxview#history",
+        url: "about:taboverview#history",
         name: "history-url",
         sameTarget: "true",
       };

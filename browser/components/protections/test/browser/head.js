@@ -32,41 +32,12 @@ const TEST_LOGIN2 = new nsLoginInfo(
   "password"
 );
 
-// Used to replace AboutProtectionsHandler.getLoginData in front-end tests.
-const mockGetLoginDataWithSyncedDevices = (
-  mobileDeviceConnected = false,
-  potentiallyBreachedLogins = 0
-) => {
-  return {
-    getLoginData: async () => {
-      return {
-        numLogins: await Services.logins.countLoginsAsync("", "", ""),
-        potentiallyBreachedLogins,
-        mobileDeviceConnected,
-      };
-    },
-  };
-};
-
-// Used to replace AboutProtectionsHandler.getMonitorData in front-end tests.
-const mockGetMonitorData = data => {
-  return {
-    getMonitorData: () => {
-      if (data.error) {
-        return data;
-      }
-
-      return {
-        monitoredEmails: 1,
-        numBreaches: data.numBreaches,
-        passwords: 8,
-        numBreachesResolved: data.numBreachesResolved,
-        passwordsResolved: 1,
-        error: false,
-      };
-    },
-  };
-};
+const mockGetLocalLoginData = (potentiallyBreachedLogins = 0) => ({
+  getLoginData: async () => ({
+    numLogins: await Services.logins.countLoginsAsync("", "", ""),
+    potentiallyBreachedLogins,
+  }),
+});
 
 registerCleanupFunction(async function head_cleanup() {
   await Services.logins.removeAllUserFacingLoginsAsync();

@@ -191,8 +191,8 @@ async function click_recently_closed_tab_item(itemElem, itemProperty = "") {
   // Make sure the firefoxview tab still has focus
   is(
     itemElem.ownerDocument.location.href,
-    "about:firefoxview#recentlyclosed",
-    "about:firefoxview is the selected tab and showing the Recently closed view page"
+    "about:taboverview#recentlyclosed",
+    "about:taboverview is the selected tab and showing the Recently closed view page"
   );
 
   // Scroll to the tab element to ensure dismiss button is visible

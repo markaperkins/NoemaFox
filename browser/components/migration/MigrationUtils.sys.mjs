@@ -175,7 +175,7 @@ class MigrationUtils {
         "about:settings",
         "chrome://browser/content/migration/migration-dialog-window.html",
         "chrome://browser/content/spotlight.html",
-        "about:firefoxview",
+        "about:taboverview",
       ],
       remoteTypes: ["parent", "privilegedabout"],
     });
@@ -1138,7 +1138,7 @@ class MigrationUtils {
     /** Migration is being started from about:preferences */
     PREFERENCES: "preferences",
 
-    /** Migration is being started from about:firefoxview */
+    /** Migration is being started from about:taboverview */
     FIREFOX_VIEW: "firefox_view",
   });
 

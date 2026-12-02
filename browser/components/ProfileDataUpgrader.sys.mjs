@@ -1367,6 +1367,25 @@ export let ProfileDataUpgrader = {
       Services.prefs.setBoolPref("signon.rustMirror.migrationNeeded", true);
     }
 
+    if (existingDataVersion < 176 && AppConstants.MOZ_APP_NAME === "noemafox") {
+      const prefs = Services.prefs;
+      const prefix = "browser.contentblocking.report.lockwise.";
+      const previous = `${prefix}enabled`;
+      const current = "browser.contentblocking.report.passwords.enabled";
+      if (
+        prefs.prefHasUserValue(previous) &&
+        !prefs.prefHasUserValue(current) &&
+        !prefs.prefIsLocked(current)
+      ) {
+        prefs.setBoolPref(current, prefs.getBoolPref(previous, true));
+      }
+      for (const pref of prefs.getChildList(prefix)) {
+        if (!prefs.prefIsLocked(pref)) {
+          prefs.clearUserPref(pref);
+        }
+      }
+    }
+
     // Update the migration version.
     Services.prefs.setIntPref("browser.migration.version", newVersion);
   },

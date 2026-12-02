@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-import LockwiseCard from "./lockwise-card.mjs";
+import PasswordsCard from "./passwords-card.mjs";
 
 let cbCategory = RPMGetStringPref("browser.contentblocking.category");
 document.sendTelemetryEvent = (eventName, value = "") => {
@@ -385,31 +385,23 @@ document.addEventListener("DOMContentLoaded", () => {
     to: todayInMs,
   }).then(createGraph);
 
-  let lockwiseEnabled = RPMGetBoolPref(
-    "browser.contentblocking.report.lockwise.enabled",
+  let passwordsEnabled = RPMGetBoolPref(
+    "browser.contentblocking.report.passwords.enabled",
     true
   );
 
-  let lockwiseCard;
-  if (lockwiseEnabled) {
-    const lockwiseUI = document.querySelector(".lockwise-card");
-    lockwiseUI.classList.remove("hidden");
-    lockwiseUI.classList.add("loading");
+  const passwordsUI = document.querySelector(".passwords-card");
+  passwordsUI.dataset.enabled = passwordsEnabled;
+  if (passwordsEnabled) {
+    passwordsUI.classList.remove("hidden");
+    passwordsUI.classList.add("loading");
 
-    lockwiseCard = new LockwiseCard(document);
-    lockwiseCard.init();
+    const passwordsCard = new PasswordsCard(document);
+    passwordsCard.init();
+    RPMSendQuery("FetchUserLoginsData", {}).then(data => {
+      passwordsCard.buildContent(data);
+    });
   }
-
-  RPMSendQuery("FetchUserLoginsData", {}).then(data => {
-    if (lockwiseCard) {
-      // Once data for the user is retrieved, display the lockwise card.
-      lockwiseCard.buildContent(data);
-    }
-  });
-
-  // For tests
-  const lockwiseUI = document.querySelector(".lockwise-card");
-  lockwiseUI.dataset.enabled = lockwiseEnabled;
 
   const privacyMetricsEnabled = RPMGetBoolPref(
     "browser.contentblocking.report.privacy_metrics.enabled",

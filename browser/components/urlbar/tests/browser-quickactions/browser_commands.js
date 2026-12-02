@@ -93,12 +93,12 @@ const LOAD_TYPE = {
 let COMMANDS_TESTS = [
   {
     cmd: "open view",
-    uri: "about:firefoxview",
+    uri: "about:taboverview",
     loadType: LOAD_TYPE.PRE_LOADED,
     testFun: async () => {
       await BrowserTestUtils.waitForCondition(() => {
         return (
-          window.gBrowser.selectedBrowser.currentURI.spec == "about:firefoxview"
+          window.gBrowser.selectedBrowser.currentURI.spec == "about:taboverview"
         );
       });
       return true;

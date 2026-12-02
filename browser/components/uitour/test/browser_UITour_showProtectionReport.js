@@ -13,7 +13,7 @@ add_setup(async function () {
     set: [
       ["browser.contentblocking.database.enabled", false],
       ["browser.contentblocking.report.monitor.enabled", false],
-      ["browser.contentblocking.report.lockwise.enabled", false],
+      ["browser.contentblocking.report.passwords.enabled", false],
     ],
   });
 });

@@ -14,7 +14,7 @@ add_task(async function () {
 
   let testTab = BrowserTestUtils.addTab(gBrowser);
 
-  let firefoxViewTab = BrowserTestUtils.addTab(gBrowser, "about:firefoxview");
+  let firefoxViewTab = BrowserTestUtils.addTab(gBrowser, "about:taboverview");
   gBrowser.hideTab(firefoxViewTab);
 
   let visible = gBrowser.visibleTabs;

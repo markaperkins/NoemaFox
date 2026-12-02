@@ -329,7 +329,7 @@ export var BrowserUtils = {
       !location.startsWith("about:preferences") &&
       !location.startsWith("about:settings") &&
       !location.startsWith("about:logins") &&
-      !location.startsWith("about:firefoxview")
+      !location.startsWith("about:taboverview")
     );
   },
 

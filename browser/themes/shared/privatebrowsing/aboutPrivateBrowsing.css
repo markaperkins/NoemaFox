@@ -73,7 +73,7 @@ p {
 
 .wordmark {
   display: inline-block;
-  background: url("chrome://branding/content/firefox-wordmark.svg") no-repeat center center;
+  background: url("chrome://branding/content/browser-wordmark.svg") no-repeat center center;
   background-size: 172px;
   margin-inline-start: 15px;
   -moz-context-properties: fill;

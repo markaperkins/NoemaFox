@@ -11,7 +11,7 @@ const { AboutProtectionsParent } = ChromeUtils.importESModule(
 );
 const ABOUT_LOGINS_URL = "about:logins";
 
-add_task(async function testNoLoginsLockwiseCardUI() {
+add_task(async function testNoLoginsPasswordsCardUI() {
   const tab = await BrowserTestUtils.openNewForegroundTab({
     url: "about:protections",
     gBrowser,
@@ -22,38 +22,30 @@ add_task(async function testNoLoginsLockwiseCardUI() {
   );
 
   info(
-    "Check that the correct lockwise card content is displayed for non-logged in users."
+    "Check that the correct passwords card content is displayed for non-logged in users."
   );
   await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
     await ContentTaskUtils.waitForCondition(() => {
-      const lockwiseCard = content.document.querySelector(".lockwise-card");
-      return ContentTaskUtils.isVisible(lockwiseCard);
-    }, "Lockwise card for user with no logins is visible.");
+      const passwordsCard = content.document.querySelector(".passwords-card");
+      return ContentTaskUtils.isVisible(passwordsCard);
+    }, "Passwords card for user with no logins is visible.");
 
-    const lockwiseHowItWorks = content.document.querySelector(
-      "#lockwise-how-it-works"
+    const passwordsHeaderContent = content.document.querySelector(
+      "#passwords-header-content span"
     );
-    ok(
-      ContentTaskUtils.isHidden(lockwiseHowItWorks),
-      "How it works link is hidden"
-    );
-
-    const lockwiseHeaderContent = content.document.querySelector(
-      "#lockwise-header-content span"
-    );
-    await content.document.l10n.translateElements([lockwiseHeaderContent]);
+    await content.document.l10n.translateElements([passwordsHeaderContent]);
     is(
-      lockwiseHeaderContent.dataset.l10nId,
+      passwordsHeaderContent.dataset.l10nId,
       "passwords-header-content",
-      "lockwiseHeaderContent contents should match l10n-id attribute set on the element"
+      "passwordsHeaderContent contents should match l10n-id attribute set on the element"
     );
 
-    const lockwiseScannedWrapper = content.document.querySelector(
-      ".lockwise-scanned-wrapper"
+    const passwordsScannedWrapper = content.document.querySelector(
+      ".passwords-scanned-wrapper"
     );
     ok(
-      ContentTaskUtils.isHidden(lockwiseScannedWrapper),
-      "Lockwise scanned wrapper is hidden"
+      ContentTaskUtils.isHidden(passwordsScannedWrapper),
+      "Passwords scanned wrapper is hidden"
     );
 
     const managePasswordsButton = content.document.querySelector(
@@ -82,7 +74,7 @@ add_task(async function testNoLoginsLockwiseCardUI() {
   gBrowser.removeTab(tab);
 });
 
-add_task(async function testLockwiseCardUIWithLogins() {
+add_task(async function testPasswordsCardUIWithLogins() {
   const tab = await BrowserTestUtils.openNewForegroundTab({
     url: "about:protections",
     gBrowser,
@@ -93,63 +85,63 @@ add_task(async function testLockwiseCardUIWithLogins() {
   );
 
   info(
-    "Add a login and check that lockwise card content for a logged in user is displayed correctly"
+    "Add a login and check that passwords card content for a logged in user is displayed correctly"
   );
   await Services.logins.addLoginAsync(TEST_LOGIN1);
   await BrowserTestUtils.reloadTab(tab);
 
   await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
     await ContentTaskUtils.waitForCondition(() => {
-      const hasLogins = content.document.querySelector(".lockwise-card");
+      const hasLogins = content.document.querySelector(".passwords-card");
       return ContentTaskUtils.isVisible(hasLogins);
-    }, "Lockwise card for user with logins is visible");
+    }, "Passwords card for user with logins is visible");
 
-    const lockwiseTitle = content.document.querySelector("#lockwise-title");
-    await content.document.l10n.translateElements([lockwiseTitle]);
+    const passwordsTitle = content.document.querySelector("#passwords-title");
+    await content.document.l10n.translateElements([passwordsTitle]);
     await ContentTaskUtils.waitForCondition(
-      () => lockwiseTitle.textContent == "Manage your passwords",
+      () => passwordsTitle.textContent == "Manage your passwords",
       "Waiting for Fluent to provide the title translation"
     );
     is(
-      lockwiseTitle.textContent,
+      passwordsTitle.textContent,
       "Manage your passwords",
       "Correct passwords title is shown"
     );
 
-    const lockwiseHowItWorks = content.document.querySelector(
-      "#lockwise-how-it-works"
+    const passwordsHeaderContent = content.document.querySelector(
+      "#passwords-header-content span"
+    );
+    await content.document.l10n.translateElements([passwordsHeaderContent]);
+    is(
+      passwordsHeaderContent.dataset.l10nId,
+      "protection-report-passwords-local-description",
+      "passwordsHeaderContent contents should match l10n-id attribute set on the element"
+    );
+    is(
+      passwordsHeaderContent.textContent,
+      "Your saved passwords are stored in this browser.",
+      "The card describes where saved passwords are stored"
+    );
+    const icon = content.document.querySelector(".passwords-card .icon");
+    await icon.decode();
+    ok(icon.src.endsWith("/local-passwords.svg"), "The local artwork loads");
+
+    const passwordsScannedWrapper = content.document.querySelector(
+      ".passwords-scanned-wrapper"
     );
     ok(
-      ContentTaskUtils.isVisible(lockwiseHowItWorks),
-      "How it works link is visible"
+      ContentTaskUtils.isVisible(passwordsScannedWrapper),
+      "Passwords scanned wrapper is visible"
     );
 
-    const lockwiseHeaderContent = content.document.querySelector(
-      "#lockwise-header-content span"
+    const passwordsScannedText = content.document.querySelector(
+      "#passwords-scanned-text"
     );
-    await content.document.l10n.translateElements([lockwiseHeaderContent]);
+    await content.document.l10n.translateElements([passwordsScannedText]);
     is(
-      lockwiseHeaderContent.dataset.l10nId,
-      "lockwise-header-content-logged-in",
-      "lockwiseHeaderContent contents should match l10n-id attribute set on the element"
-    );
-
-    const lockwiseScannedWrapper = content.document.querySelector(
-      ".lockwise-scanned-wrapper"
-    );
-    ok(
-      ContentTaskUtils.isVisible(lockwiseScannedWrapper),
-      "Lockwise scanned wrapper is visible"
-    );
-
-    const lockwiseScannedText = content.document.querySelector(
-      "#lockwise-scanned-text"
-    );
-    await content.document.l10n.translateElements([lockwiseScannedText]);
-    is(
-      lockwiseScannedText.textContent,
+      passwordsScannedText.textContent,
       "1 password stored securely.",
-      "Correct lockwise scanned text is shown"
+      "Correct passwords scanned text is shown"
     );
 
     const savePasswordsButton = content.document.querySelector(
@@ -183,14 +175,14 @@ add_task(async function testLockwiseCardUIWithLogins() {
   await BrowserTestUtils.reloadTab(tab);
 
   await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const lockwiseScannedText = content.document.querySelector(
-      "#lockwise-scanned-text"
+    const passwordsScannedText = content.document.querySelector(
+      "#passwords-scanned-text"
     ).textContent;
     ContentTaskUtils.waitForCondition(
       () =>
-        lockwiseScannedText.textContent ==
+        passwordsScannedText.textContent ==
         "Your passwords are being stored securely.",
-      "Correct lockwise scanned text is shown"
+      "Correct passwords scanned text is shown"
     );
   });
 
@@ -200,9 +192,9 @@ add_task(async function testLockwiseCardUIWithLogins() {
   gBrowser.removeTab(tab);
 });
 
-add_task(async function testLockwiseCardUIWithBreachedLogins() {
+add_task(async function testPasswordsCardUIWithBreachedLogins() {
   info(
-    "Add a breached login and test that the lockwise scanned text is displayed correctly"
+    "Add a breached login and test that the passwords scanned text is displayed correctly"
   );
   const tab = await BrowserTestUtils.openNewForegroundTab({
     url: "about:protections",
@@ -210,49 +202,45 @@ add_task(async function testLockwiseCardUIWithBreachedLogins() {
   });
   await Services.logins.addLoginAsync(TEST_LOGIN1);
 
-  info("Mock monitor data with a breached login to test the Lockwise UI");
-  AboutProtectionsParent.setTestOverride(
-    mockGetLoginDataWithSyncedDevices(false, 1)
-  );
+  info("Mock local breach data with a breached login to test the Passwords UI");
+  AboutProtectionsParent.setTestOverride(mockGetLocalLoginData(1));
   await BrowserTestUtils.reloadTab(tab);
 
   await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const lockwiseScannedText = content.document.querySelector(
-      "#lockwise-scanned-text"
+    const passwordsScannedText = content.document.querySelector(
+      "#passwords-scanned-text"
     );
     ok(
-      ContentTaskUtils.isVisible(lockwiseScannedText),
-      "Lockwise scanned text is visible"
+      ContentTaskUtils.isVisible(passwordsScannedText),
+      "Passwords scanned text is visible"
     );
     await ContentTaskUtils.waitForCondition(
       () =>
-        lockwiseScannedText.textContent ==
+        passwordsScannedText.textContent ==
         "1 password may have been exposed in a data breach."
     );
-    info("Correct lockwise scanned text is shown");
+    info("Correct passwords scanned text is shown");
   });
 
   info(
-    "Mock monitor data with more than one breached logins to test the Lockwise UI"
+    "Mock local breach data with more than one breached login to test the Passwords UI"
   );
-  AboutProtectionsParent.setTestOverride(
-    mockGetLoginDataWithSyncedDevices(false, 2)
-  );
+  AboutProtectionsParent.setTestOverride(mockGetLocalLoginData(2));
   await BrowserTestUtils.reloadTab(tab);
   await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const lockwiseScannedText = content.document.querySelector(
-      "#lockwise-scanned-text"
+    const passwordsScannedText = content.document.querySelector(
+      "#passwords-scanned-text"
     );
     ok(
-      ContentTaskUtils.isVisible(lockwiseScannedText),
-      "Lockwise scanned text is visible"
+      ContentTaskUtils.isVisible(passwordsScannedText),
+      "Passwords scanned text is visible"
     );
     await ContentTaskUtils.waitForCondition(
       () =>
-        lockwiseScannedText.textContent ==
+        passwordsScannedText.textContent ==
         "2 passwords may have been exposed in a data breach."
     );
-    info("Correct lockwise scanned text is shown");
+    info("Correct passwords scanned text is shown");
   });
 
   AboutProtectionsParent.setTestOverride(null);
@@ -260,30 +248,30 @@ add_task(async function testLockwiseCardUIWithBreachedLogins() {
   gBrowser.removeTab(tab);
 });
 
-add_task(async function testLockwiseCardPref() {
+add_task(async function testPasswordsCardPref() {
   const tab = await BrowserTestUtils.openNewForegroundTab({
     url: "about:protections",
     gBrowser,
   });
 
-  info("Disable showing the Lockwise card.");
+  info("Disable showing the Passwords card.");
   Services.prefs.setBoolPref(
-    "browser.contentblocking.report.lockwise.enabled",
+    "browser.contentblocking.report.passwords.enabled",
     false
   );
   await BrowserTestUtils.reloadTab(tab);
   await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const lockwiseCard = content.document.querySelector(".lockwise-card");
+    const passwordsCard = content.document.querySelector(".passwords-card");
     await ContentTaskUtils.waitForCondition(() => {
-      return !lockwiseCard["data-enabled"];
-    }, "Lockwise card is not enabled.");
+      return !passwordsCard["data-enabled"];
+    }, "Passwords card is not enabled.");
 
-    ok(ContentTaskUtils.isHidden(lockwiseCard), "Lockwise card is hidden.");
+    ok(ContentTaskUtils.isHidden(passwordsCard), "Passwords card is hidden.");
   });
 
   // Set the pref back to displaying the card.
   Services.prefs.setBoolPref(
-    "browser.contentblocking.report.lockwise.enabled",
+    "browser.contentblocking.report.passwords.enabled",
     true
   );
   gBrowser.removeTab(tab);

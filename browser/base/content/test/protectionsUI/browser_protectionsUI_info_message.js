@@ -18,7 +18,7 @@ add_setup(async function () {
       // Hide protections cards so as not to trigger more async messaging
       // when landing on the page.
       ["browser.contentblocking.report.monitor.enabled", false],
-      ["browser.contentblocking.report.lockwise.enabled", false],
+      ["browser.contentblocking.report.passwords.enabled", false],
       ["privacy.trackingprotection.enabled", true],
       // Set the infomessage pref to ensure the message is displayed
       // every time

@@ -186,7 +186,7 @@ add_task(async function test_context_menu_new_window_telemetry() {
     const { document } = browser.contentWindow;
     is(
       document.location.href,
-      "about:firefoxview",
+      "about:taboverview",
       "The Recent browsing page is showing."
     );
 
@@ -246,7 +246,7 @@ add_task(async function test_context_menu_private_window_telemetry() {
     const { document } = browser.contentWindow;
     is(
       document.location.href,
-      "about:firefoxview",
+      "about:taboverview",
       "The Recent browsing page is showing."
     );
 
@@ -322,7 +322,7 @@ add_task(async function test_context_menu_delete_from_history_telemetry() {
     const { document } = browser.contentWindow;
     is(
       document.location.href,
-      "about:firefoxview",
+      "about:taboverview",
       "The Recent browsing page is showing."
     );
 
@@ -399,7 +399,7 @@ add_task(async function test_context_menu_forget_about_this_site_telemetry() {
     const { document } = browser.contentWindow;
     is(
       document.location.href,
-      "about:firefoxview",
+      "about:taboverview",
       "The Recent browsing page is showing."
     );
     await navigateToViewAndWait(document, "history");

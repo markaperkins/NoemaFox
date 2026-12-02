@@ -13,7 +13,7 @@ browser.jar:
         content/browser/aboutRobots.xhtml             (content/aboutRobots.xhtml)
         content/browser/aboutRobots.js                (content/aboutRobots.js)
         content/browser/aboutRobots.css               (content/aboutRobots.css)
-        content/browser/logos/lockwise.svg            (content/logos/lockwise.svg)
+        content/browser/logos/local-passwords.svg     (content/logos/local-passwords.svg)
         content/browser/logos/passkey.svg             (content/logos/passkey.svg)
         content/browser/logos/tracking-protection-dark-theme.svg (content/logos/tracking-protection-dark-theme.svg)
         content/browser/logos/tracking-protection.svg (content/logos/tracking-protection.svg)

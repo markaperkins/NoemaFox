@@ -79,7 +79,7 @@ function add24HourImpressionJEXLTargeting(
   });
 }
 
-// Exporting the about:firefoxview messages as a method here
+// Exporting the about:taboverview messages as a method here
 // acts as a safety guard against mutations of the original objects
 const MESSAGES = () => {
   let messages = [

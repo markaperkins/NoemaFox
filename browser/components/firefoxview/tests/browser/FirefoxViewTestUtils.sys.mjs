@@ -18,7 +18,7 @@ function init(scope) {
 }
 
 function getFirefoxViewURL() {
-  return "about:firefoxview";
+  return "about:taboverview";
 }
 
 /**
@@ -73,7 +73,7 @@ async function openFirefoxViewTab(win) {
 
   if (!fxviewTab?.selected) {
     testScope.info(
-      "Navigating to about:firefoxview by clicking firefox-view-button"
+      "Navigating to about:taboverview by clicking firefox-view-button"
     );
     await BrowserTestUtils.synthesizeMouseAtCenter(
       "#firefox-view-button",

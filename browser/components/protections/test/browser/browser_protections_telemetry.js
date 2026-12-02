@@ -47,17 +47,11 @@ add_setup(async function () {
   await SpecialPowers.pushPrefEnv({
     set: [
       // Change the endpoints to prevent non-local network connections when landing on the page.
-      ["browser.contentblocking.report.monitor.url", ""],
-      ["browser.contentblocking.report.monitor.sign_in_url", ""],
       ["browser.contentblocking.report.social.url", ""],
       ["browser.contentblocking.report.cookie.url", ""],
       ["browser.contentblocking.report.tracker.url", ""],
       ["browser.contentblocking.report.fingerprinter.url", ""],
       ["browser.contentblocking.report.cryptominer.url", ""],
-      ["browser.contentblocking.report.mobile-ios.url", ""],
-      ["browser.contentblocking.report.mobile-android.url", ""],
-      ["browser.contentblocking.report.monitor.home_page_url", ""],
-      ["browser.contentblocking.report.monitor.preferences_url", ""],
     ],
   });
 
@@ -73,8 +67,7 @@ add_task(async function checkTelemetryLoadEvents() {
   await SpecialPowers.pushPrefEnv({
     set: [
       ["browser.contentblocking.database.enabled", false],
-      ["browser.contentblocking.report.monitor.enabled", false],
-      ["browser.contentblocking.report.lockwise.enabled", false],
+      ["browser.contentblocking.report.passwords.enabled", false],
     ],
   });
   await addArbitraryTimeout();
@@ -166,8 +159,7 @@ add_task(async function checkTelemetryClickEvents() {
   await SpecialPowers.pushPrefEnv({
     set: [
       ["browser.contentblocking.database.enabled", true],
-      ["browser.contentblocking.report.monitor.enabled", true],
-      ["browser.contentblocking.report.lockwise.enabled", true],
+      ["browser.contentblocking.report.passwords.enabled", true],
     ],
   });
   await addArbitraryTimeout();
@@ -220,9 +212,7 @@ add_task(async function checkTelemetryClickEvents() {
   await BrowserTestUtils.removeTab(gBrowser.selectedTab);
 
   // Add breached logins.
-  AboutProtectionsParent.setTestOverride(
-    mockGetLoginDataWithSyncedDevices(false, 4)
-  );
+  AboutProtectionsParent.setTestOverride(mockGetLocalLoginData(4));
   await BrowserTestUtils.reloadTab(tab);
   await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
     const managePasswordsButton = await ContentTaskUtils.waitForCondition(
@@ -287,60 +277,6 @@ add_task(async function checkTelemetryClickEvents() {
   await BrowserTestUtils.removeTab(gBrowser.selectedTab);
 
   await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const lockwiseAboutLink = await ContentTaskUtils.waitForCondition(() => {
-      return content.document.getElementById("lockwise-how-it-works");
-    }, "lockwiseReportLink exists");
-
-    lockwiseAboutLink.click();
-  });
-
-  events = await waitForTelemetryEventCount(11);
-
-  events = events.filter(
-    e =>
-      e[1] == "security.ui.protections" &&
-      e[2] == "click" &&
-      e[3] == "lw_about_link"
-  );
-  is(events.length, 1, `recorded telemetry for lw_about_link`);
-
-  await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    let monitorAboutLink = await ContentTaskUtils.waitForCondition(() => {
-      return content.document.getElementById("monitor-link");
-    }, "monitorAboutLink exists");
-
-    monitorAboutLink.click();
-  });
-
-  events = await waitForTelemetryEventCount(12);
-
-  events = events.filter(
-    e =>
-      e[1] == "security.ui.protections" &&
-      e[2] == "click" &&
-      e[3] == "mtr_about_link"
-  );
-  is(events.length, 1, `recorded telemetry for mtr_about_link`);
-
-  await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const signUpForMonitorLink = await ContentTaskUtils.waitForCondition(() => {
-      return content.document.getElementById("sign-up-for-monitor-link");
-    }, "signUpForMonitorLink exists");
-
-    signUpForMonitorLink.click();
-  });
-
-  events = await waitForTelemetryEventCount(13);
-
-  events = events.filter(
-    e =>
-      e[1] == "security.ui.protections" &&
-      e[2] == "click" &&
-      e[3] == "mtr_signup_button"
-  );
-  is(events.length, 1, `recorded telemetry for mtr_signup_button`);
-
-  await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
     const socialLearnMoreLink = await ContentTaskUtils.waitForCondition(() => {
       return content.document.getElementById("social-link");
     }, "Learn more link for social tab exists");
@@ -348,7 +284,7 @@ add_task(async function checkTelemetryClickEvents() {
     socialLearnMoreLink.click();
   });
 
-  events = await waitForTelemetryEventCount(14);
+  events = await waitForTelemetryEventCount(11);
 
   events = events.filter(
     e =>
@@ -367,7 +303,7 @@ add_task(async function checkTelemetryClickEvents() {
     cookieLearnMoreLink.click();
   });
 
-  events = await waitForTelemetryEventCount(15);
+  events = await waitForTelemetryEventCount(12);
 
   events = events.filter(
     e =>
@@ -386,7 +322,7 @@ add_task(async function checkTelemetryClickEvents() {
     trackerLearnMoreLink.click();
   });
 
-  events = await waitForTelemetryEventCount(16);
+  events = await waitForTelemetryEventCount(13);
 
   events = events.filter(
     e =>
@@ -412,7 +348,7 @@ add_task(async function checkTelemetryClickEvents() {
     fingerprinterLearnMoreLink.click();
   });
 
-  events = await waitForTelemetryEventCount(17);
+  events = await waitForTelemetryEventCount(14);
 
   events = events.filter(
     e =>
@@ -438,7 +374,7 @@ add_task(async function checkTelemetryClickEvents() {
     cryptominerLearnMoreLink.click();
   });
 
-  events = await waitForTelemetryEventCount(18);
+  events = await waitForTelemetryEventCount(15);
 
   events = events.filter(
     e =>
@@ -461,7 +397,7 @@ add_task(async function checkTelemetryClickEvents() {
     protectionSettings.click();
   });
 
-  events = await waitForTelemetryEventCount(19);
+  events = await waitForTelemetryEventCount(16);
   events = events.filter(
     e =>
       e[1] == "security.ui.protections" &&
@@ -485,7 +421,7 @@ add_task(async function checkTelemetryClickEvents() {
     customProtectionSettings.click();
   });
 
-  events = await waitForTelemetryEventCount(20);
+  events = await waitForTelemetryEventCount(17);
   events = events.filter(
     e =>
       e[1] == "security.ui.protections" &&
@@ -499,245 +435,6 @@ add_task(async function checkTelemetryClickEvents() {
     `recorded telemetry for settings_link custom-card-settings`
   );
   await BrowserTestUtils.removeTab(gBrowser.selectedTab);
-
-  // Add breached logins and some resolved breaches.
-  AboutProtectionsParent.setTestOverride(
-    mockGetMonitorData({
-      potentiallyBreachedLogins: 4,
-      numBreaches: 3,
-      numBreachesResolved: 1,
-    })
-  );
-  await BrowserTestUtils.reloadTab(tab);
-  await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const resolveBreachesButton = await ContentTaskUtils.waitForCondition(
-      () => {
-        return content.document.getElementById("monitor-partial-breaches-link");
-      },
-      "Monitor resolve breaches button exists"
-    );
-
-    await ContentTaskUtils.waitForCondition(
-      () => ContentTaskUtils.isVisible(resolveBreachesButton),
-      "Resolve breaches button is visible"
-    );
-
-    resolveBreachesButton.click();
-  });
-
-  events = await waitForTelemetryEventCount(23);
-  events = events.filter(
-    e =>
-      e[1] == "security.ui.protections" &&
-      e[2] == "click" &&
-      e[3] == "mtr_report_link" &&
-      e[4] == "resolve_breaches"
-  );
-  is(events.length, 1, `recorded telemetry for resolve breaches button`);
-
-  await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const monitorKnownBreachesBlock = await ContentTaskUtils.waitForCondition(
-      () => {
-        return content.document.getElementById("monitor-known-breaches-link");
-      },
-      "Monitor card known breaches block exists"
-    );
-
-    monitorKnownBreachesBlock.click();
-  });
-
-  events = await waitForTelemetryEventCount(24);
-  events = events.filter(
-    e =>
-      e[1] == "security.ui.protections" &&
-      e[2] == "click" &&
-      e[3] == "mtr_report_link" &&
-      e[4] == "known_resolved_breaches"
-  );
-  is(events.length, 1, `recorded telemetry for monitor known breaches block`);
-
-  await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const monitorExposedPasswordsBlock =
-      await ContentTaskUtils.waitForCondition(() => {
-        return content.document.getElementById(
-          "monitor-exposed-passwords-link"
-        );
-      }, "Monitor card exposed passwords block exists");
-
-    monitorExposedPasswordsBlock.click();
-  });
-
-  events = await waitForTelemetryEventCount(25);
-  events = events.filter(
-    e =>
-      e[1] == "security.ui.protections" &&
-      e[2] == "click" &&
-      e[3] == "mtr_report_link" &&
-      e[4] == "exposed_passwords_unresolved_breaches"
-  );
-  is(
-    events.length,
-    1,
-    `recorded telemetry for monitor exposed passwords block`
-  );
-
-  // Add breached logins and no resolved breaches.
-  AboutProtectionsParent.setTestOverride(
-    mockGetMonitorData({
-      potentiallyBreachedLogins: 4,
-      numBreaches: 3,
-      numBreachesResolved: 0,
-    })
-  );
-  await BrowserTestUtils.reloadTab(tab);
-  await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const manageBreachesButton = await ContentTaskUtils.waitForCondition(() => {
-      return content.document.getElementById("monitor-breaches-link");
-    }, "Monitor manage breaches button exists");
-
-    await ContentTaskUtils.waitForCondition(
-      () => ContentTaskUtils.isVisible(manageBreachesButton),
-      "Manage breaches button is visible"
-    );
-
-    manageBreachesButton.click();
-  });
-
-  events = await waitForTelemetryEventCount(28);
-  events = events.filter(
-    e =>
-      e[1] == "security.ui.protections" &&
-      e[2] == "click" &&
-      e[3] == "mtr_report_link" &&
-      e[4] == "manage_breaches"
-  );
-  is(events.length, 1, `recorded telemetry for manage breaches button`);
-
-  // All breaches are resolved.
-  AboutProtectionsParent.setTestOverride(
-    mockGetMonitorData({
-      potentiallyBreachedLogins: 4,
-      numBreaches: 3,
-      numBreachesResolved: 3,
-    })
-  );
-  await BrowserTestUtils.reloadTab(tab);
-  await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const viewReportButton = await ContentTaskUtils.waitForCondition(() => {
-      return content.document.getElementById("monitor-breaches-link");
-    }, "Monitor view report button exists");
-    await ContentTaskUtils.waitForCondition(
-      () => ContentTaskUtils.isVisible(viewReportButton),
-      "View report button is visible"
-    );
-
-    viewReportButton.click();
-  });
-
-  events = await waitForTelemetryEventCount(31);
-  events = events.filter(
-    e =>
-      e[1] == "security.ui.protections" &&
-      e[2] == "click" &&
-      e[3] == "mtr_report_link" &&
-      e[4] == "view_report"
-  );
-  is(events.length, 1, `recorded telemetry for view report button`);
-
-  // No breaches are present.
-  AboutProtectionsParent.setTestOverride(
-    mockGetMonitorData({
-      potentiallyBreachedLogins: 4,
-      numBreaches: 0,
-      numBreachesResolved: 0,
-    })
-  );
-  await BrowserTestUtils.reloadTab(tab);
-  await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const viewReportButton = await ContentTaskUtils.waitForCondition(() => {
-      return content.document.getElementById("monitor-breaches-link");
-    }, "Monitor view report button exists");
-    await ContentTaskUtils.waitForCondition(
-      () => ContentTaskUtils.isVisible(viewReportButton),
-      "View report button is visible"
-    );
-
-    viewReportButton.click();
-  });
-
-  events = await waitForTelemetryEventCount(34);
-  events = events.filter(
-    e =>
-      e[1] == "security.ui.protections" &&
-      e[2] == "click" &&
-      e[3] == "mtr_report_link" &&
-      e[4] == "view_report"
-  );
-  is(events.length, 2, `recorded telemetry for view report button`);
-
-  await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const monitorEmailBlock = await ContentTaskUtils.waitForCondition(() => {
-      return content.document.getElementById("monitor-stored-emails-link");
-    }, "Monitor card email block exists");
-
-    monitorEmailBlock.click();
-  });
-
-  events = await waitForTelemetryEventCount(35);
-  events = events.filter(
-    e =>
-      e[1] == "security.ui.protections" &&
-      e[2] == "click" &&
-      e[3] == "mtr_report_link" &&
-      e[4] == "stored_emails"
-  );
-  is(events.length, 1, `recorded telemetry for monitor email block`);
-
-  await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const monitorKnownBreachesBlock = await ContentTaskUtils.waitForCondition(
-      () => {
-        return content.document.getElementById("monitor-known-breaches-link");
-      },
-      "Monitor card known breaches block exists"
-    );
-
-    monitorKnownBreachesBlock.click();
-  });
-
-  events = await waitForTelemetryEventCount(36);
-  events = events.filter(
-    e =>
-      e[1] == "security.ui.protections" &&
-      e[2] == "click" &&
-      e[3] == "mtr_report_link" &&
-      e[4] == "known_unresolved_breaches"
-  );
-  is(events.length, 1, `recorded telemetry for monitor known breaches block`);
-
-  await SpecialPowers.spawn(tab.linkedBrowser, [], async function () {
-    const monitorExposedPasswordsBlock =
-      await ContentTaskUtils.waitForCondition(() => {
-        return content.document.getElementById(
-          "monitor-exposed-passwords-link"
-        );
-      }, "Monitor card exposed passwords block exists");
-
-    monitorExposedPasswordsBlock.click();
-  });
-
-  events = await waitForTelemetryEventCount(37);
-  events = events.filter(
-    e =>
-      e[1] == "security.ui.protections" &&
-      e[2] == "click" &&
-      e[3] == "mtr_report_link" &&
-      e[4] == "exposed_passwords_all_breaches"
-  );
-  is(
-    events.length,
-    1,
-    `recorded telemetry for monitor exposed passwords block`
-  );
 
   // Clean up.
   AboutProtectionsParent.setTestOverride(null);
@@ -767,8 +464,7 @@ add_task(async function checkTelemetryLoadEventForEntrypoint() {
   await SpecialPowers.pushPrefEnv({
     set: [
       ["browser.contentblocking.database.enabled", false],
-      ["browser.contentblocking.report.monitor.enabled", false],
-      ["browser.contentblocking.report.lockwise.enabled", false],
+      ["browser.contentblocking.report.passwords.enabled", false],
     ],
   });
   await addArbitraryTimeout();
