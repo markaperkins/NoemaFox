@@ -119,6 +119,10 @@ The disposable Noema desktop guest upgraded from r8 to r9 through the public APT
 
 The r10 builds link from the password manager, unsafe-site warnings, Picture-in-Picture, and media troubleshooting to the NoemaFox browser guide. The Windows updater installed r10 from GitHub. The signed Ubuntu archive served the exact r10 release package, and a Noema desktop guest upgraded from r9 and launched both test links. A workflow dispatch published the signed APT archive while the release event was delayed. [NoemaFox r10](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r10) [r10 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46928201339)
 
+The r11 builds replace the inherited fox illustrations in the password manager and pinned-tabs guide with NoemaFox artwork and use the Noema palette in the guide. Incremental packaging clears the three retired graphic files from its staging directories. The final archive audit checked 7,049 Windows and 6,996 Ubuntu resources, and both builds rendered the updated screens in dark, light, and forced-colors modes. [NoemaFox r11](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r11)
+
+The public Windows updater installed r11 from GitHub. The signed APT archive served the exact r11 release package, and the Noema test guest upgraded from r10 and opened test pages through its desktop entry and default link handler. The APT deployment was dispatched while the release event was delayed. The targeted browser suites reported 285 expected results on Windows and 237 on Ubuntu. Both builds installed and updated signed uBlock Origin and LastPass. [r11 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46931281545)
+
 ## Upstream references
 
 - [Firefox branding documentation](https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html)
