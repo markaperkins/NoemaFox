@@ -1577,6 +1577,14 @@ BrowserGlue.prototype = {
           .catch(console.error);
       }
 
+      const removedPrivateAttribution =
+        "browser.migration.removedPrivateAttribution";
+      if (!Services.prefs.getBoolPref(removedPrivateAttribution, false)) {
+        lazy.ProfileDataUpgrader.removePrivateAttributionData()
+          .then(() => Services.prefs.setBoolPref(removedPrivateAttribution, true))
+          .catch(console.error);
+      }
+
       const removedCrashUpload = "browser.migration.removedCrashUpload";
       if (!Services.prefs.getBoolPref(removedCrashUpload, false)) {
         lazy.ProfileDataUpgrader.removeCrashUploadPreferences();

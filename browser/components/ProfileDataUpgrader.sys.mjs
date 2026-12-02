@@ -16,6 +16,16 @@ ChromeUtils.defineESModuleGetters(lazy, {
   PlacesUIUtils: "moz-src:///browser/components/places/PlacesUIUtils.sys.mjs",
 });
 
+async function removeProfileDatabase(name) {
+  if ((await indexedDB.databases()).some(db => db.name === name)) {
+    await new Promise((resolve, reject) => {
+      const request = indexedDB.deleteDatabase(name);
+      request.onsuccess = resolve;
+      request.onerror = () => reject(request.error);
+    });
+  }
+}
+
 export let ProfileDataUpgrader = {
   async removeTelemetryQueue() {
     const prefs = Services.prefs;
@@ -72,6 +82,20 @@ export let ProfileDataUpgrader = {
         if (!Services.prefs.prefIsLocked(pref)) {
           Services.prefs.clearUserPref(pref);
         }
+      }
+    }
+  },
+
+  async removePrivateAttributionData() {
+    await removeProfileDatabase("PrivateAttribution");
+    for (const pref of [
+      "dom.origin-trials.private-attribution.state",
+      "dom.private-attribution.submission.enabled",
+      "toolkit.shopping.ohttpConfigURL",
+      "toolkit.shopping.ohttpRelayURL",
+    ]) {
+      if (!Services.prefs.prefIsLocked(pref)) {
+        Services.prefs.clearUserPref(pref);
       }
     }
   },
@@ -355,13 +379,7 @@ export let ProfileDataUpgrader = {
         )
       )
     );
-    if ((await indexedDB.databases()).some(db => db.name === "NewTabAttribution")) {
-      await new Promise((resolve, reject) => {
-        const request = indexedDB.deleteDatabase("NewTabAttribution");
-        request.onsuccess = resolve;
-        request.onerror = () => reject(request.error);
-      });
-    }
+    await removeProfileDatabase("NewTabAttribution");
   },
 
   async removeSearchSuggestionData() {

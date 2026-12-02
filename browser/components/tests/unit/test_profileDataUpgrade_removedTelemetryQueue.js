@@ -3,11 +3,16 @@
 
 "use strict";
 
+Cu.importGlobalProperties(["indexedDB"]);
+
 const { ProfileDataUpgrader } = ChromeUtils.importESModule(
   "moz-src:///browser/components/ProfileDataUpgrader.sys.mjs"
 );
 const { makeFakeAppDir } = ChromeUtils.importESModule(
   "resource://testing-common/AppData.sys.mjs"
+);
+const { IndexedDB } = ChromeUtils.importESModule(
+  "resource://gre/modules/IndexedDB.sys.mjs"
 );
 
 add_task(async function clear_outgoing_telemetry_from_old_profiles() {
@@ -50,4 +55,27 @@ add_task(async function clear_outgoing_telemetry_from_old_profiles() {
   Assert.ok(!Services.prefs.prefHasUserValue(oldPreference));
   Assert.ok(!Services.cookies.cookieExists("addons.mozilla.org", "/", "taarId", {}));
   Assert.ok(Services.cookies.cookieExists("addons.mozilla.org", "/", "ordinary-cookie", {}));
+});
+
+add_task(async function remove_old_private_attribution_database() {
+  do_get_profile();
+  const pref = "dom.private-attribution.submission.enabled";
+  Services.prefs.setBoolPref(pref, true);
+  for (const name of ["PrivateAttribution", "UnrelatedData"]) {
+    const db = await IndexedDB.open(name, 1, upgraded => {
+      upgraded.createObjectStore("data");
+    });
+    db.close();
+  }
+
+  await ProfileDataUpgrader.removePrivateAttributionData();
+  await ProfileDataUpgrader.removePrivateAttributionData();
+  Assert.ok(!Services.prefs.prefHasUserValue(pref));
+
+  const unrelated = await IndexedDB.open("UnrelatedData", 1);
+  Assert.ok(unrelated.objectStoreNames.contains("data"));
+  unrelated.close();
+  Assert.ok(
+    !(await indexedDB.databases()).some(db => db.name === "PrivateAttribution")
+  );
 });

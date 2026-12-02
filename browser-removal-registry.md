@@ -78,6 +78,8 @@ NoemaFox removes the desktop account and Sync services, remote product experimen
 
 The account audit found remaining Relay email-mask calls in password and address autocomplete after the Relay module was removed. NoemaFox removes those calls along with the mask prompts, request preferences, telemetry schemas, and tests for the retired feature. Local credential, address, and form-history autocomplete use their own results.
 
+The package audit also found two callers with missing dependencies. NoemaFox removes the experimental ad-attribution interface that used the retired DAP sender and clears its database and preferences from NoemaFox profiles. It removes the account token clients that depended on the deleted credentials module and keeps the shared requests used by Remote Settings.
+
 ## Release verification
 
 The package review checked shipped binaries, component registrations, and browser resources for retired services and artwork. New Tab and Home use the bundled renderer. The build omits the remote renderer, downloadable New Tab add-on, sponsored placements, desktop account and Sync services, telemetry transports, and the Mozilla crash reporter. The profile fixtures exercise cleanup of retired feature preferences, queued data, and cached product rollout state.

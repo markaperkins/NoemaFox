@@ -13,8 +13,8 @@
   assertTestTrialActive(true);
   add_task(function() {
     ok(!!SpecialPowers.DOMWindowUtils.isCoepCredentialless(), "CoepCredentialless trial works.");
-    ok(navigator.privateAttribution, "PrivateAttribution trial works.");
-    ok("PrivateAttribution" in window, "PrivateAttribution trial works.");
+    ok(!("privateAttribution" in navigator), "The retired attribution trial cannot be activated.");
+    ok(!("PrivateAttribution" in window), "The retired attribution interface is absent.");
     ok("MLS" in window, "MLS trial works.");
   });
 </script>
