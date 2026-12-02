@@ -11,7 +11,6 @@ const GLOBAL_AI_PREF = "browser.ai.control.default";
 const AI_CONTROL_PREFS = {
   [GLOBAL_AI_PREF]: "default",
   "browser.ai.control.translations": "translations",
-  "browser.ai.control.smartWindow": "smartWindow",
 };
 
 function resetPrefs(changes = {}) {
@@ -56,7 +55,6 @@ add_task(function test_defaults_no_prefs_set() {
   );
   assertFeatureMetrics({
     translations: false,
-    smartWindow: false,
   });
 });
 
@@ -73,7 +71,6 @@ add_task(function test_global_blocked_features_default() {
   );
   assertFeatureMetrics({
     translations: true,
-    smartWindow: true,
   });
 });
 
@@ -91,7 +88,6 @@ add_task(function test_global_available_one_feature_blocked() {
   );
   assertFeatureMetrics({
     translations: true,
-    smartWindow: false,
   });
 });
 
@@ -99,7 +95,7 @@ add_task(function test_global_blocked_one_feature_enabled() {
   Services.fog.testResetFOG();
   resetPrefs({
     default: "blocked",
-    smartWindow: "enabled",
+    translations: "enabled",
   });
 
   Assert.equal(
@@ -108,8 +104,7 @@ add_task(function test_global_blocked_one_feature_enabled() {
     "Global should be true when blocked"
   );
   assertFeatureMetrics({
-    translations: true,
-    smartWindow: false,
+    translations: false,
   });
 });
 
@@ -126,7 +121,6 @@ add_task(function test_pref_observer_global_change() {
   );
   assertFeatureMetrics({
     translations: false,
-    smartWindow: false,
   });
 
   Services.prefs.setStringPref(GLOBAL_AI_PREF, "blocked");
@@ -138,7 +132,6 @@ add_task(function test_pref_observer_global_change() {
   );
   assertFeatureMetrics({
     translations: true,
-    smartWindow: true,
   });
 });
 
@@ -154,12 +147,12 @@ add_task(function test_pref_observer_feature_change() {
     "Global should be false"
   );
   Assert.equal(
-    Glean.browser.aiControlIsBlocking.smartWindow.testGetValue(),
+    Glean.browser.aiControlIsBlocking.translations.testGetValue(),
     false,
-    "smartWindow should be false initially"
+    "translations should be false initially"
   );
 
-  Services.prefs.setStringPref("browser.ai.control.smartWindow", "blocked");
+  Services.prefs.setStringPref("browser.ai.control.translations", "blocked");
 
   Assert.equal(
     Glean.browser.globalAiControlIsBlocking.testGetValue(),
@@ -167,8 +160,8 @@ add_task(function test_pref_observer_feature_change() {
     "Global should remain false"
   );
   Assert.equal(
-    Glean.browser.aiControlIsBlocking.smartWindow.testGetValue(),
+    Glean.browser.aiControlIsBlocking.translations.testGetValue(),
     true,
-    "smartWindow should update to true"
+    "translations should update to true"
   );
 });

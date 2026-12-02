@@ -1375,18 +1375,6 @@ const POLICIES_TESTS = [
       "browser.translations.enable": true,
     },
   },
-
-  // GenerativeAI
-  {
-    policies: {
-      GenerativeAI: {
-        Enabled: false,
-        Locked: true,
-      },
-    },
-    lockedPrefs: {
-    },
-  },
 ];
 
 add_task(async function test_policy_simple_prefs() {

@@ -103,9 +103,6 @@ var gExceptionPaths = [
   // The profile avatars are directly referenced.
   "chrome://browser/content/profiles/assets/",
 
-  // The custom model choice icon is referenced programatically in input-model-select.mjs.
-  "chrome://browser/content/aiwindow/assets/model-choice-0.svg",
-
   // The picture-in-picture add-on.
   "resource://builtin-addons/pictureinpicture/",
 
@@ -336,11 +333,6 @@ var allowlist = [
   },
 
   // Bug 2041770: MemoriesSessions is introduced ahead of its production
-  // Remove this entry once the consumer lands.
-  {
-    file: "moz-src:///browser/components/aiwindow/models/memories/MemoriesSessions.sys.mjs",
-  },
-
   // Referenced dynamically in newtab components via template literals:
   // `chrome://global/skin/icons/shaft-arrow-${isRTL ? "right" : "left"}.svg`
   { file: "chrome://global/skin/icons/shaft-arrow-left.svg" },

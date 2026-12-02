@@ -53,8 +53,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   AboutNewTabResourceMapping:
     "resource:///modules/AboutNewTabResourceMapping.sys.mjs",
   AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
-  AIWindow:
-    "moz-src:///browser/components/aiwindow/ui/modules/AIWindow.sys.mjs",
   AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
   AppProvidedConfigEngine:
     "moz-src:///toolkit/components/search/ConfigSearchEngine.sys.mjs",
@@ -937,9 +935,6 @@ const TargetingGetters = {
 
     return false;
   },
-  get hasActiveAIWindow() {
-    return !!lazy.AIWindow?.hasActiveAIWindows?.();
-  },
   get hasAccessedFxAPanel() {
     return lazy.hasAccessedFxAPanel;
   },
@@ -1327,18 +1322,6 @@ const TargetingGetters = {
   },
 
   /**
-   * Whether the user installed via the Smart Window marketing site.
-   *
-   * @return {boolean} `true` when the link to download the browser was part
-   * of the Smart Window campaign. `false` otherwise.
-   */
-  get isSmartWindowOnboarding() {
-    const { attributionData } = this;
-
-    return attributionData?.campaign === "smart_window";
-  },
-
-  /**
    * Whether the user opted into a special message action represented by an
    * installer attribution campaign and this choice still needs to be honored.
    *
@@ -1589,19 +1572,6 @@ const TargetingGetters = {
   },
 };
 
-function addAIWindowTargeting(targeting) {
-  if (!targeting || targeting === "true") {
-    // Default behavior: Classic-only if no targeting is specified
-    return `!isAIWindow`;
-  }
-
-  if (/\bisAIWindow\b/.test(targeting)) {
-    return targeting;
-  }
-
-  return `((${targeting}) && !isAIWindow)`;
-}
-
 /**
  * Sentinel rejection thrown by per-property promises in
  * `ASRouterTargeting.getEnvironmentSnapshot` when `quit-application`
@@ -1787,8 +1757,7 @@ export const ASRouterTargeting = {
       Array.from(arguments) // eslint-disable-line prefer-rest-params
     );
 
-    let { targeting } = message;
-    targeting = addAIWindowTargeting(targeting);
+    const { targeting = "true" } = message;
 
     let result;
     try {

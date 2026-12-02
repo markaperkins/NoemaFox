@@ -43,7 +43,7 @@ var localProviderModules = [
     name: "UrlbarProviderAboutPages",
     module:
       "moz-src:///browser/components/urlbar/UrlbarProviderAboutPages.sys.mjs",
-    supportedSAPs: ["smartbar", "urlbar"],
+    supportedSAPs: ["urlbar"],
   },
   {
     name: "UrlbarProviderActionsSearchMode",
@@ -67,7 +67,7 @@ var localProviderModules = [
     name: "UrlbarProviderAutofill",
     module:
       "moz-src:///browser/components/urlbar/UrlbarProviderAutofill.sys.mjs",
-    supportedSAPs: ["smartbar", "urlbar"],
+    supportedSAPs: ["urlbar"],
   },
   {
     name: "UrlbarProviderBookmarkKeywords",
@@ -82,11 +82,6 @@ var localProviderModules = [
     supportedSAPs: ["searchbar", "urlbar"],
   },
   {
-    name: "UrlbarProviderAiChat",
-    module: "moz-src:///browser/components/urlbar/UrlbarProviderAiChat.sys.mjs",
-    supportedSAPs: ["smartbar", "urlbar"],
-  },
-  {
     name: "UrlbarProviderClipboard",
     module:
       "moz-src:///browser/components/urlbar/UrlbarProviderClipboard.sys.mjs",
@@ -96,19 +91,19 @@ var localProviderModules = [
     name: "UrlbarProviderHeuristicFallback",
     module:
       "moz-src:///browser/components/urlbar/UrlbarProviderHeuristicFallback.sys.mjs",
-    supportedSAPs: ["searchbar", "smartbar", "urlbar"],
+    supportedSAPs: ["searchbar", "urlbar"],
   },
   {
     name: "UrlbarProviderHistoryUrlHeuristic",
     module:
       "moz-src:///browser/components/urlbar/UrlbarProviderHistoryUrlHeuristic.sys.mjs",
-    supportedSAPs: ["smartbar", "urlbar"],
+    supportedSAPs: ["urlbar"],
   },
   {
     name: "UrlbarProviderInputHistory",
     module:
       "moz-src:///browser/components/urlbar/UrlbarProviderInputHistory.sys.mjs",
-    supportedSAPs: ["smartbar", "urlbar"],
+    supportedSAPs: ["urlbar"],
   },
   {
     name: "UrlbarProviderInterventions",
@@ -125,7 +120,7 @@ var localProviderModules = [
   {
     name: "UrlbarProviderPlaces",
     module: "moz-src:///browser/components/urlbar/UrlbarProviderPlaces.sys.mjs",
-    supportedSAPs: ["smartbar", "urlbar"],
+    supportedSAPs: ["urlbar"],
   },
   {
     name: "UrlbarProviderPrivateSearch",
@@ -155,7 +150,7 @@ var localProviderModules = [
     name: "UrlbarProviderRemoteTabs",
     module:
       "moz-src:///browser/components/urlbar/UrlbarProviderRemoteTabs.sys.mjs",
-    supportedSAPs: ["smartbar", "urlbar"],
+    supportedSAPs: ["urlbar"],
   },
   {
     name: "UrlbarProviderRestrictKeywords",
@@ -179,7 +174,7 @@ var localProviderModules = [
     name: "UrlbarProviderSearchSuggestions",
     module:
       "moz-src:///browser/components/urlbar/UrlbarProviderSearchSuggestions.sys.mjs",
-    supportedSAPs: ["searchbar", "smartbar", "urlbar"],
+    supportedSAPs: ["searchbar", "urlbar"],
   },
   {
     name: "UrlbarProviderTabToSearch",

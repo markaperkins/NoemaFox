@@ -39,16 +39,6 @@
     box-sizing: border-box;
   }
 
-  /* AI window splitter and box use visibility:collapse, not display:none, so
-   * they are separated by flexbox gaps even when invisible. Override in nova
-   * mode so the gaps disappear. This means that the AI window frame won't be
-   * properly preserved when hidden in nova mode; to be addressed in a future
-   * patch. See bug2033594. */
-  #ai-window-splitter[collapsed],
-  #ai-window-box[collapsed] {
-    display: none;
-  }
-
   /* Match the .browserContainer of any tab panel that is not a split-view
    * panel. This covers the initial state, the state after split-view is fully
    * dissolved, and the suspended state — where #tabbrowser-tabpanels still
@@ -176,11 +166,6 @@
           border-start-end-radius: var(--border-radius-medium);
         }
       }
-
-      :root[ai-window]:not([inDOMFullscreen]) & {
-        border-start-start-radius: var(--border-radius-medium);
-        border-start-end-radius: var(--border-radius-medium);
-      }
     }
   }
 }
@@ -219,9 +204,7 @@
     opacity: 0;
   }
 
-  /* Exclude browsers with smartwindow-content attribute which inherit
-     color-scheme from chrome to follow the browser theme */
-  browser[type="content"]:not([smartwindow-content]) {
+  browser[type="content"] {
     color-scheme: env(-moz-content-preferred-color-scheme);
   }
 

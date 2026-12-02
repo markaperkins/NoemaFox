@@ -16,8 +16,6 @@ support-files = ["data/engine.xml"]
 
 ["test_UrlbarPrefs.js"]
 
-["test_UrlbarProviderAiChat.js"]
-
 ["test_UrlbarProviderSearchSuggestions.js"]
 
 ["test_UrlbarQueryContext.js"]

@@ -11,8 +11,6 @@ const XPCOMUtils = ChromeUtils.importESModule(
   "resource://gre/modules/XPCOMUtils.sys.mjs"
 ).XPCOMUtils;
 const lazy = XPCOMUtils.declareLazy({
-  AIWindow:
-    "moz-src:///browser/components/aiwindow/ui/modules/AIWindow.sys.mjs",
   TranslationsFeature:
     "chrome://global/content/translations/TranslationsFeature.sys.mjs",
 });
@@ -22,22 +20,11 @@ const lazy = XPCOMUtils.declareLazy({
  */
 const OnDeviceModelFeatures = Object.freeze({
   Translations: "translations",
-  SmartWindow: "smartWindow",
 });
 
 /** @type {Record<OnDeviceModelFeaturesEnum, string[]>} */
 const FeaturePrefs = Object.freeze({
   [OnDeviceModelFeatures.Translations]: ["browser.translations.enable"],
-  [OnDeviceModelFeatures.SmartWindow]: [
-    "browser.smartwindow.enabled",
-    "browser.smartwindow.tos.consentTime",
-    // makeAiControlSetting's get() calls AIWindow.isBlocked which reads a
-    // cached value of this pref. Without this entry get() can run before
-    // AIWindow's cache is refreshed since pref observers fire in
-    // unpredictable order. This is triggered e.g. when UITour overrides
-    // this pref externally.
-    "browser.ai.control.smartWindow",
-  ],
 });
 
 export const OnDeviceModelManager = {
@@ -95,8 +82,6 @@ export const OnDeviceModelManager = {
     switch (feature) {
       case OnDeviceModelFeatures.Translations:
         return lazy.TranslationsFeature;
-      case OnDeviceModelFeatures.SmartWindow:
-        return lazy.AIWindow;
       default:
         throw new Error(`Unknown feature "${feature}"`);
     }
@@ -111,8 +96,6 @@ export const OnDeviceModelManager = {
     switch (feature) {
       case OnDeviceModelFeatures.Translations:
         return "browser.ai.control.translations";
-      case OnDeviceModelFeatures.SmartWindow:
-        return "browser.ai.control.smartWindow";
       default:
         throw new Error(`Unknown feature "${feature}"`);
     }

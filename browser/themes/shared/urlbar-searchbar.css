@@ -380,7 +380,7 @@ toolbar[inactive="true"] .urlbar,
 }
 
 @media -moz-pref("browser.nova.enabled") {
-  .urlbar:not(moz-smartbar)[breakout] {
+  .urlbar[breakout] {
     > .urlbar-input-container {
       height: var(--urlbar-height);
       outline: var(--urlbar-input-container-border);

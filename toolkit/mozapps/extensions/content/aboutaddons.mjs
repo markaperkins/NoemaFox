@@ -70,7 +70,7 @@ gViewController.defineView("list", async type => {
     filterFn: disabledAddonsFilterFn,
   });
 
-  // Show the colorway, forced-colors and smart window theme notices only
+  // Show the colorway and forced-colors theme notices only
   // in themes list view.
   if (type === "theme") {
     const colorwayNotice = document.createElement("colorway-removal-notice");
@@ -79,10 +79,6 @@ gViewController.defineView("list", async type => {
     const forcedColorsNotice = document.createElement("forced-colors-notice");
     frag.appendChild(forcedColorsNotice);
 
-    const smartWindowNotice = document.createElement(
-      "smartwindow-themes-notice"
-    );
-    frag.appendChild(smartWindowNotice);
   }
 
   list.setSections(sections);

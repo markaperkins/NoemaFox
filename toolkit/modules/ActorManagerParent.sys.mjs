@@ -487,24 +487,6 @@ let JSWINDOWACTORS = {
     messageManagerGroups: ["opensearch"],
   },
 
-  PageExtractor: {
-    parent: {
-      esModuleURI: "resource://gre/actors/PageExtractorParent.sys.mjs",
-    },
-    child: {
-      esModuleURI: "resource://gre/actors/PageExtractorChild.sys.mjs",
-    },
-    matches: [
-      "http://*/*",
-      "https://*/*",
-      "file:///*",
-      "moz-extension://*",
-      "data:text/html,*",
-      "about:reader?*",
-    ],
-    messageManagerGroups: ["browsers", "headless-browsers"],
-  },
-
   PopupAndRedirectBlocking: {
     parent: {
       esModuleURI:

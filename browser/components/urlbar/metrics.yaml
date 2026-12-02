@@ -26,13 +26,9 @@ urlbar:
           user started the search action from. The possible values are: `urlbar`
           , `handoff`, `urlbar_newtab`, `urlbar_addonpage`, and `searchbar`.
         type: string
-      location:
-        description: >
-          Which input was used: fullpage, sidebar, or urlbar.
-        type: string
       window_mode:
         description: >
-          The window mode: classic, private, or smartwindow.
+          The window mode: classic or private.
         type: string
       interaction:
         description: >
@@ -104,8 +100,6 @@ urlbar:
           possible types are:
           `action`,
           `addon`,
-          `ai_chat`,
-          `ai_search_fallback`,
           `autofill_about`,
           `autofill_adaptive_origin`,
           `autofill_adaptive_url`,
@@ -178,20 +172,6 @@ urlbar:
           `themes`, `update`, `viewsource`.
           If there is no action shown in a position that is denoted with `none`.
         type: string
-      chat_id: &chat_id
-        description: >
-          UUID for this smart window session. Unique identifier for each chat
-          conversation. Only set when sap is `smartbar`.
-        type: string
-      intent: &intent
-        description: >
-          What was the detected intent for the request: navigate, search,
-          chat, or empty string. Only set when sap is `smartbar`.
-        type: string
-      model: &model
-        description: >
-          Model selected by the user. Only set when sap is `smartbar`.
-        type: string
     bugs:
       - https://bugzilla.mozilla.org/show_bug.cgi?id=1800414
       - https://bugzilla.mozilla.org/show_bug.cgi?id=1805717
@@ -224,13 +204,9 @@ urlbar:
           user started the search action from. The possible values are: `urlbar`
           , `handoff`, `urlbar_newtab`, `urlbar_addonpage`, and `searchbar`.
         type: string
-      location:
-        description: >
-          Which input was used: fullpage, sidebar, or urlbar.
-        type: string
       window_mode:
         description: >
-          The window mode: classic, private, or smartwindow.
+          The window mode: classic or private.
         type: string
       interaction:
         description: >
@@ -328,9 +304,6 @@ urlbar:
         description: >
           The view time threshold for bounce detection, in seconds.
         type: quantity
-      chat_id: *chat_id
-      intent: *intent
-      model: *model
     bugs:
       - https://bugzilla.mozilla.org/show_bug.cgi?id=1959741
       - https://bugzilla.mozilla.org/show_bug.cgi?id=2009615
@@ -360,13 +333,9 @@ urlbar:
           user started the search action from. The possible values are: `urlbar`
           , `handoff`, `urlbar_newtab`, `urlbar_addonpage`, and `searchbar`.
         type: string
-      location:
-        description: >
-          Which input was used: fullpage, sidebar, or urlbar.
-        type: string
       window_mode:
         description: >
-          The window mode: classic, private, or smartwindow.
+          The window mode: classic or private.
         type: string
       interaction:
         description: >
@@ -436,9 +405,6 @@ urlbar:
           `suggest`
           More values may be added in the future.
         type: string
-      chat_id: *chat_id
-      intent: *intent
-      model: *model
     bugs:
       - https://bugzilla.mozilla.org/show_bug.cgi?id=1960836
       - https://bugzilla.mozilla.org/show_bug.cgi?id=2009615
@@ -463,13 +429,9 @@ urlbar:
           user started the search action from. The possible values are: `urlbar`
           , `handoff`, `urlbar_newtab`, `urlbar_addonpage`, and `searchbar`.
         type: string
-      location:
-        description: >
-          Which input was used: fullpage, sidebar, or urlbar.
-        type: string
       window_mode:
         description: >
-          The window mode: classic, private, or smartwindow.
+          The window mode: classic or private.
         type: string
       interaction:
         description: >
@@ -527,8 +489,6 @@ urlbar:
           not occur and indicates a bug. The possible types are:
           `action`,
           `addon`,
-          `ai_chat`,
-          `ai_search_fallback`,
           `autofill_about`,
           `autofill_adaptive_origin`,
           `autofill_adaptive_url`,
@@ -665,8 +625,6 @@ urlbar:
           possible types are:
           `action`,
           `addon`,
-          `ai_chat`,
-          `ai_search_fallback`,
           `autofill_about`,
           `autofill_adaptive_origin`,
           `autofill_adaptive_url`,
@@ -739,9 +697,6 @@ urlbar:
           `themes`, `update`, `viewsource`.
           If there is no action shown in a position that is denoted with `none`.
         type: string
-      chat_id: *chat_id
-      intent: *intent
-      model: *model
     bugs:
       - https://bugzilla.mozilla.org/show_bug.cgi?id=1797265
       - https://bugzilla.mozilla.org/show_bug.cgi?id=1805717

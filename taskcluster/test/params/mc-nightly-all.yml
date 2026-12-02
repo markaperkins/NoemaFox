@@ -6124,8 +6124,6 @@ files_changed:
   - browser/base/content/test/sidebar/browser_sidebar_switcher.js
   - browser/base/content/test/static/browser_all_files_referenced.js
   - browser/base/moz.build
-  - browser/components/aiwindow/ui/components/ai-chat-message/ai-chat-message.css
-  - browser/components/aiwindow/ui/components/ai-website-chip/ai-website-chip.css
   - browser/components/build/components.conf
   - browser/components/build/nsBrowserCompsCID.h
   - browser/components/migration/IEProfileMigrator.sys.mjs

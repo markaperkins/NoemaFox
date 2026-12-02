@@ -104,9 +104,6 @@ export class ASRouterTelemetry {
       case "menu_message_user_event":
         event = await this.applyMenuMessagePolicy(event);
         break;
-      case "smart_window_promo_user_event":
-        event = await this.applySmartWindowPromoPolicy(event);
-        break;
       case "action_only_user_event":
         event = await this.applyActionOnlyPolicy(event);
         break;
@@ -186,13 +183,6 @@ export class ASRouterTelemetry {
     return { ping, pingType: "menu" };
   }
 
-  async applySmartWindowPromoPolicy(ping) {
-    ping.client_id = await this.telemetryClientId;
-    ping.browser_session_id = lazy.browserSessionId;
-    delete ping.action;
-    return { ping, pingType: "smart_window_promo" };
-  }
-
   async applyMomentsPolicy(ping) {
     ping.client_id = await this.telemetryClientId;
     ping.browser_session_id = lazy.browserSessionId;
@@ -261,8 +251,6 @@ export class ASRouterTelemetry {
       case msg.MENU_MESSAGE_TELEMETRY:
       // Intentional fall-through
       case msg.NEWTAB_MESSAGE_TELEMETRY:
-      // Intentional fall-through
-      case msg.SMART_WINDOW_PROMO_TELEMETRY:
       // Intentional fall-through
       case msg.ACTION_ONLY_TELEMETRY:
       // Intentional fall-through

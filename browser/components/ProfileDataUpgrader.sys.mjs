@@ -12,6 +12,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   FirefoxBridgeExtensionUtils:
     "resource:///modules/FirefoxBridgeExtensionUtils.sys.mjs",
   LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
+  ModelHub: "chrome://global/content/ml/ModelHub.sys.mjs",
   PlacesUIUtils: "moz-src:///browser/components/places/PlacesUIUtils.sys.mjs",
   UsageReporting: "resource://gre/modules/UsageReporting.sys.mjs",
 });
@@ -32,6 +33,53 @@ export let ProfileDataUpgrader = {
     Services.prefs.clearUserPref("browser.ai.control.sidebarChatbot");
     Services.prefs.clearUserPref("sidebar.newTool.migration.aichat");
     Services.prefs.clearUserPref("sidebar.notification.badge.aichat");
+  },
+
+  async removeRetiredMLModels() {
+    if (!(await indexedDB.databases()).some(db => db.name === "modelFiles")) {
+      return;
+    }
+
+    const hub = new lazy.ModelHub();
+    // The cache preserves each file while an active engine still owns it.
+    for (const engineId of [
+      "link-preview",
+      "llm-telemetry-engine",
+      "pdfjs",
+      "simple-text-embedder-engine",
+      "smart-intent",
+      "smart-openai",
+      "smart-openai-memories-generation",
+      "smart-openai-memories-usage",
+      "smart-tab-embedding-engine",
+      "smart-tab-topic-engine",
+      "title-generation-engine",
+    ]) {
+      await hub.deleteFilesByEngine({ engineId });
+    }
+  },
+
+  async removeSmartWindowState() {
+    for (const branch of ["browser.aiwindow.", "browser.smartwindow."]) {
+      for (const pref of Services.prefs.getChildList(branch)) {
+        Services.prefs.clearUserPref(pref);
+      }
+    }
+    Services.prefs.clearUserPref("browser.ai.control.smartWindow");
+
+    await Promise.all(
+      [
+        "chat-store.sqlite",
+        "chat-store.sqlite-journal",
+        "chat-store.sqlite-shm",
+        "chat-store.sqlite-wal",
+        "memories.json.lz4",
+      ].map(name =>
+        IOUtils.remove(PathUtils.join(PathUtils.profileDir, name), {
+          ignoreAbsent: true,
+        })
+      )
+    );
   },
 
   async removeSemanticHistoryIndex() {
@@ -938,30 +986,6 @@ export let ProfileDataUpgrader = {
       // Force all logins to be re-encrypted to make use of more modern crypto.
       // This pref is checked in the initialization of the LoginManagerStorage.
       Services.prefs.setBoolPref("signon.reencryptionNeeded", true);
-    }
-
-    if (existingDataVersion < 164) {
-      const { PREF_BOOL, PREF_INT, PREF_STRING } = Services.prefs;
-      const METHODS = {
-        [PREF_BOOL]: ["getBoolPref", "setBoolPref"],
-        [PREF_INT]: ["getIntPref", "setIntPref"],
-        [PREF_STRING]: ["getStringPref", "setStringPref"],
-      };
-      const OLD_PREFIX = "browser.aiwindow.";
-      for (let oldPref of Services.prefs.getChildList(OLD_PREFIX)) {
-        let prefType = Services.prefs.getPrefType(oldPref);
-        if (
-          !Services.prefs.prefHasUserValue(oldPref) ||
-          !Object.hasOwn(METHODS, prefType)
-        ) {
-          continue;
-        }
-        let newPref =
-          "browser.smartwindow." + oldPref.substring(OLD_PREFIX.length);
-        let [getter, setter] = METHODS[prefType];
-        Services.prefs[setter](newPref, Services.prefs[getter](oldPref));
-        Services.prefs.clearUserPref(oldPref);
-      }
     }
 
     if (existingDataVersion < 166) {

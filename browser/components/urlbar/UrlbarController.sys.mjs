@@ -7,7 +7,6 @@ import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
 /**
  * @import {BrowserSearchTelemetry} from "moz-src:///browser/components/search/BrowserSearchTelemetry.sys.mjs"
  * @import {ProvidersManager} from "moz-src:///browser/components/urlbar/UrlbarProvidersManager.sys.mjs"
- * @import {SapLocation, SmartbarInput} from "moz-src:///browser/components/urlbar/content/SmartbarInput.mjs"
  * @import {UrlbarView} from "chrome://browser/content/urlbar/UrlbarView.mjs"
  * @import {WindowMode} from "moz-src:///browser/components/urlbar/content/UrlbarInput.mjs"
  */
@@ -392,44 +391,6 @@ export class UrlbarController {
         if (!this.view.visibleRowCount) {
           // Leave it to the default behaviour if there are not results.
           break;
-        }
-
-        // In smartbar mode, mirror the urlbar's circular Tab pattern: cycle
-        // through results, then continue into the action buttons (Add Tab,
-        // memories, Submit), then wrap back to the first result. Shift+Tab
-        // mirrors the cycle in reverse. The view stays open the whole time;
-        // Tab from the action buttons back into the result list is handled
-        // by SmartbarInput.#onActionButtonsKeyDown.
-        if (
-          this.input.sapName == "smartbar" &&
-          this.view.isOpen &&
-          !event.ctrlKey &&
-          !event.altKey
-        ) {
-          const atEnd =
-            !event.shiftKey &&
-            this.view.selectedElement == this.view.getLastSelectableElement();
-          const atStart =
-            event.shiftKey &&
-            this.view.selectedElement == this.view.getFirstSelectableElement();
-
-          if (atEnd || atStart) {
-            if (executeAction) {
-              this.view.selectedRowIndex = -1;
-              // SAP is `smartbar`, so we can safely cast to SmartbarInput.
-              const smartbar = /** @type {SmartbarInput} */ (
-                /** @type {unknown} */ (this.input)
-              );
-              if (atEnd) {
-                smartbar.focusFirstActionButton();
-              } else {
-                smartbar.focusLastActionButton();
-              }
-            }
-            event.preventDefault();
-            break;
-          }
-          // Otherwise, fall through to the default cycling behaviour.
         }
 
         // Change the tab behavior when urlbar view is open.
@@ -938,11 +899,8 @@ class TelemetryEvent {
    *   One of "unknown", "autofill", "visiturl", "bookmark", "help", "history",
    *   "keyword", "searchengine", "searchsuggestion", "switchtab", "remotetab",
    *   "extension", "oneoff", "dismiss".
-   * @property {SapLocation} [location]
-   *   The location where the interaction occurred.
-   *   Required when sap is "smartbar".
    * @property {WindowMode} [windowMode]
-   *   The window mode: classic, private, or smartwindow.
+   *   The window mode: classic or private.
    */
 
   /**
@@ -1086,9 +1044,7 @@ class TelemetryEvent {
       selIndex: internalDetails.selIndex,
       selType: internalDetails.selType,
       pickedActionKey: internalDetails.pickedActionKey,
-      location: internalDetails.location,
       windowMode: internalDetails.windowMode,
-      ...this.#getOptionalSmartbarTelemetry(internalDetails.searchSource),
     });
 
     if (!internalDetails.isSessionOngoing) {
@@ -1130,7 +1086,7 @@ class TelemetryEvent {
    *
    * @param {string} searchSource
    *   The search source string to convert.
-   * @returns {null|"urlbar"|"searchbar"|"smartbar"|"handoff"|"urlbar_newtab"|"urlbar_addonpage"}
+   * @returns {null|"urlbar"|"searchbar"|"handoff"|"urlbar_newtab"|"urlbar_addonpage"}
    *   The sap value for urlbar.* telemetry or null if the browser window
    *   already started closing. In that case, no telemetry should be recorded.
    */
@@ -1142,9 +1098,6 @@ class TelemetryEvent {
     // TODO (bug 2024630): Ideally, we would not add every new SAP here.
     if (searchSource === "searchbar") {
       return "searchbar";
-    }
-    if (searchSource === "smartbar") {
-      return "smartbar";
     }
     if (browserWindow.closed) {
       // If the browser window has already started closing, then we bail-out.
@@ -1197,18 +1150,8 @@ class TelemetryEvent {
    *   actions row, which can contain multiple action buttons.
    * @param {number} [details.viewTime]
    *   The length of the view time in milliseconds.
-   * @param {SapLocation} [details.location]
-   *   The location where the interaction occurred.
-   *   Required when sap is "smartbar".
    * @param {WindowMode} [details.windowMode]
-   *   The window mode: classic, private, or smartwindow.
-   * @param {string} [details.chatId]
-   *   UUID for this smart window session. Unique identifier for each chat
-   *   conversation. Only set when sap is `smartbar`.
-   * @param {string} [details.intent]
-   *   The detected intent for the input. Only set when sap is `smartbar`.
-   * @param {string} [details.model]
-   *   Model selected by the user. Only set when sap is `smartbar`.
+   *   The window mode: classic or private.
    */
   #recordSearchEngagementTelemetry(
     method,
@@ -1225,23 +1168,12 @@ class TelemetryEvent {
       selType,
       pickedActionKey = null,
       viewTime = 0,
-      location = null,
-      chatId = "",
-      intent = "",
-      model = "",
       windowMode,
     }
   ) {
     let sap = this.#searchSourceToSap(searchSource);
     if (!sap) {
       return;
-    }
-    // The extra_key `location` is optional, but required for the smartbar.
-    // TODO (bug 2024631): Support location for all SAPs.
-    if (this._controller.input.sapName === "smartbar" && !location) {
-      throw new Error(
-        "Telemetry extra_key `location` is required for smartbar"
-      );
     }
     searchMode = searchMode ?? this._controller.input.searchMode;
 
@@ -1305,10 +1237,7 @@ class TelemetryEvent {
           provider,
           engagement_type:
             selType === "help" ||
-            selType === "dismiss" ||
-            selType === "ask_button" ||
-            selType === "navigate_button" ||
-            selType === "search_button"
+            selType === "dismiss"
               ? selType
               : action,
           search_engine_default_id,
@@ -1316,9 +1245,6 @@ class TelemetryEvent {
           results,
           actions,
           window_mode: windowMode,
-          ...(sap === "smartbar"
-            ? { location, chat_id: chatId, intent, model }
-            : {}),
         };
         lazy.logger.info(`engagement event:`, eventInfo);
         Glean.urlbar.engagement.record(eventInfo);
@@ -1338,9 +1264,6 @@ class TelemetryEvent {
           results,
           actions,
           window_mode: windowMode,
-          ...(sap === "smartbar"
-            ? { location, chat_id: chatId, intent, model }
-            : {}),
         };
         lazy.logger.info(`abandonment event:`, eventInfo);
         Glean.urlbar.abandonment.record(eventInfo);
@@ -1370,9 +1293,6 @@ class TelemetryEvent {
           results,
           feature: "suggest",
           window_mode: windowMode,
-          ...(sap === "smartbar"
-            ? { location, chat_id: chatId, intent, model }
-            : {}),
         };
         lazy.logger.info(`disable event:`, eventInfo);
         Glean.urlbar.disable.record(eventInfo);
@@ -1402,9 +1322,6 @@ class TelemetryEvent {
             "events.bounce.maxSecondsFromLastSearch"
           ),
           window_mode: windowMode,
-          ...(sap === "smartbar"
-            ? { location, chat_id: chatId, intent, model }
-            : {}),
         };
         lazy.logger.info(`bounce event:`, eventInfo);
         Glean.urlbar.bounce.record(eventInfo);
@@ -1414,30 +1331,6 @@ class TelemetryEvent {
         console.error(`Unknown telemetry event method: ${method}`);
       }
     }
-  }
-
-  /**
-   * Returns Smart Window telemetry data for SAP `smartbar`.
-   *
-   * @param {string} searchSource
-   *   The search source identifier.
-   * @returns {{ chatId: string, intent: string, model: string } | null}
-   *   Telemetry for the smartbar.
-   */
-  #getOptionalSmartbarTelemetry(searchSource) {
-    const isSmartbar = this.#searchSourceToSap(searchSource) === "smartbar";
-    if (!isSmartbar) {
-      return null;
-    }
-    // If SAP is `smartbar` we can safely cast to type `SmartbarInput`.
-    const input = /** @type {SmartbarInput} */ (
-      /** @type {unknown} */ (this._controller.input)
-    );
-    return {
-      chatId: input.conversationTelemetryInfo?.chat_id ?? "",
-      intent: input.smartbarAction ?? "",
-      model: input.modelName ?? "",
-    };
   }
 
   /**
@@ -1960,9 +1853,7 @@ class TelemetryEvent {
       searchMode: details.searchMode,
       selIndex: details.selIndex,
       selType: details.selType,
-      location: details.location,
       windowMode: details.windowMode,
-      ...this.#getOptionalSmartbarTelemetry(details.searchSource),
     });
 
     this._lastSearchDetailsForDisableSuggestTracking = null;
@@ -2103,9 +1994,7 @@ class TelemetryEvent {
       selIndex: details.selIndex,
       selType: details.selType,
       viewTime: viewTime / 1000,
-      location: details.location,
       windowMode: details.windowMode,
-      ...this.#getOptionalSmartbarTelemetry(details.searchSource),
     });
   }
 }

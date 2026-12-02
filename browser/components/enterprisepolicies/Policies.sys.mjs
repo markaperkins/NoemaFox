@@ -136,7 +136,6 @@ export var Policies = {
           ["browser.translations.enable"],
           "browser.ai.control.translations",
         ],
-        ["SmartWindow", [], "browser.ai.control.smartWindow"],
       ];
 
       const defaultItem = param.Default;
@@ -1926,40 +1925,6 @@ export var Policies = {
           );
         }
       })();
-    },
-  },
-
-  GenerativeAI: {
-    onBeforeAddons(manager, param) {
-      let policies = Services.policies.getActivePolicies();
-      if (policies.AIControls) {
-        lazy.log.warn("Ignoring GenerativeAI policy in favor of AIControls");
-        return;
-      }
-
-      const defaultValue = "Enabled" in param ? param.Enabled : undefined;
-
-      const features = [
-        [
-          "SmartWindow",
-          ["browser.smartwindow.enabled"],
-          "browser.ai.control.smartWindow",
-        ],
-      ];
-
-      for (const [key, prefs, aiControlPref] of features) {
-        const value = key in param ? param[key] : defaultValue;
-        if (value !== undefined) {
-          for (const pref of prefs) {
-            PoliciesUtils.setDefaultPref(pref, value, param.Locked);
-          }
-          PoliciesUtils.setDefaultPref(
-            aiControlPref,
-            value ? "enabled" : "blocked",
-            param.Locked
-          );
-        }
-      }
     },
   },
 

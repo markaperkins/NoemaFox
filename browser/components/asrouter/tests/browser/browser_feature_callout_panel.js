@@ -858,24 +858,8 @@ add_task(async function feature_callout_more_button_with_dismiss() {
 });
 
 add_task(async function test_content_document_selector() {
-  const { AIWindowAccountAuth } = ChromeUtils.importESModule(
-    "moz-src:///browser/components/aiwindow/ui/modules/AIWindowAccountAuth.sys.mjs"
-  );
-  await SpecialPowers.pushPrefEnv({
-    set: [
-      ["browser.smartwindow.enabled", true],
-      ["browser.smartwindow.firstrun.hasCompleted", true],
-    ],
-  });
-  const stub = sinon
-    .stub(AIWindowAccountAuth, "ensureAIWindowAccess")
-    .resolves(true);
-  const win = await BrowserTestUtils.openNewBrowserWindow({ aiWindow: true });
-  await BrowserTestUtils.waitForMutationCondition(
-    win.document.documentElement,
-    { attributes: true },
-    () => win.document.documentElement.hasAttribute("ai-window")
-  );
+  const win = await BrowserTestUtils.openNewBrowserWindow();
+  await win.SidebarController.show("viewHistorySidebar");
   const browser = win.gBrowser.selectedBrowser;
   const config = {
     win,
@@ -887,7 +871,7 @@ add_task(async function test_content_document_selector() {
 
   const message = getTestMessage();
   message.content.screens[0].anchors[0].selector =
-    "hbox.deck-selected browser::%document% body";
+    "#sidebar::%document% :root";
   const sandbox = sinon.createSandbox();
 
   const doc = win.document;
@@ -910,7 +894,5 @@ add_task(async function test_content_document_selector() {
   win.document.querySelector(calloutDismissSelector).click();
   await waitForCalloutRemoved(win.document);
   await BrowserTestUtils.closeWindow(win);
-  await SpecialPowers.popPrefEnv();
   sandbox.restore();
-  stub.restore();
 });

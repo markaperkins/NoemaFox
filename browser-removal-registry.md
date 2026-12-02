@@ -56,6 +56,8 @@ The Page Assist prototype has been removed from source, including its actors, si
 
 The sidebar chatbot has been removed from source, including provider integrations, page and selection sharing, prompt actions, shortcuts, sidebar UI, settings, policy, experiment and onboarding hooks, and provider artwork. NoemaFox clears the old chatbot preferences and launcher entry from its profile. The profile cleanup has regression coverage. Package and runtime verification are pending.
 
+Smart Window has been removed from source, including the separate window and startup routes, assistant, Smart Bar and provider, chat history and memories, prompts, rollout and onboarding hooks, support styles, and the page extraction and tool policy code that served the assistant. NoemaFox restores saved ordinary tabs and substitutes a new tab for retired assistant pages. It also deletes the old assistant profile data and retires cache ownership by engine ID, preserving files shared with other engines. Profile cleanup and session restore have regression coverage. Package and runtime verification are pending.
+
 ## Upstream references
 
 - [Firefox ESR source](https://github.com/mozilla-firefox/firefox/tree/FIREFOX_153_8_0esr_RELEASE)

@@ -110,7 +110,6 @@ Preferences.addAll([
   // have base Settings here
   { id: "browser.ai.control.default", type: "string" },
   { id: "browser.ai.control.translations", type: "string" },
-  { id: "browser.ai.control.smartWindow", type: "string" },
 
   // Update
   { id: "browser.preferences.advanced.selectedTabIndex", type: "int" },
@@ -583,10 +582,6 @@ Preferences.addSetting({
 Preferences.addSetting({
   id: "aiControlTranslations",
   pref: "browser.ai.control.translations",
-});
-Preferences.addSetting({
-  id: "aiControlSmartWindow",
-  pref: "browser.ai.control.smartWindow",
 });
 
 function createDefaultBrowserConfig({

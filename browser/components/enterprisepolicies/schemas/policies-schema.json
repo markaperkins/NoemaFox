@@ -56,18 +56,6 @@
               "type": "boolean"
             }
           }
-        },
-        "SmartWindow": {
-          "type": "object",
-          "properties": {
-            "Value": {
-              "type": "string",
-              "enum": ["available", "blocked"]
-            },
-            "Locked": {
-              "type": "boolean"
-            }
-          }
         }
       }
     },
@@ -1021,21 +1009,6 @@
           "type": "boolean"
         },
         "OnlineEnabled": {
-          "type": "boolean"
-        },
-        "Locked": {
-          "type": "boolean"
-        }
-      }
-    },
-
-    "GenerativeAI": {
-      "type": "object",
-      "properties": {
-        "SmartWindow": {
-          "type": "boolean"
-        },
-        "Enabled": {
           "type": "boolean"
         },
         "Locked": {

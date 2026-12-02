@@ -550,8 +550,6 @@ add_task(async function test_ml_engine_get_status_by_engine_id() {
         baseURL: null,
         apiKey: null,
         extraHeaders: null,
-        serviceType: null,
-        purpose: null,
       },
     },
   };

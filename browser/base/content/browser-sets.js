@@ -8,8 +8,6 @@ document.addEventListener(
     const lazy = {};
     ChromeUtils.defineESModuleGetters(lazy, {
       TranslationsParent: "resource://gre/actors/TranslationsParent.sys.mjs",
-      AIWindowUI:
-        "moz-src:///browser/components/aiwindow/ui/modules/AIWindowUI.sys.mjs",
     });
 
     // <commandset id="mainCommandSet"> defined in browser-sets.inc.xhtml
@@ -19,15 +17,7 @@ document.addEventListener(
       .addEventListener("command", event => {
         switch (event.target.id) {
           case "cmd_newNavigator":
-            if (AIWindow.isDefaultWindow) {
-              AIWindow.launchWindow(
-                gBrowser?.selectedBrowser,
-                true,
-                "keyboard_shortcut"
-              );
-            } else {
-              OpenBrowserWindow();
-            }
+            OpenBrowserWindow();
             break;
           case "cmd_handleBackspace":
             BrowserCommands.handleBackspace();
@@ -255,15 +245,6 @@ document.addEventListener(
             break;
           case "cmd_openUnifiedExtensionsPanel":
             gUnifiedExtensions.openPanel(event);
-            break;
-          case "Tools:ClassicWindow":
-            OpenBrowserWindow({ aiWindow: false });
-            break;
-          case "Tools:AIWindow":
-            AIWindow.launchWindow(gBrowser?.selectedBrowser, true, "menu");
-            break;
-          case "Tools:ChatsHistory":
-            FirefoxViewHandler.openTab("chats");
             break;
           case "Tools:Sanitize":
             Sanitizer.showUI(window);

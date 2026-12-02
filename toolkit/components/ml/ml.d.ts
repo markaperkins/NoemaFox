@@ -35,10 +35,7 @@ type UntypedEngineRequest = {
 
 export type EngineRequests = EnsureAllFeatures<{
   "about-inference": UntypedEngineRequest;
-  "simple-text-embedder": UntypedEngineRequest;
-  "smart-intent": UntypedEngineRequest;
   "formfill-classification": UntypedEngineRequest;
-  chat: UntypedEngineRequest;
 
   "suggest-intent-classification": {
     /**
@@ -71,8 +68,6 @@ export type EngineRequests = EnsureAllFeatures<{
  */
 export type EngineFeatureIds =
   | "about-inference"
-  | "simple-text-embedder"
-  | "smart-intent"
   | "formfill-classification"
   | "suggest-intent-classification"
   | "suggest-NER";
@@ -96,8 +91,6 @@ type BasicEngineOptions = Partial<{
  */
 export type EngineCreateOptions = EnsureAllFeatures<{
   "about-inference": BasicEngineOptions;
-  "simple-text-embedder": BasicEngineOptions;
-  "smart-intent": BasicEngineOptions;
   "formfill-classification": BasicEngineOptions;
   "suggest-intent-classification": BasicEngineOptions;
   "suggest-NER": BasicEngineOptions;
@@ -124,11 +117,6 @@ type UntypedEngineResponse = {
   resourcesAfter: ResourceMeasurement;
 };
 
-type ChatEngineResponse = {
-  finalOutput: string;
-  metrics: unknown;
-} & UntypedEngineResponse;
-
 /**
  * Base metrics common to all pipeline runs.
  */
@@ -150,9 +138,6 @@ interface ClassificationMetrics extends BaseMetrics {
 
 export type EngineResponses = EnsureAllFeatures<{
   "about-inference": UntypedEngineResponse;
-  chat: ChatEngineResponse;
-  "simple-text-embedder": UntypedEngineResponse;
-  "smart-intent": UntypedEngineResponse;
   "formfill-classification": UntypedEngineResponse;
   "suggest-intent-classification": Array<{
     label: string;

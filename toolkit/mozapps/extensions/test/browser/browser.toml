@@ -136,8 +136,6 @@ https_first_disabled = true
 
 ["browser_html_sitepermission_addons.js"]
 
-["browser_html_smartwindow_themes_notice.js"]
-
 ["browser_html_updates.js"]
 https_first_disabled = true
 

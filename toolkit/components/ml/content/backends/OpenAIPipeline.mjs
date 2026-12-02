@@ -347,30 +347,11 @@ export class OpenAIPipeline {
   ) {
     lazy.console.debug("Running OpenAI pipeline");
     try {
-      const {
-        baseURL,
-        apiKey,
-        modelId,
-        serviceType,
-        purpose,
-        extraHeaders,
-        engineId,
-      } = this.#options;
-      const fxAccountToken = request.fxAccountToken
-        ? request.fxAccountToken
-        : null;
-      const chatId = request.chatId;
-
+      const { baseURL, apiKey, modelId, extraHeaders } = this.#options;
       const client = new OpenAIPipeline.OpenAILib.OpenAI({
         baseURL: baseURL ? baseURL : "http://localhost:11434/v1",
-        apiKey: apiKey || fxAccountToken || "apiKey",
-        defaultHeaders: {
-          ...extraHeaders,
-          "service-type": serviceType || "ai",
-          purpose: purpose || "chat",
-          "x-engine-id": engineId,
-          "chat-id": chatId,
-        },
+        apiKey: apiKey || "apiKey",
+        defaultHeaders: extraHeaders ?? undefined,
       });
       const stream = request.streamOptions?.enabled || false;
       const tools = request.tools || [];

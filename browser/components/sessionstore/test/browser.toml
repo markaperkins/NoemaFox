@@ -262,6 +262,8 @@ skip-if = [
 
 ["browser_restore_private_tab_os.js"]
 
+["browser_restore_removed_smartwindow.js"]
+
 ["browser_restore_redirect.js"]
 https_first_disabled = true
 

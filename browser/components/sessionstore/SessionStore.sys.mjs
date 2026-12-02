@@ -176,8 +176,6 @@ XPCOMUtils.defineLazyServiceGetters(lazy, {
 ChromeUtils.defineESModuleGetters(lazy, {
   AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
   NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
-  AIWindow:
-    "moz-src:///browser/components/aiwindow/ui/modules/AIWindow.sys.mjs",
   AsyncShutdown: "resource://gre/modules/AsyncShutdown.sys.mjs",
   BrowserWindowTracker: "resource:///modules/BrowserWindowTracker.sys.mjs",
   DevToolsShim: "chrome://devtools-startup/content/DevToolsShim.sys.mjs",
@@ -2098,10 +2096,6 @@ var SessionStoreInternal = {
 
     if (aWindow.document.documentElement.hasAttribute("taskbartab")) {
       this._windows[aWindow.__SSi].isTaskbarTab = true;
-    }
-
-    if (lazy.AIWindow.isAIWindowActiveAndEnabled(aWindow)) {
-      this._windows[aWindow.__SSi].isAIWindow = true;
     }
 
     let tabbrowser = aWindow.gBrowser;
@@ -4959,7 +4953,6 @@ var SessionStoreInternal = {
     WINDOW_SHOWING_PROMISES.get(window).promise.then(win =>
       this.restoreWindows(win, state, {
         overwriteTabs: true,
-        trigger: "undo_close",
       })
     );
 
@@ -5311,15 +5304,7 @@ var SessionStoreInternal = {
       // the state we're trying to restore and then fallback to the last selected
       // window.
       let windowToUse = windows[lastSessionWindowID];
-      let lastWindowIsAIWindow =
-        lastWindow && lazy.AIWindow.isAIWindowActive(lastWindow);
-      let thisWindowIsAIWindow =
-        !!winState.isAIWindow && lazy.AIWindow.isAIWindowEnabled();
-      if (
-        !windowToUse &&
-        canUseLastWindow &&
-        lastWindowIsAIWindow == thisWindowIsAIWindow
-      ) {
+      if (!windowToUse && canUseLastWindow) {
         windowToUse = lastWindow;
         canUseLastWindow = false;
       }
@@ -5614,7 +5599,6 @@ var SessionStoreInternal = {
       winData.workspaceID = workspaceID;
     }
 
-    winData.isAIWindow = lazy.AIWindow.isAIWindowActive(aWindow);
   },
 
   /**
@@ -6275,7 +6259,7 @@ var SessionStoreInternal = {
       let state = this._statesToRestore[WINDOW_RESTORE_IDS.get(window)];
       // Wait for these promises after we've restored data into them below.
       resizePromises.push(
-        this.restoreWindowFeatures(window, state.windows[0], state.options)
+        this.restoreWindowFeatures(window, state.windows[0])
       );
     }
 
@@ -6500,6 +6484,14 @@ var SessionStoreInternal = {
     if (TAB_STATE_FOR_BROWSER.has(browser)) {
       this._log.warn("Must reset tab before calling restoreTab.");
       return;
+    }
+
+    const legacySmartWindowPage =
+      /^(?:about:aichatcontent|chrome:\/\/browser\/content\/aiwindow\/(?:aiWindow|firstrun)\.html)(?:[?#]|$)/;
+    if (tabData.entries?.some(entry => legacySmartWindowPage.test(entry.url))) {
+      tabData.entries = tabData.entries.map(entry =>
+        legacySmartWindowPage.test(entry.url) ? { url: "about:newtab" } : entry
+      );
     }
 
     let loadArguments = options.loadArguments;
@@ -6795,37 +6787,11 @@ var SessionStoreInternal = {
    */
   restoreWindowFeatures: function ssi_restoreWindowFeatures(
     aWindow,
-    aWinData,
-    aOptions = {}
+    aWinData
   ) {
     var hidden = aWinData.hidden ? aWinData.hidden.split(",") : [];
     var isTaskbarTab =
       aWindow.document.documentElement.hasAttribute("taskbartab");
-
-    // A restored window keeps its saved type: Classic stays Classic and Smart
-    // stays Smart, for both automatic (startup.page=3 / crash) and manual
-    // "Restore previous session" restores.
-    // The only exception is the new startup window when Smart Window is the user's
-    // default and we are NOT auto-restoring a session.
-    // aOptions.firstWindow is set only for the initial startup window (manual
-    // restores don't set it), and willRestore() is true only for automatic
-    // restore / crash recovery — so this forces Smart for a genuinely new
-    // default startup window, never for a window restored from a saved session.
-    const isNewDefaultStartupWindow =
-      aOptions.firstWindow &&
-      !lazy.SessionStartup.willRestore() &&
-      lazy.AIWindow.shouldOpenAsSmartWindow();
-    const shouldBeAIWindow =
-      isNewDefaultStartupWindow ||
-      (!!aWinData.isAIWindow && lazy.AIWindow.isAIWindowEnabled());
-
-    const trigger = aOptions.trigger ?? "open_browser";
-
-    if (lazy.AIWindow.isAIWindowActive(aWindow) !== shouldBeAIWindow) {
-      lazy.AIWindow.toggleAIWindow(aWindow, shouldBeAIWindow, trigger);
-    } else if (shouldBeAIWindow) {
-      lazy.AIWindow.recordOpenWindowTelemetry(trigger);
-    }
 
     if (!isTaskbarTab) {
       WINDOW_HIDEABLE_FEATURES.forEach(function (aItem) {
@@ -7244,7 +7210,6 @@ var SessionStoreInternal = {
    */
   _openWindowWithState: function ssi_openWindowWithState(aState) {
     // Build arguments string
-    let argString;
     // Build feature string
     let features;
     let winState = aState.windows[0];
@@ -7287,31 +7252,14 @@ var SessionStoreInternal = {
       }
     });
 
-    // A window CANNOT be both a Private Window and an AI Window
     if (winState.isPrivate) {
       features.push("private");
-    } else if (winState.isAIWindow) {
-      let tab = winState.tabs[winState.selected - 1];
-      let restoreSessionURL = "";
-      if (tab.entries.length) {
-        // tab.index is 1-based in the session store format (0/falsy means unset).
-        let activeIndex = (tab.index || tab.entries.length) - 1;
-        restoreSessionURL = tab.entries[activeIndex].url;
-      }
-      argString = lazy.AIWindow.handleAIWindowOptions({
-        openerWindow: null,
-        args: argString,
-        aiWindow: winState.isAIWindow,
-        restoreSessionURL,
-      });
     }
 
-    if (!argString) {
-      argString = Cc["@mozilla.org/supports-string;1"].createInstance(
-        Ci.nsISupportsString
-      );
-      argString.data = "";
-    }
+    const argString = Cc["@mozilla.org/supports-string;1"].createInstance(
+      Ci.nsISupportsString
+    );
+    argString.data = "";
 
     this._log.debug(
       `Opening window:${winState.closedId} with features: ${features.join(

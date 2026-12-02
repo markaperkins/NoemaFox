@@ -156,35 +156,6 @@ export const FEATURES = {
     engineId: "formfill-classification-engine",
     fluentId: "mlmodel-formfill-engine",
   },
-  // see toolkit/components/ml/content/nlp/EmbeddingsGenerator.sys.mjs
-  "simple-text-embedder": {
-    engineId: "simple-text-embedder-engine",
-  },
-  // see browser/components/aiwindow/models/IntentClassifier.sys.mjs
-  "smart-intent": {
-    engineId: "smart-intent",
-  },
-  chat: {
-    engineId: "smart-openai",
-  },
-  "title-generation": {
-    engineId: "title-generation-engine",
-  },
-  "conversation-suggestions-sidebar-starter": {
-    engineId: "smart-openai",
-  },
-  "conversation-suggestions-followup": {
-    engineId: "smart-openai",
-  },
-  "memories-initial-generation-system": {
-    engineId: "smart-openai-memories-generation",
-  },
-  "memories-message-classification-system": {
-    engineId: "smart-openai-memories-usage",
-  },
-  "llm-telemetry": {
-    engineId: "llm-telemetry-engine",
-  },
 };
 
 /**
@@ -353,7 +324,6 @@ export const AllowedBoolean = [false, true];
 /**
  * @import { TranslationsEngineParent } from "../../translations/actors/TranslationsEngineParent.sys.mjs"
  * @import { StaticEmbeddingsOptions } from "./backends/StaticEmbeddingsPipeline.d.ts"
- * @import { PURPOSES, SERVICE_TYPES } from "../../../../browser/components/aiwindow/models/Utils.sys.mjs"
  */
 
 const PIPELINE_TEST_NAMES = ["moz-echo", "test-echo"];
@@ -613,20 +583,6 @@ export class PipelineOptions {
   staticEmbeddingsOptions = null;
 
   /**
-   * The service type for an OpenAIPipeline.
-   *
-   * @type {SERVICE_TYPES[keyof SERVICE_TYPES] | null}
-   */
-  serviceType = null;
-
-  /**
-   * The purpose of the request, used for telemetry tracking.
-   *
-   * @type {PURPOSES[keyof PURPOSES] | null}
-   */
-  purpose = null;
-
-  /**
    * This option allows for extra headers to be passed to
    * OpenAI-API-compatable endpoints
    *
@@ -841,8 +797,6 @@ export class PipelineOptions {
       "baseURL",
       "apiKey",
       "staticEmbeddingsOptions",
-      "serviceType",
-      "purpose",
       "extraHeaders",
     ];
 
@@ -990,8 +944,6 @@ export class PipelineOptions {
       baseURL: this.baseURL,
       apiKey: this.apiKey,
       staticEmbeddingsOptions: this.staticEmbeddingsOptions,
-      serviceType: this.serviceType,
-      purpose: this.purpose,
       extraHeaders: this.extraHeaders,
     };
   }
@@ -1020,8 +972,6 @@ export class PipelineOptions {
     "flowId",
     "logLevel",
     "timeoutMS",
-    "serviceType",
-    "purpose",
   ]);
 
   /**

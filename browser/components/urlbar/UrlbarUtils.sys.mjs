@@ -10,15 +10,12 @@
 /**
  * @import {Query} from "./UrlbarProvidersManager.sys.mjs"
  * @import {SearchEngine} from "moz-src:///toolkit/components/search/SearchEngine.sys.mjs"
- * @import {SmartbarInput} from "chrome://browser/content/urlbar/SmartbarInput.mjs"
  * @import {UrlbarSearchStringTokenData} from "./UrlbarTokenizer.sys.mjs"
  */
 
 import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 
 const lazy = XPCOMUtils.declareLazy({
-  AIWindow:
-    "moz-src:///browser/components/aiwindow/ui/modules/AIWindow.sys.mjs",
   BrowserUIUtils: "resource:///modules/BrowserUIUtils.sys.mjs",
   ContextualIdentityService:
     "resource://gre/modules/ContextualIdentityService.sys.mjs",
@@ -104,12 +101,10 @@ export var UrlbarUtils = {
   // because we don't want to make downgrades unnecessarily hard.
   RESULT_GROUP: Object.freeze({
     ABOUT_PAGES: "aboutPages",
-    AI: "ai",
     GENERAL: "general",
     GENERAL_PARENT: "generalParent",
     FORM_HISTORY: "formHistory",
     HEURISTIC_AUTOFILL: "heuristicAutofill",
-    HEURISTIC_AI_CHAT: "heuristicAiChat",
     HEURISTIC_ENGINE_ALIAS: "heuristicEngineAlias",
     HEURISTIC_EXTENSION: "heuristicExtension",
     HEURISTIC_FALLBACK: "heuristicFallback",
@@ -167,7 +162,6 @@ export var UrlbarUtils = {
     // A restrict keyword result, could be @bookmarks, @history, or @tabs.
     RESTRICT: 9,
     // An AI chat result.
-    AI_CHAT: 10,
 
     // When you add a new type, also add its schema to
     // UrlbarUtils.RESULT_PAYLOAD_SCHEMA below.  Also consider checking if
@@ -601,8 +595,6 @@ export var UrlbarUtils = {
     }
     if (result.heuristic) {
       switch (result.providerName) {
-        case "UrlbarProviderAiChat":
-          return this.RESULT_GROUP.HEURISTIC_AI_CHAT;
         case "UrlbarProviderAliasEngines":
           return this.RESULT_GROUP.HEURISTIC_ENGINE_ALIAS;
         case "UrlbarProviderAutofill":
@@ -668,8 +660,6 @@ export var UrlbarUtils = {
         return this.RESULT_GROUP.REMOTE_TAB;
       case this.RESULT_TYPE.RESTRICT:
         return this.RESULT_GROUP.RESTRICT_SEARCH_KEYWORD;
-      case this.RESULT_TYPE.AI_CHAT:
-        return this.RESULT_GROUP.AI;
     }
     return this.RESULT_GROUP.GENERAL;
   },
@@ -1842,9 +1832,6 @@ export var UrlbarUtils = {
         if (result.providerName == "UrlbarProviderTabToSearch") {
           return "tabtosearch";
         }
-        if (result.providerName == "UrlbarProviderAiChat") {
-          return "ai_search_fallback";
-        }
         if (result.payload.suggestion) {
           let type = result.payload.trending ? "trending" : "searchsuggestion";
           if (result.isRichSuggestion) {
@@ -1924,8 +1911,6 @@ export var UrlbarUtils = {
           return "restrict_keyword_actions";
         }
         break;
-      case this.RESULT_TYPE.AI_CHAT:
-        return "ai_chat";
     }
     return "unknown";
   },
@@ -2066,9 +2051,6 @@ export var UrlbarUtils = {
       case this.RESULT_GROUP.RESTRICT_SEARCH_KEYWORD: {
         return "restrict_keyword";
       }
-      case this.RESULT_GROUP.AI: {
-        return "ai";
-      }
     }
 
     return result.heuristic ? "heuristic" : "unknown";
@@ -2146,9 +2128,6 @@ export var UrlbarUtils = {
           return result.providerName == "UrlbarProviderRecentSearches"
             ? "recent_search"
             : "search_history";
-        }
-        if (result.providerName === "UrlbarProviderAiChat") {
-          return "ai_search_fallback";
         }
         if (result.payload.suggestion) {
           let type = result.payload.trending
@@ -2234,8 +2213,6 @@ export var UrlbarUtils = {
           return "restrict_keyword_actions";
         }
         break;
-      case this.RESULT_TYPE.AI_CHAT:
-        return "ai_chat";
     }
 
     return "unknown";
@@ -2381,32 +2358,6 @@ export var UrlbarUtils = {
       }
       index = highlightIndex + highlightLength;
     }
-  },
-
-  /**
-   * Gets the URL bar element that should be focused for the given window.
-   * Returns window.gURLBar for regular browser windows, or the smartbar
-   * for AI windows in immersive view.
-   *
-   * @param {Window} window
-   *   The window to get the URL bar for.
-   * @returns {UrlbarInput | SmartbarInput }
-   *   The URL bar element that should be focused.
-   */
-  getURLBarForFocus(window) {
-    /** @type {UrlbarInput | SmartbarInput} */
-    let urlbar = window.gURLBar;
-    // Check if we're in an AI window with immersive view (no address bar visible)
-    if (
-      lazy.AIWindow.isAIWindowActive(window) &&
-      lazy.AIWindow.shouldUseImmersiveView(window.gBrowser.currentURI)
-    ) {
-      let smartbar = lazy.AIWindow.getSmartbarForWindow(window);
-      if (smartbar) {
-        urlbar = smartbar;
-      }
-    }
-    return urlbar;
   },
 
   /**
@@ -3074,21 +3025,6 @@ UrlbarUtils.RESULT_PAYLOAD_SCHEMA = {
       },
       providesSearchMode: {
         type: "boolean",
-      },
-    },
-  },
-  [UrlbarUtils.RESULT_TYPE.AI_CHAT]: {
-    type: "object",
-    required: ["icon", "query", "title"],
-    properties: {
-      icon: {
-        type: "string",
-      },
-      query: {
-        type: "string",
-      },
-      title: {
-        type: "string",
       },
     },
   },

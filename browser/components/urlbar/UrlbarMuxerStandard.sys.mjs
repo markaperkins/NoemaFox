@@ -1228,7 +1228,6 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
     if (
       state.canShowTailSuggestions &&
       !result.heuristic &&
-      result.type != UrlbarUtils.RESULT_TYPE.AI_CHAT &&
       (result.type != UrlbarUtils.RESULT_TYPE.SEARCH ||
         (!result.payload.inPrivateWindow && !result.payload.tail))
     ) {

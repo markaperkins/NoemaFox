@@ -2203,33 +2203,6 @@ pref("browser.linkPreview.recentTypingMs", 1000);
 pref("browser.linkPreview.shift", false);
 pref("browser.linkPreview.shiftAlt", false);
 
-// Smart Window Feature
-pref("browser.smartwindow.enabled", false);
-// Default endpoint for preset models
-pref("browser.smartwindow.endpoint", "https://mlpa-prod-prod-mozilla.global.ssl.fastly.net/v1");
-pref("browser.smartwindow.memories.generateFromHistory", true);
-pref("browser.smartwindow.memories.generateFromConversation", true);
-pref("browser.smartwindow.memories.hasSeenMemories", false);
-pref("browser.smartwindow.memoriesLogLevel", "Warn");
-pref("browser.smartwindow.firstrun.autoAdvanceMS", 3000);
-pref("browser.smartwindow.firstrun.hasCompleted", false);
-pref("browser.smartwindow.showThemesNotice", true);
-pref("browser.smartwindow.sidebar.openByDefault", true);
-pref("browser.smartwindow.isDefaultWindow", false);
-pref("browser.smartwindow.firstrun.explainerURL", "https://www.firefox.com/en-US/smart-window/?v=product");
-
-// Smart Window: Merino World Cup Soccer tool call (bug 2038266)
-pref("browser.smartwindow.worldcup.enabled", true);
-pref("browser.smartwindow.worldcup.endpointURL", "https://merino.services.mozilla.com");
-pref("browser.smartwindow.worldcup.timeoutMs", 2000);
-
-// Smart Window Logging
-pref("browser.smartwindow.chatHistory.loglevel", "Error");
-pref("browser.smartwindow.chatStore.loglevel", "Error");
-pref("browser.smartwindow.conversation.logLevel", "Error");
-pref("browser.smartwindow.smartbarMentions.loglevel", "Error");
-pref("browser.smartwindow.telemetryLogLevel", "Error");
-
 // Block insecure active content on https pages
 pref("security.mixed_content.block_active_content", true);
 

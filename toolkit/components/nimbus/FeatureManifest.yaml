@@ -5777,25 +5777,6 @@ macAppMenuSetAsDefault:
       description: >-
         Whether or not the macOS app menu contains "Set as Default Browser" item
 
-smartWindow:
-  description: >-
-    Controls whether Smart Window can become the default browser window on
-    startup. Existing Smart Window eligibility checks still apply.
-  owner: echa@mozilla.com
-  hasExposure: false
-  variables:
-    enabled:
-      type: boolean
-      description: Enables the Smart Window feature when true. Turning off this variable will not disable the feature.
-    isDefault:
-      type: boolean
-      setPref:
-        branch: user
-        pref: browser.smartwindow.isDefaultWindow
-      description: >-
-        If true, Firefox opens as a Smart Window by default on startup for
-        eligible users. Set to false (or unenroll) to disable the rollout.
-
 contentSharing:
   description: Controls the content sharing feature, which allows users to share browser content.
   owner: nbarrett@mozilla.com

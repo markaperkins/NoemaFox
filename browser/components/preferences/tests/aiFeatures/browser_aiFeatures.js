@@ -11,8 +11,6 @@ add_setup(async function setupPrefs() {
       ["browser.preferences.aiControls", true],
       ["browser.ai.control.default", "available"],
       ["browser.ai.control.translations", "default"],
-      ["browser.ai.control.smartWindow", "default"],
-      ["browser.smartwindow.enabled", true],
     ],
   });
 });
@@ -49,21 +47,6 @@ describe("settings ai features", () => {
           "aiControlTranslationsSelect"
         );
 
-        // Smart Window enterprise policy
-        const smartWindowPref = "browser.smartwindow.enabled";
-        const defaultBranch = Services.prefs.getDefaultBranch(null);
-        const origDefault = defaultBranch.getBoolPref(smartWindowPref, false);
-        try {
-          defaultBranch.setBoolPref(smartWindowPref, true);
-          await runPolicyTest(
-            doc,
-            "SmartWindow",
-            "browser.smartwindow.enabled",
-            "aiControlSmartWindowSelect"
-          );
-        } finally {
-          defaultBranch.setBoolPref("browser.smartwindow.enabled", origDefault);
-        }
       });
     });
   });

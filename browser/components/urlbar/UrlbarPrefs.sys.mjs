@@ -915,106 +915,6 @@ function makeDefaultResultGroups({ showSearchSuggestionsFirst }) {
 }
 
 /**
- * @param {object} options
- * @param {boolean} options.showSearchSuggestionsFirst
- *   If true, the suggestions group will come before the general group.
- */
-function makeSmartBarGroups({ showSearchSuggestionsFirst }) {
-  let generalChild = {
-    flex: 2,
-    group: lazy.UrlbarUtils.RESULT_GROUP.GENERAL,
-    orderBy: "frecency",
-  };
-
-  let mainGroup = {
-    flexChildren: true,
-    children: [
-      // search suggestions
-      {
-        children: [
-          {
-            availableSpan: 2,
-            group: lazy.UrlbarUtils.RESULT_GROUP.AI,
-          },
-          {
-            flexChildren: true,
-            children: [
-              {
-                // If `maxHistoricalSearchSuggestions` == 0, the muxer forces
-                // `maxResultCount` to be zero and flex is ignored, per query.
-                flex: 2,
-                group: lazy.UrlbarUtils.RESULT_GROUP.FORM_HISTORY,
-              },
-              {
-                flex: 99,
-                group: lazy.UrlbarUtils.RESULT_GROUP.RECENT_SEARCH,
-              },
-              {
-                flex: 4,
-                group: lazy.UrlbarUtils.RESULT_GROUP.REMOTE_SUGGESTION,
-              },
-            ],
-          },
-          {
-            group: lazy.UrlbarUtils.RESULT_GROUP.TAIL_SUGGESTION,
-          },
-        ],
-      },
-      // general
-      {
-        group: lazy.UrlbarUtils.RESULT_GROUP.GENERAL_PARENT,
-        children: [
-          {
-            availableSpan: 3,
-            group: lazy.UrlbarUtils.RESULT_GROUP.INPUT_HISTORY,
-          },
-          {
-            flexChildren: true,
-            children: [
-              generalChild,
-              {
-                flex: 1,
-                group: lazy.UrlbarUtils.RESULT_GROUP.REMOTE_TAB,
-              },
-              {
-                // We show relatively many about-page results because they're
-                // only added for queries starting with "about:".
-                flex: 2,
-                group: lazy.UrlbarUtils.RESULT_GROUP.ABOUT_PAGES,
-              },
-            ],
-          },
-          {
-            group: lazy.UrlbarUtils.RESULT_GROUP.INPUT_HISTORY,
-          },
-        ],
-      },
-    ],
-  };
-  if (!showSearchSuggestionsFirst) {
-    mainGroup.children.reverse();
-  }
-  mainGroup.children[0].flex = 2;
-  mainGroup.children[1].flex = 1;
-  return {
-    children: [
-      // heuristic
-      {
-        maxResultCount: 1,
-        children: [
-          { group: lazy.UrlbarUtils.RESULT_GROUP.HEURISTIC_TEST },
-          { group: lazy.UrlbarUtils.RESULT_GROUP.HEURISTIC_AUTOFILL },
-          { group: lazy.UrlbarUtils.RESULT_GROUP.HEURISTIC_HISTORY_URL },
-          { group: lazy.UrlbarUtils.RESULT_GROUP.HEURISTIC_AI_CHAT },
-          { group: lazy.UrlbarUtils.RESULT_GROUP.HEURISTIC_FALLBACK },
-        ],
-      },
-      mainGroup,
-    ],
-  };
-}
-
-/**
  * Preferences class.  The exported object is a singleton instance.
  */
 class Preferences {
@@ -1178,17 +1078,6 @@ class Preferences {
         return this.#getOrCacheResultGroups(key, () =>
           makeDefaultResultGroups({
             showSearchSuggestionsFirst: true,
-          })
-        );
-      }
-      case "smartbar": {
-        // This is a temporary placeholder until smartbar gets its own config.
-        let showSearchSuggestionsFirst =
-          this.#getShowSearchSuggestionsFirst(context);
-        key += showSearchSuggestionsFirst;
-        return this.#getOrCacheResultGroups(key, () =>
-          makeSmartBarGroups({
-            showSearchSuggestionsFirst,
           })
         );
       }

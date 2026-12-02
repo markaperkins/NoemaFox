@@ -183,9 +183,6 @@
         "hidden": {
           "type": "string"
         },
-        "isAIWindow": {
-          "type": "boolean"
-        },
         "isPopup": {
           "type": "boolean"
         },

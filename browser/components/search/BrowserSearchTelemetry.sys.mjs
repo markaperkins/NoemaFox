@@ -60,8 +60,6 @@ class BrowserSearchTelemetryHandler {
     contextmenu_visual: "contextmenu_visual",
     about_newtab: "newtab",
     searchbar: "searchbar",
-    smartbar: "smartbar",
-    smartwindow_assistant: "smartwindow_assistant",
     system: "system",
     urlbar: "urlbar",
     urlbar_handoff: "urlbar-handoff",
@@ -240,7 +238,6 @@ class BrowserSearchTelemetryHandler {
       switch (source) {
         case "urlbar":
         case "searchbar":
-        case "smartbar":
         case "urlbar_searchmode":
         case "urlbar_persisted":
         case "urlbar_handoff":
@@ -277,7 +274,7 @@ class BrowserSearchTelemetryHandler {
    *
    * @param {SearchEngine} engine
    *   The engine whose search form is being visited.
-   * @param {"searchbar"|"smartbar"|"urlbar"} source
+   * @param {"searchbar"|"urlbar"} source
    *   Where the search form was opened from. This is a sub-set of the
    *   KNOWN_SEARCH_SOURCES.
    */

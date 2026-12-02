@@ -24,7 +24,7 @@ import { UrlbarShared } from "chrome://browser/content/urlbar/UrlbarShared.mjs";
 /**
  * The current window mode.
  *
- * @typedef {"classic" | "private" | "smartwindow"} WindowMode
+ * @typedef {"classic" | "private"} WindowMode
  */
 
 /**
@@ -45,8 +45,6 @@ import { UrlbarShared } from "chrome://browser/content/urlbar/UrlbarShared.mjs";
  */
 
 const lazy = XPCOMUtils.declareLazy({
-  AIWindow:
-    "moz-src:///browser/components/aiwindow/ui/modules/AIWindow.sys.mjs",
   ASRouter: "resource:///modules/asrouter/ASRouter.sys.mjs",
   AppProvidedConfigEngine:
     "moz-src:///toolkit/components/search/ConfigSearchEngine.sys.mjs",
@@ -240,7 +238,7 @@ ${
    * The search access point name of the UrlbarInput for use with telemetry or
    * logging, e.g. `urlbar`, `searchbar`.
    *
-   * @type {"searchbar"|"smartbar"|"urlbar"}
+   * @type {"searchbar"|"urlbar"}
    */
   #sapName;
   _userTypedValue = "";
@@ -321,7 +319,7 @@ ${
    * Initialization that happens once on the first connect.
    */
   #init() {
-    this.#sapName = /** @type {"searchbar"|"smartbar"|"urlbar"} */ (
+    this.#sapName = /** @type {"searchbar"|"urlbar"} */ (
       this.getAttribute("sap-name")
     );
     this.#isAddressbar = this.#sapName == "urlbar";
@@ -670,9 +668,7 @@ ${
     if (this.isPrivate) {
       return "private";
     }
-    return lazy.AIWindow.isAIWindowActive(this.window)
-      ? "smartwindow"
-      : "classic";
+    return "classic";
   }
 
   blur() {
@@ -1987,21 +1983,6 @@ ${
 
         return;
       }
-      case lazy.UrlbarUtils.RESULT_TYPE.AI_CHAT: {
-        // AI Chat results handle their own navigation.
-        this.controller.engagementEvent.record(event, {
-          result,
-          element,
-          searchString: this._lastSearchString,
-          selType: this.controller.engagementEvent.typeFromElement(
-            result,
-            element
-          ),
-          searchSource: this.getSearchSource(event),
-          windowMode: this.windowMode,
-        });
-        return;
-      }
     }
 
     if (!url) {
@@ -3155,21 +3136,11 @@ ${
 
   /**
    * @param {{wrappedJSObject: SearchEngine} | Window} subject
-   * @param {"browser-search-engine-modified"|"ai-window-state-changed"} topic
+   * @param {"browser-search-engine-modified"} topic
    * @param {string} data
    */
   observe(subject, topic, data) {
     switch (topic) {
-      // nav-bar-visible event is unique to Smart Window and emits when the urlbar is shown on new tab.
-      // This ensures consistent height and padding around the urlbar
-      case "ai-window-state-changed":
-        if (
-          subject == this.window &&
-          (data == "classic" || data == "nav-bar-visible")
-        ) {
-          this.#updateLayoutBreakout();
-        }
-        break;
       case lazy.SearchUtils.TOPIC_ENGINE_MODIFIED: {
         let engine = subject.wrappedJSObject;
         switch (data) {
@@ -3278,7 +3249,6 @@ ${
       lazy.SearchUtils.TOPIC_ENGINE_MODIFIED,
       true
     );
-    Services.obs.addObserver(this._observer, "ai-window-state-changed", true);
   }
 
   _removeObservers() {
@@ -3287,7 +3257,6 @@ ${
         this._observer,
         lazy.SearchUtils.TOPIC_ENGINE_MODIFIED
       );
-      Services.obs.removeObserver(this._observer, "ai-window-state-changed");
       this._observer = null;
     }
   }
@@ -3545,8 +3514,6 @@ ${
         );
       case lazy.UrlbarUtils.RESULT_TYPE.RESTRICT:
         return result.payload.autofillKeyword + " ";
-      case lazy.UrlbarUtils.RESULT_TYPE.AI_CHAT:
-        return result.payload.query ?? "";
       case lazy.UrlbarUtils.RESULT_TYPE.TIP: {
         let value = element?.dataset.url || element?.dataset.input;
         if (value) {

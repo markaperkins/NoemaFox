@@ -14,8 +14,6 @@
     "about:welcome": "chrome://branding/content/icon32.png",
     "about:privatebrowsing":
       "chrome://browser/skin/privatebrowsing/favicon.svg",
-    "chrome://browser/content/aiwindow/aiWindow.html":
-      "chrome://browser/skin/smart-window-simplified.svg",
   };
 
   const {
@@ -737,23 +735,6 @@
           URILoadingWrapper,
           browser
         );
-
-      if (AIWindow.isAIWindowActive(window)) {
-        let uriToLoad = gBrowserInit.uriToLoadPromise;
-        let firstURI = Array.isArray(uriToLoad) ? uriToLoad[0] : uriToLoad;
-
-        if (!this._allowTransparentBrowser) {
-          // firstURI may be a Promise (uriToLoadPromise still resolving while
-          // SessionStore restores) or empty; only build a URI from a real
-          // string, otherwise default to transparent like the no-URI case.
-          browser.toggleAttribute(
-            "transparent",
-            !firstURI ||
-              typeof firstURI != "string" ||
-              AIWindow.isAIWindowContentPage(Services.io.newURI(firstURI))
-          );
-        }
-      }
 
       let uniqueId = this._generateUniquePanelID();
       let panel = this.getPanel(browser);
@@ -2807,7 +2788,7 @@
         b.setAttribute("name", name);
       }
 
-      if (AIWindow.isAIWindowActive(window) || this._allowTransparentBrowser) {
+      if (this._allowTransparentBrowser) {
         b.setAttribute("transparent", "true");
       }
 
@@ -9675,13 +9656,6 @@
             this._browser.originalURI = aRequest.originalURI;
           }
 
-          if (!gBrowser._allowTransparentBrowser) {
-            this._browser.toggleAttribute(
-              "transparent",
-              AIWindow.isAIWindowActive(window) &&
-                AIWindow.isAIWindowContentPage(aLocation)
-            );
-          }
         }
 
         let userContextId = this._browser.getAttribute("usercontextid") || 0;

@@ -4122,7 +4122,7 @@ const MESSAGES = () => [
           anchors: [
             {
               selector:
-                "hbox.deck-selected browser::%document%ai-window::%shadow%context-icon-button::%shadow% .context-icon-button",
+                "#sidebar::%document% :root",
               panel_position: {
                 anchor_attachment: "bottomcenter",
                 callout_attachment: "topright",
@@ -4157,10 +4157,7 @@ const MESSAGES = () => [
     frequency: {
       lifetime: 2,
     },
-    trigger: {
-      id: "smartWindowNewTab",
-    },
-    targeting: "isAIWindow",
+
   },
   {
     id: "WORLD_CUP_TASKBAR_TABS_SPOTLIGHT",
@@ -4271,11 +4268,7 @@ export const PanelTestProvider = {
     return Promise.resolve(
       MESSAGES().map(message => ({
         ...message,
-        targeting:
-          typeof message.targeting === "string" &&
-          message.targeting?.includes("isAIWindow")
-            ? `isAIWindow && providerCohorts.panel_local_testing == "SHOW_TEST"`
-            : `providerCohorts.panel_local_testing == "SHOW_TEST"`,
+        targeting: `providerCohorts.panel_local_testing == "SHOW_TEST"`,
       }))
     );
   },

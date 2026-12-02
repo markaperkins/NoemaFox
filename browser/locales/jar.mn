@@ -13,9 +13,6 @@
   preview/onboarding.ftl                           (../components/aboutwelcome/content/onboarding.ftl)
   preview/credentialChooser.ftl                    (../../toolkit/components/credentialmanagement/credentialChooser.ftl)
   browser                                          (%browser/**/*.ftl)
-  preview/aiFeatures.ftl                           (../locales-preview/aiFeatures.ftl)
-  preview/aiWindow.ftl                             (../locales-preview/aiWindow.ftl)
-  preview/aiWindowContent.ftl                      (../locales-preview/aiWindowContent.ftl)
   preview/privacyPreferences.ftl                   (../locales-preview/privacyPreferences.ftl)
 
 @AB_CD@.jar:

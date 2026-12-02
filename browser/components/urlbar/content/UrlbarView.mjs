@@ -108,9 +108,7 @@ export class UrlbarView {
   }
 
   /**
-   * The top chrome window. this.window is the owner of the view's panel which
-   * can be a content window for smartbar, so use the window exposed by the
-   * input to consistently get the chrome window for gBrowser and other APIs.
+   * The chrome window associated with this input.
    */
   get chromeWindow() {
     return this.input.window;
@@ -2251,13 +2249,6 @@ export class UrlbarView {
         };
         setURL = true;
         break;
-      case lazy.UrlbarUtils.RESULT_TYPE.AI_CHAT:
-        actionSetter = () => {
-          this.#l10nCache.setElementL10n(action, {
-            id: "urlbar-result-action-ai-chat",
-          });
-        };
-        break;
       case lazy.UrlbarUtils.RESULT_TYPE.SEARCH:
         if (
           result.payload.suggestionObject?.suggestionType == "important_dates"
@@ -3031,13 +3022,6 @@ export class UrlbarView {
       }
       if (element != row) {
         row?.toggleAttribute("descendant-selected", true);
-      }
-      // Keep the selected row in view in the smartbar, where the results
-      // list is scrollable. `block: "nearest"` is a no-op when the row is
-      // already visible. Scoped to smartbar to avoid changing classic
-      // urlbar behavior.
-      if (this.input.sapName == "smartbar") {
-        (row ?? element).scrollIntoView({ block: "nearest" });
       }
     }
 

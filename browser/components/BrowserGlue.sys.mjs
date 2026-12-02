@@ -1620,16 +1620,26 @@ BrowserGlue.prototype = {
 
     if (AppConstants.MOZ_APP_NAME === "noemafox") {
       lazy.ProfileDataUpgrader.removeSidebarChatbotState();
-    }
+      const removedRetiredMLModels = "browser.migration.removedRetiredMLModels";
+      if (!Services.prefs.getBoolPref(removedRetiredMLModels, false)) {
+        lazy.ProfileDataUpgrader.removeRetiredMLModels()
+          .then(() => Services.prefs.setBoolPref(removedRetiredMLModels, true))
+          .catch(console.error);
+      }
 
-    const removedHistoryIndex = "browser.migration.removedSemanticHistoryIndex";
-    if (
-      AppConstants.MOZ_APP_NAME === "noemafox" &&
-      !Services.prefs.getBoolPref(removedHistoryIndex, false)
-    ) {
-      lazy.ProfileDataUpgrader.removeSemanticHistoryIndex()
-        .then(() => Services.prefs.setBoolPref(removedHistoryIndex, true))
-        .catch(console.error);
+      const removedSmartWindow = "browser.migration.removedSmartWindow";
+      if (!Services.prefs.getBoolPref(removedSmartWindow, false)) {
+        lazy.ProfileDataUpgrader.removeSmartWindowState()
+          .then(() => Services.prefs.setBoolPref(removedSmartWindow, true))
+          .catch(console.error);
+      }
+
+      const removedHistoryIndex = "browser.migration.removedSemanticHistoryIndex";
+      if (!Services.prefs.getBoolPref(removedHistoryIndex, false)) {
+        lazy.ProfileDataUpgrader.removeSemanticHistoryIndex()
+          .then(() => Services.prefs.setBoolPref(removedHistoryIndex, true))
+          .catch(console.error);
+      }
     }
 
     let profileDataVersion = Services.prefs.getIntPref(PREF, -1);

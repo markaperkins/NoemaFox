@@ -90,21 +90,12 @@ var SidebarController = {
     // Detect pref changes and handle initial state.
     XPCOMUtils.defineLazyPreferenceGetter(
       sidebar,
-      "_prefVisible",
+      "visible",
       pref,
       false,
       () => sidebar._updateMenus?.()
     );
-    Object.defineProperty(sidebar, "visible", {
-      get: () =>
-        sidebar._prefVisible && !(config.hideInAIWindow && this.isAIWindow()),
-      configurable: true,
-    });
     this.promiseInitialized.then(() => sidebar._updateMenus?.());
-  },
-
-  isAIWindow() {
-    return this.AIWindow.isAIWindowActive(window);
   },
 
   get sidebars() {
@@ -287,7 +278,6 @@ var SidebarController = {
   _verticalNewTabListenerAdded: false,
   _localesObserverAdded: false,
   _mainResizeObserverAdded: false,
-  _aiWindowObserverAdded: false,
   _windowRestoredObserverAdded: false,
   _mainResizeObserver: null,
   _ongoingAnimations: [],
@@ -542,10 +532,6 @@ var SidebarController = {
       Services.obs.addObserver(this, "tabstrip-orientation-change");
       this._tabstripOrientationObserverAdded = true;
     }
-    if (!this._aiWindowObserverAdded) {
-      Services.obs.addObserver(this, "ai-window-state-changed");
-      this._aiWindowObserverAdded = true;
-    }
     if (!this._windowRestoredObserverAdded) {
       Services.obs.addObserver(this, "sessionstore-single-window-restored");
       this._windowRestoredObserverAdded = true;
@@ -578,10 +564,8 @@ var SidebarController = {
     this._sidebarMainKeydownHandler = null;
     Services.obs.removeObserver(this, "intl:app-locales-changed");
     Services.obs.removeObserver(this, "tabstrip-orientation-change");
-    Services.obs.removeObserver(this, "ai-window-state-changed");
     Services.obs.removeObserver(this, "sessionstore-single-window-restored");
     delete this._tabstripOrientationObserverAdded;
-    delete this._aiWindowObserverAdded;
     delete this._windowRestoredObserverAdded;
 
     CustomizableUI.removeListener(this);
@@ -709,15 +693,6 @@ var SidebarController = {
       }
       case "tabstrip-orientation-change": {
         this.promiseInitialized.then(() => this.toggleTabstrip());
-        break;
-      }
-      case "ai-window-state-changed": {
-        if (subject == window) {
-          // Update menus and hide sidebars that depend on the type of window
-          for (const sidebar of this.sidebars.values()) {
-            sidebar._updateMenus?.();
-          }
-        }
         break;
       }
     }
@@ -2593,8 +2568,6 @@ var SidebarController = {
 };
 
 ChromeUtils.defineESModuleGetters(SidebarController, {
-  AIWindow:
-    "moz-src:///browser/components/aiwindow/ui/modules/AIWindow.sys.mjs",
   SidebarManager:
     "moz-src:///browser/components/sidebar/SidebarManager.sys.mjs",
   SidebarState: "moz-src:///browser/components/sidebar/SidebarState.sys.mjs",

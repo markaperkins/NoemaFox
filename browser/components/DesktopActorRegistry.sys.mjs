@@ -226,48 +226,6 @@ let JSWINDOWACTORS = {
     enablePreference: "browser.aboutwelcome.enabled",
   },
 
-  AIChatContent: {
-    parent: {
-      esModuleURI:
-        "moz-src:///browser/components/aiwindow/ui/actors/AIChatContentParent.sys.mjs",
-    },
-    child: {
-      esModuleURI:
-        "moz-src:///browser/components/aiwindow/ui/actors/AIChatContentChild.sys.mjs",
-      events: {
-        "AIChatContent:DispatchFollowUp": { wantUntrusted: true },
-        "AIChatContent:Ready": { wantUntrusted: true },
-        "AIChatContent:DispatchAction": { wantUntrusted: true },
-        "AIChatContent:OpenLink": { wantUntrusted: true },
-        "AIChatContent:DispatchNewChat": { wantUntrusted: true },
-        "AIChatContent:AccountSignIn": { wantUntrusted: true },
-        "AIChatContent:ToolUIUpdate": { wantUntrusted: true },
-        "AIChatContent:RequestAssets": { wantUntrusted: true },
-        "AIChatContent:HistoryGridRender": { wantUntrusted: true },
-        "AIChatContent:HistoryGridItemClick": { wantUntrusted: true },
-      },
-    },
-    allFrames: true,
-    matches: ["about:aichatcontent"],
-    remoteTypes: ["privilegedabout"],
-    enablePreference: "browser.smartwindow.enabled",
-  },
-
-  AISmartBar: {
-    parent: {
-      esModuleURI:
-        "moz-src:///browser/components/aiwindow/ui/actors/AISmartBarParent.sys.mjs",
-    },
-    child: {
-      esModuleURI:
-        "moz-src:///browser/components/aiwindow/ui/actors/AISmartBarChild.sys.mjs",
-    },
-    matches: ["chrome://browser/content/aiwindow/aiWindow.html"],
-    includeChrome: true,
-    allFrames: true,
-    enablePreference: "browser.smartwindow.enabled",
-  },
-
   BackupUI: {
     parent: {
       esModuleURI: "resource:///actors/BackupUIParent.sys.mjs",
@@ -538,7 +496,6 @@ let JSWINDOWACTORS = {
       "about:deleteprofile",
       "about:newprofile",
       "about:opentabs",
-      "about:aichatcontent",
     ],
     remoteTypes: ["parent", "privilegedabout"],
   },

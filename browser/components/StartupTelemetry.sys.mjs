@@ -367,7 +367,6 @@ export let StartupTelemetry = {
     const GLOBAL_AI_PREF = "browser.ai.control.default";
     const AI_CONTROL_FEATURES = {
       "browser.ai.control.translations": "translations",
-      "browser.ai.control.smartWindow": "smartWindow",
     };
     const _checkAiControlPrefs = async () => {
       const globalIsBlocked =

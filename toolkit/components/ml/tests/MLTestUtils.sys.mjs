@@ -18,7 +18,6 @@
  */
 
 /**
- * @import { PageExtractorParent } from "../../pageextractor/PageExtractorParent.sys.mjs"
  */
 
 import { BrowserTestUtils } from "resource://testing-common/BrowserTestUtils.sys.mjs";
@@ -367,72 +366,6 @@ export const MLTestUtils = {
     function html(strings, ...values) {
       const markup = `<!DOCTYPE html><body>${joinTemplate(strings, values)}</body>`;
       return createServer(markup, code);
-    }
-
-    return { html };
-  },
-
-  /**
-   * Similar to serveHTML, but loads the HTML automatically in a tab.
-   *
-   * Example usage:
-   *   const { html } = MLTestUtils.serveHTMLInTab({ browser: gBrowser, code: 404 });
-   *   const { tab, getPageExtractor, cleanup } = await html`
-   *     <h1>Page Not Found</h1>
-   *   `;
-   *   // Use the tab
-   *   await cleanup();
-   *
-   * @param {object} options - Server configuration
-   * @param {object} options.browser - The gBrowser object from test scope
-   * @param {number} [options.code] - HTTP status code (default: 200)
-   */
-  serveHTMLInTab(options) {
-    const { browser, code = 200 } = options;
-
-    if (!browser) {
-      throw new Error(
-        "browser is required. Pass it via serveHTMLInTab({ browser: gBrowser })"
-      );
-    }
-
-    /**
-     * Use a tagged template literal to create an HTML test page. This spins
-     * up an HTTP server that serves the markup in a new tab.
-     *
-     * @param {TemplateStringsArray} strings - The literal string parts
-     * @param {...any} values - The interpolated expressions
-     */
-    async function html(strings, ...values) {
-      const markup = `<!DOCTYPE html><body>${joinTemplate(strings, values)}</body>`;
-      const { url, cleanup: serverCleanup } = createServer(markup, code);
-
-      const tab = await BrowserTestUtils.openNewForegroundTab(
-        browser,
-        url,
-        true // waitForLoad
-      );
-
-      /**
-       * Get a new page extractor, which can change when navigating pages.
-       *
-       * @returns {PageExtractorParent}
-       */
-      function getPageExtractor() {
-        return tab.linkedBrowser.browsingContext.currentWindowGlobal.getActor(
-          "PageExtractor"
-        );
-      }
-
-      return {
-        tab,
-        url,
-        getPageExtractor,
-        async cleanup() {
-          await serverCleanup();
-          BrowserTestUtils.removeTab(tab);
-        },
-      };
     }
 
     return { html };

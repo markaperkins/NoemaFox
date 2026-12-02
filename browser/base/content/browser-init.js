@@ -203,15 +203,6 @@ var gBrowserInit = {
         );
         window.document.documentElement.id = "taskbartab-" + taskbarTabId;
       }
-      if (extraOptions.hasKey("ai-window")) {
-        document.documentElement.setAttribute("ai-window", true);
-      }
-      if (extraOptions.hasKey("aiwindow-immersive-view")) {
-        document.documentElement.setAttribute("aiwindow-immersive-view", true);
-      }
-      if (extraOptions.hasKey("aiwindow-new-window")) {
-        document.documentElement.setAttribute("aiwindow-new-window", true);
-      }
     }
 
     // Run menubar initialization first, to avoid CustomTitlebar code picking

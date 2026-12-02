@@ -225,30 +225,8 @@ export var LightweightThemeManager = {
   // Bump this number whenever the shape or interpretation of the theme data
   // changes, in order to invalidate extensions startup cache.
   DATA_VERSION: 1,
-  aiThemeData: null,
-  _aiThemeDataPromise: null,
   privateThemeData: null,
   _privateThemeDataPromise: null,
-
-  async promiseAIThemeData() {
-    if (this.aiThemeData) {
-      return this.aiThemeData;
-    }
-
-    if (this._aiThemeDataPromise) {
-      return this._aiThemeDataPromise;
-    }
-
-    this._aiThemeDataPromise = this._fetchThemeDataFromBuiltinManifest(
-      "resource://builtin-themes/aiwindow/"
-    ).then(data => {
-      this.aiThemeData = data;
-      this._aiThemeDataPromise = null;
-      return data;
-    });
-
-    return this._aiThemeDataPromise;
-  },
 
   async promisePrivateThemeData() {
     if (this.privateThemeData) {
