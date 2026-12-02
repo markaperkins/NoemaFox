@@ -20,7 +20,6 @@ add_setup(async function () {
 
     Services.telemetry.canRecordExtended = oldCanRecord;
 
-
     Services.telemetry.clearScalars();
     Services.telemetry.clearEvents();
   });

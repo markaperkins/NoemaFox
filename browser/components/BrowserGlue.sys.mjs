@@ -1648,7 +1648,9 @@ BrowserGlue.prototype = {
         "browser.migration.removedSearchPageTracking";
       if (!Services.prefs.getBoolPref(removedSearchPageTracking, false)) {
         lazy.ProfileDataUpgrader.removeSearchPageTracking()
-          .then(() => Services.prefs.setBoolPref(removedSearchPageTracking, true))
+          .then(() =>
+            Services.prefs.setBoolPref(removedSearchPageTracking, true)
+          )
           .catch(console.error);
       }
 

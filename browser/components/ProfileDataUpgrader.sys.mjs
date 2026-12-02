@@ -457,11 +457,16 @@ export let ProfileDataUpgrader = {
       )
     );
 
-    if (!(await indexedDB.databases()).some(db => db.name === "remote-settings")) {
+    if (
+      !(await indexedDB.databases()).some(db => db.name === "remote-settings")
+    ) {
       return;
     }
     for (const bucket of ["main", "main-preview"]) {
-      for (const collection of ["search-telemetry-v2", "search-categorization"]) {
+      for (const collection of [
+        "search-telemetry-v2",
+        "search-categorization",
+      ]) {
         const database = new lazy.Database(bucket + "/" + collection);
         await database.clear();
         await database.pruneAttachments([]);

@@ -95,6 +95,8 @@ The companion Noema image was built from the signed Ubuntu ISO. A disposable UEF
 
 A graphical session in the installed Noema guest applied r6 from the signed APT archive and kept NoemaFox as its HTTP, HTTPS, and HTML handler. The guest listed NoemaFox in GNOME favorites. Launching the installed desktop entry opened a test page, then the default handler opened a second link in the running browser. The test invoked the desktop entry through GIO without clicking the dock.
 
+The Windows r6 updater and the upstream ESR updater each rejected the other product’s signed update archive during installation. The browser executables in both disposable installations had the same checksums after rejection. [Upstream ESR update archive](https://archive.mozilla.org/pub/firefox/releases/153.8.0esr/update/win64/en-US/)
+
 NoemaFox help now covers Privacy Protections, local-network permissions, saved-password alerts, PDF editing, and default-browser setup on Windows. Address-bar Help opens the project’s issue tracker, and local backup archives use the NoemaFox release URL. The Windows and Linux packages resolved the same help destinations, and GitHub rendered each topic anchor. [NoemaFox browser help](tools/noemafox/browser-help.md)
 
 ## Upstream references
