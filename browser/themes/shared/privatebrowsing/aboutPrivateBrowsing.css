@@ -170,7 +170,8 @@ content-search-handoff-ui {
 
   @media not (prefers-contrast) {
     box-shadow: 0 2px 6px 0 rgba(58, 57, 68, 0.2);
-    background: #304651;
+    background: #172a34;
+    border: 1px solid #304651;
   }
 }
 
@@ -187,8 +188,7 @@ content-search-handoff-ui {
   padding-block-end: 25px;
 
   @media not (prefers-contrast) {
-    background-color: #321c64;
-    box-shadow: 0 2px 6px 0 rgba(58, 57, 68, 0.2);
+    background-color: transparent;
   }
 }
 
@@ -234,36 +234,6 @@ content-search-handoff-ui {
 
 /* stylelint-disable-next-line media-query-no-invalid */
 @media -moz-pref("browser.nova.enabled") {
-  @media not (prefers-contrast) {
-    html.private {
-      /* Re-assert the token default to override the legacy
-         `--background-color-canvas: #25003e` set on `html.private` above. */
-      --background-color-canvas: light-dark(var(--color-gray-0), var(--color-gray-90));
-      background: var(--background-color-canvas);
-      color: var(--color-white);
-      /* Reset the legacy `--link-color: white` set on `html.private` above
-         back to the Nova design-system link tokens (accent primary). */
-      --link-color: var(--color-accent-primary);
-      --link-color-hover: var(--color-accent-primary-hover);
-      --link-color-active: var(--color-accent-primary-active);
-    }
-
-    html.private body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: url("chrome://browser/skin/privatebrowsing/fox-tail.svg") no-repeat bottom right / cover;
-      pointer-events: none;
-      z-index: -1;
-    }
-
-    /* The fox-tail is a directional decoration; mirror it in RTL so the
-       sweep points toward the inline-start corner. */
-    html.private:dir(rtl) body::before {
-      transform: scaleX(-1);
-    }
-  }
-
   html.private .container {
     /* Fill body height so the info section can be pinned to the bottom of
        the viewport via `margin-block-start: auto`. */
@@ -283,7 +253,6 @@ content-search-handoff-ui {
   }
 
   .logo {
-    background: url("chrome://branding/content/about-logo.svg") no-repeat center center;
     background-size: var(--size-item-xlarge);
     height: var(--size-item-xlarge);
     width: var(--size-item-xlarge);
@@ -319,6 +288,7 @@ content-search-handoff-ui {
 
     @media not (prefers-contrast) {
       background: transparent;
+      border: 0;
       box-shadow: none;
     }
   }

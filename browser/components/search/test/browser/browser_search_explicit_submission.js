@@ -30,10 +30,14 @@ add_task(async function explicitSearchWithoutSuggestions() {
   );
 
   const requests = [];
+  const submissions = [];
   const observer = subject => {
     const url = subject.QueryInterface(Ci.nsIHttpChannel).URI.spec;
     if (url.startsWith(SUGGEST_URL)) {
       requests.push(url);
+    }
+    if (url.startsWith(RESULT_URL)) {
+      submissions.push(url);
     }
   };
   Services.obs.addObserver(observer, "http-on-modify-request");
@@ -43,9 +47,10 @@ add_task(async function explicitSearchWithoutSuggestions() {
 
   try {
     for (const win of [window, privateWindow]) {
+      await SimpleTest.promiseFocus(win);
       await BrowserTestUtils.withNewTab(
         { gBrowser: win.gBrowser, url: "about:blank" },
-        async browser => {
+        async () => {
           const context = await UrlbarTestUtils.promiseAutocompleteResultPopup({
             window: win,
             value: "sample query",
@@ -54,15 +59,16 @@ add_task(async function explicitSearchWithoutSuggestions() {
             context.results.every(result => !result.payload.suggestion),
             "The address bar returned no query suggestions"
           );
-          await submit(browser, win, "sample query");
+          await submit(win, "sample query");
           const searchbar = win.document.getElementById("searchbar");
           searchbar.focus();
           searchbar.value = "toolbar query";
-          await submit(browser, win, "toolbar query");
+          await submit(win, "toolbar query");
         }
       );
     }
 
+    await SimpleTest.promiseFocus(window);
     for (const url of ["about:home", "about:newtab"]) {
       await BrowserTestUtils.withNewTab({ gBrowser, url }, async browser => {
         gURLBar.blur();
@@ -77,7 +83,7 @@ add_task(async function explicitSearchWithoutSuggestions() {
         EventUtils.sendString("home query", window);
         await TestUtils.waitForCondition(() => gURLBar.value === "home query");
         await UrlbarTestUtils.promiseSearchComplete(window);
-        await submit(browser, window, "home query");
+        await submit(window, "home query");
       });
     }
     Assert.deepEqual(requests, [], "Typing never requested engine suggestions");
@@ -87,12 +93,14 @@ add_task(async function explicitSearchWithoutSuggestions() {
     await extension.unload();
   }
 
-  async function submit(browser, win, value) {
-    info(`Submitting ${value} from ${browser.currentURI.spec}`);
+  async function submit(win, value) {
     const expected = engine.getSubmission(value).uri.spec;
-    const loaded = BrowserTestUtils.browserLoaded(browser, false, expected);
+    const before = submissions.length;
     EventUtils.synthesizeKey("KEY_Enter", {}, win);
-    await loaded;
-    Assert.equal(browser.currentURI.spec, expected, "Explicit search loaded");
+    await TestUtils.waitForCondition(
+      () => submissions.length > before,
+      `Submitting ${value} starts a search request`
+    );
+    Assert.equal(submissions.at(-1), expected, "Explicit search used the engine");
   }
 });

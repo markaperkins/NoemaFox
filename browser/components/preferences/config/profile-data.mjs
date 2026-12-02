@@ -102,6 +102,8 @@ Preferences.addSetting(
   class ProfileList extends Preferences.AsyncSetting {
     static id = "profileList";
     static PROFILE_UPDATED_OBS = "sps-profiles-updated";
+    defaultValue = [];
+
     setup() {
       Services.obs.addObserver(
         this.emitChange,
