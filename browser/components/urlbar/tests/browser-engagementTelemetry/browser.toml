@@ -17,8 +17,6 @@ support-files = [
 ]
 prefs = ["browser.bookmarks.testing.skipDefaultBookmarksImport=true"]
 
-["browser_glean_telemetry_abandonment_available_semantic.js"]
-
 ["browser_glean_telemetry_abandonment_groups.js"]
 
 ["browser_glean_telemetry_abandonment_interaction.js"]
@@ -48,8 +46,6 @@ skip-if = [
   "os == 'win' && os_version == '11.26100' && debug && verify-standalone",
   "os == 'win' && os_version == '11.26200' && debug && verify-standalone",
 ]
-
-["browser_glean_telemetry_engagement_available_semantic.js"]
 
 ["browser_glean_telemetry_engagement_edge_cases.js"]
 

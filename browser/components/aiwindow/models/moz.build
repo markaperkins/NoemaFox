@@ -25,7 +25,6 @@ MOZ_SRC_FILES += [
     "PromptLoader.sys.mjs",
     "PromptOptimizer.sys.mjs",
     "SearchBrowsingHistory.sys.mjs",
-    "SearchBrowsingHistoryDomainBoost.sys.mjs",
     "SecurityProperties.sys.mjs",
     "SmartWindowNavigationInfo.sys.mjs",
     "TelemetryManager.sys.mjs",

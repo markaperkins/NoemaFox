@@ -37,8 +37,6 @@ firefox-appdir = "browser"
 
 ["test_SearchBrowsingHistory.js"]
 
-["test_SearchBrowsingHistoryDomainBoost.js"]
-
 ["test_SecurityProperties.js"]
 
 ["test_SensitiveInfoDetector.js"]

@@ -1618,6 +1618,16 @@ BrowserGlue.prototype = {
     const APP_DATA_VERSION = 175;
     const PREF = "browser.migration.version";
 
+    const removedHistoryIndex = "browser.migration.removedSemanticHistoryIndex";
+    if (
+      AppConstants.MOZ_APP_NAME === "noemafox" &&
+      !Services.prefs.getBoolPref(removedHistoryIndex, false)
+    ) {
+      lazy.ProfileDataUpgrader.removeSemanticHistoryIndex()
+        .then(() => Services.prefs.setBoolPref(removedHistoryIndex, true))
+        .catch(console.error);
+    }
+
     let profileDataVersion = Services.prefs.getIntPref(PREF, -1);
     this._isNewProfile = profileDataVersion == -1;
 

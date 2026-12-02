@@ -16,14 +16,11 @@
  * Each vector is made up of values representing the relationship with
  * features defined by the model.
  *
- * Production callers MUST go through the static factories `forPlaces` and
- * `forGeneral` so the policy for picking an embedding family stays in one
- * place. `forTest` is provided for tests and dev tooling.
+ * Production callers use the forGeneral factory.
  *
  * Note: The "engine" referenced in this module is specifically an ML engine
  * used for feature extraction and embedding generation.
  */
-import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
 import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 
 const lazy = {};
@@ -46,7 +43,7 @@ ChromeUtils.defineLazyGetter(lazy, "console", () => {
   });
 });
 
-// We set a limit for semantic search to see if device has at least 7 GiB
+// Require at least 7 GiB for embedding generation
 // Note: 8GB is ~7.48 GiB. So threshold has been set as 7 GiB (i.e 7.518 GB)
 const REQUIRED_MEMORY_BYTES = 7 * 1024 * 1024 * 1024;
 const REQUIRED_CPU_CORES = 2;
@@ -61,10 +58,6 @@ const EMBEDDING_BACKEND_DEFAULTS = Object.freeze({
   [EMBEDDING_TYPE.STATIC]: "static-embeddings",
   [EMBEDDING_TYPE.CONTEXTUAL]: "onnx-native",
 });
-
-// Pref that picks static vs contextual (i.e. transformer based) embeddings
-// for Places semantic history.
-const PREF_PLACES_EMBEDDING_TYPE = "places.semanticHistory.embeddingType";
 
 // Custom embedding size and model for ML driver support of testing new embeddings.
 const PREF_CONTEXTUAL_EMBEDDING_DIM = "browser.ml.embedGen.textEmbeddingSize";
@@ -192,38 +185,6 @@ function resolveEngineOptions(embeddingType, embeddingSize) {
   return options;
 }
 
-/**
- * Returns true if user is on Mac or Windows as part of a best effort to not
- * use onnx-wasm for contextual (transformer based) embeddings.
- * Separate function to support testing.
- *
- * TODO Bug #2039862 We may able to add linux support
- */
-function isMacOrWindows() {
-  return AppConstants.platform === "macosx" || AppConstants.platform === "win";
-}
-
-/**
- * Get the type of embedding we're using for Places (static vs contextual)
- * based on config/Nimbus prefs. Contextual embeddings require the native ONNX
- * runtime, so they're only selected when it is available; otherwise we fall
- * back to static embeddings.
- *
- * @returns {string} One of the EMBEDDING_TYPE values.
- */
-function resolvePlacesEmbeddingType() {
-  const val = Services.prefs.getStringPref(
-    PREF_PLACES_EMBEDDING_TYPE,
-    EMBEDDING_TYPE.STATIC
-  );
-  // We make a best effort to not use onnx-wasm engine. There is no
-  // reliable check without trying to use it. Our focus is Mac/Windows
-  // for contextual embeddings until onnx-native has wider Linux adoption.
-  return val === EMBEDDING_TYPE.CONTEXTUAL && isMacOrWindows()
-    ? EMBEDDING_TYPE.CONTEXTUAL
-    : EMBEDDING_TYPE.STATIC;
-}
-
 export class EmbeddingsGenerator {
   #engine = undefined;
   #promiseEngine;
@@ -231,27 +192,11 @@ export class EmbeddingsGenerator {
   options;
 
   /**
-   * Internal — use {@link EmbeddingsGenerator.forPlaces},
-   * {@link EmbeddingsGenerator.forGeneral} or
-   * {@link EmbeddingsGenerator.forTest}.
-   *
    * @param {object} resolvedOptions Output of `resolveEngineOptions`.
    */
   constructor(resolvedOptions) {
     this.options = resolvedOptions;
     this.#embeddingSize = resolvedOptions.embeddingDimension;
-  }
-
-  /**
-   * Places semantic history. Embedding family comes from the Nimbus-driven
-   * pref `places.semanticHistory.embeddingType`.
-   *
-   * @returns {EmbeddingsGenerator}
-   */
-  static forPlaces() {
-    return new EmbeddingsGenerator(
-      resolveEngineOptions(resolvePlacesEmbeddingType())
-    );
   }
 
   /**
@@ -266,8 +211,7 @@ export class EmbeddingsGenerator {
   }
 
   /**
-   * Tests and dev tooling only. Production callers MUST use forPlaces /
-   * forGeneral so policy stays in one place.
+   * Tests and dev tooling only.
    *
    * @param {object} opts
    * @param {string} opts.type One of EMBEDDING_TYPE.*

@@ -17,6 +17,24 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 export let ProfileDataUpgrader = {
+  async removeSemanticHistoryIndex() {
+    const path = PathUtils.join(PathUtils.profileDir, "places_semantic.sqlite");
+    await Promise.all(
+      ["", "-wal", "-shm"].map(suffix =>
+        IOUtils.remove(path + suffix, { ignoreAbsent: true })
+      )
+    );
+
+    for (const branch of [
+      "places.semanticHistory.",
+      "browser.urlbar.suggest.semanticHistory.",
+    ]) {
+      for (const pref of Services.prefs.getChildList(branch)) {
+        Services.prefs.clearUserPref(pref);
+      }
+    }
+  },
+
   _migrateXULStoreForDocument(fromURL, toURL) {
     Array.from(Services.xulStore.getIDsEnumerator(fromURL)).forEach(id => {
       Array.from(Services.xulStore.getAttributeEnumerator(fromURL, id)).forEach(
@@ -983,15 +1001,6 @@ export let ProfileDataUpgrader = {
       // Clear prefs removed by bug 2018089 and bug 2018516.
       Services.prefs.clearUserPref("widget.macos.native-anchored-menulists");
       Services.prefs.clearUserPref("widget.macos.native-anchored-select");
-    }
-
-    if (existingDataVersion < 172) {
-      if (Services.prefs.getBoolPref("browser.smartwindow.enabled", false)) {
-        Services.prefs.setBoolPref(
-          "places.semanticHistory.smartwindow.featureGate",
-          true
-        );
-      }
     }
 
     // The migration for 173 was applied in Nightly but was removed

@@ -98,11 +98,6 @@ experimental-features-newtab-widget-clocks =
     .label = Clocks
 experimental-features-newtab-widget-clocks-description = Add up to four clocks with custom nicknames to keep time across places that matter to you. <a data-l10n-name="connect">Share feedback</a>
 
-# Semantic History Search
-experimental-features-semantic-history-search =
-    .label = Semantic History Search
-experimental-features-semantic-history-search-description = Use a local Machine Learning model to suggest entries from history that are related to your searches based on natural language understanding in the { -brand-product-name } address bar. <a data-l10n-name="connect">Share feedback</a>
-
 # Tab Notes
 experimental-features-tab-notes =
     .label = Tab notes

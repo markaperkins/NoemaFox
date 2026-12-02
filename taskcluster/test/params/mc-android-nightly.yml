@@ -563,7 +563,6 @@ existing_tasks:
   perftest-macosx-ml-multi-perf: Cz3wnNckQ7Ki5Ud3dUUF5Q
   perftest-macosx-ml-perf: TBtpJUcsTEGoRwbKL_yxSw
   perftest-macosx-ml-perf-autofill: QnbJvhbBQlav9z6pXxsFfw
-  perftest-macosx-ml-perf-semantic-ft: cH7pBNSdT0GOGY6oocXpwA
   perftest-macosx-ml-perf-speecht5-tts: Sx0pIwWNSdiPnNkjx7736w
   perftest-macosx-ml-perf-suggest-ft: PwCWNvj4Tc2ONJh4e-7NeQ
   perftest-macosx-ml-summarizer-perf: Fv7_UbxsQi-BJp0TfHWJVQ
@@ -578,7 +577,6 @@ existing_tasks:
   perftest-windows11-24h2-ml-multi-perf: DWYbPCQVSi-2N_pPDA_vxw
   perftest-windows11-24h2-ml-perf: V8giCCNwSACrJxHQ3AfxPA
   perftest-windows11-24h2-ml-perf-autofill: UljHDvhMSZCXomrCxgQ6YA
-  perftest-windows11-24h2-ml-perf-semantic-ft: cKJar-umS6yrEdfQ1ZoZlg
   perftest-windows11-24h2-ml-perf-speecht5-tts: OXeYpDKeQPazNmNXZzoMIA
   perftest-windows11-24h2-ml-perf-suggest-ft: T_sGgmAaSxiZkxypy9lOeQ
   perftest-windows11-24h2-ml-summarizer-perf: J2y7YD0NRNam8l0DWQUpeQ
@@ -587,7 +585,6 @@ existing_tasks:
   perftest-windows11-24h2-ref-ml-multi-perf: Ei83l3dwTVKTQgDgIrY2ew
   perftest-windows11-24h2-ref-ml-perf: IuiWmOyESpGhNkUHY8Mwaw
   perftest-windows11-24h2-ref-ml-perf-autofill: KMt_uLhoQiGuni_CIp8KiA
-  perftest-windows11-24h2-ref-ml-perf-semantic-ft: d6BXdBSUQHynQRe7wfaa1w
   perftest-windows11-24h2-ref-ml-perf-speecht5-tts: RLGeIRDJQHKM3a1J8wpNNw
   perftest-windows11-24h2-ref-ml-perf-suggest-ft: JlqUORyfSPadGb85-jGEvg
   perftest-windows11-24h2-ref-ml-summarizer-perf: G0Xov10GTC6E1lC7FfjO8w

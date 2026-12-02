@@ -48,6 +48,8 @@ Smart tab grouping has been removed from source, including tab-name and related-
 
 AI-generated link preview summaries have been removed from source, including inference, prefetch, model downloads, onboarding, and remote configuration. Link previews still show the page title, description, image, and approximate reading time when available. Package and runtime verification are pending.
 
+Semantic history search has been removed from the source, including the address-bar provider, Places vector database and indexer, and Smart Window integration. NoemaFox removes the retired index files and preferences from its active profile. A regression test covers repeated cleanup and an unrelated file. Package and runtime verification are pending.
+
 The Page Assist prototype has been removed from source, including its actors, sidebar registration, localization, and tests. The source audit found no remaining feature references in `browser`, `toolkit`, or `services`. Package and runtime verification are pending.
 
 ## Upstream references

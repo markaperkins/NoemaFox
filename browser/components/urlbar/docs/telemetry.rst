@@ -675,8 +675,7 @@ Glean events. Please see the following documents for the details.
 Changelog
   Firefox 141
     New result types have been added, in particular sub-types can now be added
-    to `history` and `tab`, indicating whether they are from semantic history,
-    or SERP, e.g. `history_serp`, `history_semantic`, `tab_semantic_serp`.
+    to `history` and `tab` to identify search result pages, for example `history_serp`.
     [Bug `1971534`_]
 
   Firefox 128

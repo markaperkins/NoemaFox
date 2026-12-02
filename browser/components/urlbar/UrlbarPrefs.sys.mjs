@@ -184,12 +184,6 @@ const PREF_URLBAR_DEFAULTS = /** @type {PreferenceDefinition[]} */ ([
   // future.
   ["groupLabels.enabled", true],
 
-  // Whether semantic history results are placed in their own result group that
-  // fills only the space left after the other (non-semantic) result groups, so
-  // semantic results never evict them. When false, semantic results share the
-  // general group with plain history results.
-  ["suggest.semanticHistory.separateGroup", false],
-
   // Feature gate pref for important-dates suggestions in the urlbar.
   ["importantDates.featureGate", false],
 
@@ -606,9 +600,6 @@ const PREF_URLBAR_DEFAULTS = /** @type {PreferenceDefinition[]} */ ([
   // How old history results have to be to be deduplicated.
   ["deduplication.thresholdDays", 0],
 
-  // semanticHistory search query minLength threshold to be enabled.
-  ["suggest.semanticHistory.minLength", 5],
-
   // When using switch to tabs, if set to true this will move the tab into the
   // active window.
   ["switchTabs.adoptIntoActiveWindow", false],
@@ -807,14 +798,8 @@ const PREF_TYPES = new Map([
  * @param {object} options
  * @param {boolean} options.showSearchSuggestionsFirst
  *   If true, the suggestions group will come before the general group.
- * @param {boolean} [options.separateSemanticGroup]
- *   If true, semantic history results get their own group that fills only the
- *   space left after the other general groups.
  */
-function makeDefaultResultGroups({
-  showSearchSuggestionsFirst,
-  separateSemanticGroup = false,
-}) {
+function makeDefaultResultGroups({ showSearchSuggestionsFirst }) {
   /**
    * @type {ResultGroup}
    */
@@ -847,33 +832,11 @@ function makeDefaultResultGroups({
     ],
   };
 
-  // When semantic history has its own group, split the general slot so that
-  // semantic history takes roughly 1 of every 10 of these results (9:1) and
-  // otherwise yields to general results, while filling the space when there
-  // are no general results. Nesting keeps the general group's weight relative
-  // to its siblings (remote tabs, about pages) unchanged.
-  let generalChild = separateSemanticGroup
-    ? {
-        flex: 2,
-        flexChildren: true,
-        children: [
-          {
-            flex: 9,
-            group: lazy.UrlbarUtils.RESULT_GROUP.GENERAL,
-            orderBy: "frecency",
-          },
-          {
-            flex: 1,
-            group: lazy.UrlbarUtils.RESULT_GROUP.SEMANTIC_HISTORY,
-            orderBy: "frecency",
-          },
-        ],
-      }
-    : {
-        flex: 2,
-        group: lazy.UrlbarUtils.RESULT_GROUP.GENERAL,
-        orderBy: "frecency",
-      };
+  let generalChild = {
+    flex: 2,
+    group: lazy.UrlbarUtils.RESULT_GROUP.GENERAL,
+    orderBy: "frecency",
+  };
 
   // Prepare the parent group for suggestions and general.
   let mainGroup = {
@@ -955,37 +918,13 @@ function makeDefaultResultGroups({
  * @param {object} options
  * @param {boolean} options.showSearchSuggestionsFirst
  *   If true, the suggestions group will come before the general group.
- * @param {boolean} [options.separateSemanticGroup]
- *   If true, semantic history results get their own group that fills only the
- *   space left after the other general groups.
  */
-function makeSmartBarGroups({
-  showSearchSuggestionsFirst,
-  separateSemanticGroup = false,
-}) {
-  // See makeDefaultResultGroups for the rationale of this 9:1 split.
-  let generalChild = separateSemanticGroup
-    ? {
-        flex: 2,
-        flexChildren: true,
-        children: [
-          {
-            flex: 9,
-            group: lazy.UrlbarUtils.RESULT_GROUP.GENERAL,
-            orderBy: "frecency",
-          },
-          {
-            flex: 1,
-            group: lazy.UrlbarUtils.RESULT_GROUP.SEMANTIC_HISTORY,
-            orderBy: "frecency",
-          },
-        ],
-      }
-    : {
-        flex: 2,
-        group: lazy.UrlbarUtils.RESULT_GROUP.GENERAL,
-        orderBy: "frecency",
-      };
+function makeSmartBarGroups({ showSearchSuggestionsFirst }) {
+  let generalChild = {
+    flex: 2,
+    group: lazy.UrlbarUtils.RESULT_GROUP.GENERAL,
+    orderBy: "frecency",
+  };
 
   let mainGroup = {
     flexChildren: true,
@@ -1223,10 +1162,6 @@ class Preferences {
     // This key may be modified per each SAP, and will track the cached groups,
     // any additionally used condition must be added to the key.
     let key = context.sapName;
-    let separateSemanticGroup = this.get(
-      "suggest.semanticHistory.separateGroup"
-    );
-    key += separateSemanticGroup;
     switch (context.sapName) {
       case "urlbar": {
         let showSearchSuggestionsFirst =
@@ -1235,7 +1170,6 @@ class Preferences {
         return this.#getOrCacheResultGroups(key, () =>
           makeDefaultResultGroups({
             showSearchSuggestionsFirst,
-            separateSemanticGroup,
           })
         );
       }
@@ -1244,7 +1178,6 @@ class Preferences {
         return this.#getOrCacheResultGroups(key, () =>
           makeDefaultResultGroups({
             showSearchSuggestionsFirst: true,
-            separateSemanticGroup,
           })
         );
       }
@@ -1256,7 +1189,6 @@ class Preferences {
         return this.#getOrCacheResultGroups(key, () =>
           makeSmartBarGroups({
             showSearchSuggestionsFirst,
-            separateSemanticGroup,
           })
         );
       }
@@ -1335,7 +1267,6 @@ class Preferences {
         this._map.delete("autoFillAdaptiveHistoryUseCountThreshold");
         return;
       case "showSearchSuggestionsFirst":
-      case "suggest.semanticHistory.separateGroup":
         this.#cachedResultGroups.clear();
         return;
     }

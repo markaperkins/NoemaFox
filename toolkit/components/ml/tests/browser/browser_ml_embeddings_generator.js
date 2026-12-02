@@ -80,7 +80,9 @@ class MockMLEngineForEmbedMany {
 }
 
 add_task(async function test_embedMany_valid_inputs() {
-  const embeddingsGenerator = EmbeddingsGenerator.forPlaces();
+  const embeddingsGenerator = EmbeddingsGenerator.forTest({
+    type: EMBEDDING_TYPE.STATIC,
+  });
   sinon.stub(embeddingsGenerator, "createEngineIfNotPresent").callsFake(() => {
     return new MockMLEngineForEmbedMany(true);
   });
@@ -228,51 +230,6 @@ add_task(async function test_onnx() {
   );
 });
 
-add_task(async function test_forPlaces_prefDrivesContextual() {
-  // forPlaces() reads `places.semanticHistory.embeddingType`. Setting it to
-  // "contextual" picks the onnx-native engine only on Mac/Windows; on other
-  // platforms (e.g. Linux) it falls back to static-embeddings. The default
-  // ("static") always picks static-embeddings.
-  const isMacOrWindows =
-    AppConstants.platform === "macosx" || AppConstants.platform === "win";
-
-  await SpecialPowers.pushPrefEnv({
-    set: [["places.semanticHistory.embeddingType", "contextual"]],
-  });
-  try {
-    const contextual = EmbeddingsGenerator.forPlaces();
-    if (isMacOrWindows) {
-      Assert.equal(
-        contextual.options.backend,
-        "onnx-native",
-        "forPlaces + 'contextual' pref resolves to onnx-native on Mac/Windows"
-      );
-      Assert.equal(
-        contextual.embeddingSize,
-        384,
-        "Contextual dim defaults to 384 when no override pref is set"
-      );
-    } else {
-      Assert.equal(
-        contextual.options.backend,
-        "static-embeddings",
-        "forPlaces + 'contextual' falls back to static on non-Mac/Windows"
-      );
-    }
-  } finally {
-    await SpecialPowers.popPrefEnv();
-  }
-
-  // With the pref cleared (back to the default "static"), forPlaces should
-  // fall back to the static engine.
-  const staticGen = EmbeddingsGenerator.forPlaces();
-  Assert.equal(
-    staticGen.options.backend,
-    "static-embeddings",
-    "forPlaces + default pref resolves to static-embeddings"
-  );
-});
-
 add_task(async function test_forGeneral_returnsContextualEmbeddings() {
   const eg = EmbeddingsGenerator.forGeneral();
   Assert.ok(
@@ -284,27 +241,6 @@ add_task(async function test_forGeneral_returnsContextualEmbeddings() {
     384,
     "forGeneral uses the contextual (384)"
   );
-});
-
-add_task(async function test_forPlaces_defaultIsStatic() {
-  await SpecialPowers.pushPrefEnv({
-    set: [["places.semanticHistory.embeddingType", "static"]],
-  });
-  try {
-    const eg = EmbeddingsGenerator.forPlaces();
-    Assert.equal(
-      eg.options.backend,
-      "static-embeddings",
-      "forPlaces with embeddingType=static resolves to the static engine"
-    );
-    Assert.equal(
-      eg.options.embeddingDimension,
-      512,
-      "forPlaces static path uses the engine's preferredDimension (512)"
-    );
-  } finally {
-    await SpecialPowers.popPrefEnv();
-  }
 });
 
 add_task(

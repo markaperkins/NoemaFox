@@ -346,9 +346,6 @@
     .urlbarView-row[type="adaptive-history"] > .urlbarView-row-inner > &::before {
       content: "A";
     }
-    .urlbarView-row[type="semantic-history"] > .urlbarView-row-inner > &::before {
-      content: "S";
-    }
   }
 }
 

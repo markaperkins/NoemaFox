@@ -21,8 +21,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
     "moz-src:///browser/components/urlbar/UrlbarProvidersManager.sys.mjs",
   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
   UrlbarPrefs: "moz-src:///browser/components/urlbar/UrlbarPrefs.sys.mjs",
-  UrlbarProviderSemanticHistorySearch:
-    "moz-src:///browser/components/urlbar/UrlbarProviderSemanticHistorySearch.sys.mjs",
   UrlbarUtils: "moz-src:///browser/components/urlbar/UrlbarUtils.sys.mjs",
   UrlUtils: "resource://gre/modules/UrlUtils.sys.mjs",
 });
@@ -1268,7 +1266,6 @@ class TelemetryEvent {
       .map(r => lazy.UrlbarUtils.searchEngagementTelemetryAction(r))
       .filter(v => v)
       .join(",");
-    let available_semantic_sources = this.#getAvailableSemanticSources().join();
     const search_engine_default_id =
       lazy.SearchService.defaultEngine.telemetryId;
 
@@ -1318,7 +1315,6 @@ class TelemetryEvent {
           groups,
           results,
           actions,
-          available_semantic_sources,
           window_mode: windowMode,
           ...(sap === "smartbar"
             ? { location, chat_id: chatId, intent, model }
@@ -1341,7 +1337,6 @@ class TelemetryEvent {
           groups,
           results,
           actions,
-          available_semantic_sources,
           window_mode: windowMode,
           ...(sap === "smartbar"
             ? { location, chat_id: chatId, intent, model }
@@ -1443,36 +1438,6 @@ class TelemetryEvent {
       intent: input.smartbarAction ?? "",
       model: input.modelName ?? "",
     };
-  }
-
-  /**
-   * Retrieves available semantic search sources.
-   * Ensure it is the provider initializing the semantic manager, since it
-   * provides the right configuration for the singleton.
-   *
-   * @returns {Array<string>} Array of found sources, will contain just "none"
-   *   if no sources were found.
-   */
-  #getAvailableSemanticSources() {
-    let sources = [];
-    try {
-      const semanticManager =
-        lazy.UrlbarProviderSemanticHistorySearch.semanticManager;
-      const isSmartbar = this._controller.input.sapName === "smartbar";
-      if (
-        isSmartbar
-          ? semanticManager.isEnabledForSmartWindow
-          : semanticManager.canUseSemanticSearch
-      ) {
-        sources.push("history");
-      }
-    } catch (e) {
-      lazy.logger.error("Error getting the semantic manager:", e);
-    }
-    if (!sources.length) {
-      sources.push("none");
-    }
-    return sources;
   }
 
   /**
