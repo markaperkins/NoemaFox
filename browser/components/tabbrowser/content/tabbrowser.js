@@ -196,8 +196,6 @@
         OpenInTabsUtils:
           "moz-src:///browser/components/tabbrowser/OpenInTabsUtils.sys.mjs",
         PictureInPicture: "resource://gre/modules/PictureInPicture.sys.mjs",
-        SponsorProtection:
-          "moz-src:///browser/components/newtab/SponsorProtection.sys.mjs",
         TabMetrics:
           "moz-src:///browser/components/tabbrowser/TabMetrics.sys.mjs",
         TabStateFlusher:
@@ -8391,9 +8389,6 @@
           debugStringArray.push("[A]");
         }
 
-        if (this.SponsorProtection.isProtectedBrowser(tab.linkedBrowser)) {
-          debugStringArray.push("[S]");
-        }
 
         if (debugStringArray.length) {
           labelArray.push(debugStringArray.join(" "));
@@ -9829,35 +9824,6 @@
       uriString,
       { loadFlags, globalHistoryOptions }
     ) {
-      if (globalHistoryOptions?.triggeringSponsoredURL) {
-        if (globalHistoryOptions.triggeringSource == "newtab") {
-          gBrowser.SponsorProtection.addProtectedBrowser(browser);
-        }
-
-        try {
-          // Browser may access URL after fixing it up, then store the URL into DB.
-          // To match with it, fix the link up explicitly.
-          const triggeringSponsoredURL = Services.uriFixup.getFixupURIInfo(
-            globalHistoryOptions.triggeringSponsoredURL,
-            this._loadFlagsToFixupFlags(browser, loadFlags)
-          ).fixedURI.spec;
-          browser.setAttribute(
-            "triggeringSponsoredURL",
-            triggeringSponsoredURL
-          );
-          const time =
-            globalHistoryOptions.triggeringSponsoredURLVisitTimeMS ||
-            Date.now();
-          browser.setAttribute("triggeringSponsoredURLVisitTimeMS", time);
-          browser.setAttribute(
-            "triggeringSource",
-            globalHistoryOptions.triggeringSource
-          );
-        } catch (e) {}
-      } else {
-        gBrowser.SponsorProtection.removeProtectedBrowser(browser);
-      }
-
       if (globalHistoryOptions?.triggeringSearchEngine) {
         browser.setAttribute(
           "triggeringSearchEngine",

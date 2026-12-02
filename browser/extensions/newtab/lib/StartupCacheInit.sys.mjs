@@ -7,15 +7,13 @@ import {
   actionTypes as at,
 } from "resource://newtab/common/Actions.mjs";
 
-const PREF_SPOCS_STARTUPCACHE_ENABLED =
-  "discoverystream.spocs.startupCache.enabled";
 const PREF_STARTUPCACHE_FEED = "feeds.startupcacheinit";
 
 /**
  * StartupCacheInit - Startup cache hydrates from a previous state.
- *                    However, weather, sponsored content, and custom wallpapers
+ *                    However, weather and custom wallpapers
  *                    are not cached.
- *                    Weather sponsored content, or custom wallpapers
+ *                    Weather or custom wallpapers
  *                    can update before we fully hydrate.
  *                    So this feed watches these feeds and updates later after we hydrate.
  *                    We render this feed inert after hydrating from cache or not.
@@ -25,7 +23,6 @@ export class StartupCacheInit {
     // Internal state for checking if we've intialized this feed.
     this.loaded = false;
     this.TopsitesUpdatedReply = false;
-    this.DiscoveryStreamSpocsUpdateReply = false;
     this.WeatherUpdateReply = false;
     this.CustomWallpaperUpdateReply = false;
     this.PrefChangesReply = new Map();
@@ -37,9 +34,6 @@ export class StartupCacheInit {
       this.sendTopsitesUpdatedReply(target);
     }
     // Reply with any updates if we have them.
-    if (this.DiscoveryStreamSpocsUpdateReply) {
-      this.sendDiscoveryStreamSpocsUpdateReply(target);
-    }
     // Reply with any updates if we have them.
     if (this.WeatherUpdateReply) {
       this.sendWeatherUpdateReply(target);
@@ -62,22 +56,6 @@ export class StartupCacheInit {
       type: at.TOP_SITES_UPDATED,
       data: {
         links,
-      },
-    };
-    this.store.dispatch(ac.OnlyToOneContent(action, target));
-  }
-
-  // This grabs the current main reducer state for DiscoveryStream spocs,
-  // and sends it to the startup cache content reducer.
-  sendDiscoveryStreamSpocsUpdateReply(target) {
-    const spocsState = this.store.getState().DiscoveryStream.spocs;
-    const action = {
-      type: at.DISCOVERY_STREAM_SPOCS_UPDATE,
-      data: {
-        lastUpdated: spocsState.lastUpdated,
-        spocs: spocsState.data,
-        spocsOnDemand: spocsState.onDemand.enabled,
-        spocsCacheUpdateTime: spocsState.cacheUpdateTime,
       },
     };
     this.store.dispatch(ac.OnlyToOneContent(action, target));
@@ -132,7 +110,6 @@ export class StartupCacheInit {
       case at.UNINIT:
         this.loaded = false;
         this.TopsitesUpdatedReply = false;
-        this.DiscoveryStreamSpocsUpdateReply = false;
         this.WeatherUpdateReply = false;
         this.CustomWallpaperUpdateReply = false;
         this.PrefChangesReply.clear();
@@ -158,18 +135,6 @@ export class StartupCacheInit {
         // We are receiving a TopSites event and have not yet replied, store this and reply later.
         if (this.loaded) {
           this.TopsitesUpdatedReply = true;
-        }
-        break;
-      case at.DISCOVERY_STREAM_SPOCS_UPDATE:
-        if (this.loaded) {
-          // Turn this off if startupcache for spocs is on.
-          const spocsStartupCacheEnabled =
-            this.store.getState().Prefs.values[PREF_SPOCS_STARTUPCACHE_ENABLED];
-          if (!spocsStartupCacheEnabled) {
-            // We are receiving a DiscoveryStream event and have not yet replied,
-            // store this and reply later.
-            this.DiscoveryStreamSpocsUpdateReply = true;
-          }
         }
         break;
       case at.WEATHER_UPDATE:

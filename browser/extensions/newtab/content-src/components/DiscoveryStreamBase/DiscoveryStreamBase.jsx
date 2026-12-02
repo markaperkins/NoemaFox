@@ -160,9 +160,6 @@ export class _DiscoveryStreamBase extends React.PureComponent {
               data={component.data}
               dispatch={this.props.dispatch}
               type={component.type}
-              ctaButtonSponsors={component.properties.ctaButtonSponsors}
-              ctaButtonVariant={component.properties.ctaButtonVariant}
-              spocsLoading={this.props.spocsLoading}
             />
           );
         }
@@ -179,11 +176,7 @@ export class _DiscoveryStreamBase extends React.PureComponent {
             hideCardBackground={component.properties.hideCardBackground}
             fourCardLayout={component.properties.fourCardLayout}
             compactGrid={component.properties.compactGrid}
-            ctaButtonSponsors={component.properties.ctaButtonSponsors}
-            ctaButtonVariant={component.properties.ctaButtonVariant}
             hideDescriptions={this.props.DiscoveryStream.hideDescriptions}
-            spocPositions={component.spocs?.positions}
-            placeholder={this.props.spocsLoading}
           />
         );
       }
@@ -212,7 +205,7 @@ export class _DiscoveryStreamBase extends React.PureComponent {
     // Components removed in selectLayoutRender (e.g., Widgets or TopSites) will not appear in the
     // layoutRender result, and therefore will not be rendered here regardless of logic below.
 
-    // Select layout renders data by adding spocs and position to recommendations
+    // Lay out the article recommendations.
     const { layoutRender } = selectLayoutRender({
       state: this.props.DiscoveryStream,
       prefs: this.props.Prefs.values,
@@ -224,9 +217,7 @@ export class _DiscoveryStreamBase extends React.PureComponent {
       this.props.Prefs.values["discoverystream.sections.enabled"];
     const topicSelectionEnabled =
       this.props.Prefs.values["discoverystream.topicSelection.enabled"];
-    const reportAdsEnabled =
       this.props.Prefs.values["discoverystream.reportAds.enabled"];
-    const spocsEnabled = this.props.Prefs.values["unifiedAds.spocs.enabled"];
 
     // Find the first component of a type and remove it from layout
     const extractComponent = type => {
@@ -292,9 +283,7 @@ export class _DiscoveryStreamBase extends React.PureComponent {
     return (
       <React.Fragment>
         {/* Reporting stories/articles will only be available in sections, not the default card grid  */}
-        {((reportAdsEnabled && spocsEnabled) || sectionsEnabled) && (
-          <ReportContent spocs={DiscoveryStream.spocs} />
-        )}
+        {sectionsEnabled && <ReportContent />}
 
         {/**
          * The ABOVE_TOPSITES ASRouterNewTabMessage rendering actually occurs in Base.jsx

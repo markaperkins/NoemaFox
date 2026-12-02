@@ -62,6 +62,8 @@ Full-page and selection translation have been removed from the source, including
 
 The built-in search query providers, trending searches, recent query suggestions, and the address-bar Firefox Suggest providers and Rust bindings have been removed from desktop source. Search engines that declare suggestion URLs can still install and serve explicit searches. New Tab's weather and sports widgets use their shared service separately. NoemaFox clears the old suggestion database, search history field, and feature preferences from its active profile. Tests cover explicit search, the lack of suggestion requests, and the preservation of ordinary form history. Package and runtime verification are pending.
 
+New Tab and Home now resolve their code from the browser package. The profile upgrade removes the old New Tab add-on, invalidates its startup cache, and clears dedicated advertising data. Contile, Unified Ads, MARS, sponsored link attribution, and the sponsored shortcut and story renderers have been removed from the shipping path. Local shortcuts and ordinary recommendations have regression coverage. Package and runtime verification and remaining source audit are pending.
+
 ## Upstream references
 
 - [Firefox ESR source](https://github.com/mozilla-firefox/firefox/tree/FIREFOX_153_8_0esr_RELEASE)

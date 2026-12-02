@@ -5,7 +5,6 @@
 import { DSCard, PlaceholderDSCard } from "../DSCard/DSCard.jsx";
 import { DSEmptyState } from "../DSEmptyState/DSEmptyState.jsx";
 import { TopicsWidget } from "../TopicsWidget/TopicsWidget.jsx";
-import { AdBanner } from "../AdBanner/AdBanner.jsx";
 import { FluentOrText } from "../../FluentOrText/FluentOrText.jsx";
 import React, { useEffect, useRef } from "react";
 import { connect } from "react-redux";
@@ -15,12 +14,6 @@ const PREF_SECTIONS_ENABLED = "discoverystream.sections.enabled";
 const PREF_TOPICS_ENABLED = "discoverystream.topicLabels.enabled";
 const PREF_TOPICS_SELECTED = "discoverystream.topicSelection.selectedTopics";
 const PREF_TOPICS_AVAILABLE = "discoverystream.topicSelection.topics";
-const PREF_SPOCS_STARTUPCACHE_ENABLED =
-  "discoverystream.spocs.startupCache.enabled";
-const PREF_BILLBOARD_ENABLED = "newtabAdSize.billboard";
-const PREF_BILLBOARD_POSITION = "newtabAdSize.billboard.position";
-const PREF_LEADERBOARD_ENABLED = "newtabAdSize.leaderboard";
-const PREF_LEADERBOARD_POSITION = "newtabAdSize.leaderboard.position";
 const WIDGET_IDS = {
   TOPICS: 1,
 };
@@ -118,8 +111,6 @@ export class _CardGrid extends React.PureComponent {
     const prefs = this.props.Prefs.values;
     const {
       items,
-      ctaButtonSponsors,
-      ctaButtonVariant,
       widgets,
       DiscoveryStream,
     } = this.props;
@@ -129,9 +120,6 @@ export class _CardGrid extends React.PureComponent {
     const showTopics = prefs[PREF_TOPICS_ENABLED];
     const selectedTopics = prefs[PREF_TOPICS_SELECTED];
     const availableTopics = prefs[PREF_TOPICS_AVAILABLE];
-    const spocsStartupCacheEnabled = prefs[PREF_SPOCS_STARTUPCACHE_ENABLED];
-    const billboardEnabled = prefs[PREF_BILLBOARD_ENABLED];
-    const leaderboardEnabled = prefs[PREF_LEADERBOARD_ENABLED];
 
     const recs = this.props.data.recommendations.slice(0, items);
     const cards = [];
@@ -143,10 +131,7 @@ export class _CardGrid extends React.PureComponent {
         topicsLoading ||
         this.props.placeholder ||
         !rec ||
-        rec.placeholder ||
-        (rec.flight_id &&
-          !spocsStartupCacheEnabled &&
-          this.props.App.isForStartupCache.DiscoveryStream);
+        rec.placeholder;
 
       if (isPlaceholder) {
         cards.push(<PlaceholderDSCard key={`dscard-${index}`} />);
@@ -157,7 +142,6 @@ export class _CardGrid extends React.PureComponent {
           <DSCard
             key={`dscard-${rec.id}`}
             pos={rec.pos}
-            flightId={rec.flight_id}
             image_src={rec.image_src}
             raw_image_src={rec.raw_image_src}
             icon_src={rec.icon_src}
@@ -175,16 +159,12 @@ export class _CardGrid extends React.PureComponent {
             shim={rec.shim}
             type={this.props.type}
             context={rec.context}
-            sponsor={rec.sponsor}
-            sponsored_by_override={rec.sponsored_by_override}
             dispatch={this.props.dispatch}
             source={rec.domain}
             publisher={rec.publisher}
             pocket_id={rec.pocket_id}
             context_type={rec.context_type}
             bookmarkGuid={rec.bookmarkGuid}
-            ctaButtonSponsors={ctaButtonSponsors}
-            ctaButtonVariant={ctaButtonVariant}
             recommendation_id={rec.recommendation_id}
             mayHaveSectionsCards={mayHaveSectionsCards}
             corpus_item_id={rec.corpus_item_id}
@@ -196,7 +176,6 @@ export class _CardGrid extends React.PureComponent {
             isTimeSensitive={rec.isTimeSensitive}
             tabIndex={currentCardIndex === this.state.focusedIndex ? 0 : -1}
             onFocus={() => this.onCardFocus(currentCardIndex)}
-            attribution={rec.attribution}
           />
         );
       }
@@ -234,71 +213,6 @@ export class _CardGrid extends React.PureComponent {
           // We replace an existing card with the widget.
           cards.splice(position.index, 1, widgetComponent);
         }
-      }
-    }
-
-    // if a banner ad is enabled and we have any available, place them in the grid
-    const { spocs } = this.props.DiscoveryStream;
-
-    if (
-      (billboardEnabled || leaderboardEnabled) &&
-      spocs?.data?.newtab_spocs?.items
-    ) {
-      // Only render one AdBanner in the grid -
-      // Prioritize rendering a leaderboard if it exists,
-      // otherwise render a billboard
-      const spocToRender =
-        spocs.data.newtab_spocs.items.find(
-          ({ format }) => format === "leaderboard" && leaderboardEnabled
-        ) ||
-        spocs.data.newtab_spocs.items.find(
-          ({ format }) => format === "billboard" && billboardEnabled
-        );
-
-      if (spocToRender && !spocs.blocked.includes(spocToRender.url)) {
-        const row =
-          spocToRender.format === "leaderboard"
-            ? prefs[PREF_LEADERBOARD_POSITION]
-            : prefs[PREF_BILLBOARD_POSITION];
-
-        function displayCardsPerRow() {
-          // Determines the number of cards per row based on the window width:
-          // width <= 1122px: 2 cards per row
-          // width 1123px to 1697px: 3 cards per row
-          // width >= 1698px: 4 cards per row
-          if (window.innerWidth <= 1122) {
-            return 2;
-          } else if (window.innerWidth > 1122 && window.innerWidth < 1698) {
-            return 3;
-          }
-          return 4;
-        }
-
-        const injectAdBanner = bannerIndex => {
-          // .splice() inserts the AdBanner at the desired index, ensuring correct DOM order for accessibility and keyboard navigation.
-          // .push() would place it at the end, which is visually incorrect even if adjusted with CSS.
-          cards.splice(
-            bannerIndex,
-            0,
-            <AdBanner
-              spoc={spocToRender}
-              key={`dscard-${spocToRender.id}`}
-              dispatch={this.props.dispatch}
-              type={this.props.type}
-              row={row}
-              prefs={prefs}
-            />
-          );
-        };
-
-        const getBannerIndex = () => {
-          // Calculate the index for where the AdBanner should be added, depending on number of cards per row on the grid
-          const cardsPerRow = displayCardsPerRow();
-          let bannerIndex = (row - 1) * cardsPerRow;
-          return bannerIndex;
-        };
-
-        injectAdBanner(getBannerIndex());
       }
     }
 

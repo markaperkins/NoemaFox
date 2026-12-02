@@ -23,8 +23,6 @@ export const DEFAULT_RECS_EXPIRE_TIME = 60 * 60 * 1000; // 1 hour
 export const SECTION_ID = "topstories";
 const IMPRESSION_SOURCE = "TOP_STORIES";
 
-export const SPOC_IMPRESSION_TRACKING_PREF =
-  "feeds.section.topstories.spoc.impressions";
 
 const DISCOVERY_STREAM_PREF_ENABLED = "discoverystream.enabled";
 const DISCOVERY_STREAM_PREF_ENABLED_PATH =
@@ -32,7 +30,6 @@ const DISCOVERY_STREAM_PREF_ENABLED_PATH =
 export const REC_IMPRESSION_TRACKING_PREF =
   "feeds.section.topstories.rec.impressions";
 const PREF_USER_TOPSTORIES = "feeds.section.topstories";
-const MAX_LIFETIME_CAP = 500; // Guard against misconfiguration on the server
 const DISCOVERY_STREAM_PREF = "discoverystream.config";
 
 export class TopStoriesFeed {
@@ -52,7 +49,6 @@ export class TopStoriesFeed {
 
   initializeProperties() {
     this.contentUpdateQueue = [];
-    this.spocCampaignMap = new Map();
     this.cache = new PersistentCache(SECTION_ID, true);
     this._prefs = new Prefs();
     this.propertiesInitialized = true;
@@ -77,7 +73,6 @@ export class TopStoriesFeed {
       );
       this.read_more_endpoint = options.read_more_endpoint;
       this.stories_referrer = options.stories_referrer;
-      this.show_spocs = options.show_spocs;
       this.storiesLastUpdated = 0;
       this.topicsLastUpdated = 0;
       this.storiesLoaded = false;
@@ -112,7 +107,6 @@ export class TopStoriesFeed {
   async clearCache() {
     await this.cache.set("stories", {});
     await this.cache.set("topics", {});
-    await this.cache.set("spocs", {});
   }
 
   uninit() {
@@ -186,16 +180,13 @@ export class TopStoriesFeed {
       this.stories = this.rotate(this.transform(body.recommendations));
       this.cleanUpTopRecImpressionPref();
 
-      if (this.show_spocs && body.spocs) {
-        this.spocCampaignMap = new Map(
-          body.spocs.map(s => [s.id, `${s.campaign_id}`])
-        );
-        this.spocs = this.transform(body.spocs);
-        this.cleanUpCampaignImpressionPref();
-      }
       this.storiesLastUpdated = Date.now();
       body._timestamp = this.storiesLastUpdated;
-      this.cache.set("stories", body);
+      this.cache.set("stories", {
+        recommendations: body.recommendations,
+        settings: body.settings,
+        _timestamp: body._timestamp,
+      });
     } catch (error) {
       console.error(`Failed to fetch content: ${error.message}`);
     }
@@ -211,13 +202,6 @@ export class TopStoriesFeed {
       this.updateSettings(data.stories.settings);
       this.stories = this.rotate(this.transform(stories));
       this.storiesLastUpdated = data.stories._timestamp;
-      if (data.stories.spocs && data.stories.spocs.length) {
-        this.spocCampaignMap = new Map(
-          data.stories.spocs.map(s => [s.id, `${s.campaign_id}`])
-        );
-        this.spocs = this.transform(data.stories.spocs);
-        this.cleanUpCampaignImpressionPref();
-      }
     }
     if (topics && !!topics.length && this.topicsLastUpdated === 0) {
       this.topics = topics;
@@ -233,7 +217,10 @@ export class TopStoriesFeed {
     }
 
     const calcResult = items
-      .filter(s => !lazy.NewTabUtils.blockedLinks.isBlocked({ url: s.url }))
+      .filter(
+        s => !s.campaign_id && !s.flight_id && !s.isSponsored &&
+          !lazy.NewTabUtils.blockedLinks.isBlocked({ url: s.url })
+      )
       .map(s => {
         let mapped = {
           guid: s.id,
@@ -252,15 +239,7 @@ export class TopStoriesFeed {
           referrer: this.stories_referrer,
           url: s.url,
           score: s.item_score || 1,
-          spoc_meta: this.show_spocs
-            ? { campaign_id: s.campaign_id, caps: s.caps }
-            : {},
         };
-
-        // Very old cached spocs may not contain an `expiration_timestamp` property
-        if (s.expiration_timestamp) {
-          mapped.expiration_timestamp = s.expiration_timestamp;
-        }
 
         return mapped;
       })
@@ -305,7 +284,6 @@ export class TopStoriesFeed {
   }
 
   updateSettings(settings = {}) {
-    this.spocsPerNewTabs = settings.spocsPerNewTabs || 1; // Probability of a new tab getting a spoc [0,1]
     this.recsExpireTime = settings.recsExpireTime;
   }
 
@@ -366,132 +344,6 @@ export class TopStoriesFeed {
     return url;
   }
 
-  shouldShowSpocs() {
-    return this.show_spocs && this.store.getState().Prefs.values.showSponsored;
-  }
-
-  dispatchSpocDone(target) {
-    const action = { type: at.POCKET_WAITING_FOR_SPOC, data: false };
-    this.store.dispatch(ac.OnlyToOneContent(action, target));
-  }
-
-  filterSpocs() {
-    if (!this.shouldShowSpocs()) {
-      return [];
-    }
-
-    if (Math.random() > this.spocsPerNewTabs) {
-      return [];
-    }
-
-    if (!this.spocs || !this.spocs.length) {
-      // We have stories but no spocs so there's nothing to do and this update can be
-      // removed from the queue.
-      return [];
-    }
-
-    // Filter spocs based on frequency caps
-    const impressions = this.readImpressionsPref(SPOC_IMPRESSION_TRACKING_PREF);
-    let spocs = this.spocs.filter(s =>
-      this.isBelowFrequencyCap(impressions, s)
-    );
-
-    // Filter out expired spocs based on `expiration_timestamp`
-    spocs = spocs.filter(spoc => {
-      // If cached data is so old it doesn't contain this property, assume the spoc is ok to show
-      if (!(`expiration_timestamp` in spoc)) {
-        return true;
-      }
-      // `expiration_timestamp` is the number of seconds elapsed since January 1, 1970 00:00:00 UTC
-      return spoc.expiration_timestamp * 1000 > Date.now();
-    });
-
-    return spocs;
-  }
-
-  maybeAddSpoc(target) {
-    const updateContent = () => {
-      let spocs = this.filterSpocs();
-
-      if (!spocs.length) {
-        this.dispatchSpocDone(target);
-        return false;
-      }
-
-      // Create a new array with a spoc inserted at index 2
-      const section = this.store
-        .getState()
-        .Sections.find(s => s.id === SECTION_ID);
-      let rows = section.rows.slice(0, this.stories.length);
-      rows.splice(2, 0, Object.assign(spocs[0], { pinned: true }));
-
-      // Send a content update to the target tab
-      const action = {
-        type: at.SECTION_UPDATE,
-        data: Object.assign({ rows }, { id: SECTION_ID }),
-      };
-      this.store.dispatch(ac.OnlyToOneContent(action, target));
-      this.dispatchSpocDone(target);
-      return false;
-    };
-
-    if (this.storiesLoaded) {
-      updateContent();
-    } else {
-      // Delay updating tab content until initial data has been fetched
-      this.contentUpdateQueue.push(updateContent);
-    }
-  }
-
-  // Frequency caps are based on campaigns, which may include multiple spocs.
-  // We currently support two types of frequency caps:
-  // - lifetime: Indicates how many times spocs from a campaign can be shown in total
-  // - period: Indicates how many times spocs from a campaign can be shown within a period
-  //
-  // So, for example, the feed configuration below defines that for campaign 1 no more
-  // than 5 spocs can be show in total, and no more than 2 per hour.
-  // "campaign_id": 1,
-  // "caps": {
-  //  "lifetime": 5,
-  //  "campaign": {
-  //    "count": 2,
-  //    "period": 3600
-  //  }
-  // }
-  isBelowFrequencyCap(impressions, spoc) {
-    const campaignImpressions = impressions[spoc.spoc_meta.campaign_id];
-    if (!campaignImpressions) {
-      return true;
-    }
-
-    const lifeTimeCap = Math.min(
-      spoc.spoc_meta.caps && spoc.spoc_meta.caps.lifetime,
-      MAX_LIFETIME_CAP
-    );
-    const lifeTimeCapExceeded = campaignImpressions.length >= lifeTimeCap;
-    if (lifeTimeCapExceeded) {
-      return false;
-    }
-
-    const campaignCap =
-      (spoc.spoc_meta.caps && spoc.spoc_meta.caps.campaign) || {};
-    const campaignCapExceeded =
-      campaignImpressions.filter(
-        i => Date.now() - i < campaignCap.period * 1000
-      ).length >= campaignCap.count;
-    return !campaignCapExceeded;
-  }
-
-  // Clean up campaign impression pref by removing all campaigns that are no
-  // longer part of the response, and are therefore considered inactive.
-  cleanUpCampaignImpressionPref() {
-    const campaignIds = new Set(this.spocCampaignMap.values());
-    this.cleanUpImpressionPref(
-      id => !campaignIds.has(id),
-      SPOC_IMPRESSION_TRACKING_PREF
-    );
-  }
-
   // Clean up rec impression pref by removing all stories that are no
   // longer part of the response.
   cleanUpTopRecImpressionPref() {
@@ -527,19 +379,6 @@ export class TopStoriesFeed {
 
   // Sets a pref mapping campaign IDs to timestamp arrays.
   // The timestamps represent impressions which are used to calculate frequency caps.
-  recordCampaignImpression(campaignId) {
-    let impressions = this.readImpressionsPref(SPOC_IMPRESSION_TRACKING_PREF);
-
-    const timeStamps = impressions[campaignId] || [];
-    timeStamps.push(Date.now());
-    impressions = Object.assign(impressions, { [campaignId]: timeStamps });
-
-    this.writeImpressionsPref(SPOC_IMPRESSION_TRACKING_PREF, impressions);
-  }
-
-  // Sets a pref mapping story (rec) IDs to a single timestamp (time of first impression).
-  // We use these timestamps to guarantee a story doesn't stay on top for longer than
-  // configured in the feed settings (settings.recsExpireTime).
   recordTopRecImpressions(topItems) {
     let impressions = this.readImpressionsPref(REC_IMPRESSION_TRACKING_PREF);
     let changed = false;
@@ -563,15 +402,6 @@ export class TopStoriesFeed {
 
   writeImpressionsPref(pref, impressions) {
     this._prefs.set(pref, JSON.stringify(impressions));
-  }
-
-  async removeSpocs() {
-    // Quick hack so that SPOCS are removed from all open and preloaded tabs when
-    // they are disabled. The longer term fix should probably be to remove them
-    // in the Reducer.
-    await this.clearCache();
-    this.uninit();
-    this.init();
   }
 
   lazyLoadTopStories(options = {}) {
@@ -655,19 +485,11 @@ export class TopStoriesFeed {
       case at.UNINIT:
         this.uninit();
         break;
-      case at.NEW_TAB_REHYDRATED:
-        this.maybeAddSpoc(action.meta.fromTarget);
-        break;
       case at.SECTION_OPTIONS_CHANGED:
         if (action.data === SECTION_ID) {
           await this.clearCache();
           this.uninit();
           this.init();
-        }
-        break;
-      case at.PLACES_LINK_BLOCKED:
-        if (this.spocs) {
-          this.spocs = this.spocs.filter(s => s.url !== action.data.url);
         }
         break;
       case at.TELEMETRY_IMPRESSION_STATS: {
@@ -683,17 +505,7 @@ export class TopStoriesFeed {
             "pocket" in payload
           );
           if (payload.tiles && viewImpression) {
-            if (this.shouldShowSpocs()) {
-              payload.tiles.forEach(t => {
-                if (this.spocCampaignMap.has(t.id)) {
-                  this.recordCampaignImpression(this.spocCampaignMap.get(t.id));
-                }
-              });
-            }
-            const topRecs = payload.tiles
-              .filter(t => !this.spocCampaignMap.has(t.id))
-              .map(t => t.id);
-            this.recordTopRecImpressions(topRecs);
+            this.recordTopRecImpressions(payload.tiles.map(tile => tile.id));
           }
         }
         break;
@@ -709,10 +521,6 @@ export class TopStoriesFeed {
           } else {
             this.uninit();
           }
-        }
-        // Check if spocs was disabled. Remove them if they were.
-        if (action.data.name === "showSponsored" && !action.data.value) {
-          await this.removeSpocs();
         }
         if (action.data.name === "pocketCta") {
           this.dispatchPocketCta(action.data.value, true);

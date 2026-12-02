@@ -145,7 +145,6 @@ export class BaseContent extends React.PureComponent {
       showSectionsMgmtPanel: false,
       showWidgetsManagementPanel: false,
     };
-    this.spocPlaceholderStartTime = null;
   }
 
   attachSearchSentinel(el) {
@@ -177,69 +176,6 @@ export class BaseContent extends React.PureComponent {
       visible: true,
     });
     this.shouldDisplayTopicSelectionModal();
-    this.onVisibilityDispatch();
-
-    if (this.isSpocsOnDemandExpired && !this.spocPlaceholderStartTime) {
-      this.spocPlaceholderStartTime = Date.now();
-    }
-  }
-
-  onVisibilityDispatch() {
-    const { onDemand = {} } = this.props.DiscoveryStream.spocs;
-
-    // We only need to dispatch this if:
-    // 1. onDemand is enabled,
-    // 2. onDemand spocs have not been loaded on this tab.
-    // 3. Spocs are expired.
-    if (onDemand.enabled && !onDemand.loaded && this.isSpocsOnDemandExpired) {
-      // This dispatches that spocs are expired and we need to update them.
-      this.props.dispatch(
-        ac.OnlyToMain({
-          type: at.DISCOVERY_STREAM_SPOCS_ONDEMAND_UPDATE,
-        })
-      );
-    }
-  }
-
-  get isSpocsOnDemandExpired() {
-    const {
-      onDemand = {},
-      cacheUpdateTime,
-      lastUpdated,
-    } = this.props.DiscoveryStream.spocs;
-
-    // We can bail early if:
-    // 1. onDemand is off,
-    // 2. onDemand spocs have been loaded on this tab.
-    if (!onDemand.enabled || onDemand.loaded) {
-      return false;
-    }
-
-    return Date.now() - lastUpdated >= cacheUpdateTime;
-  }
-
-  spocsOnDemandUpdated() {
-    const { onDemand = {}, loaded } = this.props.DiscoveryStream.spocs;
-
-    // We only need to fire this if:
-    // 1. Spoc data is loaded.
-    // 2. onDemand is enabled.
-    // 3. The component is visible (not preloaded tab).
-    // 4. onDemand spocs have not been loaded on this tab.
-    // 5. Spocs are not expired.
-    if (
-      loaded &&
-      onDemand.enabled &&
-      this.state.visible &&
-      !onDemand.loaded &&
-      !this.isSpocsOnDemandExpired
-    ) {
-      // This dispatches that spocs have been loaded on this tab
-      // and we don't need to update them again for this tab.
-      this.props.dispatch(
-        ac.BroadcastToContent({ type: at.DISCOVERY_STREAM_SPOCS_ONDEMAND_LOAD })
-      );
-    }
   }
 
   componentDidMount() {
@@ -395,37 +331,6 @@ export class BaseContent extends React.PureComponent {
       this.updateWallpaper();
     }
 
-    this.spocsOnDemandUpdated();
-    this.trackSpocPlaceholderDuration(prevProps);
-  }
-
-  trackSpocPlaceholderDuration(prevProps) {
-    // isExpired returns true when the current props have expired spocs (showing placeholders)
-    const isExpired = this.isSpocsOnDemandExpired;
-
-    // Init tracking when placeholders become visible
-    if (isExpired && this.state.visible && !this.spocPlaceholderStartTime) {
-      this.spocPlaceholderStartTime = Date.now();
-    }
-
-    // wasExpired returns true when the previous props had expired spocs (showing placeholders)
-    const wasExpired =
-      prevProps.DiscoveryStream.spocs.onDemand?.enabled &&
-      !prevProps.DiscoveryStream.spocs.onDemand?.loaded &&
-      Date.now() - prevProps.DiscoveryStream.spocs.lastUpdated >=
-        prevProps.DiscoveryStream.spocs.cacheUpdateTime;
-
-    // Record duration telemetry event when placeholders are replaced with real content
-    if (wasExpired && !isExpired && this.spocPlaceholderStartTime) {
-      const duration = Date.now() - this.spocPlaceholderStartTime;
-      this.props.dispatch(
-        ac.OnlyToMain({
-          type: at.DISCOVERY_STREAM_SPOC_PLACEHOLDER_DURATION,
-          data: { duration },
-        })
-      );
-      this.spocPlaceholderStartTime = null;
-    }
   }
 
   handleColorModeChange() {
@@ -1145,7 +1050,6 @@ export class BaseContent extends React.PureComponent {
                   <ErrorBoundary className="borderless-error">
                     <DiscoveryStreamBase
                       locale={props.App.locale}
-                      spocsLoading={this.isSpocsOnDemandExpired}
                     />
                   </ErrorBoundary>
                 )}
@@ -1298,7 +1202,6 @@ export class BaseContent extends React.PureComponent {
                   <ErrorBoundary className="borderless-error">
                     <DiscoveryStreamBase
                       locale={props.App.locale}
-                      spocsLoading={this.isSpocsOnDemandExpired}
                     />
                   </ErrorBoundary>
                 ) : (

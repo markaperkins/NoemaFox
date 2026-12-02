@@ -23,7 +23,6 @@ const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   AboutNewTabParent: "resource:///actors/AboutNewTabParent.sys.mjs",
   AboutPreferences: "resource://newtab/lib/AboutPreferences.sys.mjs",
-  AdsFeed: "resource://newtab/lib/AdsFeed.sys.mjs",
   InferredPersonalizationFeed:
     "resource://newtab/lib/InferredPersonalizationFeed.sys.mjs",
   SmartShortcutsFeed: "resource://newtab/lib/SmartShortcutsFeed.sys.mjs",
@@ -35,7 +34,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   FaviconFeed: "resource://newtab/lib/FaviconFeed.sys.mjs",
   HighlightsFeed: "resource://newtab/lib/HighlightsFeed.sys.mjs",
   ListsFeed: "resource://newtab/lib/Widgets/ListsFeed.sys.mjs",
-  NewTabAttributionFeed: "resource://newtab/lib/NewTabAttributionFeed.sys.mjs",
   NewTabActorRegistry: "resource://newtab/lib/NewTabActorRegistry.sys.mjs",
   NewTabInit: "resource://newtab/lib/NewTabInit.sys.mjs",
   NewTabMessaging: "resource://newtab/lib/NewTabMessaging.sys.mjs",
@@ -50,7 +48,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   StartupCacheInit: "resource://newtab/lib/StartupCacheInit.sys.mjs",
   Store: "resource://newtab/lib/Store.sys.mjs",
   SystemTickFeed: "resource://newtab/lib/SystemTickFeed.sys.mjs",
-  TelemetryFeed: "resource://newtab/lib/TelemetryFeed.sys.mjs",
   TimerFeed: "resource://newtab/lib/Widgets/TimerFeed.sys.mjs",
   TopSitesFeed: "resource://newtab/lib/TopSitesFeed.sys.mjs",
   TopStoriesFeed: "resource://newtab/lib/TopStoriesFeed.sys.mjs",
@@ -206,13 +203,6 @@ function useContextualAds({ geo, locale }) {
   );
 }
 
-// Determine if spocs should be shown for a geo/locale
-function showSpocs({ geo }) {
-  const spocsGeoString =
-    lazy.NimbusFeatures.pocketNewtab.getVariable("regionSpocsConfig") || "";
-  const spocsGeo = spocsGeoString.split(",").map(s => s.trim());
-  return spocsGeo.includes(geo);
-}
 
 function showWeather({ geo, locale }) {
   return (
@@ -342,28 +332,6 @@ export const PREFS_CONFIG = new Map([
     },
   ],
   [
-    "showSponsored",
-    {
-      title: "User pref for sponsored Pocket content",
-      value: true,
-    },
-  ],
-  [
-    "system.showSponsored",
-    {
-      title: "System pref for sponsored Pocket content",
-      // This pref is dynamic as the sponsored content depends on the region
-      getValue: showSpocs,
-    },
-  ],
-  [
-    "showSponsoredTopSites",
-    {
-      title: "Show sponsored top sites",
-      value: true,
-    },
-  ],
-  [
     "mobileDownloadModal.enabled",
     {
       title: "Boolean flag to show download Firefox for mobile QR code modal",
@@ -399,52 +367,6 @@ export const PREFS_CONFIG = new Map([
     {
       title: "Enables the Merino requests and images sent over OHTTP",
       value: false,
-    },
-  ],
-  [
-    "unifiedAds.ohttp.enabled",
-    {
-      title: "Enables the MARS requests and images sent over OHTTP",
-      value: false,
-    },
-  ],
-  [
-    "unifiedAds.adsFeed.enabled",
-    {
-      title:
-        "Use AdsFeed.sys.mjs to fetch/cache/serve Mozilla Ad Routing Service (MARS) unified ads ",
-      value: false,
-    },
-  ],
-  [
-    "unifiedAds.tiles.enabled",
-    {
-      title:
-        "Use Mozilla Ad Routing Service (MARS) unified ads API for sponsored top sites tiles",
-      value: false,
-    },
-  ],
-  [
-    "unifiedAds.spocs.enabled",
-    {
-      title:
-        "Use Mozilla Ad Routing Service (MARS) unified ads API for sponsored content in recommended stories",
-      value: false,
-    },
-  ],
-  [
-    "unifiedAds.endpoint",
-    {
-      title: "Mozilla Ad Routing Service (MARS) unified ads API endpoint URL",
-      value: "https://ads.mozilla.org/",
-    },
-  ],
-  [
-    "unifiedAds.blockedAds",
-    {
-      title:
-        "CSV list of blocked (dismissed) MARS ads. This payload is sent back every time new ads are fetched.",
-      value: "",
     },
   ],
   [
@@ -824,43 +746,6 @@ export const PREFS_CONFIG = new Map([
     },
   ],
   [
-    "newtabAdSize.leaderboard",
-    {
-      title: "Boolean flag to turn the leaderboard ad size on and off",
-      value: false,
-    },
-  ],
-  [
-    "newtabAdSize.leaderboard.position",
-    {
-      title:
-        "position for leaderboard spoc - should correlate to a row in DS grid",
-      value: "3",
-    },
-  ],
-  [
-    "newtabAdSize.billboard",
-    {
-      title: "Boolean flag to turn the billboard ad size on and off",
-      value: false,
-    },
-  ],
-  [
-    "newtabAdSize.billboard.position",
-    {
-      title:
-        "position for billboard spoc - should correlate to a row in DS grid",
-      value: "3",
-    },
-  ],
-  [
-    "newtabAdSize.mediumRectangle",
-    {
-      title: "Boolean flag to turn the medium (MREC) ad size on and off",
-      value: false,
-    },
-  ],
-  [
     "discoverystream.promoCard.enabled",
     {
       title: "Boolean flag to turn the promo card on and off",
@@ -903,13 +788,6 @@ export const PREFS_CONFIG = new Map([
       title:
         "Boolean flag to enable revised pocket story card UI in recommended stories",
       value: false,
-    },
-  ],
-  [
-    "discoverystream.sections.contextualAds.enabled",
-    {
-      title: "Boolean flag to enable contextual ads",
-      getValue: useContextualAds,
     },
   ],
   [
@@ -964,13 +842,6 @@ export const PREFS_CONFIG = new Map([
     },
   ],
   [
-    "discoverystream.attribution.enabled",
-    {
-      title: "Boolean flag to enable newtab attribution",
-      value: false,
-    },
-  ],
-  [
     "discoverystream.sections.personalization.inferred.user.enabled",
     {
       title: "User pref to toggle inferred personalizaton",
@@ -982,13 +853,6 @@ export const PREFS_CONFIG = new Map([
     {
       title:
         "Override inferred personalization model JSON string that typically comes from rec API. Or 'TEST' for a test model",
-    },
-  ],
-  [
-    "discoverystream.reportAds.enabled",
-    {
-      title: "Boolean flag to enable reporting ads from the context menu",
-      value: false,
     },
   ],
   [
@@ -1017,71 +881,6 @@ export const PREFS_CONFIG = new Map([
     {
       title: "comma separated string of sections that are visible",
       value: "",
-    },
-  ],
-  [
-    "discoverystream.spoc-positions",
-    {
-      title: "CSV string of spoc position indexes on newtab Pocket grid",
-      value: "1,5,7,11,18,20",
-    },
-  ],
-  [
-    "discoverystream.placements.contextualSpocs",
-    {
-      title:
-        "CSV string of spoc placement ids on newtab Pocket grid. A placement id tells our ad server where the ads are intended to be displayed.",
-    },
-  ],
-  [
-    "discoverystream.placements.contextualSpocs.counts",
-    {
-      title:
-        "CSV string of spoc placement counts on newtab Pocket grid. The count tells the ad server how many ads to return for this position and placement.",
-    },
-  ],
-  [
-    "discoverystream.placements.contextualBanners",
-    {
-      title:
-        "CSV string of the banner placement ids on newtab Pocket grid. This placement id tells us which banner is visible when contexual ads are on",
-      value: "",
-    },
-  ],
-  [
-    "discoverystream.placements.contextualBanners.counts",
-    {
-      title:
-        "CSV string of AdBanner placement counts on newtab Pocket grid. The count tells the ad server how many banners to return for this position and placement.",
-      value: "",
-    },
-  ],
-  [
-    "discoverystream.placements.spocs",
-    {
-      title:
-        "CSV string of spoc placement ids on newtab Pocket grid. A placement id tells our ad server where the ads are intended to be displayed.",
-    },
-  ],
-  [
-    "discoverystream.placements.spocs.counts",
-    {
-      title:
-        "CSV string of spoc placement counts on newtab Pocket grid. The count tells the ad server how many ads to return for this position and placement.",
-    },
-  ],
-  [
-    "discoverystream.placements.tiles",
-    {
-      title:
-        "CSV string of tiles placement ids on newtab tiles section. A placement id tells our ad server where the ads are intended to be displayed.",
-    },
-  ],
-  [
-    "discoverystream.placements.tiles.counts",
-    {
-      title:
-        "CSV string of tiles placement counts on newtab tiles section. The count tells the ad server how many ads to return for this position and placement.",
     },
   ],
   [
@@ -1147,43 +946,6 @@ export const PREFS_CONFIG = new Map([
       title:
         "Initial wallpaper set by a Nimbus experiment. Persists after experiment ends.",
       value: "",
-    },
-  ],
-  [
-    "sov.enabled",
-    {
-      title: "Enables share of voice (SOV)",
-      getValue: useSov,
-    },
-  ],
-  [
-    "sov.name",
-    {
-      title:
-        "A unique id, usually this is a timestamp for the day it was generated",
-      value: "SOV-20251122215625",
-    },
-  ],
-  [
-    "sov.frecency.exposure",
-    {
-      title:
-        "Is or was the user eligible for frecency ranked sponsored shortcuts",
-      value: false,
-    },
-  ],
-  [
-    "sov.amp.allocation",
-    {
-      title: "How many positions can be filled from amp",
-      value: "100, 100, 100",
-    },
-  ],
-  [
-    "sov.frecency.allocation",
-    {
-      title: "How many positions can be filled by frecency",
-      value: "0, 0, 0",
     },
   ],
   [
@@ -1533,14 +1295,6 @@ export const PREFS_CONFIG = new Map([
     },
   ],
   [
-    "discoverystream.flight.blocks",
-    {
-      title: "Track flight blocks",
-      skipBroadcast: true,
-      value: "{}",
-    },
-  ],
-  [
     "discoverystream.config",
     {
       title: "Configuration for the new pocket new tab",
@@ -1558,7 +1312,7 @@ export const PREFS_CONFIG = new Map([
       title:
         "Endpoint prefixes (comma-separated) that are allowed to be requested",
       value:
-        "https://getpocket.cdn.mozilla.net/,https://firefox-api-proxy.cdn.mozilla.net/,https://spocs.getpocket.com/,https://merino.services.mozilla.com/,https://ads.mozilla.org/",
+        "https://getpocket.cdn.mozilla.net/,https://firefox-api-proxy.cdn.mozilla.net/,https://merino.services.mozilla.com/",
     },
   ],
   [
@@ -1581,22 +1335,6 @@ export const PREFS_CONFIG = new Map([
 
         return preffedRegions.includes(geo);
       },
-    },
-  ],
-  [
-    "discoverystream.spoc.impressions",
-    {
-      title: "Track spoc impressions",
-      skipBroadcast: true,
-      value: "{}",
-    },
-  ],
-  [
-    "discoverystream.endpointSpocsClear",
-    {
-      title:
-        "Endpoint for when a user opts-out of sponsored content to delete the user's data from the ad server.",
-      value: "https://spocs.getpocket.com/user",
     },
   ],
   [
@@ -1690,26 +1428,6 @@ export const PREFS_CONFIG = new Map([
     },
   ],
   [
-    "discoverystream.spocs.onDemand",
-    {
-      title: "Set sponsored content to only update cache when requested.",
-      value: false,
-    },
-  ],
-  [
-    "discoverystream.spocs.cacheTimeout",
-    {
-      title: "Set sponsored content cache timeout in minutes.",
-    },
-  ],
-  [
-    "discoverystream.spocs.startupCache.enabled",
-    {
-      title: "Controls if spocs should be included in startup cache.",
-      value: false,
-    },
-  ],
-  [
     "discoverystream.publisherFavicon.enabled",
     {
       title: "Enables publisher favicons on recommended stories",
@@ -1735,20 +1453,6 @@ export const PREFS_CONFIG = new Map([
           "app.support.baseURL"
         );
         return `${baseUrl}new-tab`;
-      },
-    },
-  ],
-  [
-    "privacyInfo.url",
-    {
-      title: "Link to HNT's sponsor privacy page",
-      getValue: () => {
-        // Services.urlFormatter completes the in-product SUMO page URL:
-        // https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/sponsor-privacy
-        const baseUrl = Services.urlFormatter.formatURLPref(
-          "app.support.baseURL"
-        );
-        return `${baseUrl}sponsor-privacy`;
       },
     },
   ],
@@ -1784,14 +1488,6 @@ export const PREFS_CONFIG = new Map([
       getValue: () => {
         return Services.appinfo.caretBlinkTime;
       },
-    },
-  ],
-  [
-    "showSponsoredCheckboxes",
-    {
-      title:
-        "'Support Firefox' pref on 'about:settings#home' page. Toggles all sponsored results on and off at the same time",
-      value: true,
     },
   ],
   [
@@ -1946,12 +1642,6 @@ const FEEDS_DATA = [
     value: true,
   },
   {
-    name: "telemetry",
-    factory: () => new lazy.TelemetryFeed(),
-    title: "Relays telemetry-related actions to PingCentre",
-    value: true,
-  },
-  {
     name: "favicon",
     factory: () => new lazy.FaviconFeed(),
     title: "Fetches tippy top manifests from remote service",
@@ -1988,12 +1678,6 @@ const FEEDS_DATA = [
     value: true,
   },
   {
-    name: "adsfeed",
-    factory: () => new lazy.AdsFeed(),
-    title: "Handles fetching and caching ads data",
-    value: true,
-  },
-  {
     name: "inferredpersonalizationfeed",
     factory: () => new lazy.InferredPersonalizationFeed(),
     title:
@@ -2005,12 +1689,6 @@ const FEEDS_DATA = [
     factory: () => new lazy.SmartShortcutsFeed(),
     title:
       "Handles generating and caching an interest vector for shortcuts personalization",
-    value: true,
-  },
-  {
-    name: "newtabattributionfeed",
-    factory: () => new lazy.NewTabAttributionFeed(),
-    title: "Handles a local DB for story and shortcuts clicks and impressions",
     value: true,
   },
   {

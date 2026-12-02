@@ -126,11 +126,9 @@ export class UrlbarProviderTopSites extends UrlbarProvider {
 
     // Filter out empty values. Site is empty when there's a gap between tiles
     // on about:newtab.
-    sites = sites.filter(site => site);
-
-    if (!lazy.UrlbarPrefs.get("sponsoredTopSites")) {
-      sites = sites.filter(site => !site.sponsored_position);
-    }
+    sites = sites.filter(
+      site => site && !site.sponsored_position && !site.sendAttributionRequest
+    );
 
     // This is done here, rather than in the global scope, because
     // TOP_SITES_DEFAULT_ROWS causes import of topsites constants.mjs, and we want to
@@ -158,28 +156,13 @@ export class UrlbarProviderTopSites extends UrlbarProvider {
         type: link.searchTopSite ? "search" : "url",
         url: link.url_urlbar || link.url,
         isPinned: !!link.isPinned,
-        isSponsored: !!link.sponsored_position,
         // The newtab page allows the user to set custom site titles, which
         // are stored in `label`, so prefer it.  Search top sites currently
         // don't have titles but `hostname` instead.
         title: link.label || link.title || link.hostname || "",
         favicon: link.smallFavicon || link.favicon || undefined,
-        sendAttributionRequest: !!link.sendAttributionRequest,
         lastVisitDate: link.lastVisitDate,
       };
-      if (site.isSponsored) {
-        let {
-          sponsored_tile_id,
-          sponsored_impression_url,
-          sponsored_click_url,
-        } = link;
-        site = {
-          ...site,
-          sponsoredTileId: sponsored_tile_id,
-          sponsoredImpressionUrl: sponsored_impression_url,
-          sponsoredClickUrl: sponsored_click_url,
-        };
-      }
       return site;
     });
 
@@ -204,7 +187,6 @@ export class UrlbarProviderTopSites extends UrlbarProvider {
             url: site.url,
             icon: site.favicon,
             isPinned: site.isPinned,
-            isSponsored: site.isSponsored,
             lastVisit: site.lastVisitDate,
           };
 
@@ -240,12 +222,6 @@ export class UrlbarProviderTopSites extends UrlbarProvider {
               }
             }
           }
-
-          if (site.isSponsored) {
-            payload.sponsoredTileId = site.sponsoredTileId;
-            payload.sponsoredClickUrl = site.sponsoredClickUrl;
-          }
-          payload.sendAttributionRequest = site.sendAttributionRequest;
 
           /** @type {Values<typeof UrlbarUtils.RESULT_SOURCE>} */
           let resultSource = UrlbarUtils.RESULT_SOURCE.OTHER_LOCAL;

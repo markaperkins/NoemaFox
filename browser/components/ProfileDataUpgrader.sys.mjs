@@ -127,6 +127,49 @@ export let ProfileDataUpgrader = {
     Services.prefs.clearUserPref("browser.newtabpage.disableNewTabAsAddon");
   },
 
+  async removeSponsoredNewTabData() {
+    const branches = [
+      "browser.topsites.contile.",
+      "browser.topsites.blockedSponsors",
+      "browser.newtabpage.activity-stream.discoverystream.flight.",
+      "browser.newtabpage.activity-stream.discoverystream.placements.",
+      "browser.newtabpage.activity-stream.discoverystream.spoc",
+      "browser.newtabpage.activity-stream.feeds.section.topstories.spoc.",
+      "browser.newtabpage.activity-stream.newtabAdSize.",
+      "browser.newtabpage.activity-stream.showSponsored",
+      "browser.newtabpage.activity-stream.sov.",
+      "browser.newtabpage.activity-stream.system.showSponsored",
+      "browser.newtabpage.activity-stream.unifiedAds.",
+      "browser.newtabpage.sponsor-protection.",
+      "browser.urlbar.sponsoredTopSites",
+    ];
+    for (const branch of branches) {
+      for (const pref of Services.prefs.getChildList(branch)) {
+        Services.prefs.clearUserPref(pref);
+      }
+    }
+    await Promise.all(
+      ["ads_feed", "contile", "frecency_boost_cache"].flatMap(cache =>
+        ["", ".tmp"].map(suffix =>
+          IOUtils.remove(
+            PathUtils.join(
+              PathUtils.localProfileDir,
+              `activity-stream.${cache}.json${suffix}`
+            ),
+            { ignoreAbsent: true }
+          )
+        )
+      )
+    );
+    if ((await indexedDB.databases()).some(db => db.name === "NewTabAttribution")) {
+      await new Promise((resolve, reject) => {
+        const request = indexedDB.deleteDatabase("NewTabAttribution");
+        request.onsuccess = resolve;
+        request.onerror = () => reject(request.error);
+      });
+    }
+  },
+
   async removeSearchSuggestionData() {
     for (const branch of [
       "browser.search.suggest.",

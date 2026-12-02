@@ -59,12 +59,6 @@ const PREF_DEFAULTS = [
     key: "discoverystream.hardcoded-basic-layout",
     defaultValue: false,
   },
-  { type: "string", key: "discoverystream.spocs-endpoint", defaultValue: "" },
-  {
-    type: "string",
-    key: "discoverystream.spocs-endpoint-query",
-    defaultValue: "",
-  },
   {
     type: "string",
     key: "discoverystream.sections.personalization.inferred.debug.override",
@@ -99,7 +93,6 @@ export class PrefsFeed {
     this.onOhttpImagesUpdated = this.onOhttpImagesUpdated.bind(this);
     this.onInferredPersonalizationExperimentUpdated =
       this.onInferredPersonalizationExperimentUpdated.bind(this);
-    this.onAdsBackendUpdated = this.onAdsBackendUpdated.bind(this);
 
     XPCOMUtils.defineLazyPreferenceGetter(
       this,
@@ -312,34 +305,6 @@ export class PrefsFeed {
     return valueObj;
   }
 
-  /**
-   * Computes the adsBackend features by processing all enrollments.
-   * This only looks at the flags variable within the adsBackend feature
-   * and merges each flags object, preferring an experiment over a rollout.
-   *
-   */
-  _getAdsBackendFeatures() {
-    const allEnrollments =
-      lazy.NimbusFeatures.adsBackend.getAllEnrollments() || [];
-
-    const valueObj = {};
-    allEnrollments.reduce((accumulator, currentValue) => {
-      if (currentValue?.value?.flags) {
-        for (const [key, value] of Object.entries(currentValue.value.flags)) {
-          if (
-            !accumulator[key] ||
-            (accumulator[key].meta.isRollout && !currentValue.meta.isRollout)
-          ) {
-            accumulator[key] = currentValue;
-            valueObj[key] = value;
-          }
-        }
-      }
-      return accumulator;
-    }, {});
-
-    return valueObj;
-  }
 
   /**
    * Handler for when experiment data updates.
@@ -457,22 +422,6 @@ export class PrefsFeed {
     );
   }
 
-  /**
-   * Handler for when adsBackend experiment data updates.
-   */
-  onAdsBackendUpdated() {
-    const valueObj = this._getAdsBackendFeatures();
-
-    this.store.dispatch(
-      ac.BroadcastToContent({
-        type: at.PREF_CHANGED,
-        data: {
-          name: "adsBackendConfig",
-          value: valueObj,
-        },
-      })
-    );
-  }
 
   init() {
     this._prefs.observeBranch(this);
@@ -489,7 +438,6 @@ export class PrefsFeed {
     );
     lazy.NimbusFeatures.newtabWidgets.onUpdate(this.onWidgetsUpdated);
     lazy.NimbusFeatures.newtabOhttpImages.onUpdate(this.onOhttpImagesUpdated);
-    lazy.NimbusFeatures.adsBackend.onUpdate(this.onAdsBackendUpdated);
 
     // Get the initial value of each activity stream pref
     const values = {};
@@ -535,10 +483,6 @@ export class PrefsFeed {
       value: searchTopSiteExperimentPrefValue,
     });
 
-    values.mayHaveSponsoredTopSites = Services.prefs.getBoolPref(
-      "browser.topsites.useRemoteSetting"
-    );
-
     // Add experiment values and default values
     values.featureConfig = lazy.NimbusFeatures.newtab.getAllVariables() || {};
     values.pocketConfig =
@@ -557,7 +501,6 @@ export class PrefsFeed {
     values.widgetsConfig =
       lazy.NimbusFeatures.newtabWidgets.getAllVariables() || {};
     values.trainhopConfig = this._getTrainhopConfig();
-    values.adsBackendConfig = this._getAdsBackendFeatures();
     for (const { type, key, defaultValue } of PREF_DEFAULTS) {
       if (type === "bool") {
         this._setBoolPref(values, key, defaultValue);
@@ -599,7 +542,6 @@ export class PrefsFeed {
     );
     lazy.NimbusFeatures.newtabWidgets.offUpdate(this.onWidgetsUpdated);
     lazy.NimbusFeatures.newtabOhttpImages.offUpdate(this.onOhttpImagesUpdated);
-    lazy.NimbusFeatures.adsBackend.offUpdate(this.onAdsBackendUpdated);
 
     if (this.geo === "") {
       Services.obs.removeObserver(this, lazy.Region.REGION_TOPIC);

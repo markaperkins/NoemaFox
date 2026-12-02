@@ -37,8 +37,6 @@ skip-if = [
 
 ["browser_as_render.js"]
 
-["browser_attribution_actor.js"]
-
 ["browser_context_menu_item.js"]
 
 ["browser_customize_menu_content.js"]
@@ -98,5 +96,3 @@ run-if = [
 ["browser_topsites_contextMenu_options.js"]
 
 ["browser_topsites_section.js"]
-
-["browser_topsites_sponsored.js"]

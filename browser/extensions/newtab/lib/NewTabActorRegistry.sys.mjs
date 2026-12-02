@@ -4,34 +4,12 @@
 
 import { ActorManagerParent } from "resource://gre/modules/ActorManagerParent.sys.mjs";
 
-let attributionActorRegister = null;
-let attributionActorUnregister = null;
-
 /**
  * Fission-compatible JSWindowActor implementations.
  * Detailed documentation of these options is in dom/docs/ipc/jsactors.rst,
  * available at https://firefox-source-docs.mozilla.org/dom/ipc/jsactors.html
  */
 const JSWINDOWACTORS = {
-  Attribution: {
-    parent: {
-      esModuleURI:
-        "resource://newtab/lib/actors/NewTabAttributionParent.sys.mjs",
-    },
-    child: {
-      esModuleURI:
-        "resource://newtab/lib/actors/NewTabAttributionChild.sys.mjs",
-      events: {
-        FirefoxConversionNotification: { capture: true, wantUntrusted: true },
-      },
-    },
-    allFrames: true,
-    matches: ["https://*/*", "about:newtab", "about:home"],
-    onAddActor(register, unregister) {
-      attributionActorRegister = register;
-      attributionActorUnregister = unregister;
-    },
-  },
   MozNewTabRemoteRendererProtocol: {
     parent: {
       esModuleURI:
@@ -57,23 +35,4 @@ export const NewTabActorRegistry = {
     }
   },
 
-  /**
-   * Registers the Attribution actor.
-   * Called by NewTabAttributionFeed when attribution is enabled.
-   */
-  registerAttributionActor() {
-    if (attributionActorRegister) {
-      attributionActorRegister();
-    }
-  },
-
-  /**
-   * Unregisters the Attribution actor.
-   * Called by NewTabAttributionFeed when attribution is disabled.
-   */
-  unregisterAttributionActor() {
-    if (attributionActorUnregister) {
-      attributionActorUnregister();
-    }
-  },
 };

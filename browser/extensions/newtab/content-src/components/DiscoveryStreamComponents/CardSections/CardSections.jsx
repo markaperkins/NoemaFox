@@ -18,7 +18,6 @@ import { SectionFollowButton } from "../SectionFollowButton/SectionFollowButton"
 import { InterestPicker } from "../InterestPicker/InterestPicker";
 // @nova-cleanup(move-directory): Update import path after NovaInterestPicker moves to InterestPicker/
 import { InterestPicker as NovaInterestPicker } from "content-src/components/Nova/InterestPicker/InterestPicker";
-import { AdBanner } from "../AdBanner/AdBanner.jsx";
 import { PersonalizedCard } from "../PersonalizedCard/PersonalizedCard";
 import { FollowSectionButtonHighlight } from "../FeatureHighlight/FollowSectionButtonHighlight";
 import { MessageWrapper } from "content-src/components/MessageWrapper/MessageWrapper";
@@ -35,16 +34,10 @@ const PREF_INTEREST_PICKER_ENABLED =
   "discoverystream.sections.interestPicker.enabled";
 const PREF_VISIBLE_SECTIONS =
   "discoverystream.sections.interestPicker.visibleSections";
-const PREF_BILLBOARD_ENABLED = "newtabAdSize.billboard";
-const PREF_BILLBOARD_POSITION = "newtabAdSize.billboard.position";
-const PREF_LEADERBOARD_ENABLED = "newtabAdSize.leaderboard";
-const PREF_LEADERBOARD_POSITION = "newtabAdSize.leaderboard.position";
 const PREF_INFERRED_PERSONALIZATION_USER =
   "discoverystream.sections.personalization.inferred.user.enabled";
 const PREF_DAILY_BRIEF_SECTIONID = "discoverystream.dailyBrief.sectionId";
 const PREF_DAILY_BRIEF_ENABLED = "discoverystream.dailyBrief.enabled";
-const PREF_SPOCS_STARTUPCACHE_ENABLED =
-  "discoverystream.spocs.startupCache.enabled";
 // @nova-cleanup(remove-pref): Remove PREF_NOVA_ENABLED
 const PREF_NOVA_ENABLED = "nova.enabled";
 
@@ -128,10 +121,7 @@ function CardSection({
   section,
   dispatch,
   type,
-  ctaButtonVariant,
-  ctaButtonSponsors,
   anySectionsFollowed,
-  spocsLoading,
   activeColumnLayout,
   syncLayoutOnFocus,
   gridRef,
@@ -208,7 +198,6 @@ function CardSection({
   const mayHaveSectionsCards = prefs[PREF_SECTIONS_CARDS_ENABLED];
   const selectedTopics = prefs[PREF_TOPICS_SELECTED];
   const availableTopics = prefs[PREF_TOPICS_AVAILABLE];
-  const spocsStartupCacheEnabled = prefs[PREF_SPOCS_STARTUPCACHE_ENABLED];
   const dailyBriefEnabled =
     prefs.trainhopConfig?.dailyBriefing?.enabled ||
     prefs[PREF_DAILY_BRIEF_ENABLED];
@@ -323,10 +312,7 @@ function CardSection({
     );
   }, [dispatch, sectionPersonalization, sectionKey, sectionPosition, title]);
 
-  let maxTile = DEFAULT_MAX_TILES;
-  if (!spocsLoading) {
-    maxTile = getMaxTiles(responsiveLayouts);
-  }
+  const maxTile = getMaxTiles(responsiveLayouts);
 
   const shouldShowBriefingCard =
     sectionKey === dailyBriefSectionId && dailyBriefEnabled;
@@ -403,19 +389,7 @@ function CardSection({
         ? mappedFocusPosition
         : currentIndex;
 
-      // Render a placeholder card when:
-      // 1. No recommendation is available.
-      // 2. The item is flagged as a placeholder.
-      // 3. Spocs are loading for with spocs startup cache disabled.
-      const isPlaceholder =
-        !rec ||
-        rec.placeholder ||
-        spocsLoading ||
-        (rec.flight_id &&
-          !spocsStartupCacheEnabled &&
-          isForStartupCache.DiscoveryStream);
-
-      if (isPlaceholder) {
+      if (!rec || rec.placeholder) {
         cards.push(<PlaceholderDSCard key={`dscard-${currentIndex}`} />);
       } else {
         activeFocusPositions.push(activeFocusPosition);
@@ -449,7 +423,6 @@ function CardSection({
         <DSCard
           key={card.key}
           pos={rec.pos}
-          flightId={rec.flight_id}
           image_src={rec.image_src}
           raw_image_src={rec.raw_image_src}
           icon_src={rec.icon_src}
@@ -464,8 +437,6 @@ function CardSection({
           shim={rec.shim}
           type={type}
           context={rec.context}
-          sponsor={rec.sponsor}
-          sponsored_by_override={rec.sponsored_by_override}
           dispatch={dispatch}
           source={rec.domain}
           publisher={rec.publisher}
@@ -483,8 +454,6 @@ function CardSection({
           showTopics={shouldShowLabels}
           selectedTopics={selectedTopics}
           availableTopics={availableTopics}
-          ctaButtonSponsors={ctaButtonSponsors}
-          ctaButtonVariant={ctaButtonVariant}
           sectionsClassNames={classNames.join(" ")}
           sectionsCardImageSizes={imageSizes}
           section={sectionKey}
@@ -494,7 +463,6 @@ function CardSection({
           isTimeSensitive={rec.isTimeSensitive}
           tabIndex={activeFocusPosition === activeRovingIndex ? 0 : -1}
           onFocus={() => onCardFocus(activeFocusPosition)}
-          attribution={rec.attribution}
           isDailyBrief={shouldShowBriefingCard}
         />
       );
@@ -630,9 +598,6 @@ function CardSections({
   feed,
   dispatch,
   type,
-  ctaButtonVariant,
-  ctaButtonSponsors,
-  spocsLoading,
 }) {
   const prefs = useSelector(state => state.Prefs.values);
   const { spocs, sectionPersonalization } = useSelector(
@@ -719,60 +684,19 @@ function CardSections({
     }, []);
   }
 
-  let sectionsToRender = filteredSections.map((section, sectionPosition) => (
+  const sectionsToRender = filteredSections.map((section, sectionPosition) => (
     <CardSection
       key={`section-${section.sectionKey}`}
       sectionPosition={sectionPosition}
       section={section}
       dispatch={dispatch}
       type={type}
-      ctaButtonVariant={ctaButtonVariant}
-      ctaButtonSponsors={ctaButtonSponsors}
       anySectionsFollowed={anySectionsFollowed}
-      spocsLoading={spocsLoading}
       activeColumnLayout={activeColumnLayout}
       syncLayoutOnFocus={syncLayoutOnFocus}
       gridRef={sectionPosition === 0 ? gridRef : undefined}
     />
   ));
-
-  // Add a billboard/leaderboard IAB ad to the sectionsToRender array (if enabled/possible).
-  const billboardEnabled = prefs[PREF_BILLBOARD_ENABLED];
-  const leaderboardEnabled = prefs[PREF_LEADERBOARD_ENABLED];
-
-  if (
-    (billboardEnabled || leaderboardEnabled) &&
-    spocs?.data?.newtab_spocs?.items
-  ) {
-    const spocToRender =
-      spocs.data.newtab_spocs.items.find(
-        ({ format }) => format === "leaderboard" && leaderboardEnabled
-      ) ||
-      spocs.data.newtab_spocs.items.find(
-        ({ format }) => format === "billboard" && billboardEnabled
-      );
-
-    if (spocToRender && !spocs.blocked.includes(spocToRender.url)) {
-      const row =
-        spocToRender.format === "leaderboard"
-          ? prefs[PREF_LEADERBOARD_POSITION]
-          : prefs[PREF_BILLBOARD_POSITION];
-
-      sectionsToRender.splice(
-        // Math.min is used here to ensure the given row stays within the bounds of the sectionsToRender array.
-        Math.min(sectionsToRender.length - 1, row),
-        0,
-        <AdBanner
-          spoc={spocToRender}
-          key={`dscard-${spocToRender.id}`}
-          dispatch={dispatch}
-          type={type}
-          row={row}
-          prefs={prefs}
-        />
-      );
-    }
-  }
 
   // Add the interest picker to the sectionsToRender array (if enabled/possible).
   if (

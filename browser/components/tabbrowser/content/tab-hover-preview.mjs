@@ -8,8 +8,6 @@ var { XPCOMUtils } = ChromeUtils.importESModule(
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   PageWireframes: "resource:///modules/sessionstore/PageWireframes.sys.mjs",
-  SponsorProtection:
-    "moz-src:///browser/components/newtab/SponsorProtection.sys.mjs",
   TabNotes: "moz-src:///browser/components/tabnotes/TabNotes.sys.mjs",
 });
 
@@ -560,12 +558,6 @@ class TabPanel extends HoverPanel {
     return this.#tab?.linkedBrowser?.docShellIsActive ? "[A]" : "";
   }
 
-  get #displaySponsorProtection() {
-    return lazy.SponsorProtection.debugEnabled &&
-      lazy.SponsorProtection.isProtectedBrowser(this.#tab?.linkedBrowser)
-      ? "[S]"
-      : "";
-  }
 
   /**
    * Opens the tab note menu in the context of the current tab. Since only
@@ -594,7 +586,7 @@ class TabPanel extends HoverPanel {
       this.panelElement.querySelector(".tab-preview-pid").textContent =
         this.#displayPids;
       this.panelElement.querySelector(".tab-preview-activeness").textContent =
-        this.#displayActiveness + this.#displaySponsorProtection;
+        this.#displayActiveness;
     } else {
       this.panelElement.querySelector(".tab-preview-pid").textContent = "";
       this.panelElement.querySelector(".tab-preview-activeness").textContent =

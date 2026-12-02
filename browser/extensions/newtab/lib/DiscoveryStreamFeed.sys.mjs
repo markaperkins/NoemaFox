@@ -38,11 +38,9 @@ const SERVER_WEIGHT = 1;
 const CACHE_KEY = "discovery_stream";
 const STARTUP_CACHE_EXPIRE_TIME = 7 * 24 * 60 * 60 * 1000; // 1 week
 const COMPONENT_FEEDS_UPDATE_TIME = 30 * 60 * 1000; // 30 minutes
-const SPOCS_FEEDS_UPDATE_TIME = 30 * 60 * 1000; // 30 minutes
 const DEFAULT_RECS_ROTATION_TIME = 60 * 60 * 1000; // 1 hour
 const DEFAULT_RECS_IMPRESSION_EXPIRE_TIME = 7 * 24 * 60 * 60 * 1000; // 7 days
 const MAX_LIFETIME_CAP = 500; // Guard against misconfiguration on the server
-const SPOCS_CAP_DURATION = 24 * 60 * 60; // 1 day in seconds.
 const FETCH_TIMEOUT = 45 * 1000;
 const TOPIC_LOADING_TIMEOUT = 1 * 1000;
 const TOPIC_SELECTION_DISPLAY_COUNT =
@@ -52,47 +50,22 @@ const TOPIC_SELECTION_LAST_DISPLAYED =
 const TOPIC_SELECTION_DISPLAY_TIMEOUT =
   "discoverystream.topicSelection.onboarding.displayTimeout";
 
-const SPOCS_URL = "https://spocs.getpocket.com/spocs";
 const PREF_CONFIG = "discoverystream.config";
 const PREF_ENDPOINTS = "discoverystream.endpoints";
 const PREF_IMPRESSION_ID = "browser.newtabpage.activity-stream.impressionId";
 // const PREF_LAYOUT_EXPERIMENT_A = "newtabLayouts.variant-a";
 // const PREF_LAYOUT_EXPERIMENT_B = "newtabLayouts.variant-b";
-const PREF_CONTEXTUAL_SPOC_PLACEMENTS =
-  "discoverystream.placements.contextualSpocs";
-const PREF_CONTEXTUAL_SPOC_COUNTS =
-  "discoverystream.placements.contextualSpocs.counts";
-const PREF_SPOC_PLACEMENTS = "discoverystream.placements.spocs";
-const PREF_SPOC_COUNTS = "discoverystream.placements.spocs.counts";
-const PREF_SPOC_POSITIONS = "discoverystream.spoc-positions";
 const PREF_MERINO_FEED_EXPERIMENT =
   "browser.newtabpage.activity-stream.discoverystream.merino-feed-experiment";
 const PREF_ENABLED = "discoverystream.enabled";
 const PREF_HARDCODED_BASIC_LAYOUT = "discoverystream.hardcoded-basic-layout";
-const PREF_SPOCS_ENDPOINT = "discoverystream.spocs-endpoint";
-const PREF_SPOCS_ENDPOINT_QUERY = "discoverystream.spocs-endpoint-query";
 const PREF_REGION_BASIC_LAYOUT = "discoverystream.region-basic-layout";
 const PREF_USER_TOPSTORIES = "feeds.section.topstories";
 const PREF_SYSTEM_TOPSTORIES = "feeds.system.topstories";
-const PREF_UNIFIED_ADS_BLOCKED_LIST = "unifiedAds.blockedAds";
-const PREF_UNIFIED_ADS_SPOCS_ENABLED = "unifiedAds.spocs.enabled";
-const PREF_UNIFIED_ADS_ADSFEED_ENABLED = "unifiedAds.adsFeed.enabled";
-const PREF_UNIFIED_ADS_ENDPOINT = "unifiedAds.endpoint";
-const PREF_UNIFIED_ADS_OHTTP = "unifiedAds.ohttp.enabled";
-const PREF_SPOCS_CLEAR_ENDPOINT = "discoverystream.endpointSpocsClear";
-const PREF_SHOW_SPONSORED = "showSponsored";
-const PREF_SYSTEM_SHOW_SPONSORED = "system.showSponsored";
-const PREF_SPOC_IMPRESSIONS = "discoverystream.spoc.impressions";
-const PREF_FLIGHT_BLOCKS = "discoverystream.flight.blocks";
 const PREF_SELECTED_TOPICS = "discoverystream.topicSelection.selectedTopics";
 const PREF_TOPIC_SELECTION_ENABLED = "discoverystream.topicSelection.enabled";
 const PREF_TOPIC_SELECTION_PREVIOUS_SELECTED =
   "discoverystream.topicSelection.hasBeenUpdatedPreviously";
-const PREF_SPOCS_CACHE_ONDEMAND = "discoverystream.spocs.onDemand";
-const PREF_SPOCS_CACHE_TIMEOUT = "discoverystream.spocs.cacheTimeout";
-const PREF_SPOCS_STARTUP_CACHE_ENABLED =
-  "discoverystream.spocs.startupCache.enabled";
-const PREF_CONTEXTUAL_ADS = "discoverystream.sections.contextualAds.enabled";
 const PREF_USER_INFERRED_PERSONALIZATION =
   "discoverystream.sections.personalization.inferred.user.enabled";
 const PREF_SYSTEM_INFERRED_PERSONALIZATION =
@@ -101,14 +74,6 @@ const PREF_INFERRED_INTERESTS_OVERRIDE =
   "discoverystream.sections.personalization.inferred.interests.override";
 
 const PREF_MERINO_OHTTP = "discoverystream.merino-provider.ohttp.enabled";
-const PREF_BILLBOARD_ENABLED = "newtabAdSize.billboard";
-const PREF_LEADERBOARD_ENABLED = "newtabAdSize.leaderboard";
-const PREF_LEADERBOARD_POSITION = "newtabAdSize.leaderboard.position";
-const PREF_BILLBOARD_POSITION = "newtabAdSize.billboard.position";
-const PREF_CONTEXTUAL_BANNER_PLACEMENTS =
-  "discoverystream.placements.contextualBanners";
-const PREF_CONTEXTUAL_BANNER_COUNTS =
-  "discoverystream.placements.contextualBanners.counts";
 
 const PREF_SECTIONS_ENABLED = "discoverystream.sections.enabled";
 const PREF_SECTIONS_FOLLOWING = "discoverystream.sections.following";
@@ -208,28 +173,6 @@ export class DiscoveryStreamFeed {
     return lazy.Region.home;
   }
 
-  get isContextualAds() {
-    if (this._isContextualAds === undefined) {
-      // We care about if the contextual ads pref is on, if contextual is supported,
-      // and if inferred is on, but OHTTP is off.
-      const state = this.store.getState();
-      const marsOhttpEnabled = state.Prefs.values[PREF_UNIFIED_ADS_OHTTP];
-      const contextualAds = state.Prefs.values[PREF_CONTEXTUAL_ADS];
-      const inferredPersonalization =
-        state.Prefs.values[PREF_USER_INFERRED_PERSONALIZATION] &&
-        state.Prefs.values[PREF_SYSTEM_INFERRED_PERSONALIZATION];
-      const sectionsEnabled = state.Prefs.values[PREF_SECTIONS_ENABLED];
-      // We want this if contextual ads are on, and also if inferred personalization is on, we also use OHTTP.
-      const useContextualAds =
-        contextualAds &&
-        ((inferredPersonalization && marsOhttpEnabled) ||
-          !inferredPersonalization);
-      this._isContextualAds = sectionsEnabled && useContextualAds;
-    }
-
-    return this._isContextualAds;
-  }
-
   get doLocalInferredRerank() {
     if (this._doLocalInferredRerank === undefined) {
       const state = this.store.getState();
@@ -253,14 +196,6 @@ export class DiscoveryStreamFeed {
       this._doLocalInferredRerank = systemPref && expPref && overridePref;
     }
     return this._doLocalInferredRerank;
-  }
-
-  get showSponsoredStories() {
-    // Combine user-set sponsored opt-out with Mozilla-set config
-    return (
-      this.store.getState().Prefs.values[PREF_SHOW_SPONSORED] &&
-      this.store.getState().Prefs.values[PREF_SYSTEM_SHOW_SPONSORED]
-    );
   }
 
   get showStories() {
@@ -358,7 +293,6 @@ export class DiscoveryStreamFeed {
           hideDescriptions,
           compactImages: nimbusConfig.compactImages,
           imageGradient: nimbusConfig.imageGradient,
-          newSponsoredLabel: nimbusConfig.newSponsoredLabel,
           titleLines: nimbusConfig.titleLines,
           descLines: nimbusConfig.descLines,
           readTime: nimbusConfig.readTime,
@@ -518,154 +452,37 @@ export class DiscoveryStreamFeed {
     }
     return null;
   }
-  get spocsOnDemand() {
-    if (this._spocsOnDemand === undefined) {
-      const { values } = this.store.getState().Prefs;
-      const spocsOnDemandConfig = values.trainhopConfig?.spocsOnDemand || {};
-      const spocsOnDemand =
-        spocsOnDemandConfig.enabled || values[PREF_SPOCS_CACHE_ONDEMAND];
-      this._spocsOnDemand = this.showSponsoredStories && spocsOnDemand;
-    }
-
-    return this._spocsOnDemand;
-  }
-
-  get spocsCacheUpdateTime() {
-    if (this._spocsCacheUpdateTime === undefined) {
-      const { values } = this.store.getState().Prefs;
-      const spocsOnDemandConfig = values.trainhopConfig?.spocsOnDemand || {};
-      const spocsCacheTimeout =
-        spocsOnDemandConfig.timeout || values[PREF_SPOCS_CACHE_TIMEOUT];
-      const MAX_TIMEOUT = 30;
-      const MIN_TIMEOUT = 5;
-
-      // We have some guard rails against misconfigured values.
-      // Ignore 0: a zero-minute timeout would cause constant fetches.
-      // Check min max times, or ensure we don't make requests on a timer.
-      const guardRailed =
-        spocsCacheTimeout &&
-        (this.spocsOnDemand ||
-          (spocsCacheTimeout <= MAX_TIMEOUT &&
-            spocsCacheTimeout >= MIN_TIMEOUT));
-
-      if (guardRailed) {
-        // This value is in minutes, but we want ms.
-        this._spocsCacheUpdateTime = spocsCacheTimeout * 60 * 1000;
-      } else {
-        // The const is already in ms.
-        this._spocsCacheUpdateTime = SPOCS_FEEDS_UPDATE_TIME;
-      }
-    }
-
-    return this._spocsCacheUpdateTime;
-  }
-
   /**
    * Returns true if data in the cache for a particular key has expired or is missing.
    *
    * @param {object} cachedData data returned from cache.get()
-   * @param {string} key a cache key
    * @param {string?} url for "feed" only, the URL of the feed.
    * @param {boolean} is this check done at initial browser load
    */
-  isExpired({ cachedData, key, url, isStartup }) {
-    const { spocs, feeds } = cachedData;
-    const updateTimePerComponent = {
-      spocs: this.spocsCacheUpdateTime,
-      feed: COMPONENT_FEEDS_UPDATE_TIME,
-    };
-    const EXPIRATION_TIME = isStartup
+  isExpired({ cachedData, url, isStartup }) {
+
+    const feed = cachedData.feeds?.[url];
+    const expiration = isStartup
       ? STARTUP_CACHE_EXPIRE_TIME
-      : updateTimePerComponent[key];
-
-    switch (key) {
-      case "spocs":
-        return !spocs || !(Date.now() - spocs.lastUpdated < EXPIRATION_TIME);
-      case "feed": {
-        if (!feeds || !feeds[url]) {
-          return true;
-        }
-        const feed = feeds[url];
-        const isTimeExpired = Date.now() - feed.lastUpdated >= EXPIRATION_TIME;
-        const sectionsEnabled =
-          this.store.getState().Prefs.values[PREF_SECTIONS_ENABLED];
-        const sectionsEnabledChanged = feed.sectionsEnabled !== sectionsEnabled;
-        return isTimeExpired || sectionsEnabledChanged;
-      }
-      default:
-        // istanbul ignore next
-        throw new Error(`${key} is not a valid key`);
-    }
+      : COMPONENT_FEEDS_UPDATE_TIME;
+    const sectionsEnabled =
+      this.store.getState().Prefs.values[PREF_SECTIONS_ENABLED];
+    return (
+      !feed ||
+      Date.now() - feed.lastUpdated >= expiration ||
+      feed.sectionsEnabled !== sectionsEnabled
+    );
   }
 
-  async _checkExpirationPerComponent() {
-    const cachedData = (await this.cache.get()) || {};
-    const { feeds } = cachedData;
-
-    return {
-      spocs:
-        this.showSponsoredStories &&
-        this.isExpired({ cachedData, key: "spocs" }),
-      feeds:
-        this.showStories &&
-        (!feeds ||
-          Object.keys(feeds).some(url =>
-            this.isExpired({ cachedData, key: "feed", url })
-          )),
-    };
-  }
-
-  updatePlacements(sendUpdate, layout, isStartup = false) {
-    const placements = [];
-    const placementsMap = {};
-    for (const row of layout.filter(r => r.components && r.components.length)) {
-      for (const component of row.components.filter(
-        c => c.placement && c.spocs
-      )) {
-        // If we find a valid placement, we set it to this value.
-        let placement;
-
-        if (this.showSponsoredStories) {
-          placement = component.placement;
-        }
-
-        // Validate this placement and check for dupes.
-        if (placement?.name && !placementsMap[placement.name]) {
-          placementsMap[placement.name] = placement;
-          placements.push(placement);
-        }
-      }
+  async feedsHaveExpired() {
+    if (!this.showStories) {
+      return false;
     }
-
-    // Update placements data.
-    // Even if we have no placements, we still want to update it to clear it.
-    sendUpdate({
-      type: at.DISCOVERY_STREAM_SPOCS_PLACEMENTS,
-      data: { placements },
-      meta: {
-        isStartup,
-      },
-    });
-  }
-
-  /**
-   * Adds a query string to a URL.
-   * A query can be any string literal accepted by https://developer.mozilla.org/docs/Web/API/URLSearchParams
-   * Examples: "?foo=1&bar=2", "&foo=1&bar=2", "foo=1&bar=2", "?bar=2" or "bar=2"
-   */
-  addEndpointQuery(url, query) {
-    if (!query) {
-      return url;
-    }
-
-    const urlObject = new URL(url);
-    const params = new URLSearchParams(query);
-
-    for (let [key, val] of params.entries()) {
-      urlObject.searchParams.append(key, val);
-    }
-
-    return urlObject.toString();
+    const { feeds } = (await this.cache.get()) || {};
+    return (
+      !feeds ||
+      Object.keys(feeds).some(url => this.isExpired({ cachedData: { feeds }, url }))
+    );
   }
 
   parseGridPositions(csvPositions) {
@@ -683,7 +500,7 @@ export class DiscoveryStreamFeed {
         throw new Error("Bad input");
       });
     } catch (e) {
-      // Catch spoc positions that are not numbers or negative, and do nothing.
+      // Invalid positions fall back to the default layout.
       // We have hard coded backup positions.
       gridPositions = undefined;
     }
@@ -698,8 +515,6 @@ export class DiscoveryStreamFeed {
   }
 
   loadLayout(sendUpdate, isStartup) {
-    let layoutData = {};
-    let url = "";
 
     const isBasicLayout =
       this.config.hardcoded_basic_layout ||
@@ -708,19 +523,6 @@ export class DiscoveryStreamFeed {
 
     const pocketConfig = this.store.getState().Prefs.values?.pocketConfig || {};
     const items = isBasicLayout ? 4 : 24;
-    const ctaButtonSponsors = pocketConfig.ctaButtonSponsors
-      ?.split(",")
-      .map(s => s.trim().toLowerCase());
-    let ctaButtonVariant = "";
-    // We specifically against hard coded values, instead of applying whatever is in the pref.
-    // This is to ensure random class names from a user modified pref doesn't make it into the class list.
-    if (
-      pocketConfig.ctaButtonVariant === "variant-a" ||
-      pocketConfig.ctaButtonVariant === "variant-b"
-    ) {
-      ctaButtonVariant = pocketConfig.ctaButtonVariant;
-    }
-
     const topicSelectionHasBeenUpdatedPreviously =
       this.store.getState().Prefs.values[
         PREF_TOPIC_SELECTION_PREVIOUS_SELECTED
@@ -737,44 +539,11 @@ export class DiscoveryStreamFeed {
 
     pocketConfig.pocketStoriesHeadlineId = pocketStoriesHeadlineId;
 
-    const prepConfArr = arr => {
-      return arr
-        ?.split(",")
-        .filter(item => item)
-        .map(item => parseInt(item, 10));
-    };
-
-    const spocAdTypes = prepConfArr(pocketConfig.spocAdTypes);
-    const spocZoneIds = prepConfArr(pocketConfig.spocZoneIds);
-    const { spocSiteId } = pocketConfig;
-    let spocPlacementData;
-    let spocsUrl;
-
-    if (spocAdTypes?.length && spocZoneIds?.length) {
-      spocPlacementData = {
-        ad_types: spocAdTypes,
-        zone_ids: spocZoneIds,
-      };
-    }
-
-    if (spocSiteId) {
-      const newUrl = new URL(SPOCS_URL);
-      newUrl.searchParams.set("site", spocSiteId);
-      spocsUrl = newUrl.href;
-    }
-
-    let feedUrl = this.generateFeedUrl();
-
     // Set layout config.
     // Changing values in this layout in memory object is unnecessary.
-    layoutData = getHardcodedLayout({
-      spocsUrl,
-      feedUrl,
+    const layoutData = getHardcodedLayout({
+      feedUrl: this.generateFeedUrl(),
       items,
-      spocPlacementData,
-      spocPositions: this.parseGridPositions(
-        this.store.getState().Prefs.values[PREF_SPOC_POSITIONS]?.split(`,`)
-      ),
       widgetPositions: this.parseGridPositions(
         pocketConfig.widgetPositions?.split(`,`)
       ),
@@ -786,9 +555,6 @@ export class DiscoveryStreamFeed {
       fourCardLayout: pocketConfig.fourCardLayout,
       newFooterSection: pocketConfig.newFooterSection,
       compactGrid: pocketConfig.compactGrid,
-      // For now button variants are for experimentation and English only.
-      ctaButtonSponsors: this.locale.startsWith("en-") ? ctaButtonSponsors : [],
-      ctaButtonVariant: this.locale.startsWith("en-") ? ctaButtonVariant : "",
       pocketStoriesHeadlineId: pocketConfig.pocketStoriesHeadlineId,
     });
 
@@ -800,33 +566,6 @@ export class DiscoveryStreamFeed {
       },
     });
 
-    if (layoutData.spocs) {
-      url =
-        this.store.getState().Prefs.values[PREF_SPOCS_ENDPOINT] ||
-        layoutData.spocs.url;
-
-      const spocsEndpointQuery =
-        this.store.getState().Prefs.values[PREF_SPOCS_ENDPOINT_QUERY];
-
-      // For QA, testing, or debugging purposes, there may be a query string to add.
-      url = this.addEndpointQuery(url, spocsEndpointQuery);
-
-      if (
-        url &&
-        url !== this.store.getState().DiscoveryStream.spocs.spocs_endpoint
-      ) {
-        sendUpdate({
-          type: at.DISCOVERY_STREAM_SPOCS_ENDPOINT,
-          data: {
-            url,
-          },
-          meta: {
-            isStartup,
-          },
-        });
-        this.updatePlacements(sendUpdate, layoutData.layout, isStartup);
-      }
-    }
   }
 
   /**
@@ -967,527 +706,6 @@ export class DiscoveryStreamFeed {
     });
   }
 
-  getPlacements() {
-    const { placements } = this.store.getState().DiscoveryStream.spocs;
-    return placements;
-  }
-
-  // I wonder, can this be better as a reducer?
-  // See Bug https://bugzilla.mozilla.org/show_bug.cgi?id=1606717
-  placementsForEach(callback) {
-    this.getPlacements().forEach(callback);
-  }
-
-  // Bug 1567271 introduced meta data on a list of spocs.
-  // This involved moving the spocs array into an items prop.
-  // However, old data could still be returned, and cached data might also be old.
-  // For ths reason, we want to ensure if we don't find an items array,
-  // we use the previous array placement, and then stub out title and context to empty strings.
-  // We need to do this *after* both fresh fetches and cached data to reduce repetition.
-
-  // Bug 1916488 introduced a new data stricture from the unified ads API.
-  // We want to maintain both implementations until we're done rollout out,
-  // so for now we are going to normlaize the new data to match the old data props,
-  // so we can change as little as possible. Once we commit to one, we can remove all this.
-  normalizeSpocsItems(spocs) {
-    const unifiedAdsEnabled =
-      this.store.getState().Prefs.values[PREF_UNIFIED_ADS_SPOCS_ENABLED];
-    if (unifiedAdsEnabled) {
-      return {
-        items: spocs.map(spoc => ({
-          format: spoc.format,
-          alt_text: spoc.alt_text,
-          id: spoc.caps?.cap_key,
-          flight_id: spoc.block_key,
-          block_key: spoc.block_key,
-          shim: spoc.callbacks,
-          caps: {
-            flight: {
-              count: spoc.caps?.day,
-              period: SPOCS_CAP_DURATION,
-            },
-          },
-          domain: spoc.domain,
-          excerpt: spoc.excerpt,
-          raw_image_src: spoc.image_url,
-          priority: spoc.ranking?.priority || 1,
-          personalization_models: spoc.ranking?.personalization_models,
-          item_score: spoc.ranking?.item_score,
-          sponsor: spoc.sponsor,
-          title: spoc.title,
-          url: spoc.url,
-          attribution: spoc.attributions || null,
-        })),
-      };
-    }
-
-    const items = spocs.items || spocs;
-    const title = spocs.title || "";
-    const context = spocs.context || "";
-    const sponsor = spocs.sponsor || "";
-    // We do not stub sponsored_by_override with an empty string. It is an override, and an empty string
-    // explicitly means to override the client to display an empty string.
-    // An empty string is not an no op in this case. Undefined is the proper no op here.
-    const { sponsored_by_override } = spocs;
-    // Undefined is fine here. It's optional and only used by collections.
-    // If we leave it out, you get a collection that cannot be dismissed.
-    const { flight_id } = spocs;
-    return {
-      items,
-      title,
-      context,
-      sponsor,
-      sponsored_by_override,
-      ...(flight_id ? { flight_id } : {}),
-    };
-  }
-
-  // This returns ad placements that contain IAB content.
-  // The results are ads that are contextual, and match an IAB category.
-  getContextualAdsPlacements() {
-    const state = this.store.getState();
-
-    const billboardEnabled = state.Prefs.values[PREF_BILLBOARD_ENABLED];
-    const billboardPosition = state.Prefs.values[PREF_BILLBOARD_POSITION];
-    const leaderboardEnabled = state.Prefs.values[PREF_LEADERBOARD_ENABLED];
-    const leaderboardPosition = state.Prefs.values[PREF_LEADERBOARD_POSITION];
-
-    function getContextualStringPref(prefName) {
-      return state.Prefs.values[prefName]
-        ?.split(",")
-        .map(s => s.trim())
-        .filter(item => item);
-    }
-
-    function getContextualCountPref(prefName) {
-      return state.Prefs.values[prefName]
-        ?.split(`,`)
-        .map(s => s.trim())
-        .filter(item => item)
-        .map(item => parseInt(item, 10));
-    }
-
-    const placementSpocsArray = getContextualStringPref(
-      PREF_CONTEXTUAL_SPOC_PLACEMENTS
-    );
-    const countsSpocsArray = getContextualCountPref(
-      PREF_CONTEXTUAL_SPOC_COUNTS
-    );
-    const bannerPlacementsArray = getContextualStringPref(
-      PREF_CONTEXTUAL_BANNER_PLACEMENTS
-    );
-    const bannerCountsArray = getContextualCountPref(
-      PREF_CONTEXTUAL_BANNER_COUNTS
-    );
-
-    const feeds = state.DiscoveryStream.feeds.data;
-
-    const recsFeed = Object.values(feeds).find(
-      feed => feed?.data?.sections?.length
-    );
-
-    let iabSections = [];
-    let iabPlacements = [];
-    let bannerPlacements = [];
-
-    // If we don't have recsFeed, it means we are loading for the first time,
-    // and don't have any cached data.
-    // In this situation, we don't fill iabPlacements,
-    // and go with the non IAB default contextual placement prefs.
-    if (recsFeed) {
-      iabSections = recsFeed.data.sections.sort(
-        (a, b) => a.receivedRank - b.receivedRank
-      );
-
-      // Array of IAB placements, sorted by receivedRank.
-      // Placements may be undefined for sections without IAB data.
-      iabPlacements = iabSections.reduce((acc, section) => {
-        const iabArray = section.layout.responsiveLayouts[0].tiles
-          .filter(tile => tile.hasAd)
-          .map(() => {
-            return section.iab;
-          });
-        return [...acc, ...iabArray];
-      }, []);
-    }
-
-    const spocPlacements = placementSpocsArray.map((placement, index) => ({
-      placement,
-      count: countsSpocsArray[index],
-      ...(iabPlacements[index] ? { content: iabPlacements[index] } : {}),
-    }));
-
-    if (billboardEnabled) {
-      bannerPlacements = bannerPlacementsArray.map((placement, index) => ({
-        placement,
-        count: bannerCountsArray[index],
-        ...(iabSections[billboardPosition - 2]?.iab
-          ? { content: iabSections[billboardPosition - 2].iab }
-          : {}),
-      }));
-    } else if (leaderboardEnabled) {
-      bannerPlacements = bannerPlacementsArray.map((placement, index) => ({
-        placement,
-        count: bannerCountsArray[index],
-        ...(iabSections[leaderboardPosition - 2]?.iab
-          ? { content: iabSections[leaderboardPosition - 2].iab }
-          : {}),
-      }));
-    }
-
-    return [...spocPlacements, ...bannerPlacements];
-  }
-
-  // This returns ad placements that don't contain IAB content.
-  // The results are ads that are not contextual, and can be of any IAB category.
-  getSimpleAdsPlacements() {
-    const state = this.store.getState();
-    const placementsArray = state.Prefs.values[PREF_SPOC_PLACEMENTS]?.split(`,`)
-      .map(s => s.trim())
-      .filter(item => item);
-    const countsArray = state.Prefs.values[PREF_SPOC_COUNTS]?.split(`,`)
-      .map(s => s.trim())
-      .filter(item => item)
-      .map(item => parseInt(item, 10));
-
-    return placementsArray.map((placement, index) => ({
-      placement,
-      count: countsArray[index],
-    }));
-  }
-
-  getAdsPlacements() {
-    // We can replace unifiedAdsPlacements if we have and can use contextual ads.
-    // No longer relying on pref based placements and counts.
-    if (this.isContextualAds) {
-      return this.getContextualAdsPlacements();
-    }
-    return this.getSimpleAdsPlacements();
-  }
-
-  async updateOrRemoveSpocs() {
-    const dispatch = update =>
-      this.store.dispatch(ac.BroadcastToContent(update));
-    // We refresh placements data because one of the spocs were turned off.
-    this.updatePlacements(
-      dispatch,
-      this.store.getState().DiscoveryStream.layout
-    );
-    // Currently the order of this is important.
-    // We need to check this after updatePlacements is called,
-    // because some of the spoc logic depends on the result of placement updates.
-    if (!this.showSponsoredStories) {
-      // Ensure we delete any remote data potentially related to spocs.
-      this.clearSpocs();
-    }
-    // Placements have changed so consider spocs expired, and reload them.
-    await this.cache.set("spocs", {});
-    await this.loadSpocs(dispatch);
-  }
-
-  // eslint-disable-next-line max-statements
-  async loadSpocs(sendUpdate, isStartup) {
-    const cachedData = (await this.cache.get()) || {};
-    const unifiedAdsEnabled =
-      this.store.getState().Prefs.values[PREF_UNIFIED_ADS_SPOCS_ENABLED];
-
-    const adsFeedEnabled =
-      this.store.getState().Prefs.values[PREF_UNIFIED_ADS_ADSFEED_ENABLED];
-
-    let spocsState = cachedData.spocs;
-    let placements = this.getPlacements();
-    let unifiedAdsPlacements = [];
-
-    if (
-      this.showSponsoredStories &&
-      placements?.length &&
-      this.isExpired({ cachedData, key: "spocs", isStartup })
-    ) {
-      if (placements?.length) {
-        const headers = new Headers();
-        headers.append("content-type", "application/json");
-        const state = this.store.getState();
-        let endpoint = state.DiscoveryStream.spocs.spocs_endpoint;
-        let body = {
-          pocket_id: this._impressionId,
-          version: 2,
-          ...(placements.length ? { placements } : {}),
-        };
-
-        const marsOhttpEnabled = state.Prefs.values[PREF_UNIFIED_ADS_OHTTP];
-
-        // Bug 1964715: Remove this logic when AdsFeed is 100% enabled
-        if (unifiedAdsEnabled && !adsFeedEnabled) {
-          const endpointBaseUrl = state.Prefs.values[PREF_UNIFIED_ADS_ENDPOINT];
-          endpoint = `${endpointBaseUrl}v1/ads`;
-          unifiedAdsPlacements = this.getAdsPlacements();
-          const blockedSponsors =
-            state.Prefs.values[PREF_UNIFIED_ADS_BLOCKED_LIST];
-
-          // We need some basic data that we can pass along to the ohttp request.
-          // We purposefully don't use ohttp on this request. We also expect to
-          // mostly hit the HTTP cache rather than the network with these requests.
-          if (marsOhttpEnabled) {
-            const preFlight = await this.fetchFromEndpoint(
-              `${endpointBaseUrl}v1/ads-preflight`,
-              {
-                method: "GET",
-              }
-            );
-
-            if (preFlight) {
-              // If we don't get a normalized_ua, it means it matched the default userAgent.
-              headers.append(
-                "X-User-Agent",
-                preFlight.normalized_ua || lazy.userAgent
-              );
-              headers.append("X-Geoname-ID", preFlight.geoname_id);
-              headers.append("X-Geo-Location", preFlight.geo_location);
-            }
-          }
-
-          const adsBackendConfig =
-            this.store.getState().Prefs.values?.adsBackendConfig || {};
-
-          body = {
-            context_id: await lazy.ContextId.request(),
-            flags: adsBackendConfig,
-            placements: unifiedAdsPlacements,
-            blocks: blockedSponsors.split(","),
-          };
-        }
-
-        let spocsResponse;
-        // Logic decision point: Query ads servers in this file or utilize AdsFeed method
-        if (adsFeedEnabled) {
-          const { spocs, spocPlacements } = state.Ads;
-
-          if (spocs) {
-            spocsResponse = { newtab_spocs: spocs };
-            unifiedAdsPlacements = spocPlacements;
-          } else {
-            throw new Error("DSFeed cannot read AdsFeed spocs");
-          }
-        } else {
-          try {
-            spocsResponse = await this.fetchFromEndpoint(
-              endpoint,
-              {
-                method: "POST",
-                headers,
-                body: JSON.stringify(body),
-              },
-              marsOhttpEnabled
-            );
-          } catch (error) {
-            console.error("Error trying to load spocs feeds:", error);
-          }
-        }
-
-        if (spocsResponse) {
-          const fetchTimestamp = Date.now();
-          spocsState = {
-            lastUpdated: fetchTimestamp,
-            spocs: {
-              ...spocsResponse,
-            },
-          };
-
-          const spocsResultPromises = this.getPlacements().map(
-            async placement => {
-              let freshSpocs = spocsState.spocs[placement.name];
-
-              if (unifiedAdsEnabled) {
-                if (!unifiedAdsPlacements) {
-                  throw new Error("unifiedAdsPlacements has no value");
-                }
-
-                // No placements to reduce upon
-                if (!unifiedAdsPlacements.length) {
-                  return;
-                }
-
-                freshSpocs = unifiedAdsPlacements.reduce(
-                  (accumulator, currentValue) => {
-                    return accumulator.concat(
-                      spocsState.spocs[currentValue.placement]
-                    );
-                  },
-                  []
-                );
-              }
-
-              if (!freshSpocs) {
-                return;
-              }
-
-              // spocs can be returns as an array, or an object with an items array.
-              // We want to normalize this so all our spocs have an items array.
-              // There can also be some meta data for title and context.
-              // This is mostly because of backwards compat.
-              const {
-                items: normalizedSpocsItems,
-                title,
-                context,
-                sponsor,
-                sponsored_by_override,
-              } = this.normalizeSpocsItems(freshSpocs);
-
-              if (!normalizedSpocsItems || !normalizedSpocsItems.length) {
-                // In the case of old data, we still want to ensure we normalize the data structure,
-                // even if it's empty. We expect the empty data to be an object with items array,
-                // and not just an empty array.
-                spocsState.spocs = {
-                  ...spocsState.spocs,
-                  [placement.name]: {
-                    title,
-                    context,
-                    items: [],
-                  },
-                };
-                return;
-              }
-
-              // Migrate flight_id
-              const { data: migratedSpocs } =
-                this.migrateFlightId(normalizedSpocsItems);
-
-              const { data: capResult } = this.frequencyCapSpocs(migratedSpocs);
-
-              const { data: blockedResults } =
-                await this.filterBlocked(capResult);
-
-              let items = blockedResults;
-
-              // We only need to rank if we don't have contextual ads.
-              if (!this.isContextualAds) {
-                items = (
-                  await Promise.all(
-                    items.map(item => this.normalizeScore(item))
-                  )
-                )
-                  // Sort by highest scores.
-                  .sort(this.sortItem);
-              }
-
-              spocsState.spocs = {
-                ...spocsState.spocs,
-                [placement.name]: {
-                  title,
-                  context,
-                  sponsor,
-                  sponsored_by_override,
-                  items,
-                },
-              };
-            }
-          );
-          await Promise.all(spocsResultPromises);
-
-          this.cleanUpFlightImpressionPref(spocsState.spocs);
-        } else {
-          console.error("No response for spocs_endpoint prop");
-        }
-      }
-    }
-
-    // Use good data if we have it, otherwise nothing.
-    // We can have no data if spocs set to off.
-    // We can have no data if request fails and there is no good cache.
-    // We want to send an update spocs or not, so client can render something.
-    spocsState =
-      spocsState && spocsState.spocs
-        ? spocsState
-        : {
-            lastUpdated: Date.now(),
-            spocs: {},
-          };
-    await this.cache.set("spocs", {
-      lastUpdated: spocsState.lastUpdated,
-      spocs: spocsState.spocs,
-      spocsOnDemand: this.spocsOnDemand,
-      spocsCacheUpdateTime: this.spocsCacheUpdateTime,
-    });
-
-    sendUpdate({
-      type: at.DISCOVERY_STREAM_SPOCS_UPDATE,
-      data: {
-        lastUpdated: spocsState.lastUpdated,
-        spocs: spocsState.spocs,
-        spocsOnDemand: this.spocsOnDemand,
-        spocsCacheUpdateTime: this.spocsCacheUpdateTime,
-      },
-      meta: {
-        isStartup,
-      },
-    });
-  }
-
-  async clearSpocs() {
-    const state = this.store.getState();
-    let endpoint = state.Prefs.values[PREF_SPOCS_CLEAR_ENDPOINT];
-
-    const unifiedAdsEnabled =
-      state.Prefs.values[PREF_UNIFIED_ADS_SPOCS_ENABLED];
-
-    let body = {
-      pocket_id: this._impressionId,
-    };
-
-    if (unifiedAdsEnabled) {
-      const adsFeedEnabled =
-        state.Prefs.values[PREF_UNIFIED_ADS_ADSFEED_ENABLED];
-
-      const endpointBaseUrl = state.Prefs.values[PREF_UNIFIED_ADS_ENDPOINT];
-
-      // Exit if there no DELETE endpoint or AdsFeed is enabled (which will handle the DELETE request)
-      if (!endpointBaseUrl || adsFeedEnabled) {
-        return;
-      }
-
-      // If rotation is enabled, then the module is going to take care of
-      // sending the request to MARS to delete the context_id. Otherwise,
-      // we do it manually here.
-      if (lazy.ContextId.rotationEnabled) {
-        await lazy.ContextId.forceRotation();
-      } else {
-        endpoint = `${endpointBaseUrl}v1/delete_user`;
-        body = {
-          context_id: await lazy.ContextId.request(),
-        };
-      }
-    }
-
-    if (!endpoint) {
-      return;
-    }
-    const headers = new Headers();
-    headers.append("content-type", "application/json");
-    const marsOhttpEnabled = state.Prefs.values[PREF_UNIFIED_ADS_OHTTP];
-
-    await this.fetchFromEndpoint(
-      endpoint,
-      {
-        method: "DELETE",
-        headers,
-        body: JSON.stringify(body),
-      },
-      marsOhttpEnabled
-    );
-  }
-
-  /*
-   * This function is used to sort any type of story, both spocs and recs.
-   * This uses hierarchical sorting, first sorting by priority, then by score within a priority.
-   * This function could be sorting an array of spocs or an array of recs.
-   * A rec would have priority undefined, and a spoc would probably have a priority set.
-   * Priority is sorted ascending, so low numbers are the highest priority.
-   * Score is sorted descending, so high numbers are the highest score.
-   * Undefined priority values are considered the lowest priority.
-   * A negative priority is considered the same as undefined, lowest priority.
-   * A negative priority is unlikely and not currently supported or expected.
-   * A negative score is a possible use case.
-   */
   sortItem(a, b) {
     // If the priorities are the same, sort based on score.
     // If both item priorities are undefined,
@@ -1554,122 +772,23 @@ export class DiscoveryStreamFeed {
 
   async filterBlocked(data) {
     if (data?.length) {
-      let flights = this.readDataPref(PREF_FLIGHT_BLOCKS);
-
       const cachedData = (await this.cache.get()) || {};
       let blocks = cachedData.recsBlocks || {};
 
       const filteredItems = data.filter(item => {
         const blocked =
           lazy.NewTabUtils.blockedLinks.isBlocked({ url: item.url }) ||
-          flights[item.flight_id] ||
+          item.flight_id ||
+          item.campaign_id ||
+          item.sponsored === true ||
+          item.isSponsored === true ||
+          item.type === "spoc" ||
           blocks[item.id];
         return !blocked;
       });
       return { data: filteredItems };
     }
     return { data };
-  }
-
-  // For backwards compatibility, older spoc endpoint don't have flight_id,
-  // but instead had campaign_id we can use
-  //
-  // @param {Object} data  An object that might have a SPOCS array.
-  // @returns {Object} An object with a property `data` as the result.
-  migrateFlightId(spocs) {
-    if (spocs && spocs.length) {
-      return {
-        data: spocs.map(s => {
-          return {
-            ...s,
-            ...(s.flight_id || s.campaign_id
-              ? {
-                  flight_id: s.flight_id || s.campaign_id,
-                }
-              : {}),
-            ...(s.caps
-              ? {
-                  caps: {
-                    ...s.caps,
-                    flight: s.caps.flight || s.caps.campaign,
-                  },
-                }
-              : {}),
-          };
-        }),
-      };
-    }
-    return { data: spocs };
-  }
-
-  // Filter spocs based on frequency caps
-  //
-  // @param {Object} data  An object that might have a SPOCS array.
-  // @returns {Object} An object with a property `data` as the result, and a property
-  //                   `filterItems` as the frequency capped items.
-  frequencyCapSpocs(spocs) {
-    if (spocs?.length) {
-      const impressions = this.readDataPref(PREF_SPOC_IMPRESSIONS);
-      const caps = [];
-      const result = spocs.filter(s => {
-        const isBelow = this.isBelowFrequencyCap(impressions, s);
-        if (!isBelow) {
-          caps.push(s);
-        }
-        return isBelow;
-      });
-      // send caps to redux if any.
-      if (caps.length) {
-        this.store.dispatch({
-          type: at.DISCOVERY_STREAM_SPOCS_CAPS,
-          data: caps,
-        });
-      }
-      return { data: result, filtered: caps };
-    }
-    return { data: spocs, filtered: [] };
-  }
-
-  // Frequency caps are based on flight, which may include multiple spocs.
-  // We currently support two types of frequency caps:
-  // - lifetime: Indicates how many times spocs from a flight can be shown in total
-  // - period: Indicates how many times spocs from a flight can be shown within a period
-  //
-  // So, for example, the feed configuration below defines that for flight 1 no more
-  // than 5 spocs can be shown in total, and no more than 2 per hour.
-  // "flight_id": 1,
-  // "caps": {
-  //  "lifetime": 5,
-  //  "flight": {
-  //    "count": 2,
-  //    "period": 3600
-  //  }
-  // }
-  isBelowFrequencyCap(impressions, spoc) {
-    const flightImpressions = impressions[spoc.flight_id];
-    if (!flightImpressions) {
-      return true;
-    }
-
-    const lifetime = spoc.caps && spoc.caps.lifetime;
-
-    const lifeTimeCap = Math.min(
-      lifetime || MAX_LIFETIME_CAP,
-      MAX_LIFETIME_CAP
-    );
-    const lifeTimeCapExceeded = flightImpressions.length >= lifeTimeCap;
-    if (lifeTimeCapExceeded) {
-      return false;
-    }
-
-    const flightCap = spoc.caps && spoc.caps.flight;
-    if (flightCap) {
-      const flightCapExceeded =
-        flightImpressions.filter(i => Date.now() - i < flightCap.period * 1000)
-          .length >= flightCap.count;
-      return !flightCapExceeded;
-    }
-    return true;
   }
 
   async retryFeed(feed) {
@@ -1712,7 +831,7 @@ export class DiscoveryStreamFeed {
     const { feeds } = cachedData;
 
     let feed = feeds ? feeds[feedUrl] : null;
-    if (this.isExpired({ cachedData, key: "feed", url: feedUrl, isStartup })) {
+    if (this.isExpired({ cachedData, url: feedUrl, isStartup })) {
       const options = this.formatComponentFeedRequest(
         cachedData.sectionPersonalization
       );
@@ -1803,7 +922,6 @@ export class DiscoveryStreamFeed {
                 receivedRank: sectionData.receivedFeedRank,
                 layout: sectionData.layout,
                 iab: sectionData.iab,
-                allowAds: sectionData.allowAds ?? true,
                 followable: sectionData.followable ?? true,
                 // property if initially shown (with interest picker)
                 visible: sectionData.isInitiallyVisible,
@@ -2008,12 +1126,7 @@ export class DiscoveryStreamFeed {
    * Called at startup to update cached data in the background.
    */
   async _maybeUpdateCachedData() {
-    const expirationPerComponent = await this._checkExpirationPerComponent();
-    // Pass in `store.dispatch` to send the updates only to main
-    if (expirationPerComponent.spocs) {
-      await this.loadSpocs(this.store.dispatch);
-    }
-    if (expirationPerComponent.feeds) {
+    if (await this.feedsHaveExpired()) {
       await this.loadComponentFeeds(this.store.dispatch);
     }
   }
@@ -2063,11 +1176,11 @@ export class DiscoveryStreamFeed {
    *                                      updates in background if false
    * @property {boolean} isStartup - When the function is called at browser startup
    *
-   * Refreshes component feeds, and spocs in order if caches have expired.
+   * Refreshes component feeds when their cache entries expire.
    * @param {RefreshAll} options
    */
   async refreshAll(options = {}) {
-    const { updateOpenTabs, isStartup, isSystemTick } = options;
+    const { updateOpenTabs, isStartup } = options;
 
     const dispatch = updateOpenTabs
       ? action => this.store.dispatch(ac.BroadcastToContent(action))
@@ -2075,28 +1188,9 @@ export class DiscoveryStreamFeed {
 
     this.loadLayout(dispatch, isStartup);
     if (this.showStories) {
-      const spocsStartupCacheEnabled =
-        this.store.getState().Prefs.values[PREF_SPOCS_STARTUP_CACHE_ENABLED];
-      const promises = [];
-
-      // We don't want to make spoc requests during system tick if on demand is on.
-      if (!(this.spocsOnDemand && isSystemTick)) {
-        const spocsPromise = this.loadSpocs(
-          dispatch,
-          isStartup && spocsStartupCacheEnabled
-        ).catch(error =>
-          console.error("Error trying to load spocs feeds:", error)
-        );
-        promises.push(spocsPromise);
-      }
-      const storiesPromise = this.loadComponentFeeds(dispatch, isStartup).catch(
-        error => console.error("Error trying to load component feeds:", error)
+      await this.loadComponentFeeds(dispatch, isStartup).catch(error =>
+        console.error("Error trying to load component feeds:", error)
       );
-      promises.push(storiesPromise);
-      await Promise.all(promises);
-      // We don't need to check onDemand here,
-      // even though _maybeUpdateCachedData fetches spocs.
-      // This is because isStartup and isSystemTick can never both be true.
       if (isStartup) {
         // We don't pass isStartup in _maybeUpdateCachedData on purpose,
         // because startup loads have a longer cache timer,
@@ -2146,7 +1240,6 @@ export class DiscoveryStreamFeed {
   }
 
   async reset() {
-    this.resetDataPrefs();
     await this.resetCache();
     this.resetState();
   }
@@ -2157,7 +1250,6 @@ export class DiscoveryStreamFeed {
 
   async resetContentCache() {
     await this.cache.set("feeds", {});
-    await this.cache.set("spocs", {});
     await this.cache.set("recsImpressions", {});
   }
 
@@ -2178,23 +1270,13 @@ export class DiscoveryStreamFeed {
     await this.cache.set("feeds", {});
   }
 
-  async resetSpocs() {
-    await this.cache.set("spocs", {});
-  }
 
   async resetAllCache() {
     await this.resetContentCache();
     // Reset in-memory caches.
-    this._isContextualAds = undefined;
     this._doLocalInferredRerank = undefined;
-    this._spocsCacheUpdateTime = undefined;
-    this._spocsOnDemand = undefined;
   }
 
-  resetDataPrefs() {
-    this.writeDataPref(PREF_SPOC_IMPRESSIONS, {});
-    this.writeDataPref(PREF_FLIGHT_BLOCKS, {});
-  }
 
   resetState() {
     // Reset reducer
@@ -2228,15 +1310,6 @@ export class DiscoveryStreamFeed {
     );
   }
 
-  recordFlightImpression(flightId) {
-    let impressions = this.readDataPref(PREF_SPOC_IMPRESSIONS);
-
-    const timeStamps = impressions[flightId] || [];
-    timeStamps.push(Date.now());
-    impressions = { ...impressions, [flightId]: timeStamps };
-
-    this.writeDataPref(PREF_SPOC_IMPRESSIONS, impressions);
-  }
 
   async recordTopRecImpression(recId) {
     const cachedData = (await this.cache.get()) || {};
@@ -2268,57 +1341,6 @@ export class DiscoveryStreamFeed {
     }
   }
 
-  recordBlockFlightId(flightId) {
-    const unifiedAdsEnabled =
-      this.store.getState().Prefs.values[PREF_UNIFIED_ADS_SPOCS_ENABLED];
-
-    const flights = this.readDataPref(PREF_FLIGHT_BLOCKS);
-    if (!flights[flightId]) {
-      flights[flightId] = 1;
-      this.writeDataPref(PREF_FLIGHT_BLOCKS, flights);
-
-      if (unifiedAdsEnabled) {
-        let blockList =
-          this.store.getState().Prefs.values[PREF_UNIFIED_ADS_BLOCKED_LIST];
-
-        let blockedAdsArray = [];
-
-        // If prev ads have been blocked, convert CSV string to array
-        if (blockList !== "") {
-          blockedAdsArray = blockList
-            .split(",")
-            .map(s => s.trim())
-            .filter(item => item);
-        }
-
-        blockedAdsArray.push(flightId);
-
-        this.store.dispatch(
-          ac.SetPref(PREF_UNIFIED_ADS_BLOCKED_LIST, blockedAdsArray.join(","))
-        );
-      }
-    }
-  }
-
-  cleanUpFlightImpressionPref(data) {
-    let flightIds = [];
-    this.placementsForEach(placement => {
-      const newSpocs = data[placement.name];
-      if (!newSpocs) {
-        return;
-      }
-
-      const items = newSpocs.items || [];
-      flightIds = [...flightIds, ...items.map(s => `${s.flight_id}`)];
-    });
-    if (flightIds && flightIds.length) {
-      this.cleanUpImpressionPref(
-        id => !flightIds.includes(id),
-        PREF_SPOC_IMPRESSIONS
-      );
-    }
-  }
-
   // Clean up rec impressions that are old.
   async cleanUpTopRecImpressions() {
     await this.cleanUpImpressionCache(
@@ -2326,15 +1348,6 @@ export class DiscoveryStreamFeed {
         Date.now() - impression >= DEFAULT_RECS_IMPRESSION_EXPIRE_TIME,
       "recsImpressions"
     );
-  }
-
-  writeDataPref(pref, impressions) {
-    this.store.dispatch(ac.SetPref(pref, JSON.stringify(impressions)));
-  }
-
-  readDataPref(pref) {
-    const prefVal = this.store.getState().Prefs.values[pref];
-    return prefVal ? JSON.parse(prefVal) : {};
   }
 
   async cleanUpImpressionCache(isExpired, cacheKey) {
@@ -2358,22 +1371,6 @@ export class DiscoveryStreamFeed {
           data: impressions,
         });
       }
-    }
-  }
-
-  cleanUpImpressionPref(isExpired, pref) {
-    const impressions = this.readDataPref(pref);
-    let changed = false;
-
-    Object.keys(impressions).forEach(id => {
-      if (isExpired(id)) {
-        changed = true;
-        delete impressions[id];
-      }
-    });
-
-    if (changed) {
-      this.writeDataPref(pref, impressions);
     }
   }
 
@@ -2409,42 +1406,15 @@ export class DiscoveryStreamFeed {
     );
   }
 
-  async onSpocsOnDemandUpdate() {
-    if (this.spocsOnDemand) {
-      const expirationPerComponent = await this._checkExpirationPerComponent();
-      if (expirationPerComponent.spocs) {
-        await this.loadSpocs(action =>
-          this.store.dispatch(ac.BroadcastToContent(action))
-        );
-      }
-    }
-  }
-
   async onSystemTick() {
     // Only refresh when enabled and after initial load has completed.
     if (!this.config.enabled || !this.loaded) {
       return;
     }
 
-    const expirationPerComponent = await this._checkExpirationPerComponent();
-    let expired = false;
-
-    if (this.spocsOnDemand) {
-      // With on-demand only feeds can trigger a refresh.
-      expired = expirationPerComponent.feeds;
-    } else {
-      // Without on-demand both feeds or spocs can trigger a refresh.
-      expired = expirationPerComponent.feeds || expirationPerComponent.spocs;
+    if (await this.feedsHaveExpired()) {
+      await this.refreshAll({ updateOpenTabs: false });
     }
-
-    if (expired) {
-      // We use isSystemTick so refreshAll can know to check onDemand
-      await this.refreshAll({ updateOpenTabs: false, isSystemTick: true });
-    }
-  }
-
-  async onTrainhopConfigChanged() {
-    this.resetSpocsOnDemand();
   }
 
   async onPrefChangedAction(action) {
@@ -2452,12 +1422,7 @@ export class DiscoveryStreamFeed {
       case PREF_CONFIG:
       case PREF_ENABLED:
       case PREF_HARDCODED_BASIC_LAYOUT:
-      case PREF_SPOCS_ENDPOINT:
-      case PREF_SPOCS_ENDPOINT_QUERY:
-      case PREF_SPOCS_CLEAR_ENDPOINT:
       case PREF_ENDPOINTS:
-      case PREF_SPOC_POSITIONS:
-      case PREF_UNIFIED_ADS_SPOCS_ENABLED:
       case PREF_SECTIONS_ENABLED:
       case PREF_INTEREST_PICKER_ENABLED:
         // This is a config reset directly related to Discovery Stream pref.
@@ -2465,13 +1430,10 @@ export class DiscoveryStreamFeed {
         break;
       case PREF_USER_INFERRED_PERSONALIZATION:
         this.configReset();
-        this._isContextualAds = undefined;
         this._doLocalInferredRerank = undefined;
         await this.resetContentCache();
         break;
-      case PREF_CONTEXTUAL_ADS:
       case PREF_SYSTEM_INFERRED_PERSONALIZATION:
-        this._isContextualAds = undefined;
         this._doLocalInferredRerank = undefined;
         break;
       case PREF_SELECTED_TOPICS:
@@ -2506,47 +1468,16 @@ export class DiscoveryStreamFeed {
         break;
       case PREF_USER_TOPSTORIES:
       case PREF_SYSTEM_TOPSTORIES:
-        if (!this.showStories) {
-          // Ensure we delete any remote data potentially related to spocs.
-          this.clearSpocs();
-        }
         if (action.data.value) {
           this.enableStories();
         }
         break;
-      // Remove spocs if turned off.
-      case PREF_SHOW_SPONSORED: {
-        await this.updateOrRemoveSpocs();
-        break;
-      }
-      case PREF_SPOCS_CACHE_ONDEMAND:
-      case PREF_SPOCS_CACHE_TIMEOUT: {
-        this.resetSpocsOnDemand();
-        break;
-      }
     }
 
     if (action.data.name === "pocketConfig") {
       await this.onPrefChange();
       this.setupPrefs(false /* isStartup */);
     }
-    if (action.data.name === "trainhopConfig") {
-      await this.onTrainhopConfigChanged(action);
-    }
-  }
-
-  resetSpocsOnDemand() {
-    // This is all we have to do, because we're just changing how often caches update.
-    // No need to reset what is already fetched, we just care about the next check.
-    this._spocsCacheUpdateTime = undefined;
-    this._spocsOnDemand = undefined;
-    this.store.dispatch({
-      type: at.DISCOVERY_STREAM_SPOCS_ONDEMAND_RESET,
-      data: {
-        spocsOnDemand: this.spocsOnDemand,
-        spocsCacheUpdateTime: this.spocsCacheUpdateTime,
-      },
-    });
   }
 
   async onAction(action) {
@@ -2577,10 +1508,6 @@ export class DiscoveryStreamFeed {
       case at.SYSTEM_TICK:
         await this.onSystemTick();
         break;
-      case at.DISCOVERY_STREAM_SPOCS_ONDEMAND_UPDATE: {
-        await this.onSpocsOnDemandUpdate();
-        break;
-      }
       case at.DISCOVERY_STREAM_DEV_SYNC_RS:
         lazy.RemoteSettings.pollChanges();
         break;
@@ -2637,62 +1564,6 @@ export class DiscoveryStreamFeed {
           this.recordTopRecImpression(action.data.tiles[0].id);
         }
         break;
-      case at.DISCOVERY_STREAM_SPOC_IMPRESSION:
-        if (this.showSponsoredStories) {
-          this.recordFlightImpression(action.data.flightId);
-
-          // Apply frequency capping to SPOCs in the redux store, only update the
-          // store if the SPOCs are changed.
-          const spocsState = this.store.getState().DiscoveryStream.spocs;
-
-          let frequencyCapped = [];
-          this.placementsForEach(placement => {
-            const spocs = spocsState.data[placement.name];
-            if (!spocs || !spocs.items) {
-              return;
-            }
-
-            const { data: capResult, filtered } = this.frequencyCapSpocs(
-              spocs.items
-            );
-            frequencyCapped = [...frequencyCapped, ...filtered];
-
-            spocsState.data = {
-              ...spocsState.data,
-              [placement.name]: {
-                ...spocs,
-                items: capResult,
-              },
-            };
-          });
-
-          if (frequencyCapped.length) {
-            // Update cache here so we don't need to re calculate frequency caps on loads from cache.
-            await this.cache.set("spocs", {
-              lastUpdated: spocsState.lastUpdated,
-              spocs: spocsState.data,
-              spocsOnDemand: this.spocsOnDemand,
-              spocsCacheUpdateTime: this.spocsCacheUpdateTime,
-            });
-
-            this.store.dispatch(
-              ac.AlsoToPreloaded({
-                type: at.DISCOVERY_STREAM_SPOCS_UPDATE,
-                data: {
-                  lastUpdated: spocsState.lastUpdated,
-                  spocs: spocsState.data,
-                  spocsOnDemand: this.spocsOnDemand,
-                  spocsCacheUpdateTime: this.spocsCacheUpdateTime,
-                },
-              })
-            );
-          }
-        }
-        break;
-
-      // This is fired from the browser, it has no concept of spocs, flights or pocket.
-      // We match the blocked url with our available story urls to see if there is a match.
-      // I suspect we *could* instead do this in BLOCK_URL but I'm not sure.
       case at.PLACES_LINK_BLOCKED: {
         const feedsState = this.store.getState().DiscoveryStream.feeds;
         const feeds = {};
@@ -2717,62 +1588,6 @@ export class DiscoveryStreamFeed {
 
         await this.cache.set("feeds", feeds);
 
-        if (this.showSponsoredStories) {
-          let blockedItems = [];
-          const spocsState = this.store.getState().DiscoveryStream.spocs;
-
-          this.placementsForEach(placement => {
-            const spocs = spocsState.data[placement.name];
-            if (spocs && spocs.items && spocs.items.length) {
-              const blockedResults = [];
-              const blocks = spocs.items.filter(s => {
-                const blocked = s.url === action.data.url;
-                if (!blocked) {
-                  blockedResults.push(s);
-                }
-                return blocked;
-              });
-
-              blockedItems = [...blockedItems, ...blocks];
-
-              spocsState.data = {
-                ...spocsState.data,
-                [placement.name]: {
-                  ...spocs,
-                  items: blockedResults,
-                },
-              };
-            }
-          });
-
-          if (blockedItems.length) {
-            // Update cache here so we don't need to re calculate blocks on loads from cache.
-            await this.cache.set("spocs", {
-              lastUpdated: spocsState.lastUpdated,
-              spocs: spocsState.data,
-              spocsOnDemand: this.spocsOnDemand,
-              spocsCacheUpdateTime: this.spocsCacheUpdateTime,
-            });
-
-            // If we're blocking a spoc, we want open tabs to have
-            // a slightly different treatment from future tabs.
-            // AlsoToPreloaded updates the source data and preloaded tabs with a new spoc.
-            // BroadcastToContent updates open tabs with a non spoc instead of a new spoc.
-            this.store.dispatch(
-              ac.AlsoToPreloaded({
-                type: at.DISCOVERY_STREAM_LINK_BLOCKED,
-                data: action.data,
-              })
-            );
-            this.store.dispatch(
-              ac.BroadcastToContent({
-                type: at.DISCOVERY_STREAM_SPOC_BLOCKED,
-                data: action.data,
-              })
-            );
-            break;
-          }
-        }
 
         this.store.dispatch(
           ac.BroadcastToContent({
@@ -2790,14 +1605,7 @@ export class DiscoveryStreamFeed {
         );
         break;
       case at.BLOCK_URL: {
-        // If we block a story that also has a flight_id
-        // we want to record that as blocked too.
-        // This is because a single flight might have slightly different urls.
-        for (const site of action.data) {
-          const { flight_id, tile_id } = site;
-          if (flight_id) {
-            this.recordBlockFlightId(flight_id);
-          }
+        for (const { tile_id } of action.data) {
           if (tile_id) {
             await this.recordBlockRecId(tile_id);
           }
@@ -2822,9 +1630,6 @@ export class DiscoveryStreamFeed {
       case at.INFERRED_PERSONALIZATION_MODEL_UPDATE:
         await this.cache.set("inferredModel", action.data);
         break;
-      case at.ADS_UPDATE_SPOCS:
-        await this.updateOrRemoveSpocs();
-        break;
     }
   }
 }
@@ -2834,25 +1639,17 @@ export class DiscoveryStreamFeed {
    persist across pref changes and system_tick updates.
 
    NOTE: There is some branching logic in the template.
-     `spocsUrl` Changing the url for spocs is used for adding a siteId query param.
      `feedUrl` Where to fetch stories from.
      `items` How many items to include in the primary card grid.
-     `spocPositions` Changes the position of spoc cards.
-     `spocPlacementData` Used to set the spoc content.
      `hybridLayout` Changes cards to smaller more compact cards only for specific breakpoints.
      `hideCardBackground` Removes Pocket card background and borders.
      `fourCardLayout` Enable four Pocket cards per row.
      `newFooterSection` Changes the layout of the topics section.
      `compactGrid` Reduce the number of pixels between the Pocket cards.
-     `ctaButtonSponsors` An array of sponsors we want to show a cta button on the card for.
-     `ctaButtonVariant` Sets the variant for the cta sponsor button.
 */
 getHardcodedLayout = ({
-  spocsUrl = SPOCS_URL,
   feedUrl,
   items = 21,
-  spocPositions = [1, 5, 7, 11, 18, 20],
-  spocPlacementData = { ad_types: [3617], zone_ids: [217758, 217995] },
   widgetPositions = [],
   widgetData = [],
   hybridLayout = false,
@@ -2860,14 +1657,9 @@ getHardcodedLayout = ({
   fourCardLayout = false,
   newFooterSection = false,
   compactGrid = false,
-  ctaButtonSponsors = [],
-  ctaButtonVariant = "",
   pocketStoriesHeadlineId = "newtab-section-header-stories",
 }) => ({
   lastUpdate: Date.now(),
-  spocs: {
-    url: spocsUrl,
-  },
   layout: [
     {
       width: 12,
@@ -2906,8 +1698,6 @@ getHardcodedLayout = ({
             hideCardBackground,
             fourCardLayout,
             compactGrid,
-            ctaButtonSponsors,
-            ctaButtonVariant,
           },
           widgets: {
             positions: widgetPositions.map(position => {
@@ -2919,20 +1709,9 @@ getHardcodedLayout = ({
           header: {
             title: "",
           },
-          placement: {
-            name: "newtab_spocs",
-            ad_types: spocPlacementData.ad_types,
-            zone_ids: spocPlacementData.zone_ids,
-          },
           feed: {
             embed_reference: null,
             url: feedUrl,
-          },
-          spocs: {
-            probability: 1,
-            positions: spocPositions.map(position => {
-              return { index: position };
-            }),
           },
         },
         {

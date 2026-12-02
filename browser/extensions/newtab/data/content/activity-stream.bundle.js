@@ -640,20 +640,9 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
 
 
 // Pref Constants
-const PREF_AD_SIZE_MEDIUM_RECTANGLE = "newtabAdSize.mediumRectangle";
-const PREF_AD_SIZE_BILLBOARD = "newtabAdSize.billboard";
-const PREF_AD_SIZE_LEADERBOARD = "newtabAdSize.leaderboard";
 const PREF_SECTIONS_ENABLED = "discoverystream.sections.enabled";
-const PREF_SPOC_PLACEMENTS = "discoverystream.placements.spocs";
-const PREF_SPOC_COUNTS = "discoverystream.placements.spocs.counts";
-const PREF_CONTEXTUAL_ADS_ENABLED = "discoverystream.sections.contextualAds.enabled";
 const PREF_CONTEXTUAL_BANNER_PLACEMENTS = "discoverystream.placements.contextualBanners";
 const PREF_CONTEXTUAL_BANNER_COUNTS = "discoverystream.placements.contextualBanners.counts";
-const PREF_UNIFIED_ADS_ENABLED = "unifiedAds.spocs.enabled";
-const PREF_UNIFIED_ADS_ENDPOINT = "unifiedAds.endpoint";
-const PREF_ALLOWED_ENDPOINTS = "discoverystream.endpoints";
-const PREF_OHTTP_CONFIG = "discoverystream.ohttp.configURL";
-const PREF_OHTTP_RELAY = "discoverystream.ohttp.relayURL";
 const Row = props => /*#__PURE__*/external_React_default().createElement("tr", _extends({
   className: "message-item"
 }, props), props.children);
@@ -727,9 +716,6 @@ class DiscoveryStreamAdminUI extends (external_React_default()).PureComponent {
     this.handleDebugOverrideChange = this.handleDebugOverrideChange.bind(this);
     this.handleResetAllOverrides = this.handleResetAllOverrides.bind(this);
     this.handleSectionsToggle = this.handleSectionsToggle.bind(this);
-    this.toggleIABBanners = this.toggleIABBanners.bind(this);
-    this.handleAllizomToggle = this.handleAllizomToggle.bind(this);
-    this.sendConversionEvent = this.sendConversionEvent.bind(this);
     this.state = {
       toggledStories: {},
       weatherQuery: "",
@@ -883,107 +869,12 @@ class DiscoveryStreamAdminUI extends (external_React_default()).PureComponent {
     } = this.state;
     this.props.dispatch(actionCreators.SetPref("weather.query", weatherQuery));
   }
-  toggleIABBanners(e) {
-    const {
-      pressed,
-      id
-    } = e.target;
-
-    // Set the active pref to true/false
-    switch (id) {
-      case "newtab_billboard":
-        // Update boolean pref for billboard ad size
-        this.props.dispatch(actionCreators.SetPref(PREF_AD_SIZE_BILLBOARD, pressed));
-        break;
-      case "newtab_leaderboard":
-        // Update boolean pref for billboard ad size
-        this.props.dispatch(actionCreators.SetPref(PREF_AD_SIZE_LEADERBOARD, pressed));
-        break;
-      case "newtab_rectangle":
-        // Update boolean pref for mediumRectangle (MREC) ad size
-        this.props.dispatch(actionCreators.SetPref(PREF_AD_SIZE_MEDIUM_RECTANGLE, pressed));
-        break;
-    }
-
-    // Note: The counts array is passively updated whenever the placements array is updated.
-    // The default pref values for each are:
-    // PREF_SPOC_PLACEMENTS: "newtab_spocs"
-    // PREF_SPOC_COUNTS: "6"
-    const generateSpocPrefValues = () => {
-      const placements = this.props.otherPrefs[PREF_SPOC_PLACEMENTS]?.split(",").map(item => item.trim()).filter(item => item) || [];
-      const counts = this.props.otherPrefs[PREF_SPOC_COUNTS]?.split(",").map(item => item.trim()).filter(item => item) || [];
-
-      // Confirm that the IAB type will have a count value of "1"
-      const supportIABAdTypes = ["newtab_leaderboard", "newtab_rectangle", "newtab_billboard"];
-      let countValue;
-      if (supportIABAdTypes.includes(id)) {
-        countValue = "1"; // Default count value for all IAB ad types
-      } else {
-        throw new Error("IAB ad type not supported");
-      }
-      if (pressed) {
-        // If pressed is true, add the id to the placements array
-        if (!placements.includes(id)) {
-          placements.push(id);
-          counts.push(countValue);
-        }
-      } else {
-        // If pressed is false, remove the id from the placements array
-        const index = placements.indexOf(id);
-        if (index !== -1) {
-          placements.splice(index, 1);
-          counts.splice(index, 1);
-        }
-      }
-      return {
-        placements: placements.join(", "),
-        counts: counts.join(", ")
-      };
-    };
-    const {
-      placements,
-      counts
-    } = generateSpocPrefValues();
-
-    // Update prefs with new values
-    this.props.dispatch(actionCreators.SetPref(PREF_SPOC_PLACEMENTS, placements));
-    this.props.dispatch(actionCreators.SetPref(PREF_SPOC_COUNTS, counts));
-
-    // If contextual ads, sections, and one of the banners are enabled
-    // update the contextualBanner prefs to include the banner value and count
-    // Else, clear the prefs
-    if (PREF_CONTEXTUAL_ADS_ENABLED && PREF_SECTIONS_ENABLED) {
-      if (PREF_AD_SIZE_BILLBOARD && placements.includes("newtab_billboard")) {
-        this.props.dispatch(actionCreators.SetPref(PREF_CONTEXTUAL_BANNER_PLACEMENTS, "newtab_billboard"));
-        this.props.dispatch(actionCreators.SetPref(PREF_CONTEXTUAL_BANNER_COUNTS, "1"));
-      } else if (PREF_AD_SIZE_LEADERBOARD && placements.includes("newtab_leaderboard")) {
-        this.props.dispatch(actionCreators.SetPref(PREF_CONTEXTUAL_BANNER_PLACEMENTS, "newtab_leaderboard"));
-        this.props.dispatch(actionCreators.SetPref(PREF_CONTEXTUAL_BANNER_COUNTS, "1"));
-      } else {
-        this.props.dispatch(actionCreators.SetPref(PREF_CONTEXTUAL_BANNER_PLACEMENTS, ""));
-        this.props.dispatch(actionCreators.SetPref(PREF_CONTEXTUAL_BANNER_COUNTS, ""));
-      }
-    }
-  }
   handleSectionsToggle(e) {
     const {
       pressed
     } = e.target;
     this.props.dispatch(actionCreators.SetPref(PREF_SECTIONS_ENABLED, pressed));
     this.props.dispatch(actionCreators.SetPref("discoverystream.sections.cards.enabled", pressed));
-  }
-  sendConversionEvent() {
-    const detail = {
-      partnerId: "295BEEF7-1E3B-4128-B8F8-858E12AA660B",
-      lookbackDays: 7,
-      impressionType: "default"
-    };
-    const event = new CustomEvent("FirefoxConversionNotification", {
-      detail,
-      bubbles: true,
-      composed: true
-    });
-    window?.dispatchEvent(event);
   }
   renderComponent(width, component) {
     return /*#__PURE__*/external_React_default().createElement("table", null, /*#__PURE__*/external_React_default().createElement("tbody", null, /*#__PURE__*/external_React_default().createElement(Row, null, /*#__PURE__*/external_React_default().createElement("td", {
@@ -1184,74 +1075,6 @@ class DiscoveryStreamAdminUI extends (external_React_default()).PureComponent {
       }, key));
     }))));
   }
-  handleAllizomToggle(e) {
-    const prefs = this.props.otherPrefs;
-    const unifiedAdsSpocsEnabled = prefs[PREF_UNIFIED_ADS_ENABLED];
-    if (!unifiedAdsSpocsEnabled) {
-      return;
-    }
-    const {
-      pressed
-    } = e.target;
-    const {
-      dispatch
-    } = this.props;
-    const allowedEndpoints = prefs[PREF_ALLOWED_ENDPOINTS];
-    const setPref = (pref = "", value = "") => {
-      dispatch(actionCreators.SetPref(pref, value));
-    };
-    const clearPref = (pref = "") => {
-      dispatch(actionCreators.OnlyToMain({
-        type: actionTypes.CLEAR_PREF,
-        data: {
-          name: pref
-        }
-      }));
-    };
-    if (pressed) {
-      setPref(PREF_UNIFIED_ADS_ENDPOINT, "https://ads.allizom.org/");
-      setPref(PREF_ALLOWED_ENDPOINTS, `${allowedEndpoints},https://ads.allizom.org/`);
-      setPref(PREF_OHTTP_CONFIG, "https://stage.ohttp-gateway.nonprod.webservices.mozgcp.net/ohttp-configs");
-      setPref(PREF_OHTTP_RELAY, "https://mozilla-ohttp-relay-test.edgecompute.app/");
-    } else {
-      clearPref(PREF_UNIFIED_ADS_ENDPOINT);
-      clearPref(PREF_ALLOWED_ENDPOINTS);
-      clearPref(PREF_OHTTP_CONFIG);
-      clearPref(PREF_OHTTP_RELAY);
-    }
-  }
-  renderSpocs() {
-    const {
-      spocs
-    } = this.props.state.DiscoveryStream;
-    const unifiedAdsSpocsEnabled = this.props.otherPrefs[PREF_UNIFIED_ADS_ENABLED];
-
-    // Determine which mechanism is querying the UAPI ads server
-    const PREF_UNIFIED_ADS_ADSFEED_ENABLED = "unifiedAds.adsFeed.enabled";
-    const adsFeedEnabled = this.props.otherPrefs[PREF_UNIFIED_ADS_ADSFEED_ENABLED];
-    const unifiedAdsEndpoint = this.props.otherPrefs[PREF_UNIFIED_ADS_ENDPOINT];
-    const spocsEndpoint = unifiedAdsSpocsEnabled ? unifiedAdsEndpoint : spocs.spocs_endpoint;
-    let spocsData = [];
-    let allizomEnabled = spocsEndpoint?.includes("allizom");
-    if (spocs.data && spocs.data.newtab_spocs && spocs.data.newtab_spocs.items) {
-      spocsData = spocs.data.newtab_spocs.items || [];
-    }
-    return /*#__PURE__*/external_React_default().createElement((external_React_default()).Fragment, null, /*#__PURE__*/external_React_default().createElement("table", null, /*#__PURE__*/external_React_default().createElement("tbody", null, /*#__PURE__*/external_React_default().createElement(Row, null, /*#__PURE__*/external_React_default().createElement("td", {
-      colSpan: "2"
-    }, /*#__PURE__*/external_React_default().createElement("moz-toggle", {
-      id: "sections-toggle",
-      disabled: !unifiedAdsSpocsEnabled || null,
-      pressed: allizomEnabled || null,
-      ontoggle: this.handleAllizomToggle,
-      label: "Toggle allizom"
-    }))), /*#__PURE__*/external_React_default().createElement(Row, null, /*#__PURE__*/external_React_default().createElement("td", {
-      className: "min"
-    }, "adsfeed enabled"), /*#__PURE__*/external_React_default().createElement("td", null, adsFeedEnabled ? "true" : "false")), /*#__PURE__*/external_React_default().createElement(Row, null, /*#__PURE__*/external_React_default().createElement("td", {
-      className: "min"
-    }, "spocs endpoint"), /*#__PURE__*/external_React_default().createElement("td", null, spocsEndpoint)), /*#__PURE__*/external_React_default().createElement(Row, null, /*#__PURE__*/external_React_default().createElement("td", {
-      className: "min"
-    }, "Data last fetched"), /*#__PURE__*/external_React_default().createElement("td", null, relativeTime(spocs.lastUpdated))))), /*#__PURE__*/external_React_default().createElement("h4", null, "Spoc data"), /*#__PURE__*/external_React_default().createElement("table", null, /*#__PURE__*/external_React_default().createElement("tbody", null, spocsData.map(spoc => this.renderStoryData(spoc)))), /*#__PURE__*/external_React_default().createElement("h4", null, "Spoc frequency caps"), /*#__PURE__*/external_React_default().createElement("table", null, /*#__PURE__*/external_React_default().createElement("tbody", null, spocs.frequency_caps.map(spoc => this.renderStoryData(spoc)))));
-  }
   onStoryToggle(story) {
     const {
       toggledStories
@@ -1298,15 +1121,6 @@ class DiscoveryStreamAdminUI extends (external_React_default()).PureComponent {
       layout
     } = this.props.state.DiscoveryStream;
     const sectionsEnabled = this.props.otherPrefs[PREF_SECTIONS_ENABLED];
-
-    // Prefs for IAB Banners
-    const mediumRectangleEnabled = this.props.otherPrefs[PREF_AD_SIZE_MEDIUM_RECTANGLE];
-    const billboardsEnabled = this.props.otherPrefs[PREF_AD_SIZE_BILLBOARD];
-    const leaderboardEnabled = this.props.otherPrefs[PREF_AD_SIZE_LEADERBOARD];
-    const spocPlacements = this.props.otherPrefs[PREF_SPOC_PLACEMENTS];
-    const mediumRectangleEnabledPressed = mediumRectangleEnabled && spocPlacements.includes("newtab_rectangle");
-    const billboardPressed = billboardsEnabled && spocPlacements.includes("newtab_billboard");
-    const leaderboardPressed = leaderboardEnabled && spocPlacements.includes("newtab_leaderboard");
     return /*#__PURE__*/external_React_default().createElement("div", null, /*#__PURE__*/external_React_default().createElement("button", {
       className: "button",
       onClick: this.refreshCache
@@ -1335,38 +1149,12 @@ class DiscoveryStreamAdminUI extends (external_React_default()).PureComponent {
       pressed: sectionsEnabled || null,
       ontoggle: this.handleSectionsToggle,
       label: "Toggle DS Sections"
-    })), /*#__PURE__*/external_React_default().createElement("details", {
-      className: "details-section"
-    }, /*#__PURE__*/external_React_default().createElement("summary", null, "IAB Banner Ad Sizes"), /*#__PURE__*/external_React_default().createElement("div", {
-      className: "toggle-wrapper"
-    }, /*#__PURE__*/external_React_default().createElement("moz-toggle", {
-      id: "newtab_leaderboard",
-      pressed: leaderboardPressed || null,
-      ontoggle: this.toggleIABBanners,
-      label: "Enable IAB Leaderboard"
-    })), /*#__PURE__*/external_React_default().createElement("div", {
-      className: "toggle-wrapper"
-    }, /*#__PURE__*/external_React_default().createElement("moz-toggle", {
-      id: "newtab_billboard",
-      pressed: billboardPressed || null,
-      ontoggle: this.toggleIABBanners,
-      label: "Enable IAB Billboard"
-    })), /*#__PURE__*/external_React_default().createElement("div", {
-      className: "toggle-wrapper"
-    }, /*#__PURE__*/external_React_default().createElement("moz-toggle", {
-      id: "newtab_rectangle",
-      pressed: mediumRectangleEnabledPressed || null,
-      ontoggle: this.toggleIABBanners,
-      label: "Enable IAB Medium Rectangle (MREC)"
-    }))), /*#__PURE__*/external_React_default().createElement("button", {
-      className: "button",
-      onClick: this.sendConversionEvent
-    }, "Send conversion event"), /*#__PURE__*/external_React_default().createElement("h3", null, "Layout"), layout.map((row, rowIndex) => /*#__PURE__*/external_React_default().createElement("div", {
+    })), /*#__PURE__*/external_React_default().createElement("h3", null, "Layout"), layout.map((row, rowIndex) => /*#__PURE__*/external_React_default().createElement("div", {
       key: `row-${rowIndex}`
     }, row.components.map((component, componentIndex) => /*#__PURE__*/external_React_default().createElement("div", {
       key: `component-${componentIndex}`,
       className: "ds-component"
-    }, this.renderComponent(row.width, component))))), /*#__PURE__*/external_React_default().createElement("h3", null, "Spocs"), this.renderSpocs(), /*#__PURE__*/external_React_default().createElement("h3", null, "Feeds Data"), /*#__PURE__*/external_React_default().createElement("div", {
+    }, this.renderComponent(row.width, component))))), /*#__PURE__*/external_React_default().createElement("h3", null, "Feeds Data"), /*#__PURE__*/external_React_default().createElement("div", {
       className: "large-data-container"
     }, this.renderFeedsData()), /*#__PURE__*/external_React_default().createElement("h3", null, "Impressions Data"), /*#__PURE__*/external_React_default().createElement("div", {
       className: "large-data-container"
@@ -2672,16 +2460,7 @@ class _DSLinkMenu extends (external_React_default()).PureComponent {
       index,
       dispatch
     } = this.props;
-    let TOP_STORIES_CONTEXT_MENU_OPTIONS;
-    const PREF_REPORT_ADS_ENABLED = "discoverystream.reportAds.enabled";
-    const prefs = this.props.Prefs.values;
-    const showAdsReporting = prefs[PREF_REPORT_ADS_ENABLED];
-    const isSpoc = this.props.card_type === "spoc";
-    if (isSpoc) {
-      TOP_STORIES_CONTEXT_MENU_OPTIONS = ["BlockUrl", ...(showAdsReporting ? ["ReportAd"] : []), "ManageSponsoredContent", "OurSponsorsAndYourPrivacy"];
-    } else {
-      TOP_STORIES_CONTEXT_MENU_OPTIONS = ["CheckBookmark", "Separator", "OpenInNewWindow", "OpenInPrivateWindow", "Separator", "BlockUrl", ...(this.props.section ? ["ReportContent"] : [])];
-    }
+    const TOP_STORIES_CONTEXT_MENU_OPTIONS = ["CheckBookmark", "Separator", "OpenInNewWindow", "OpenInPrivateWindow", "Separator", "BlockUrl", ...(this.props.section ? ["ReportContent"] : [])];
     const type = this.props.type || "DISCOVERY_STREAM";
     const title = this.props.title || this.props.source;
     return /*#__PURE__*/external_React_default().createElement("div", {
@@ -2711,7 +2490,6 @@ class _DSLinkMenu extends (external_React_default()).PureComponent {
         card_type: this.props.card_type,
         shim: this.props.shim,
         bookmarkGuid: this.props.bookmarkGuid,
-        flight_id: this.props.flightId,
         tile_id: this.props.tile_id,
         recommendation_id: this.props.recommendation_id,
         corpus_item_id: this.props.corpus_item_id,
@@ -3050,20 +2828,6 @@ const TOP_SITES_CONTEXT_MENU_OPTIONS = [
   "BlockUrl",
   "DeleteUrl",
 ];
-const TOP_SITES_SPOC_CONTEXT_MENU_OPTIONS = [
-  "OpenInNewWindow",
-  "OpenInPrivateWindow",
-  "Separator",
-  "BlockUrl",
-  "ShowPrivacyInfo",
-];
-const TOP_SITES_SPONSORED_POSITION_CONTEXT_MENU_OPTIONS = [
-  "OpenInNewWindow",
-  "OpenInPrivateWindow",
-  "Separator",
-  "BlockUrl",
-  "AboutSponsored",
-];
 // the special top site for search shortcut experiment can only have the option to unpin (which removes) the topsite
 const TOP_SITES_SEARCH_SHORTCUTS_CONTEXT_MENU_OPTIONS = [
   "CheckPinTopSite",
@@ -3346,8 +3110,7 @@ class SafeAnchor extends (external_React_default()).PureComponent {
           },
           referrer: this.props.referrer || "https://getpocket.com/recommendations",
           // Use the anchor's url, which could have been cleaned up
-          url: event.currentTarget.href,
-          is_sponsored: this.props.isSponsored
+          url: event.currentTarget.href
         }
       }));
     }
@@ -3376,15 +3139,13 @@ class SafeAnchor extends (external_React_default()).PureComponent {
       url,
       className,
       title,
-      isSponsored,
       onFocus
     } = this.props;
     let anchor = /*#__PURE__*/external_React_default().createElement("a", SafeAnchor_extends({
       href: this.safeURI(url),
       title: title,
       className: className,
-      onClick: this.onClick,
-      "data-is-sponsored-link": !!isSponsored
+      onClick: this.onClick
     }, this.props.tabIndex === 0 || this.props.tabIndex ? {
       ref: this.props.setRef,
       tabIndex: this.props.tabIndex
@@ -3428,46 +3189,6 @@ const cardContextTypes = {
 
 ;// CONCATENATED MODULE: external "ReactTransitionGroup"
 const external_ReactTransitionGroup_namespaceObject = window["ReactTransitionGroup"];
-;// CONCATENATED MODULE: ./content-src/components/FluentOrText/FluentOrText.jsx
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this file,
- * You can obtain one at http://mozilla.org/MPL/2.0/. */
-
-
-
-/**
- * Set text on a child element/component depending on if the message is already
- * translated plain text or a fluent id with optional args.
- */
-class FluentOrText extends (external_React_default()).PureComponent {
-  render() {
-    // Ensure we have a single child to attach attributes
-    const {
-      children,
-      message
-    } = this.props;
-    const child = children ? external_React_default().Children.only(children) : /*#__PURE__*/external_React_default().createElement("span", null);
-
-    // For a string message, just use it as the child's text
-    let grandChildren = message;
-    let extraProps;
-
-    // Convert a message object to set desired fluent-dom attributes
-    if (typeof message === "object") {
-      const args = message.args || message.values;
-      extraProps = {
-        "data-l10n-args": args && JSON.stringify(args),
-        "data-l10n-id": message.id || message.string_id
-      };
-
-      // Use original children potentially with data-l10n-name attributes
-      grandChildren = child.props.children;
-    }
-
-    // Add the message to the child via fluent attributes or text node
-    return /*#__PURE__*/external_React_default().cloneElement(child, extraProps, grandChildren);
-  }
-}
 ;// CONCATENATED MODULE: ./content-src/components/DiscoveryStreamComponents/DSContextFooter/DSContextFooter.jsx
 function DSContextFooter_extends() { return DSContextFooter_extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, DSContextFooter_extends.apply(null, arguments); }
 /* This Source Code Form is subject to the terms of the Mozilla Public
@@ -3476,7 +3197,6 @@ function DSContextFooter_extends() { return DSContextFooter_extends = Object.ass
 
 
 // eslint-disable-next-line no-shadow
-
 
 
 
@@ -3532,100 +3252,19 @@ const StatusMessage = ({
   className: "story-context-label",
   "data-l10n-id": fluentID
 }));
-const SponsorLabel = ({
-  sponsored_by_override,
-  sponsor,
+function DSContextFooter({
   context,
-  newSponsoredLabel,
-  novaEnabled
-}) => {
-  const classList = `story-sponsored-label ${newSponsoredLabel || ""} clamp`;
-  // If override is not false or an empty string.
-  if (sponsored_by_override) {
-    return /*#__PURE__*/external_React_default().createElement("p", {
-      className: classList
-    }, sponsored_by_override);
-  } else if (sponsored_by_override === "") {
-    // We specifically want to display nothing if the server returns an empty string.
-    // So the server can turn off the label.
-    // This is to support the use cases where the sponsored context is displayed elsewhere.
-    return null;
-  } else if (sponsor) {
-    if (novaEnabled) {
-      return /*#__PURE__*/external_React_default().createElement("div", {
-        className: "source-wrapper"
-      }, /*#__PURE__*/external_React_default().createElement("span", {
-        className: "source clamp"
-      }, sponsor), /*#__PURE__*/external_React_default().createElement("span", {
-        className: "ds-spoc-separator",
-        "aria-hidden": "true"
-      }), /*#__PURE__*/external_React_default().createElement("span", {
-        className: "ds-spoc-sponsored",
-        "data-l10n-id": "newtab-label-sponsored-fixed"
-      }));
-    }
-    return /*#__PURE__*/external_React_default().createElement("p", {
-      className: classList
-    }, /*#__PURE__*/external_React_default().createElement(FluentOrText, {
-      message: {
-        id: `newtab-label-sponsored-by`,
-        values: {
-          sponsor
-        }
-      }
-    }));
-  } else if (context) {
-    return /*#__PURE__*/external_React_default().createElement("p", {
-      className: classList
-    }, context);
-  }
-  return null;
-};
-class DSContextFooter extends (external_React_default()).PureComponent {
-  render() {
-    const {
-      context,
-      context_type,
-      sponsor,
-      sponsored_by_override,
-      cta_button_variant,
-      source,
-      mayHaveSectionsCards,
-      novaEnabled
-    } = this.props;
-    const sponsorLabel = SponsorLabel({
-      sponsored_by_override,
-      sponsor,
-      context,
-      novaEnabled
-    });
-    const dsMessageLabel = DSMessageLabel({
-      context,
-      context_type,
-      mayHaveSectionsCards
-    });
-    if (cta_button_variant === "variant-a") {
-      return /*#__PURE__*/external_React_default().createElement("div", {
-        className: "story-footer"
-      }, /*#__PURE__*/external_React_default().createElement("button", {
-        "aria-hidden": "true",
-        className: "story-cta-button"
-      }, "Shop Now"), sponsorLabel);
-    }
-    if (cta_button_variant === "variant-b") {
-      return /*#__PURE__*/external_React_default().createElement("div", {
-        className: "story-footer"
-      }, sponsorLabel, /*#__PURE__*/external_React_default().createElement("span", {
-        className: "source clamp cta-footer-source"
-      }, source));
-    }
-    if (sponsorLabel || dsMessageLabel && context_type !== "pocket") {
-      return /*#__PURE__*/external_React_default().createElement("div", {
-        className: "story-footer"
-      }, sponsorLabel, dsMessageLabel);
-    }
-    return null;
-  }
+  context_type,
+  mayHaveSectionsCards
+}) {
+  const message = DSMessageLabel({
+    context,
+    context_type,
+    mayHaveSectionsCards
+  });
+  return context_type !== "pocket" && message ? /*#__PURE__*/external_React_default().createElement("div", {
+    className: "story-footer"
+  }, message) : null;
 }
 const DSMessageFooter = props => {
   const {
@@ -3645,6 +3284,46 @@ const DSMessageFooter = props => {
     className: "story-footer"
   }, dsMessageLabel);
 };
+;// CONCATENATED MODULE: ./content-src/components/FluentOrText/FluentOrText.jsx
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+
+
+/**
+ * Set text on a child element/component depending on if the message is already
+ * translated plain text or a fluent id with optional args.
+ */
+class FluentOrText extends (external_React_default()).PureComponent {
+  render() {
+    // Ensure we have a single child to attach attributes
+    const {
+      children,
+      message
+    } = this.props;
+    const child = children ? external_React_default().Children.only(children) : /*#__PURE__*/external_React_default().createElement("span", null);
+
+    // For a string message, just use it as the child's text
+    let grandChildren = message;
+    let extraProps;
+
+    // Convert a message object to set desired fluent-dom attributes
+    if (typeof message === "object") {
+      const args = message.args || message.values;
+      extraProps = {
+        "data-l10n-args": args && JSON.stringify(args),
+        "data-l10n-id": message.id || message.string_id
+      };
+
+      // Use original children potentially with data-l10n-name attributes
+      grandChildren = child.props.children;
+    }
+
+    // Add the message to the child via fluent attributes or text node
+    return /*#__PURE__*/external_React_default().cloneElement(child, extraProps, grandChildren);
+  }
+}
 ;// CONCATENATED MODULE: ./content-src/components/DiscoveryStreamComponents/DSCard/DSCard.jsx
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
@@ -3662,7 +3341,6 @@ const DSMessageFooter = props => {
 
 const READING_WPM = 220;
 const PREF_OHTTP_MERINO = "discoverystream.merino-provider.ohttp.enabled";
-const PREF_OHTTP_UNIFIED_ADS = "unifiedAds.ohttp.enabled";
 const DSCard_PREF_SECTIONS_ENABLED = "discoverystream.sections.enabled";
 
 /**
@@ -3680,28 +3358,9 @@ function readTimeFromWordCount(wordCount) {
 const DSSource = ({
   source,
   timeToRead,
-  newSponsoredLabel,
-  context,
-  sponsor,
-  sponsored_by_override,
   icon_src
 }) => {
   const faviconSize = 20;
-
-  // First try to display sponsored label or time to read here.
-  if (newSponsoredLabel) {
-    // If we can display something for spocs, do so.
-    if (sponsored_by_override || sponsor || context) {
-      return /*#__PURE__*/external_React_default().createElement(SponsorLabel, {
-        context: context,
-        sponsor: sponsor,
-        sponsored_by_override: sponsored_by_override,
-        newSponsoredLabel: "new-sponsored-label"
-      });
-    }
-  }
-
-  // If we are not a spoc, and can display a time to read value.
   if (source && timeToRead) {
     return /*#__PURE__*/external_React_default().createElement("p", {
       className: "source clamp time-to-read"
@@ -3733,54 +3392,29 @@ const DefaultMeta = ({
   title,
   excerpt,
   timeToRead,
-  newSponsoredLabel,
   context,
   context_type,
-  sponsor,
-  sponsored_by_override,
-  ctaButtonVariant,
-  dispatch,
   mayHaveSectionsCards,
-  format,
-  icon_src,
-  novaEnabled
-}) => {
-  const shouldShowFooter = format !== "rectangle" && format !== "spoc";
-  return /*#__PURE__*/external_React_default().createElement("div", {
-    className: "meta"
-  }, /*#__PURE__*/external_React_default().createElement("div", {
-    className: "info-wrap"
-  }, /*#__PURE__*/external_React_default().createElement("h3", {
-    className: "title clamp"
-  }, format === "rectangle" ? "Sponsored" : title), format === "rectangle" ? /*#__PURE__*/external_React_default().createElement("p", {
-    className: "excerpt clamp"
-  }, "Sponsored content supports our mission to build a better web.") : excerpt && /*#__PURE__*/external_React_default().createElement("p", {
-    className: "excerpt clamp"
-  }, excerpt)), shouldShowFooter && /*#__PURE__*/external_React_default().createElement("div", {
-    className: "sections-card-footer"
-  }, format !== "rectangle" && format !== "spoc" && /*#__PURE__*/external_React_default().createElement(DSSource, {
-    source: source,
-    timeToRead: timeToRead,
-    newSponsoredLabel: newSponsoredLabel,
-    context: context,
-    sponsor: sponsor,
-    sponsored_by_override: sponsored_by_override,
-    icon_src: icon_src
-  })), !newSponsoredLabel && /*#__PURE__*/external_React_default().createElement(DSContextFooter, {
-    context_type: context_type,
-    context: context,
-    sponsor: sponsor,
-    sponsored_by_override: sponsored_by_override,
-    cta_button_variant: ctaButtonVariant,
-    source: source,
-    dispatch: dispatch,
-    mayHaveSectionsCards: mayHaveSectionsCards,
-    novaEnabled: novaEnabled
-  }), newSponsoredLabel && /*#__PURE__*/external_React_default().createElement(DSMessageFooter, {
-    context_type: context_type,
-    context: null
-  }));
-};
+  icon_src
+}) => /*#__PURE__*/external_React_default().createElement("div", {
+  className: "meta"
+}, /*#__PURE__*/external_React_default().createElement("div", {
+  className: "info-wrap"
+}, /*#__PURE__*/external_React_default().createElement("h3", {
+  className: "title clamp"
+}, title), excerpt && /*#__PURE__*/external_React_default().createElement("p", {
+  className: "excerpt clamp"
+}, excerpt)), /*#__PURE__*/external_React_default().createElement("div", {
+  className: "sections-card-footer"
+}, /*#__PURE__*/external_React_default().createElement(DSSource, {
+  source: source,
+  timeToRead: timeToRead,
+  icon_src: icon_src
+})), /*#__PURE__*/external_React_default().createElement(DSContextFooter, {
+  context_type: context_type,
+  context: context,
+  mayHaveSectionsCards: mayHaveSectionsCards
+}));
 class _DSCard extends (external_React_default()).PureComponent {
   constructor(props) {
     super(props);
@@ -3903,7 +3537,7 @@ class _DSCard extends (external_React_default()).PureComponent {
         action_position: this.props.pos,
         value: {
           event_source: "card",
-          card_type: this.props.flightId ? "spoc" : "organic",
+          card_type: "organic",
           recommendation_id: this.props.recommendation_id,
           tile_id: this.props.id,
           ...(this.props.shim && this.props.shim.click ? {
@@ -3917,11 +3551,10 @@ class _DSCard extends (external_React_default()).PureComponent {
           features: this.props.features,
           matches_selected_topic: matchesSelectedTopic,
           selected_topics: this.props.selectedTopics,
-          attribution: this.props.attribution,
           ...(this.props.format ? {
             format: this.props.format
           } : {
-            format: getActiveCardSize(window.innerWidth, this.props.sectionsClassNames, this.props.section, this.props.flightId, getNovaColumnLayout(this.contextMenuButtonHostElement))
+            format: getActiveCardSize(window.innerWidth, this.props.sectionsClassNames, this.props.section, null, getNovaColumnLayout(this.contextMenuButtonHostElement))
           }),
           ...(this.props.section ? {
             section: this.props.section,
@@ -3942,14 +3575,14 @@ class _DSCard extends (external_React_default()).PureComponent {
           ...(this.props.shim && this.props.shim.click ? {
             shim: this.props.shim.click
           } : {}),
-          type: this.props.flightId ? "spoc" : "organic",
+          type: "organic",
           recommendation_id: this.props.recommendation_id,
           topic: this.props.topic,
           selected_topics: this.props.selectedTopics,
           ...(this.props.format ? {
             format: this.props.format
           } : {
-            format: getActiveCardSize(window.innerWidth, this.props.sectionsClassNames, this.props.section, this.props.flightId, getNovaColumnLayout(this.contextMenuButtonHostElement))
+            format: getActiveCardSize(window.innerWidth, this.props.sectionsClassNames, this.props.section, null, getNovaColumnLayout(this.contextMenuButtonHostElement))
           }),
           ...(this.props.section ? {
             section: this.props.section,
@@ -4056,15 +3689,9 @@ class _DSCard extends (external_React_default()).PureComponent {
   }
   get secureImage() {
     const {
-      Prefs,
-      flightId
+      Prefs
     } = this.props;
-    let ohttpEnabled = false;
-    if (flightId) {
-      ohttpEnabled = Prefs.values[PREF_OHTTP_UNIFIED_ADS];
-    } else {
-      ohttpEnabled = Prefs.values[PREF_OHTTP_MERINO];
-    }
+    const ohttpEnabled = Prefs.values[PREF_OHTTP_MERINO];
     const ohttpImagesEnabled = Prefs.values.ohttpImagesConfig?.enabled;
     const includeTopStoriesSection = Prefs.values.ohttpImagesConfig?.includeTopStoriesSection;
     const nonPersonalizedSections = ["top_stories_section"];
@@ -4153,7 +3780,6 @@ class _DSCard extends (external_React_default()).PureComponent {
       hideDescriptions,
       compactImages,
       imageGradient,
-      newSponsoredLabel,
       titleLines = 3,
       descLines = 3,
       readTime: displayReadTime
@@ -4166,36 +3792,20 @@ class _DSCard extends (external_React_default()).PureComponent {
     if (displayReadTime) {
       timeToRead = this.props.time_to_read || readTimeFromWordCount(this.props.word_count);
     }
-    const ctaButtonEnabled = this.props.ctaButtonSponsors?.includes(this.props.sponsor?.toLowerCase());
-    let ctaButtonVariant = "";
-    if (ctaButtonEnabled) {
-      ctaButtonVariant = this.props.ctaButtonVariant;
-    }
-    let ctaButtonVariantClassName = ctaButtonVariant;
-    const ctaButtonClassName = ctaButtonEnabled ? `ds-card-cta-button` : ``;
     const compactImagesClassName = compactImages ? `ds-card-compact-image` : ``;
     const imageGradientClassName = imageGradient ? `ds-card-image-gradient` : ``;
     const sectionsCardsClassName = [mayHaveSectionsCards ? `sections-card-ui` : ``, this.props.sectionsClassNames].filter(Boolean).join(" ");
     const titleLinesName = `ds-card-title-lines-${titleLines}`;
     const descLinesClassName = `ds-card-desc-lines-${descLines}`;
-    const isMediumRectangle = format === "rectangle";
-    let spocFormatClassName = ``;
-    if (isMediumRectangle) {
-      spocFormatClassName = `ds-spoc-rectangle`;
-    } else if (format === "spoc") {
-      spocFormatClassName = `ds-spoc`;
-    }
     const faviconSrc = this.getFaviconSrc();
     let images = this.renderImage({
       sizes: this.standardCardImageSizes
     });
-    if (isMediumRectangle) {
-      images = this.renderImage();
-    } else if (sectionsEnabled) {
+    if (sectionsEnabled) {
       images = this.renderSectionCardImages();
     }
     return /*#__PURE__*/external_React_default().createElement("article", {
-      className: `ds-card ${sectionsCardsClassName} ${compactImagesClassName} ${imageGradientClassName} ${titleLinesName} ${descLinesClassName} ${spocFormatClassName} ${ctaButtonClassName} ${ctaButtonVariantClassName}`,
+      className: `ds-card ${sectionsCardsClassName} ${compactImagesClassName} ${imageGradientClassName} ${titleLinesName} ${descLinesClassName}`,
       ref: this.setContextMenuButtonHostRef,
       "data-position-one": this.props["data-position-one"],
       "data-position-two": this.props["data-position-one"],
@@ -4207,7 +3817,6 @@ class _DSCard extends (external_React_default()).PureComponent {
       onLinkClick: !this.props.placeholder ? this.onLinkClick : undefined,
       url: this.props.url,
       title: this.props.title,
-      isSponsored: !!this.props.flightId,
       tabIndex: this.props.tabIndex,
       onFocus: this.props.onFocus
     }, /*#__PURE__*/external_React_default().createElement("div", {
@@ -4216,7 +3825,6 @@ class _DSCard extends (external_React_default()).PureComponent {
       className: "ds-card-daily-brief-topic",
       "data-l10n-id": `newtab-topic-label-${this.props.topic}`
     })), /*#__PURE__*/external_React_default().createElement(ImpressionStats_ImpressionStats, {
-      flightId: this.props.flightId,
       rows: [{
         id: this.props.id,
         pos: this.props.pos,
@@ -4234,7 +3842,6 @@ class _DSCard extends (external_React_default()).PureComponent {
           format
         } : {}),
         category: this.props.category,
-        attribution: this.props.attribution,
         ...(this.props.section ? {
           section: this.props.section,
           section_position: this.props.sectionPosition,
@@ -4249,19 +3856,13 @@ class _DSCard extends (external_React_default()).PureComponent {
       }],
       dispatch: this.props.dispatch,
       source: this.props.type
-    }), ctaButtonVariant === "variant-b" && /*#__PURE__*/external_React_default().createElement("div", {
-      className: "cta-header"
-    }, "Shop Now"), /*#__PURE__*/external_React_default().createElement(DefaultMeta, {
+    }), /*#__PURE__*/external_React_default().createElement(DefaultMeta, {
       source: source,
       title: this.props.title,
       excerpt: excerpt,
-      newSponsoredLabel: newSponsoredLabel,
       timeToRead: timeToRead,
       context: this.props.context,
       context_type: this.props.context_type,
-      sponsor: this.props.sponsor,
-      sponsored_by_override: this.props.sponsored_by_override,
-      ctaButtonVariant: ctaButtonVariant,
       dispatch: this.props.dispatch,
       mayHaveSectionsCards: this.props.mayHaveSectionsCards,
       state: this.state,
@@ -4281,12 +3882,10 @@ class _DSCard extends (external_React_default()).PureComponent {
       title: this.props.title,
       source: source,
       type: this.props.type,
-      card_type: this.props.flightId ? "spoc" : "organic",
+      card_type: "organic",
       pocket_id: this.props.pocket_id,
       shim: this.props.shim,
       bookmarkGuid: this.props.bookmarkGuid,
-      flightId: this.props.flightId,
-      showPrivacyInfo: !!this.props.flightId,
       onMenuUpdate: this.onMenuUpdate,
       onMenuShow: this.onMenuShow,
       isRecentSave: isRecentSave,
@@ -4300,7 +3899,7 @@ class _DSCard extends (external_React_default()).PureComponent {
       section: this.props.section,
       section_position: this.props.sectionPosition,
       is_section_followed: this.props.sectionFollowed,
-      format: format ? format : getActiveCardSize(window.innerWidth, this.props.sectionsClassNames, this.props.section, this.props.flightId, getNovaColumnLayout(this.contextMenuButtonHostElement)),
+      format: format ? format : getActiveCardSize(window.innerWidth, this.props.sectionsClassNames, this.props.section, null, getNovaColumnLayout(this.contextMenuButtonHostElement)),
       isSectionsCard: this.props.mayHaveSectionsCards,
       topic: this.props.topic,
       selected_topics: this.props.selected_topics,
@@ -4527,385 +4126,6 @@ _TopicsWidget.defaultProps = {
 const TopicsWidget = (0,external_ReactRedux_namespaceObject.connect)(state => ({
   DiscoveryStream: state.DiscoveryStream
 }))(_TopicsWidget);
-;// CONCATENATED MODULE: ./content-src/components/DiscoveryStreamComponents/AdBannerContextMenu/AdBannerContextMenu.jsx
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
-
-
-
-
-
-/**
- * A context menu for IAB banners (e.g. billboard, leaderboard).
- *
- * Note: MREC ad formats and sponsored stories share the context menu with
- * other cards: make sure you also look at DSLinkMenu component
- * to keep any updates to ad-related context menu items in sync.
- *
- * @param dispatch
- * @param spoc
- * @param position
- * @param type
- * @param showAdReporting
- * @returns {Element}
- * @class
- */
-function AdBannerContextMenu({
-  dispatch,
-  spoc,
-  position,
-  type,
-  showAdReporting,
-  toggleActive = () => {},
-  // @nova-cleanup(remove-conditional): Remove novaEnabled, use size="small" and type="icon ghost" as default
-  novaEnabled
-}) {
-  const ADBANNER_CONTEXT_MENU_OPTIONS = ["BlockAdUrl", ...(showAdReporting ? ["ReportAd"] : []), "ManageSponsoredContent", "OurSponsorsAndYourPrivacy"];
-  const [showContextMenu, setShowContextMenu] = (0,external_React_namespaceObject.useState)(false);
-  const [contextMenuClassNames, setContextMenuClassNames] = (0,external_React_namespaceObject.useState)("ads-context-menu");
-
-  // The keyboard access parameter is passed down to LinkMenu component
-  // that uses it to focus on the first context menu option for accessibility.
-  const [isKeyboardAccess, setIsKeyboardAccess] = (0,external_React_namespaceObject.useState)(false);
-
-  /**
-   * Toggles the style fix for context menu hover/active styles.
-   * This allows us to have unobtrusive, transparent button background by default,
-   * yet flip it over to semi-transparent grey when the menu is visible.
-   *
-   * @param contextMenuOpen
-   */
-  const toggleContextMenuStyleSwitch = contextMenuOpen => {
-    if (contextMenuOpen) {
-      setContextMenuClassNames("ads-context-menu context-menu-open");
-    } else {
-      setContextMenuClassNames("ads-context-menu");
-    }
-  };
-
-  /**
-   * Toggles the context menu to open or close. Sets state depending on whether
-   * the context menu is accessed by mouse or keyboard.
-   *
-   * @param isKeyBoard
-   */
-  const toggleContextMenu = isKeyBoard => {
-    toggleContextMenuStyleSwitch(!showContextMenu);
-    toggleActive(!showContextMenu);
-    setShowContextMenu(!showContextMenu);
-    setIsKeyboardAccess(isKeyBoard);
-  };
-  const onClick = e => {
-    e.preventDefault();
-    toggleContextMenu(false);
-  };
-  const onKeyDown = e => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      toggleContextMenu(true);
-    }
-  };
-  const onUpdate = () => {
-    toggleContextMenuStyleSwitch(!showContextMenu);
-    toggleActive(!showContextMenu);
-    setShowContextMenu(!showContextMenu);
-  };
-  return /*#__PURE__*/external_React_default().createElement("div", {
-    className: "ads-context-menu-wrapper"
-  }, /*#__PURE__*/external_React_default().createElement("div", {
-    className: contextMenuClassNames
-  }, /*#__PURE__*/external_React_default().createElement("moz-button", {
-    type: novaEnabled ? "icon ghost" : "icon",
-    size: novaEnabled ? "small" : "default",
-    "data-l10n-id": "newtab-menu-content-tooltip",
-    "data-l10n-args": JSON.stringify({
-      title: spoc.title || spoc.sponsor || spoc.alt_text
-    }),
-    iconsrc: "chrome://global/skin/icons/more.svg",
-    "aria-expanded": showContextMenu ? "true" : "false",
-    onClick: onClick,
-    onKeyDown: onKeyDown
-  }), showContextMenu && /*#__PURE__*/external_React_default().createElement(LinkMenu, {
-    onUpdate: onUpdate,
-    dispatch: dispatch,
-    keyboardAccess: isKeyboardAccess,
-    options: ADBANNER_CONTEXT_MENU_OPTIONS,
-    shouldSendImpressionStats: true,
-    userEvent: actionCreators.DiscoveryStreamUserEvent,
-    site: {
-      // Props we want to pass on for new ad types that come from Unified Ads API
-      block_key: spoc.block_key,
-      flight_id: spoc.flight_id,
-      format: spoc.format,
-      id: spoc.id,
-      guid: spoc.guid,
-      card_type: "spoc",
-      // required to record telemetry for an action, see handleBlockUrl in TelemetryFeed.sys.mjs
-      is_pocket_card: true,
-      position,
-      sponsor: spoc.sponsor,
-      title: spoc.title,
-      url: spoc.url || spoc.shim.url,
-      personalization_models: spoc.personalization_models,
-      priority: spoc.priority,
-      score: spoc.score,
-      alt_text: spoc.alt_text,
-      shim: spoc.shim
-    },
-    index: position,
-    source: type.toUpperCase()
-  })));
-}
-;// CONCATENATED MODULE: ./content-src/components/DiscoveryStreamComponents/PromoCard/PromoCard.jsx
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this file,
- * You can obtain one at http://mozilla.org/MPL/2.0/. */
-
-
-
-
-
-const PREF_PROMO_CARD_DISMISSED = "discoverystream.promoCard.visible";
-const PROMO_CARD_IMAGE_SRC = "chrome://newtab/content/data/content/assets/firefox-mascot-prop-paintbucket-rgb.svg";
-
-/**
- * The PromoCard component displays a promotional message.
- * It is used next to the AdBanner component in a four-column layout.
- */
-
-const PromoCard = () => {
-  const dispatch = (0,external_ReactRedux_namespaceObject.useDispatch)();
-  const onCtaClick = (0,external_React_namespaceObject.useCallback)(() => {
-    dispatch(actionCreators.AlsoToMain({
-      type: actionTypes.PROMO_CARD_CLICK
-    }));
-    dispatch({
-      type: actionTypes.SHOW_PERSONALIZE
-    });
-    dispatch(actionCreators.UserEvent({
-      event: "SHOW_PERSONALIZE"
-    }));
-  }, [dispatch]);
-  const onDismissClick = (0,external_React_namespaceObject.useCallback)(() => {
-    dispatch(actionCreators.AlsoToMain({
-      type: actionTypes.PROMO_CARD_DISMISS
-    }));
-    dispatch(actionCreators.SetPref(PREF_PROMO_CARD_DISMISSED, false));
-  }, [dispatch]);
-  const handleIntersection = (0,external_React_namespaceObject.useCallback)(() => {
-    dispatch(actionCreators.AlsoToMain({
-      type: actionTypes.PROMO_CARD_IMPRESSION
-    }));
-  }, [dispatch]);
-  const ref = useIntersectionObserver(handleIntersection);
-  return /*#__PURE__*/external_React_default().createElement("div", {
-    className: "promo-card-wrapper",
-    ref: el => {
-      ref.current = [el];
-    }
-  }, /*#__PURE__*/external_React_default().createElement("div", {
-    className: "promo-card-dismiss-button"
-  }, /*#__PURE__*/external_React_default().createElement("moz-button", {
-    type: "icon ghost",
-    size: "small",
-    "data-l10n-id": "newtab-promo-card-dismiss-button",
-    iconsrc: "chrome://global/skin/icons/close.svg",
-    onClick: onDismissClick,
-    onKeyDown: onDismissClick
-  })), /*#__PURE__*/external_React_default().createElement("div", {
-    className: "promo-card-inner"
-  }, /*#__PURE__*/external_React_default().createElement("div", {
-    className: "img-wrapper"
-  }, /*#__PURE__*/external_React_default().createElement("img", {
-    src: PROMO_CARD_IMAGE_SRC,
-    alt: ""
-  })), /*#__PURE__*/external_React_default().createElement("div", {
-    className: "promo-card-content"
-  }, /*#__PURE__*/external_React_default().createElement("div", {
-    className: "promo-card-copy"
-  }, /*#__PURE__*/external_React_default().createElement("div", {
-    className: "promo-card-title-wrapper"
-  }, /*#__PURE__*/external_React_default().createElement("span", {
-    className: "promo-card-title",
-    "data-l10n-id": "newtab-promo-card-title-addons"
-  })), /*#__PURE__*/external_React_default().createElement("p", {
-    className: "promo-card-body",
-    "data-l10n-id": "newtab-promo-card-body-addons"
-  })), /*#__PURE__*/external_React_default().createElement("div", {
-    className: "promo-card-cta-wrapper"
-  }, /*#__PURE__*/external_React_default().createElement("moz-button", {
-    className: "promo-card-cta",
-    type: "default",
-    "data-l10n-id": "newtab-promo-card-cta-addons",
-    onClick: onCtaClick
-  })))));
-};
-
-;// CONCATENATED MODULE: ./content-src/components/DiscoveryStreamComponents/AdBanner/AdBanner.jsx
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this file,
- * You can obtain one at http://mozilla.org/MPL/2.0/. */
-
-
-
-
-
-
-
-const AdBanner_PREF_SECTIONS_ENABLED = "discoverystream.sections.enabled";
-const AdBanner_PREF_OHTTP_UNIFIED_ADS = "unifiedAds.ohttp.enabled";
-const PREF_REPORT_ADS_ENABLED = "discoverystream.reportAds.enabled";
-const PREF_PROMOCARD_ENABLED = "discoverystream.promoCard.enabled";
-const PREF_PROMOCARD_VISIBLE = "discoverystream.promoCard.visible";
-// @nova-cleanup(remove-pref): Remove PREF_NOVA_ENABLED
-const PREF_NOVA_ENABLED = "nova.enabled";
-
-/**
- * A new banner ad that appears between rows of stories: leaderboard or billboard size.
- *
- * @param spoc
- * @param dispatch
- * @param row
- * @param type
- * @param prefs
- * @returns {Element}
- * @class
- */
-const AdBanner = ({
-  spoc,
-  dispatch,
-  row,
-  type,
-  prefs
-}) => {
-  const getDimensions = format => {
-    switch (format) {
-      case "leaderboard":
-        return {
-          width: "728",
-          height: "90"
-        };
-      case "billboard":
-        return {
-          width: "970",
-          height: "250"
-        };
-    }
-    return {
-      // image will still render with default values
-      width: undefined,
-      height: undefined
-    };
-  };
-  const promoCardEnabled = spoc.format === "billboard" && prefs[PREF_PROMOCARD_ENABLED] && prefs[PREF_PROMOCARD_VISIBLE];
-
-  // @nova-cleanup(remove-conditional): Remove novaEnabled check
-  const novaEnabled = prefs[PREF_NOVA_ENABLED];
-  const sectionsEnabled = prefs[AdBanner_PREF_SECTIONS_ENABLED];
-  const ohttpEnabled = prefs[AdBanner_PREF_OHTTP_UNIFIED_ADS];
-  const showAdReporting = prefs[PREF_REPORT_ADS_ENABLED];
-  const ohttpImagesEnabled = prefs.ohttpImagesConfig?.enabled;
-  const [menuActive, setMenuActive] = (0,external_React_namespaceObject.useState)(false);
-  const adBannerWrapperClassName = `ad-banner-wrapper ${menuActive ? "active" : ""} ${promoCardEnabled ? "promo-card" : ""}`;
-  const {
-    width: imgWidth,
-    height: imgHeight
-  } = getDimensions(spoc.format);
-  const onLinkClick = () => {
-    dispatch(actionCreators.DiscoveryStreamUserEvent({
-      event: "CLICK",
-      source: type.toUpperCase(),
-      // Banner ads don't have a position, but a row number
-      action_position: parseInt(row, 10),
-      value: {
-        card_type: "spoc",
-        tile_id: spoc.id,
-        ...(spoc.shim?.click ? {
-          shim: spoc.shim.click
-        } : {}),
-        format: spoc.format,
-        ...(sectionsEnabled ? {
-          section: spoc.format,
-          section_position: parseInt(row, 10)
-        } : {})
-      }
-    }));
-  };
-  const toggleActive = active => {
-    setMenuActive(active);
-  };
-
-  // in the default card grid 1 would come before the 1st row of cards and 9 comes after the last row
-  // using clamp to make sure its between valid values (1-9)
-  const clampedRow = Math.max(1, Math.min(9, row));
-  const secureImage = ohttpImagesEnabled && ohttpEnabled;
-  let rawImageSrc = spoc.raw_image_src;
-
-  // Wraps the image URL with the moz-cached-ohttp:// protocol.
-  // This enables Firefox to load resources over Oblivious HTTP (OHTTP),
-  // providing privacy-preserving resource loading.
-  // Applied only when inferred personalization is enabled.
-  // See: https://firefox-source-docs.mozilla.org/browser/components/mozcachedohttp/docs/index.html
-  if (secureImage) {
-    rawImageSrc = `moz-cached-ohttp://newtab-image/?url=${encodeURIComponent(spoc.raw_image_src)}`;
-  }
-  return /*#__PURE__*/external_React_default().createElement("aside", {
-    className: adBannerWrapperClassName
-    // Omit gridRow for Nova sections to ensure correct keyboard focus order.
-    // @nova-cleanup(remove-conditional): Remove novaEnabled check, keep sectionsEnabled condition
-    ,
-    style: novaEnabled && sectionsEnabled ? undefined : {
-      gridRow: clampedRow
-    }
-  }, /*#__PURE__*/external_React_default().createElement("div", {
-    className: `ad-banner-inner ${spoc.format}`
-  }, /*#__PURE__*/external_React_default().createElement(SafeAnchor, {
-    className: "ad-banner-link",
-    url: spoc.url,
-    title: spoc.title || spoc.sponsor || spoc.alt_text,
-    onLinkClick: onLinkClick,
-    dispatch: dispatch,
-    isSponsored: true
-  }, /*#__PURE__*/external_React_default().createElement(ImpressionStats_ImpressionStats, {
-    flightId: spoc.flight_id,
-    rows: [{
-      id: spoc.id,
-      card_type: "spoc",
-      pos: row,
-      recommended_at: spoc.recommended_at,
-      received_rank: spoc.received_rank,
-      format: spoc.format,
-      ...(spoc.shim?.impression ? {
-        shim: spoc.shim.impression
-      } : {})
-    }],
-    dispatch: dispatch
-  }), /*#__PURE__*/external_React_default().createElement("div", {
-    className: "ad-banner-content"
-  }, /*#__PURE__*/external_React_default().createElement("img", {
-    src: rawImageSrc,
-    alt: spoc.alt_text,
-    loading: "eager",
-    width: imgWidth,
-    height: imgHeight
-  })), /*#__PURE__*/external_React_default().createElement("div", {
-    className: "ad-banner-sponsored"
-  }, /*#__PURE__*/external_React_default().createElement("span", {
-    className: "ad-banner-sponsored-label",
-    "data-l10n-id": "newtab-label-sponsored-fixed"
-  }))), /*#__PURE__*/external_React_default().createElement("div", {
-    className: "ad-banner-hover-background"
-  }, /*#__PURE__*/external_React_default().createElement(AdBannerContextMenu, {
-    dispatch: dispatch,
-    spoc: spoc,
-    position: row,
-    type: type,
-    showAdReporting: showAdReporting,
-    toggleActive: toggleActive,
-    novaEnabled: novaEnabled
-  }))), promoCardEnabled && /*#__PURE__*/external_React_default().createElement(PromoCard, null));
-};
 ;// CONCATENATED MODULE: ./content-src/components/DiscoveryStreamComponents/CardGrid/CardGrid.jsx
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
@@ -4917,18 +4137,12 @@ const AdBanner = ({
 
 
 
-
-const CardGrid_PREF_NOVA_ENABLED = "nova.enabled";
+const PREF_NOVA_ENABLED = "nova.enabled";
 const PREF_SECTIONS_CARDS_ENABLED = "discoverystream.sections.cards.enabled";
 const CardGrid_PREF_SECTIONS_ENABLED = "discoverystream.sections.enabled";
 const PREF_TOPICS_ENABLED = "discoverystream.topicLabels.enabled";
 const PREF_TOPICS_SELECTED = "discoverystream.topicSelection.selectedTopics";
 const PREF_TOPICS_AVAILABLE = "discoverystream.topicSelection.topics";
-const PREF_SPOCS_STARTUPCACHE_ENABLED = "discoverystream.spocs.startupCache.enabled";
-const PREF_BILLBOARD_ENABLED = "newtabAdSize.billboard";
-const PREF_BILLBOARD_POSITION = "newtabAdSize.billboard.position";
-const PREF_LEADERBOARD_ENABLED = "newtabAdSize.leaderboard";
-const PREF_LEADERBOARD_POSITION = "newtabAdSize.leaderboard.position";
 const WIDGET_IDS = {
   TOPICS: 1
 };
@@ -5017,8 +4231,6 @@ class _CardGrid extends (external_React_default()).PureComponent {
     const prefs = this.props.Prefs.values;
     const {
       items,
-      ctaButtonSponsors,
-      ctaButtonVariant,
       widgets,
       DiscoveryStream
     } = this.props;
@@ -5029,15 +4241,12 @@ class _CardGrid extends (external_React_default()).PureComponent {
     const showTopics = prefs[PREF_TOPICS_ENABLED];
     const selectedTopics = prefs[PREF_TOPICS_SELECTED];
     const availableTopics = prefs[PREF_TOPICS_AVAILABLE];
-    const spocsStartupCacheEnabled = prefs[PREF_SPOCS_STARTUPCACHE_ENABLED];
-    const billboardEnabled = prefs[PREF_BILLBOARD_ENABLED];
-    const leaderboardEnabled = prefs[PREF_LEADERBOARD_ENABLED];
     const recs = this.props.data.recommendations.slice(0, items);
     const cards = [];
     let cardIndex = 0;
     for (let index = 0; index < items; index++) {
       const rec = recs[index];
-      const isPlaceholder = topicsLoading || this.props.placeholder || !rec || rec.placeholder || rec.flight_id && !spocsStartupCacheEnabled && this.props.App.isForStartupCache.DiscoveryStream;
+      const isPlaceholder = topicsLoading || this.props.placeholder || !rec || rec.placeholder;
       if (isPlaceholder) {
         cards.push(/*#__PURE__*/external_React_default().createElement(PlaceholderDSCard, {
           key: `dscard-${index}`
@@ -5048,7 +4257,6 @@ class _CardGrid extends (external_React_default()).PureComponent {
         cards.push(/*#__PURE__*/external_React_default().createElement(DSCard, {
           key: `dscard-${rec.id}`,
           pos: rec.pos,
-          flightId: rec.flight_id,
           image_src: rec.image_src,
           raw_image_src: rec.raw_image_src,
           icon_src: rec.icon_src,
@@ -5066,16 +4274,12 @@ class _CardGrid extends (external_React_default()).PureComponent {
           shim: rec.shim,
           type: this.props.type,
           context: rec.context,
-          sponsor: rec.sponsor,
-          sponsored_by_override: rec.sponsored_by_override,
           dispatch: this.props.dispatch,
           source: rec.domain,
           publisher: rec.publisher,
           pocket_id: rec.pocket_id,
           context_type: rec.context_type,
           bookmarkGuid: rec.bookmarkGuid,
-          ctaButtonSponsors: ctaButtonSponsors,
-          ctaButtonVariant: ctaButtonVariant,
           recommendation_id: rec.recommendation_id,
           mayHaveSectionsCards: mayHaveSectionsCards,
           corpus_item_id: rec.corpus_item_id,
@@ -5086,8 +4290,7 @@ class _CardGrid extends (external_React_default()).PureComponent {
           alt_text: rec.alt_text,
           isTimeSensitive: rec.isTimeSensitive,
           tabIndex: currentCardIndex === this.state.focusedIndex ? 0 : -1,
-          onFocus: () => this.onCardFocus(currentCardIndex),
-          attribution: rec.attribution
+          onFocus: () => this.onCardFocus(currentCardIndex)
         }));
       }
     }
@@ -5118,55 +4321,6 @@ class _CardGrid extends (external_React_default()).PureComponent {
           // We replace an existing card with the widget.
           cards.splice(position.index, 1, widgetComponent);
         }
-      }
-    }
-
-    // if a banner ad is enabled and we have any available, place them in the grid
-    const {
-      spocs
-    } = this.props.DiscoveryStream;
-    if ((billboardEnabled || leaderboardEnabled) && spocs?.data?.newtab_spocs?.items) {
-      // Only render one AdBanner in the grid -
-      // Prioritize rendering a leaderboard if it exists,
-      // otherwise render a billboard
-      const spocToRender = spocs.data.newtab_spocs.items.find(({
-        format
-      }) => format === "leaderboard" && leaderboardEnabled) || spocs.data.newtab_spocs.items.find(({
-        format
-      }) => format === "billboard" && billboardEnabled);
-      if (spocToRender && !spocs.blocked.includes(spocToRender.url)) {
-        const row = spocToRender.format === "leaderboard" ? prefs[PREF_LEADERBOARD_POSITION] : prefs[PREF_BILLBOARD_POSITION];
-        function displayCardsPerRow() {
-          // Determines the number of cards per row based on the window width:
-          // width <= 1122px: 2 cards per row
-          // width 1123px to 1697px: 3 cards per row
-          // width >= 1698px: 4 cards per row
-          if (window.innerWidth <= 1122) {
-            return 2;
-          } else if (window.innerWidth > 1122 && window.innerWidth < 1698) {
-            return 3;
-          }
-          return 4;
-        }
-        const injectAdBanner = bannerIndex => {
-          // .splice() inserts the AdBanner at the desired index, ensuring correct DOM order for accessibility and keyboard navigation.
-          // .push() would place it at the end, which is visually incorrect even if adjusted with CSS.
-          cards.splice(bannerIndex, 0, /*#__PURE__*/external_React_default().createElement(AdBanner, {
-            spoc: spocToRender,
-            key: `dscard-${spocToRender.id}`,
-            dispatch: this.props.dispatch,
-            type: this.props.type,
-            row: row,
-            prefs: prefs
-          }));
-        };
-        const getBannerIndex = () => {
-          // Calculate the index for where the AdBanner should be added, depending on number of cards per row on the grid
-          const cardsPerRow = displayCardsPerRow();
-          let bannerIndex = (row - 1) * cardsPerRow;
-          return bannerIndex;
-        };
-        injectAdBanner(getBannerIndex());
       }
     }
     const gridClassName = this.renderGridClassName();
@@ -5204,7 +4358,7 @@ class _CardGrid extends (external_React_default()).PureComponent {
     // Handle the case where a user has dismissed all recommendations
     const isEmpty = data.recommendations.length === 0;
     const prefs = this.props.Prefs.values;
-    const novaEnabled = prefs[CardGrid_PREF_NOVA_ENABLED];
+    const novaEnabled = prefs[PREF_NOVA_ENABLED];
     const sectionsEnabled = prefs[CardGrid_PREF_SECTIONS_ENABLED];
     const showNovaHeader = novaEnabled && !sectionsEnabled;
     return /*#__PURE__*/external_React_default().createElement("div", {
@@ -5480,7 +4634,7 @@ const CollapsibleSection = (0,external_ReactRedux_namespaceObject.connect)(state
 
 
 
-const ReportContent = spocs => {
+const ReportContent = () => {
   const dispatch = (0,external_ReactRedux_namespaceObject.useDispatch)();
   const modal = (0,external_React_namespaceObject.useRef)(null);
   const radioGroupRef = (0,external_React_namespaceObject.useRef)(null);
@@ -5488,7 +4642,6 @@ const ReportContent = spocs => {
   const report = (0,external_ReactRedux_namespaceObject.useSelector)(state => state.DiscoveryStream.report);
   const [valueSelected, setValueSelected] = (0,external_React_namespaceObject.useState)(false);
   const [selectedReason, setSelectedReason] = (0,external_React_namespaceObject.useState)(null);
-  const spocData = spocs.spocs.data;
 
   // Sends a dispatch to update the redux store when modal is cancelled
   const handleCancel = () => {
@@ -5500,8 +4653,6 @@ const ReportContent = spocs => {
     const {
       card_type,
       corpus_item_id,
-      position,
-      reporting_url,
       scheduled_corpus_item_id,
       section_position,
       section,
@@ -5524,32 +4675,6 @@ const ReportContent = spocs => {
           url
         }
       }));
-    } else if (card_type === "spoc") {
-      // Retrieve placement_id by comparing spocData with the ad that was reported
-      const getPlacementId = () => {
-        if (!spocData || !report.url) {
-          return null;
-        }
-        for (const [placementId, spocList] of Object.entries(spocData)) {
-          for (const spoc of Object.values(spocList)) {
-            if (spoc?.url === report.url) {
-              return placementId;
-            }
-          }
-        }
-        return null;
-      };
-      const placement_id = getPlacementId();
-      dispatch(actionCreators.AlsoToMain({
-        type: actionTypes.REPORT_AD_SUBMIT,
-        data: {
-          report_reason: selectedReason,
-          placement_id,
-          position,
-          reporting_url,
-          url
-        }
-      }));
     }
     dispatch(actionCreators.AlsoToMain({
       type: actionTypes.BLOCK_URL,
@@ -5564,7 +4689,7 @@ const ReportContent = spocs => {
         showNotifications: true
       }
     }, "ActivityStream:Content"));
-  }, [dispatch, selectedReason, report, spocData]);
+  }, [dispatch, selectedReason, report]);
 
   // Opens and closes the modal based on user interaction
   (0,external_React_namespaceObject.useEffect)(() => {
@@ -5627,23 +4752,7 @@ const ReportContent = spocs => {
     })
   }, /*#__PURE__*/external_React_default().createElement("form", {
     action: ""
-  }, report.card_type === "spoc" ? /*#__PURE__*/external_React_default().createElement((external_React_default()).Fragment, null, /*#__PURE__*/external_React_default().createElement("moz-radio-group", {
-    name: "report",
-    ref: radioGroupRef,
-    id: "report-group",
-    "data-l10n-id": "newtab-report-ads-why-reporting",
-    className: "report-ads-options",
-    headingLevel: "3"
-  }, /*#__PURE__*/external_React_default().createElement("moz-radio", {
-    "data-l10n-id": "newtab-report-ads-reason-not-interested",
-    value: "not_interested"
-  }), /*#__PURE__*/external_React_default().createElement("moz-radio", {
-    "data-l10n-id": "newtab-report-ads-reason-inappropriate",
-    value: "inappropriate"
-  }), /*#__PURE__*/external_React_default().createElement("moz-radio", {
-    "data-l10n-id": "newtab-report-ads-reason-seen-it-too-many-times",
-    value: "seen_too_many_times"
-  }))) : /*#__PURE__*/external_React_default().createElement((external_React_default()).Fragment, null, /*#__PURE__*/external_React_default().createElement("moz-radio-group", {
+  }, /*#__PURE__*/external_React_default().createElement("moz-radio-group", {
     name: "report",
     ref: radioGroupRef,
     id: "report-group",
@@ -5672,7 +4781,7 @@ const ReportContent = spocs => {
     "data-l10n-id": "newtab-report-content-requires-payment-subscription-learn-more",
     rel: "noreferrer",
     target: "_blank"
-  })))), /*#__PURE__*/external_React_default().createElement("moz-button-group", null, /*#__PURE__*/external_React_default().createElement("moz-button", {
+  }))), /*#__PURE__*/external_React_default().createElement("moz-button-group", null, /*#__PURE__*/external_React_default().createElement("moz-button", {
     "data-l10n-id": "newtab-report-cancel",
     onClick: handleCancel,
     className: "cancel-report-btn"
@@ -6627,13 +5736,6 @@ const INITIAL_STATE = {
     },
     customizeMenuVisible: false,
   },
-  Ads: {
-    initialized: false,
-    lastUpdated: null,
-    tiles: {},
-    spocs: {},
-    spocPlacements: {},
-  },
   TopSites: {
     // Have we received real data from history yet?
     initialized: false,
@@ -6665,7 +5767,6 @@ const INITIAL_STATE = {
   Sections: [],
   Pocket: {
     pocketCta: {},
-    waitingForSpoc: true,
   },
   // This is the new pocket configurable layout state.
   DiscoveryStream: {
@@ -6685,23 +5786,6 @@ const INITIAL_STATE = {
     },
     // Used to show blocks in newtab devtools.
     blocks: {},
-    spocs: {
-      spocs_endpoint: "",
-      lastUpdated: null,
-      cacheUpdateTime: null,
-      onDemand: {
-        enabled: false,
-        loaded: false,
-      },
-      data: {
-        // "spocs": {title: "", context: "", items: [], personalized: false},
-        // "placement1": {title: "", context: "", items: [], personalized: false},
-      },
-      loaded: false,
-      frequency_caps: [],
-      blocked: [],
-      placements: [],
-    },
     experimentData: {
       utmSource: "pocket-newtab",
       utmCampaign: undefined,
@@ -6844,23 +5928,6 @@ function App(prevState = INITIAL_STATE.App, action) {
       return Object.assign({}, prevState, action.data || {}, {
         initialized: true,
       });
-    case actionTypes.TOP_SITES_UPDATED:
-      // Toggle `isForStartupCache.TopSites` when receiving the `TOP_SITES_UPDATE` action
-      // so that sponsored tiles can be rendered as usual. See Bug 1826360.
-      return {
-        ...prevState,
-        isForStartupCache: { ...prevState.isForStartupCache, TopSites: false },
-      };
-    case actionTypes.DISCOVERY_STREAM_SPOCS_UPDATE:
-      // Toggle `isForStartupCache.DiscoveryStream` when receiving the `DISCOVERY_STREAM_SPOCS_UPDATE` action
-      // so that spoc cards can be rendered as usual.
-      return {
-        ...prevState,
-        isForStartupCache: {
-          ...prevState.isForStartupCache,
-          DiscoveryStream: false,
-        },
-      };
     case actionTypes.WEATHER_UPDATE:
       // Toggle `isForStartupCache.Weather` when receiving the `WEATHER_UPDATE` action
       // so that weather can be rendered as usual.
@@ -7236,8 +6303,6 @@ function Messages(prevState = INITIAL_STATE.Messages, action) {
 
 function Pocket(prevState = INITIAL_STATE.Pocket, action) {
   switch (action.type) {
-    case actionTypes.POCKET_WAITING_FOR_SPOC:
-      return { ...prevState, waitingForSpoc: action.data };
     case actionTypes.POCKET_CTA:
       return {
         ...prevState,
@@ -7284,45 +6349,10 @@ function InferredPersonalization(
 
 // eslint-disable-next-line complexity
 function DiscoveryStream(prevState = INITIAL_STATE.DiscoveryStream, action) {
-  // Return if action data is empty, or spocs or feeds data is not loaded
-  const isNotReady = () =>
-    !action.data || !prevState.spocs.loaded || !prevState.feeds.loaded;
-
-  const handlePlacements = handleSites => {
-    const { data, placements } = prevState.spocs;
-    const result = {};
-
-    const forPlacement = placement => {
-      const placementSpocs = data[placement.name];
-
-      if (
-        !placementSpocs ||
-        !placementSpocs.items ||
-        !placementSpocs.items.length
-      ) {
-        return;
-      }
-
-      result[placement.name] = {
-        ...placementSpocs,
-        items: handleSites(placementSpocs.items),
-      };
-    };
-
-    if (!placements || !placements.length) {
-      [{ name: "spocs" }].forEach(forPlacement);
-    } else {
-      placements.forEach(forPlacement);
-    }
-    return result;
-  };
+  const isNotReady = () => !action.data || !prevState.feeds.loaded;
 
   const nextState = handleSites => ({
     ...prevState,
-    spocs: {
-      ...prevState.spocs,
-      data: handlePlacements(handleSites),
-    },
     feeds: {
       ...prevState.feeds,
       data: Object.keys(prevState.feeds.data).reduce(
@@ -7365,7 +6395,6 @@ function DiscoveryStream(prevState = INITIAL_STATE.DiscoveryStream, action) {
         hideDescriptions: action.data.hideDescriptions,
         compactImages: action.data.compactImages,
         imageGradient: action.data.imageGradient,
-        newSponsoredLabel: action.data.newSponsoredLabel,
         titleLines: action.data.titleLines,
         descLines: action.data.descLines,
         readTime: action.data.readTime,
@@ -7414,92 +6443,6 @@ function DiscoveryStream(prevState = INITIAL_STATE.DiscoveryStream, action) {
       return {
         ...prevState,
         blocks: action.data,
-      };
-    case actionTypes.DISCOVERY_STREAM_SPOCS_CAPS:
-      return {
-        ...prevState,
-        spocs: {
-          ...prevState.spocs,
-          frequency_caps: [...prevState.spocs.frequency_caps, ...action.data],
-        },
-      };
-    case actionTypes.DISCOVERY_STREAM_SPOCS_ENDPOINT:
-      return {
-        ...prevState,
-        spocs: {
-          ...INITIAL_STATE.DiscoveryStream.spocs,
-          spocs_endpoint:
-            action.data.url ||
-            INITIAL_STATE.DiscoveryStream.spocs.spocs_endpoint,
-        },
-      };
-    case actionTypes.DISCOVERY_STREAM_SPOCS_PLACEMENTS:
-      return {
-        ...prevState,
-        spocs: {
-          ...prevState.spocs,
-          placements:
-            action.data.placements ||
-            INITIAL_STATE.DiscoveryStream.spocs.placements,
-        },
-      };
-    case actionTypes.DISCOVERY_STREAM_SPOCS_UPDATE:
-      if (action.data) {
-        // If spocs have been loaded on this tab, we can ignore future updates.
-        // This should never be true on the main store, only content pages.
-        // We check agasint onDemand just to be safe. It generally shouldn't be needed.
-        if (prevState.spocs?.onDemand?.loaded) {
-          return prevState;
-        }
-        return {
-          ...prevState,
-          spocs: {
-            ...prevState.spocs,
-            lastUpdated: action.data.lastUpdated,
-            data: action.data.spocs,
-            cacheUpdateTime: action.data.spocsCacheUpdateTime,
-            onDemand: {
-              enabled: action.data.spocsOnDemand,
-              loaded: false,
-            },
-            loaded: true,
-          },
-        };
-      }
-      return prevState;
-    case actionTypes.DISCOVERY_STREAM_SPOCS_ONDEMAND_LOAD:
-      return {
-        ...prevState,
-        spocs: {
-          ...prevState.spocs,
-          onDemand: {
-            ...prevState.spocs.onDemand,
-            loaded: true,
-          },
-        },
-      };
-    case actionTypes.DISCOVERY_STREAM_SPOCS_ONDEMAND_RESET:
-      if (action.data) {
-        return {
-          ...prevState,
-          spocs: {
-            ...prevState.spocs,
-            cacheUpdateTime: action.data.spocsCacheUpdateTime,
-            onDemand: {
-              ...prevState.spocs.onDemand,
-              enabled: action.data.spocsOnDemand,
-            },
-          },
-        };
-      }
-      return prevState;
-    case actionTypes.DISCOVERY_STREAM_SPOC_BLOCKED:
-      return {
-        ...prevState,
-        spocs: {
-          ...prevState.spocs,
-          blocked: [...prevState.spocs.blocked, action.data.url],
-        },
       };
     case actionTypes.DISCOVERY_STREAM_LINK_BLOCKED:
       return isNotReady()
@@ -7559,19 +6502,6 @@ function DiscoveryStream(prevState = INITIAL_STATE.DiscoveryStream, action) {
         showBlockSectionConfirmation: true,
         sectionPersonalization: action.data,
       };
-    case actionTypes.REPORT_AD_OPEN:
-      return {
-        ...prevState,
-        report: {
-          ...prevState.report,
-          card_type: action.data?.card_type,
-          position: action.data?.position,
-          placement_id: action.data?.placement_id,
-          reporting_url: action.data?.reporting_url,
-          url: action.data?.url,
-          visible: true,
-        },
-      };
     case actionTypes.REPORT_CONTENT_OPEN:
       return {
         ...prevState,
@@ -7589,7 +6519,6 @@ function DiscoveryStream(prevState = INITIAL_STATE.DiscoveryStream, action) {
         },
       };
     case actionTypes.REPORT_CLOSE:
-    case actionTypes.REPORT_AD_SUBMIT:
     case actionTypes.REPORT_CONTENT_SUBMIT:
       return {
         ...prevState,
@@ -7694,31 +6623,6 @@ function Weather(prevState = INITIAL_STATE.Weather, action) {
       return { ...prevState, suggestedLocations: action.data };
     case actionTypes.WEATHER_LOCATION_DATA_UPDATE:
       return { ...prevState, locationData: action.data };
-    default:
-      return prevState;
-  }
-}
-
-function Ads(prevState = INITIAL_STATE.Ads, action) {
-  switch (action.type) {
-    case actionTypes.ADS_INIT:
-      return {
-        ...prevState,
-        initialized: true,
-      };
-    case actionTypes.ADS_UPDATE_TILES:
-      return {
-        ...prevState,
-        tiles: action.data.tiles,
-      };
-    case actionTypes.ADS_UPDATE_SPOCS:
-      return {
-        ...prevState,
-        spocs: action.data.spocs,
-        spocPlacements: action.data.spocPlacements,
-      };
-    case actionTypes.ADS_RESET:
-      return { ...INITIAL_STATE.Ads };
     default:
       return prevState;
   }
@@ -7870,7 +6774,6 @@ function SportsWidget(prevState = INITIAL_STATE.SportsWidget, action) {
 const reducers = {
   TopSites,
   App,
-  Ads,
   Prefs,
   Dialog,
   Sections,
@@ -8446,18 +7349,7 @@ function TopSite_extends() { return TopSite_extends = Object.assign ? Object.ass
 
 
 
-
-const SPOC_TYPE = "SPOC";
 const NEWTAB_SOURCE = "newtab";
-
-// For cases if we want to know if this is sponsored by either sponsored_position or type.
-// We have two sources for sponsored topsites, and
-// sponsored_position is set by one sponsored source, and type is set by another.
-// This is not called in all cases, sometimes we want to know if it's one source
-// or the other. This function is only applicable in cases where we only care if it's either.
-function isSponsored(link) {
-  return link?.sponsored_position || link?.type === SPOC_TYPE;
-}
 class TopSiteLink extends (external_React_default()).PureComponent {
   constructor(props) {
     super(props);
@@ -8470,11 +7362,10 @@ class TopSiteLink extends (external_React_default()).PureComponent {
 
   /*
    * Helper to determine whether the drop zone should allow a drop. We only allow
-   * dropping top sites for now. We don't allow dropping on sponsored top sites
-   * or the add shortcut button as their position is fixed.
+   * dropping top sites. The add shortcut button has a fixed position.
    */
   _allowDrop(e) {
-    return (this.dragged || !isSponsored(this.props.link) && !this.props.isAddButton) && e.dataTransfer.types.includes("text/topsite-index");
+    return (this.dragged || !this.props.isAddButton) && e.dataTransfer.types.includes("text/topsite-index");
   }
   onDragEvent(event) {
     switch (event.type) {
@@ -8486,10 +7377,6 @@ class TopSiteLink extends (external_React_default()).PureComponent {
         break;
       case "dragstart":
         event.target.blur();
-        if (isSponsored(this.props.link)) {
-          event.preventDefault();
-          break;
-        }
         this.dragged = true;
         event.dataTransfer.effectAllowed = "move";
         event.dataTransfer.setData("text/topsite-index", this.props.index);
@@ -8602,7 +7489,7 @@ class TopSiteLink extends (external_React_default()).PureComponent {
         backgroundColor: link.backgroundColor,
         backgroundImage: hasScreenshotImage ? `url(${this.state.screenshotImage.url})` : ""
       };
-    } else if (tippyTopIcon || link.type === SPOC_TYPE || faviconSize >= MIN_RICH_FAVICON_SIZE) {
+    } else if (tippyTopIcon || faviconSize >= MIN_RICH_FAVICON_SIZE) {
       // styles and class names for top sites with rich icons
       imageClassName = "top-site-icon rich-icon";
       imageStyle = {
@@ -8667,60 +7554,23 @@ class TopSiteLink extends (external_React_default()).PureComponent {
         onMouseDown: this.onDragEvent
       };
     }
-    let impressionStats = null;
-    if (link.type === SPOC_TYPE) {
-      // Record impressions for Pocket tiles.
-      impressionStats = /*#__PURE__*/external_React_default().createElement(ImpressionStats_ImpressionStats, {
-        flightId: link.flightId,
-        rows: [{
-          id: link.id,
-          pos: link.pos,
-          shim: link.shim && link.shim.impression,
-          advertiser: title.toLocaleLowerCase()
-        }],
-        dispatch: this.props.dispatch,
-        source: TOP_SITES_SOURCE
-      });
-    } else if (isSponsored(link)) {
-      // Record impressions for non-Pocket sponsored tiles.
-      impressionStats = /*#__PURE__*/external_React_default().createElement(TopSiteImpressionWrapper, {
-        actionType: actionTypes.TOP_SITES_SPONSORED_IMPRESSION_STATS,
-        tile: {
-          position: this.props.index,
-          tile_id: link.sponsored_tile_id || -1,
-          reporting_url: link.sponsored_impression_url,
-          advertiser: title.toLocaleLowerCase(),
-          source: NEWTAB_SOURCE,
-          visible_topsites: visibleTopSites,
-          frecency_boosted: link.type === "frecency-boost",
-          attribution: link.attribution
-        }
-        // For testing.
-        ,
-        IntersectionObserver: this.props.IntersectionObserver,
-        document: this.props.document,
-        dispatch: this.props.dispatch
-      });
-    } else {
-      // Record impressions for organic tiles.
-      impressionStats = /*#__PURE__*/external_React_default().createElement(TopSiteImpressionWrapper, {
-        actionType: actionTypes.TOP_SITES_ORGANIC_IMPRESSION_STATS,
-        tile: {
-          position: this.props.index,
-          source: NEWTAB_SOURCE,
-          isPinned: this.props.link.isPinned,
-          guid: this.props.link.guid,
-          visible_topsites: visibleTopSites,
-          smartScores: this.props.link.scores,
-          smartWeights: this.props.link.weights
-        }
-        // For testing.
-        ,
-        IntersectionObserver: this.props.IntersectionObserver,
-        document: this.props.document,
-        dispatch: this.props.dispatch
-      });
-    }
+    const impressionStats = /*#__PURE__*/external_React_default().createElement(TopSiteImpressionWrapper, {
+      actionType: actionTypes.TOP_SITES_ORGANIC_IMPRESSION_STATS,
+      tile: {
+        position: this.props.index,
+        source: NEWTAB_SOURCE,
+        isPinned: this.props.link.isPinned,
+        guid: this.props.link.guid,
+        visible_topsites: visibleTopSites,
+        smartScores: this.props.link.scores,
+        smartWeights: this.props.link.weights
+      }
+      // For testing.
+      ,
+      IntersectionObserver: this.props.IntersectionObserver,
+      document: this.props.document,
+      dispatch: this.props.dispatch
+    });
     return /*#__PURE__*/external_React_default().createElement("li", TopSite_extends({
       className: topSiteOuterClassName,
       onDrop: this.onDragEvent,
@@ -8737,7 +7587,6 @@ class TopSiteLink extends (external_React_default()).PureComponent {
       onKeyPress: this.onKeyPress,
       onClick: onClick,
       draggable: true,
-      "data-is-sponsored-link": !!link.sponsored_tile_id,
       onFocus: this.props.onFocus,
       "aria-label": link.isPinned ? undefined : title
     }, isAddButton && {
@@ -8769,7 +7618,7 @@ class TopSiteLink extends (external_React_default()).PureComponent {
     }))), link.isPinned && /*#__PURE__*/external_React_default().createElement("div", {
       className: "icon icon-pin-small"
     }), /*#__PURE__*/external_React_default().createElement("div", {
-      className: `title${link.isPinned ? " has-icon pinned" : ""}${link.type === SPOC_TYPE || link.show_sponsored_label ? " sponsored" : ""}`
+      className: `title${link.isPinned ? " has-icon pinned" : ""}`
     }, /*#__PURE__*/external_React_default().createElement("span", TopSite_extends({
       className: "title-label",
       dir: "auto"
@@ -8777,10 +7626,7 @@ class TopSiteLink extends (external_React_default()).PureComponent {
       ...addButtonLabell10n
     }), link.searchTopSite && /*#__PURE__*/external_React_default().createElement("div", {
       className: "top-site-icon search-topsite"
-    }), title), /*#__PURE__*/external_React_default().createElement("span", {
-      className: "sponsored-label",
-      "data-l10n-id": "newtab-topsite-sponsored"
-    }))), isAddButton && shouldShowOMCHighlight(this.props.Messages, "ShortcutHighlight") && /*#__PURE__*/external_React_default().createElement(MessageWrapper, {
+    }), title))), isAddButton && shouldShowOMCHighlight(this.props.Messages, "ShortcutHighlight") && /*#__PURE__*/external_React_default().createElement(MessageWrapper, {
       dispatch: this.props.dispatch,
       onClick: e => e.stopPropagation()
     }, /*#__PURE__*/external_React_default().createElement(ShortcutFeatureHighlight, {
@@ -8822,9 +7668,6 @@ class TopSite extends (external_React_default()).PureComponent {
       value.card_type = "search";
       value.search_vendor = this.props.link.hostname;
     }
-    if (isSponsored(this.props.link)) {
-      value.card_type = "spoc";
-    }
     return {
       value
     };
@@ -8859,92 +7702,24 @@ class TopSite extends (external_React_default()).PureComponent {
             ctrlKey,
             metaKey,
             shiftKey
-          },
-          is_sponsored: !!this.props.link.sponsored_tile_id
+          }
         })
       }));
-      if (this.props.link.type === SPOC_TYPE) {
-        // Record a Pocket-specific click.
-        this.props.dispatch(actionCreators.ImpressionStats({
-          source: TOP_SITES_SOURCE,
-          click: 0,
-          tiles: [{
-            id: this.props.link.id,
-            pos: this.props.link.pos,
-            shim: this.props.link.shim && this.props.link.shim.click
-          }]
-        }));
 
-        // Record a click for a Pocket sponsored tile.
-        // This first event is for the shim property
-        // and is used by our ad service provider.
-        this.props.dispatch(actionCreators.DiscoveryStreamUserEvent({
-          event: "CLICK",
-          source: TOP_SITES_SOURCE,
-          action_position: this.props.link.pos,
-          value: {
-            card_type: "spoc",
-            tile_id: this.props.link.id,
-            shim: this.props.link.shim && this.props.link.shim.click,
-            attribution: this.props.link.attribution
-          }
-        }));
-
-        // A second event is recoded for internal usage.
-        const title = this.props.link.label || this.props.link.hostname;
-        this.props.dispatch(actionCreators.OnlyToMain({
-          type: actionTypes.TOP_SITES_SPONSORED_IMPRESSION_STATS,
-          data: {
-            type: "click",
-            position: this.props.link.pos,
-            tile_id: this.props.link.id,
-            advertiser: title.toLocaleLowerCase(),
-            source: NEWTAB_SOURCE,
-            attribution: this.props.link.attribution
-          }
-        }));
-      } else if (isSponsored(this.props.link)) {
-        // Record a click for a non-Pocket sponsored tile.
-        const title = this.props.link.label || this.props.link.hostname;
-        this.props.dispatch(actionCreators.OnlyToMain({
-          type: actionTypes.TOP_SITES_SPONSORED_IMPRESSION_STATS,
-          data: {
-            type: "click",
-            position: this.props.index,
-            tile_id: this.props.link.sponsored_tile_id || -1,
-            reporting_url: this.props.link.sponsored_click_url,
-            advertiser: title.toLocaleLowerCase(),
-            source: NEWTAB_SOURCE,
-            visible_topsites: this.props.visibleTopSites,
-            frecency_boosted: this.props.link.type === "frecency-boost",
-            attribution: this.props.link.attribution
-          }
-        }));
-      } else {
-        // Record a click for an organic tile.
-        this.props.dispatch(actionCreators.OnlyToMain({
-          type: actionTypes.TOP_SITES_ORGANIC_IMPRESSION_STATS,
-          data: {
-            type: "click",
-            position: this.props.index,
-            source: NEWTAB_SOURCE,
-            isPinned: this.props.link.isPinned,
-            guid: this.props.link.guid,
-            visible_topsites: this.props.visibleTopSites,
-            smartScores: this.props.link.scores,
-            smartWeights: this.props.link.weights
-          }
-        }));
-      }
-      if (this.props.link.sendAttributionRequest) {
-        this.props.dispatch(actionCreators.OnlyToMain({
-          type: actionTypes.PARTNER_LINK_ATTRIBUTION,
-          data: {
-            targetURL: this.props.link.url,
-            source: "newtab"
-          }
-        }));
-      }
+      // Record a click for an organic tile.
+      this.props.dispatch(actionCreators.OnlyToMain({
+        type: actionTypes.TOP_SITES_ORGANIC_IMPRESSION_STATS,
+        data: {
+          type: "click",
+          position: this.props.index,
+          source: NEWTAB_SOURCE,
+          isPinned: this.props.link.isPinned,
+          guid: this.props.link.guid,
+          visible_topsites: this.props.visibleTopSites,
+          smartScores: this.props.link.scores,
+          smartWeights: this.props.link.weights
+        }
+      }));
     } else {
       this.props.dispatch(actionCreators.OnlyToMain({
         type: actionTypes.FILL_SEARCH_TERM,
@@ -8970,16 +7745,7 @@ class TopSite extends (external_React_default()).PureComponent {
     } = props;
     const isContextMenuOpen = props.activeIndex === props.index;
     const title = link.label || link.title || link.hostname;
-    let menuOptions;
-    if (link.sponsored_position) {
-      menuOptions = TOP_SITES_SPONSORED_POSITION_CONTEXT_MENU_OPTIONS;
-    } else if (link.searchTopSite) {
-      menuOptions = TOP_SITES_SEARCH_SHORTCUTS_CONTEXT_MENU_OPTIONS;
-    } else if (link.type === SPOC_TYPE) {
-      menuOptions = TOP_SITES_SPOC_CONTEXT_MENU_OPTIONS;
-    } else {
-      menuOptions = TOP_SITES_CONTEXT_MENU_OPTIONS;
-    }
+    const menuOptions = link.searchTopSite ? TOP_SITES_SEARCH_SHORTCUTS_CONTEXT_MENU_OPTIONS : TOP_SITES_CONTEXT_MENU_OPTIONS;
     return /*#__PURE__*/external_React_default().createElement(TopSiteLink, TopSite_extends({}, props, {
       onClick: this.onLinkClick,
       onDragEvent: this.props.onDragEvent,
@@ -9002,7 +7768,6 @@ class TopSite extends (external_React_default()).PureComponent {
       onUpdate: this.onMenuUpdate,
       options: menuOptions,
       site: link,
-      shouldSendImpressionStats: link.type === SPOC_TYPE,
       siteInfo: this._getTelemetryInfo(),
       source: TOP_SITES_SOURCE
     }))));
@@ -9176,8 +7941,8 @@ class _TopSiteList extends (external_React_default()).PureComponent {
   _makeTopSitesPreview(index) {
     const topSites = this._getTopSites();
     topSites[this.state.draggedIndex] = null;
-    const preview = topSites.map(site => site && (site.isPinned || isSponsored(site) || site.isAddButton) ? site : null);
-    const unpinned = topSites.filter(site => site && !site.isPinned && !isSponsored(site) && !site.isAddButton);
+    const preview = topSites.map(site => site && (site.isPinned || site.isAddButton) ? site : null);
+    const unpinned = topSites.filter(site => site && !site.isPinned && !site.isAddButton);
     const siteToInsert = Object.assign({}, this.state.draggedSite, {
       isPinned: true,
       isDragged: true
@@ -9197,7 +7962,7 @@ class _TopSiteList extends (external_React_default()).PureComponent {
       const shiftingStep = index > this.state.draggedIndex ? 1 : -1;
       while (index > this.state.draggedIndex ? holeIndex < index : holeIndex > index) {
         let nextIndex = holeIndex + shiftingStep;
-        while (preview[nextIndex] && (isSponsored(preview[nextIndex]) || preview[nextIndex].isAddButton)) {
+        while (preview[nextIndex] && preview[nextIndex].isAddButton) {
           nextIndex += shiftingStep;
         }
         preview[holeIndex] = preview[nextIndex];
@@ -9292,14 +8057,8 @@ class _TopSiteList extends (external_React_default()).PureComponent {
         ...restSlotProps
       } = slotProps;
       let topSiteLink = null;
-      // Use a placeholder if the link is empty or it's rendering a sponsored
-      // tile for the about:home startup cache.
-      if (!link || props.App.isForStartupCache.TopSites && isSponsored(link)) {
-        if (link) {
-          topSiteLink = /*#__PURE__*/external_React_default().createElement(TopSitePlaceholder, TopSite_extends({
-            key: slotKey
-          }, restSlotProps, commonProps));
-        }
+      if (!link) {
+        continue;
       } else if (topSites[i]?.isAddButton) {
         topSiteLink = /*#__PURE__*/external_React_default().createElement(TopSiteAddButton, TopSite_extends({
           key: slotKey
@@ -9993,7 +8752,6 @@ class Section extends (external_React_default()).PureComponent {
       isFirst,
       isLast
     } = this.props;
-    const waitingForSpoc = id === "topstories" && this.props.Pocket.waitingForSpoc;
     const maxCardsPerRow = compactCards ? CARDS_PER_ROW_COMPACT_WIDE : CARDS_PER_ROW_DEFAULT;
     const {
       numRows
@@ -10013,12 +8771,7 @@ class Section extends (external_React_default()).PureComponent {
         // On narrow viewports, we only show 3 cards per row. We'll mark the rest as
         // .hide-for-narrow to hide in CSS via @media query.
         const className = i >= maxCardsOnNarrow ? "hide-for-narrow" : "";
-        let usePlaceholder = !link;
-        // If we are in the third card and waiting for spoc,
-        // use the placeholder.
-        if (!usePlaceholder && i === 2 && waitingForSpoc) {
-          usePlaceholder = true;
-        }
+        const usePlaceholder = !link;
         cards.push(!usePlaceholder ? /*#__PURE__*/external_React_default().createElement(Card, {
           key: i,
           index: i,
@@ -10313,51 +9066,7 @@ class SectionTitle extends (external_React_default()).PureComponent {
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 const selectLayoutRender = ({ state = {}, prefs = {} }) => {
-  const { layout, feeds, spocs } = state;
-  let spocIndexPlacementMap = {};
-
-  /* This function fills spoc positions on a per placement basis with available spocs.
-   * It does this by looping through each position for a placement and replacing a rec with a spoc.
-   * If it runs out of spocs or positions, it stops.
-   * If it sees the same placement again, it remembers the previous spoc index, and continues.
-   * If it sees a blocked spoc, it skips that position leaving in a regular story.
-   */
-  function fillSpocPositionsForPlacement(
-    data,
-    spocsPositions,
-    spocsData,
-    placementName
-  ) {
-    if (
-      !spocIndexPlacementMap[placementName] &&
-      spocIndexPlacementMap[placementName] !== 0
-    ) {
-      spocIndexPlacementMap[placementName] = 0;
-    }
-    const results = [...data];
-    for (let position of spocsPositions) {
-      const spoc = spocsData[spocIndexPlacementMap[placementName]];
-      // If there are no spocs left, we can stop filling positions.
-      if (!spoc) {
-        break;
-      }
-
-      // A placement could be used in two sections.
-      // In these cases, we want to maintain the index of the previous section.
-      // If we didn't do this, it might duplicate spocs.
-      spocIndexPlacementMap[placementName]++;
-
-      // A spoc that's blocked is removed from the source for subsequent newtab loads.
-      // If we have a spoc in the source that's blocked, it means it was *just* blocked,
-      // and in this case, we skip this position, and show a regular spoc instead.
-      if (!spocs.blocked.includes(spoc.url)) {
-        results.splice(position.index, 0, spoc);
-      }
-    }
-
-    return results;
-  }
-
+  const { layout, feeds } = state;
   const positions = {};
   const DS_COMPONENTS = [
     "Message",
@@ -10407,15 +9116,6 @@ const selectLayoutRender = ({ state = {}, prefs = {} }) => {
   }
 
   const placeholderComponent = component => {
-    if (!component.feed) {
-      // TODO we now need a placeholder for topsites.
-      return {
-        ...component,
-        data: {
-          spocs: [],
-        },
-      };
-    }
     const data = {
       recommendations: [],
       sections: [
@@ -10447,33 +9147,6 @@ const selectLayoutRender = ({ state = {}, prefs = {} }) => {
   };
 
   // TODO update devtools to show placements
-  const handleSpocs = (data = [], spocsPositions, spocsPlacement) => {
-    let result = [...data];
-    // Do we ever expect to possibly have a spoc.
-    if (spocsPositions?.length) {
-      const placement = spocsPlacement || {};
-      const placementName = placement.name || "newtab_spocs";
-      const spocsData = spocs.data[placementName];
-
-      // We expect a spoc, spocs are loaded, and the server returned spocs.
-      if (spocs.loaded && spocsData?.items?.length) {
-        // Since banner-type ads are placed by row and don't use the normal spoc position,
-        // dont combine with content
-        const excludedSpocs = ["billboard", "leaderboard"];
-        const filteredSpocs = spocsData?.items?.filter(
-          item => !excludedSpocs.includes(item.format)
-        );
-        result = fillSpocPositionsForPlacement(
-          result,
-          spocsPositions,
-          filteredSpocs,
-          placementName
-        );
-      }
-    }
-    return result;
-  };
-
   const handleSections = (sections = [], recommendations = []) => {
     let result = sections.sort((a, b) => a.receivedRank - b.receivedRank);
 
@@ -10491,33 +9164,6 @@ const selectLayoutRender = ({ state = {}, prefs = {} }) => {
     });
 
     return result;
-  };
-
-  const handleComponent = component => {
-    if (component?.spocs?.positions?.length) {
-      const placement = component.placement || {};
-      const placementName = placement.name || "newtab_spocs";
-      const spocsData = spocs.data[placementName];
-      if (spocs.loaded && spocsData?.items?.length) {
-        return {
-          ...component,
-          data: {
-            spocs: spocsData.items
-              .filter(spoc => spoc && !spocs.blocked.includes(spoc.url))
-              .map((spoc, index) => ({
-                ...spoc,
-                pos: index,
-              })),
-          },
-        };
-      }
-    }
-    return {
-      ...component,
-      data: {
-        spocs: [],
-      },
-    };
   };
 
   const handleComponentWithFeed = component => {
@@ -10544,56 +9190,10 @@ const selectLayoutRender = ({ state = {}, prefs = {} }) => {
         ),
       };
     }
-    const spocsPositions = component?.spocs?.positions;
-    const spocsPlacement = component?.placement;
-
     const sectionsEnabled = prefs["discoverystream.sections.enabled"];
-    data = {
-      ...data,
-      ...(sectionsEnabled
-        ? {
-            sections: handleSections(data.sections, data.recommendations).map(
-              section => {
-                const sectionsSpocsPositions = [];
-                const smallestBreakpointLayout =
-                  section.layout.responsiveLayouts
-                    // Initial position for spocs is going to be for the smallest breakpoint.
-                    // We can then move it from there via breakpoints.
-                    .find(item => item.columnCount === 1);
-
-                smallestBreakpointLayout.tiles.forEach(tile => {
-                  if (tile.hasAd && section.allowAds !== false) {
-                    const widgetsBeforeThisPosition =
-                      smallestBreakpointLayout.tiles.filter(
-                        t => t.allowsWidget && t.position < tile.position
-                      ).length;
-                    const adjustedPosition =
-                      tile.position - widgetsBeforeThisPosition;
-                    sectionsSpocsPositions.push({ index: adjustedPosition });
-                  }
-                });
-                return {
-                  ...section,
-                  data: handleSpocs(
-                    section.data,
-                    sectionsSpocsPositions,
-                    spocsPlacement
-                  ),
-                };
-              }
-            ),
-            // We don't fill spocs in recs if sections are enabled,
-            // because recs are not going to be seen.
-            recommendations: data.recommendations,
-          }
-        : {
-            recommendations: handleSpocs(
-              data.recommendations,
-              spocsPositions,
-              spocsPlacement
-            ),
-          }),
-    };
+    if (sectionsEnabled) {
+      data.sections = handleSections(data.sections, data.recommendations);
+    }
 
     let items = 0;
     if (component.properties && component.properties.items) {
@@ -10643,21 +9243,12 @@ const selectLayoutRender = ({ state = {}, prefs = {} }) => {
       for (const component of row.components.filter(
         c => !filterArray.includes(c.type)
       )) {
-        const spocsConfig = component.spocs;
-        if (spocsConfig || component.feed) {
-          if (
-            (component.feed && !feeds.data[component.feed.url]) ||
-            (spocsConfig &&
-              spocsConfig.positions &&
-              spocsConfig.positions.length &&
-              !spocs.loaded)
-          ) {
-            components.push(placeholderComponent(component));
-          } else if (component.feed) {
-            components.push(handleComponentWithFeed(component));
-          } else {
-            components.push(handleComponent(component));
-          }
+        if (component.feed) {
+          components.push(
+            feeds.data[component.feed.url]
+              ? handleComponentWithFeed(component)
+              : placeholderComponent(component)
+          );
         } else {
           components.push(component);
         }
@@ -11432,7 +10023,6 @@ const BriefingCard = ({
 
 
 
-
 // Prefs
 const CardSections_PREF_SECTIONS_CARDS_ENABLED = "discoverystream.sections.cards.enabled";
 const PREF_SECTIONS_PERSONALIZATION_ENABLED = "discoverystream.sections.personalization.enabled";
@@ -11441,14 +10031,9 @@ const CardSections_PREF_TOPICS_SELECTED = "discoverystream.topicSelection.select
 const CardSections_PREF_TOPICS_AVAILABLE = "discoverystream.topicSelection.topics";
 const PREF_INTEREST_PICKER_ENABLED = "discoverystream.sections.interestPicker.enabled";
 const CardSections_PREF_VISIBLE_SECTIONS = "discoverystream.sections.interestPicker.visibleSections";
-const CardSections_PREF_BILLBOARD_ENABLED = "newtabAdSize.billboard";
-const CardSections_PREF_BILLBOARD_POSITION = "newtabAdSize.billboard.position";
-const CardSections_PREF_LEADERBOARD_ENABLED = "newtabAdSize.leaderboard";
-const CardSections_PREF_LEADERBOARD_POSITION = "newtabAdSize.leaderboard.position";
 const PREF_INFERRED_PERSONALIZATION_USER = "discoverystream.sections.personalization.inferred.user.enabled";
 const PREF_DAILY_BRIEF_SECTIONID = "discoverystream.dailyBrief.sectionId";
 const PREF_DAILY_BRIEF_ENABLED = "discoverystream.dailyBrief.enabled";
-const CardSections_PREF_SPOCS_STARTUPCACHE_ENABLED = "discoverystream.spocs.startupCache.enabled";
 // @nova-cleanup(remove-pref): Remove PREF_NOVA_ENABLED
 const CardSections_PREF_NOVA_ENABLED = "nova.enabled";
 
@@ -11513,10 +10098,7 @@ function CardSection({
   section,
   dispatch,
   type,
-  ctaButtonVariant,
-  ctaButtonSponsors,
   anySectionsFollowed,
-  spocsLoading,
   activeColumnLayout,
   syncLayoutOnFocus,
   gridRef
@@ -11581,7 +10163,6 @@ function CardSection({
   const mayHaveSectionsCards = prefs[CardSections_PREF_SECTIONS_CARDS_ENABLED];
   const selectedTopics = prefs[CardSections_PREF_TOPICS_SELECTED];
   const availableTopics = prefs[CardSections_PREF_TOPICS_AVAILABLE];
-  const spocsStartupCacheEnabled = prefs[CardSections_PREF_SPOCS_STARTUPCACHE_ENABLED];
   const dailyBriefEnabled = prefs.trainhopConfig?.dailyBriefing?.enabled || prefs[PREF_DAILY_BRIEF_ENABLED];
   const dailyBriefSectionId = prefs.trainhopConfig?.dailyBriefing?.sectionId || prefs[PREF_DAILY_BRIEF_SECTIONID];
   const mayHaveSectionsPersonalization = prefs[PREF_SECTIONS_PERSONALIZATION_ENABLED];
@@ -11677,10 +10258,7 @@ function CardSection({
       }
     }, "ActivityStream:Content"));
   }, [dispatch, sectionPersonalization, sectionKey, sectionPosition, title]);
-  let maxTile = DEFAULT_MAX_TILES;
-  if (!spocsLoading) {
-    maxTile = getMaxTiles(responsiveLayouts);
-  }
+  const maxTile = getMaxTiles(responsiveLayouts);
   const shouldShowBriefingCard = sectionKey === dailyBriefSectionId && dailyBriefEnabled;
   const getBriefingData = () => {
     const EMPTY_BRIEFING = {
@@ -11743,13 +10321,7 @@ function CardSection({
       const mappedFocusPosition = cardPositions[activeColumnCount];
       // Fall back to card order when this layout does not define a mapped position.
       const activeFocusPosition = Number.isInteger(mappedFocusPosition) ? mappedFocusPosition : currentIndex;
-
-      // Render a placeholder card when:
-      // 1. No recommendation is available.
-      // 2. The item is flagged as a placeholder.
-      // 3. Spocs are loading for with spocs startup cache disabled.
-      const isPlaceholder = !rec || rec.placeholder || spocsLoading || rec.flight_id && !spocsStartupCacheEnabled && isForStartupCache.DiscoveryStream;
-      if (isPlaceholder) {
+      if (!rec || rec.placeholder) {
         cards.push(/*#__PURE__*/external_React_default().createElement(PlaceholderDSCard, {
           key: `dscard-${currentIndex}`
         }));
@@ -11781,7 +10353,6 @@ function CardSection({
       return /*#__PURE__*/external_React_default().createElement(DSCard, {
         key: card.key,
         pos: rec.pos,
-        flightId: rec.flight_id,
         image_src: rec.image_src,
         raw_image_src: rec.raw_image_src,
         icon_src: rec.icon_src,
@@ -11796,8 +10367,6 @@ function CardSection({
         shim: rec.shim,
         type: type,
         context: rec.context,
-        sponsor: rec.sponsor,
-        sponsored_by_override: rec.sponsored_by_override,
         dispatch: dispatch,
         source: rec.domain,
         publisher: rec.publisher,
@@ -11815,8 +10384,6 @@ function CardSection({
         showTopics: shouldShowLabels,
         selectedTopics: selectedTopics,
         availableTopics: availableTopics,
-        ctaButtonSponsors: ctaButtonSponsors,
-        ctaButtonVariant: ctaButtonVariant,
         sectionsClassNames: classNames.join(" "),
         sectionsCardImageSizes: imageSizes,
         section: sectionKey,
@@ -11826,7 +10393,6 @@ function CardSection({
         isTimeSensitive: rec.isTimeSensitive,
         tabIndex: activeFocusPosition === activeRovingIndex ? 0 : -1,
         onFocus: () => onCardFocus(activeFocusPosition),
-        attribution: rec.attribution,
         isDailyBrief: shouldShowBriefingCard
       });
     });
@@ -11916,10 +10482,7 @@ function CardSections({
   data,
   feed,
   dispatch,
-  type,
-  ctaButtonVariant,
-  ctaButtonSponsors,
-  spocsLoading
+  type
 }) {
   const prefs = (0,external_ReactRedux_namespaceObject.useSelector)(state => state.Prefs.values);
   const {
@@ -11989,44 +10552,17 @@ function CardSections({
       return acc;
     }, []);
   }
-  let sectionsToRender = filteredSections.map((section, sectionPosition) => /*#__PURE__*/external_React_default().createElement(CardSection, {
+  const sectionsToRender = filteredSections.map((section, sectionPosition) => /*#__PURE__*/external_React_default().createElement(CardSection, {
     key: `section-${section.sectionKey}`,
     sectionPosition: sectionPosition,
     section: section,
     dispatch: dispatch,
     type: type,
-    ctaButtonVariant: ctaButtonVariant,
-    ctaButtonSponsors: ctaButtonSponsors,
     anySectionsFollowed: anySectionsFollowed,
-    spocsLoading: spocsLoading,
     activeColumnLayout: activeColumnLayout,
     syncLayoutOnFocus: syncLayoutOnFocus,
     gridRef: sectionPosition === 0 ? gridRef : undefined
   }));
-
-  // Add a billboard/leaderboard IAB ad to the sectionsToRender array (if enabled/possible).
-  const billboardEnabled = prefs[CardSections_PREF_BILLBOARD_ENABLED];
-  const leaderboardEnabled = prefs[CardSections_PREF_LEADERBOARD_ENABLED];
-  if ((billboardEnabled || leaderboardEnabled) && spocs?.data?.newtab_spocs?.items) {
-    const spocToRender = spocs.data.newtab_spocs.items.find(({
-      format
-    }) => format === "leaderboard" && leaderboardEnabled) || spocs.data.newtab_spocs.items.find(({
-      format
-    }) => format === "billboard" && billboardEnabled);
-    if (spocToRender && !spocs.blocked.includes(spocToRender.url)) {
-      const row = spocToRender.format === "leaderboard" ? prefs[CardSections_PREF_LEADERBOARD_POSITION] : prefs[CardSections_PREF_BILLBOARD_POSITION];
-      sectionsToRender.splice(
-      // Math.min is used here to ensure the given row stays within the bounds of the sectionsToRender array.
-      Math.min(sectionsToRender.length - 1, row), 0, /*#__PURE__*/external_React_default().createElement(AdBanner, {
-        spoc: spocToRender,
-        key: `dscard-${spocToRender.id}`,
-        dispatch: dispatch,
-        type: type,
-        row: row,
-        prefs: prefs
-      }));
-    }
-  }
 
   // Add the interest picker to the sectionsToRender array (if enabled/possible).
   if (interestPickerEnabled && personalizationEnabled && interestPicker?.sections) {
@@ -21509,10 +20045,7 @@ class _DiscoveryStreamBase extends (external_React_default()).PureComponent {
               feed: component.feed,
               data: component.data,
               dispatch: this.props.dispatch,
-              type: component.type,
-              ctaButtonSponsors: component.properties.ctaButtonSponsors,
-              ctaButtonVariant: component.properties.ctaButtonVariant,
-              spocsLoading: this.props.spocsLoading
+              type: component.type
             });
           }
           return /*#__PURE__*/external_React_default().createElement(CardGrid, {
@@ -21527,11 +20060,7 @@ class _DiscoveryStreamBase extends (external_React_default()).PureComponent {
             hideCardBackground: component.properties.hideCardBackground,
             fourCardLayout: component.properties.fourCardLayout,
             compactGrid: component.properties.compactGrid,
-            ctaButtonSponsors: component.properties.ctaButtonSponsors,
-            ctaButtonVariant: component.properties.ctaButtonVariant,
-            hideDescriptions: this.props.DiscoveryStream.hideDescriptions,
-            spocPositions: component.spocs?.positions,
-            placeholder: this.props.spocsLoading
+            hideDescriptions: this.props.DiscoveryStream.hideDescriptions
           });
         }
       case "HorizontalRule":
@@ -21565,7 +20094,7 @@ class _DiscoveryStreamBase extends (external_React_default()).PureComponent {
     // Components removed in selectLayoutRender (e.g., Widgets or TopSites) will not appear in the
     // layoutRender result, and therefore will not be rendered here regardless of logic below.
 
-    // Select layout renders data by adding spocs and position to recommendations
+    // Lay out the article recommendations.
     const {
       layoutRender
     } = selectLayoutRender({
@@ -21577,8 +20106,7 @@ class _DiscoveryStreamBase extends (external_React_default()).PureComponent {
     const novaEnabled = this.props.Prefs.values[DiscoveryStreamBase_PREF_NOVA_ENABLED];
     const sectionsEnabled = this.props.Prefs.values["discoverystream.sections.enabled"];
     const topicSelectionEnabled = this.props.Prefs.values["discoverystream.topicSelection.enabled"];
-    const reportAdsEnabled = this.props.Prefs.values["discoverystream.reportAds.enabled"];
-    const spocsEnabled = this.props.Prefs.values["unifiedAds.spocs.enabled"];
+    this.props.Prefs.values["discoverystream.reportAds.enabled"];
 
     // Find the first component of a type and remove it from layout
     const extractComponent = type => {
@@ -21632,9 +20160,7 @@ class _DiscoveryStreamBase extends (external_React_default()).PureComponent {
     const {
       DiscoveryStream
     } = this.props;
-    return /*#__PURE__*/external_React_default().createElement((external_React_default()).Fragment, null, (reportAdsEnabled && spocsEnabled || sectionsEnabled) && /*#__PURE__*/external_React_default().createElement(ReportContent, {
-      spocs: DiscoveryStream.spocs
-    }), topSites && this.renderLayout([{
+    return /*#__PURE__*/external_React_default().createElement((external_React_default()).Fragment, null, sectionsEnabled && /*#__PURE__*/external_React_default().createElement(ReportContent, null), topSites && this.renderLayout([{
       width: 12,
       components: [topSites],
       sectionType: "topsites"
@@ -26167,7 +24693,6 @@ class BaseContent extends (external_React_default()).PureComponent {
       showSectionsMgmtPanel: false,
       showWidgetsManagementPanel: false
     };
-    this.spocPlaceholderStartTime = null;
   }
   attachSearchSentinel(el) {
     if (this.searchStickyObserver) {
@@ -26199,61 +24724,6 @@ class BaseContent extends (external_React_default()).PureComponent {
       visible: true
     });
     this.shouldDisplayTopicSelectionModal();
-    this.onVisibilityDispatch();
-    if (this.isSpocsOnDemandExpired && !this.spocPlaceholderStartTime) {
-      this.spocPlaceholderStartTime = Date.now();
-    }
-  }
-  onVisibilityDispatch() {
-    const {
-      onDemand = {}
-    } = this.props.DiscoveryStream.spocs;
-
-    // We only need to dispatch this if:
-    // 1. onDemand is enabled,
-    // 2. onDemand spocs have not been loaded on this tab.
-    // 3. Spocs are expired.
-    if (onDemand.enabled && !onDemand.loaded && this.isSpocsOnDemandExpired) {
-      // This dispatches that spocs are expired and we need to update them.
-      this.props.dispatch(actionCreators.OnlyToMain({
-        type: actionTypes.DISCOVERY_STREAM_SPOCS_ONDEMAND_UPDATE
-      }));
-    }
-  }
-  get isSpocsOnDemandExpired() {
-    const {
-      onDemand = {},
-      cacheUpdateTime,
-      lastUpdated
-    } = this.props.DiscoveryStream.spocs;
-
-    // We can bail early if:
-    // 1. onDemand is off,
-    // 2. onDemand spocs have been loaded on this tab.
-    if (!onDemand.enabled || onDemand.loaded) {
-      return false;
-    }
-    return Date.now() - lastUpdated >= cacheUpdateTime;
-  }
-  spocsOnDemandUpdated() {
-    const {
-      onDemand = {},
-      loaded
-    } = this.props.DiscoveryStream.spocs;
-
-    // We only need to fire this if:
-    // 1. Spoc data is loaded.
-    // 2. onDemand is enabled.
-    // 3. The component is visible (not preloaded tab).
-    // 4. onDemand spocs have not been loaded on this tab.
-    // 5. Spocs are not expired.
-    if (loaded && onDemand.enabled && this.state.visible && !onDemand.loaded && !this.isSpocsOnDemandExpired) {
-      // This dispatches that spocs have been loaded on this tab
-      // and we don't need to update them again for this tab.
-      this.props.dispatch(actionCreators.BroadcastToContent({
-        type: actionTypes.DISCOVERY_STREAM_SPOCS_ONDEMAND_LOAD
-      }));
-    }
   }
   componentDidMount() {
     this.applyBodyClasses();
@@ -26375,32 +24845,6 @@ class BaseContent extends (external_React_default()).PureComponent {
     } else if (wasWallpaperActive) {
       // The wallpaper was active last render but isn't anymore, meaning it was just turned off — clear it from the background
       this.updateWallpaper();
-    }
-    this.spocsOnDemandUpdated();
-    this.trackSpocPlaceholderDuration(prevProps);
-  }
-  trackSpocPlaceholderDuration(prevProps) {
-    // isExpired returns true when the current props have expired spocs (showing placeholders)
-    const isExpired = this.isSpocsOnDemandExpired;
-
-    // Init tracking when placeholders become visible
-    if (isExpired && this.state.visible && !this.spocPlaceholderStartTime) {
-      this.spocPlaceholderStartTime = Date.now();
-    }
-
-    // wasExpired returns true when the previous props had expired spocs (showing placeholders)
-    const wasExpired = prevProps.DiscoveryStream.spocs.onDemand?.enabled && !prevProps.DiscoveryStream.spocs.onDemand?.loaded && Date.now() - prevProps.DiscoveryStream.spocs.lastUpdated >= prevProps.DiscoveryStream.spocs.cacheUpdateTime;
-
-    // Record duration telemetry event when placeholders are replaced with real content
-    if (wasExpired && !isExpired && this.spocPlaceholderStartTime) {
-      const duration = Date.now() - this.spocPlaceholderStartTime;
-      this.props.dispatch(actionCreators.OnlyToMain({
-        type: actionTypes.DISCOVERY_STREAM_SPOC_PLACEHOLDER_DURATION,
-        data: {
-          duration
-        }
-      }));
-      this.spocPlaceholderStartTime = null;
     }
   }
   handleColorModeChange() {
@@ -26891,8 +25335,7 @@ class BaseContent extends (external_React_default()).PureComponent {
       }))), isDiscoveryStream && /*#__PURE__*/external_React_default().createElement(ErrorBoundary, {
         className: "borderless-error"
       }, /*#__PURE__*/external_React_default().createElement(DiscoveryStreamBase, {
-        locale: props.App.locale,
-        spocsLoading: this.isSpocsOnDemandExpired
+        locale: props.App.locale
       })), !pocketEnabled && multistageMessageFeed)), /*#__PURE__*/external_React_default().createElement(ConfirmDialog, null), /*#__PURE__*/external_React_default().createElement("menu", {
         className: "personalizeButtonWrapper nova-enabled"
       }, /*#__PURE__*/external_React_default().createElement(CustomizeMenu, {
@@ -26977,8 +25420,7 @@ class BaseContent extends (external_React_default()).PureComponent {
     }))), isDiscoveryStream ? /*#__PURE__*/external_React_default().createElement(ErrorBoundary, {
       className: "borderless-error"
     }, /*#__PURE__*/external_React_default().createElement(DiscoveryStreamBase, {
-      locale: props.App.locale,
-      spocsLoading: this.isSpocsOnDemandExpired
+      locale: props.App.locale
     })) : /*#__PURE__*/external_React_default().createElement(Sections_Sections, null)), /*#__PURE__*/external_React_default().createElement(ConfirmDialog, null), wallpapersEnabled && this.renderWallpaperAttribution()), /*#__PURE__*/external_React_default().createElement("aside", null, this.props.Notifications?.showNotifications && /*#__PURE__*/external_React_default().createElement(ErrorBoundary, null, /*#__PURE__*/external_React_default().createElement(Notifications_Notifications, {
       dispatch: this.props.dispatch
     }))), mayShowTopicSelection && pocketEnabled && /*#__PURE__*/external_React_default().createElement(TopicSelection, {

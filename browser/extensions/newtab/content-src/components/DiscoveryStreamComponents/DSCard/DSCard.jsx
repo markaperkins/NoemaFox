@@ -9,16 +9,11 @@ import { ImpressionStats } from "../../DiscoveryStreamImpressionStats/Impression
 import { getActiveCardSize, getNovaColumnLayout } from "../../../lib/utils";
 import React from "react";
 import { SafeAnchor } from "../SafeAnchor/SafeAnchor";
-import {
-  DSContextFooter,
-  SponsorLabel,
-  DSMessageFooter,
-} from "../DSContextFooter/DSContextFooter.jsx";
+import { DSContextFooter } from "../DSContextFooter/DSContextFooter.jsx";
 import { FluentOrText } from "../../FluentOrText/FluentOrText.jsx";
 import { connect } from "react-redux";
 const READING_WPM = 220;
 const PREF_OHTTP_MERINO = "discoverystream.merino-provider.ohttp.enabled";
-const PREF_OHTTP_UNIFIED_ADS = "unifiedAds.ohttp.enabled";
 const PREF_SECTIONS_ENABLED = "discoverystream.sections.enabled";
 
 /**
@@ -34,33 +29,9 @@ export function readTimeFromWordCount(wordCount) {
   return Math.ceil(parseInt(wordCount, 10) / READING_WPM);
 }
 
-export const DSSource = ({
-  source,
-  timeToRead,
-  newSponsoredLabel,
-  context,
-  sponsor,
-  sponsored_by_override,
-  icon_src,
-}) => {
+export const DSSource = ({ source, timeToRead, icon_src }) => {
   const faviconSize = 20;
 
-  // First try to display sponsored label or time to read here.
-  if (newSponsoredLabel) {
-    // If we can display something for spocs, do so.
-    if (sponsored_by_override || sponsor || context) {
-      return (
-        <SponsorLabel
-          context={context}
-          sponsor={sponsor}
-          sponsored_by_override={sponsored_by_override}
-          newSponsoredLabel="new-sponsored-label"
-        />
-      );
-    }
-  }
-
-  // If we are not a spoc, and can display a time to read value.
   if (source && timeToRead) {
     return (
       <p className="source clamp time-to-read">
@@ -90,71 +61,26 @@ export const DefaultMeta = ({
   title,
   excerpt,
   timeToRead,
-  newSponsoredLabel,
   context,
   context_type,
-  sponsor,
-  sponsored_by_override,
-  ctaButtonVariant,
-  dispatch,
   mayHaveSectionsCards,
-  format,
   icon_src,
-  novaEnabled,
-}) => {
-  const shouldShowFooter = format !== "rectangle" && format !== "spoc";
-
-  return (
-    <div className="meta">
-      <div className="info-wrap">
-        <h3 className="title clamp">
-          {format === "rectangle" ? "Sponsored" : title}
-        </h3>
-        {format === "rectangle" ? (
-          <p className="excerpt clamp">
-            Sponsored content supports our mission to build a better web.
-          </p>
-        ) : (
-          excerpt && <p className="excerpt clamp">{excerpt}</p>
-        )}
-      </div>
-      {shouldShowFooter && (
-        <div className="sections-card-footer">
-          {format !== "rectangle" && format !== "spoc" && (
-            <DSSource
-              source={source}
-              timeToRead={timeToRead}
-              newSponsoredLabel={newSponsoredLabel}
-              context={context}
-              sponsor={sponsor}
-              sponsored_by_override={sponsored_by_override}
-              icon_src={icon_src}
-            />
-          )}
-        </div>
-      )}
-      {!newSponsoredLabel && (
-        <DSContextFooter
-          context_type={context_type}
-          context={context}
-          sponsor={sponsor}
-          sponsored_by_override={sponsored_by_override}
-          cta_button_variant={ctaButtonVariant}
-          source={source}
-          dispatch={dispatch}
-          mayHaveSectionsCards={mayHaveSectionsCards}
-          novaEnabled={novaEnabled}
-        />
-      )}
-      {/* Sponsored label is normally in the way of any message.
-          newSponsoredLabel cards sponsored label is moved to just under the thumbnail,
-          so we can display both, so we specifically don't pass in context. */}
-      {newSponsoredLabel && (
-        <DSMessageFooter context_type={context_type} context={null} />
-      )}
+}) => (
+  <div className="meta">
+    <div className="info-wrap">
+      <h3 className="title clamp">{title}</h3>
+      {excerpt && <p className="excerpt clamp">{excerpt}</p>}
     </div>
-  );
-};
+    <div className="sections-card-footer">
+      <DSSource source={source} timeToRead={timeToRead} icon_src={icon_src} />
+    </div>
+    <DSContextFooter
+      context_type={context_type}
+      context={context}
+      mayHaveSectionsCards={mayHaveSectionsCards}
+    />
+  </div>
+);
 
 export class _DSCard extends React.PureComponent {
   constructor(props) {
@@ -302,7 +228,7 @@ export class _DSCard extends React.PureComponent {
           action_position: this.props.pos,
           value: {
             event_source: "card",
-            card_type: this.props.flightId ? "spoc" : "organic",
+            card_type: "organic",
             recommendation_id: this.props.recommendation_id,
             tile_id: this.props.id,
             ...(this.props.shim && this.props.shim.click
@@ -316,7 +242,6 @@ export class _DSCard extends React.PureComponent {
             features: this.props.features,
             matches_selected_topic: matchesSelectedTopic,
             selected_topics: this.props.selectedTopics,
-            attribution: this.props.attribution,
             ...(this.props.format
               ? { format: this.props.format }
               : {
@@ -324,7 +249,7 @@ export class _DSCard extends React.PureComponent {
                     window.innerWidth,
                     this.props.sectionsClassNames,
                     this.props.section,
-                    this.props.flightId,
+                    null,
                     getNovaColumnLayout(this.contextMenuButtonHostElement)
                   ),
                 }),
@@ -353,7 +278,7 @@ export class _DSCard extends React.PureComponent {
               ...(this.props.shim && this.props.shim.click
                 ? { shim: this.props.shim.click }
                 : {}),
-              type: this.props.flightId ? "spoc" : "organic",
+              type: "organic",
               recommendation_id: this.props.recommendation_id,
               topic: this.props.topic,
               selected_topics: this.props.selectedTopics,
@@ -364,7 +289,7 @@ export class _DSCard extends React.PureComponent {
                       window.innerWidth,
                       this.props.sectionsClassNames,
                       this.props.section,
-                      this.props.flightId,
+                      null,
                       getNovaColumnLayout(this.contextMenuButtonHostElement)
                     ),
                   }),
@@ -491,15 +416,8 @@ export class _DSCard extends React.PureComponent {
   }
 
   get secureImage() {
-    const { Prefs, flightId } = this.props;
-
-    let ohttpEnabled = false;
-    if (flightId) {
-      ohttpEnabled = Prefs.values[PREF_OHTTP_UNIFIED_ADS];
-    } else {
-      ohttpEnabled = Prefs.values[PREF_OHTTP_MERINO];
-    }
-
+    const { Prefs } = this.props;
+    const ohttpEnabled = Prefs.values[PREF_OHTTP_MERINO];
     const ohttpImagesEnabled = Prefs.values.ohttpImagesConfig?.enabled;
     const includeTopStoriesSection =
       Prefs.values.ohttpImagesConfig?.includeTopStoriesSection;
@@ -605,7 +523,6 @@ export class _DSCard extends React.PureComponent {
       hideDescriptions,
       compactImages,
       imageGradient,
-      newSponsoredLabel,
       titleLines = 3,
       descLines = 3,
       readTime: displayReadTime,
@@ -623,16 +540,6 @@ export class _DSCard extends React.PureComponent {
         this.props.time_to_read || readTimeFromWordCount(this.props.word_count);
     }
 
-    const ctaButtonEnabled = this.props.ctaButtonSponsors?.includes(
-      this.props.sponsor?.toLowerCase()
-    );
-    let ctaButtonVariant = "";
-    if (ctaButtonEnabled) {
-      ctaButtonVariant = this.props.ctaButtonVariant;
-    }
-    let ctaButtonVariantClassName = ctaButtonVariant;
-
-    const ctaButtonClassName = ctaButtonEnabled ? `ds-card-cta-button` : ``;
     const compactImagesClassName = compactImages ? `ds-card-compact-image` : ``;
     const imageGradientClassName = imageGradient
       ? `ds-card-image-gradient`
@@ -645,25 +552,16 @@ export class _DSCard extends React.PureComponent {
       .join(" ");
     const titleLinesName = `ds-card-title-lines-${titleLines}`;
     const descLinesClassName = `ds-card-desc-lines-${descLines}`;
-    const isMediumRectangle = format === "rectangle";
-    let spocFormatClassName = ``;
-    if (isMediumRectangle) {
-      spocFormatClassName = `ds-spoc-rectangle`;
-    } else if (format === "spoc") {
-      spocFormatClassName = `ds-spoc`;
-    }
     const faviconSrc = this.getFaviconSrc();
 
     let images = this.renderImage({ sizes: this.standardCardImageSizes });
-    if (isMediumRectangle) {
-      images = this.renderImage();
-    } else if (sectionsEnabled) {
+    if (sectionsEnabled) {
       images = this.renderSectionCardImages();
     }
 
     return (
       <article
-        className={`ds-card ${sectionsCardsClassName} ${compactImagesClassName} ${imageGradientClassName} ${titleLinesName} ${descLinesClassName} ${spocFormatClassName} ${ctaButtonClassName} ${ctaButtonVariantClassName}`}
+        className={`ds-card ${sectionsCardsClassName} ${compactImagesClassName} ${imageGradientClassName} ${titleLinesName} ${descLinesClassName}`}
         ref={this.setContextMenuButtonHostRef}
         data-position-one={this.props["data-position-one"]}
         data-position-two={this.props["data-position-one"]}
@@ -676,7 +574,6 @@ export class _DSCard extends React.PureComponent {
           onLinkClick={!this.props.placeholder ? this.onLinkClick : undefined}
           url={this.props.url}
           title={this.props.title}
-          isSponsored={!!this.props.flightId}
           tabIndex={this.props.tabIndex}
           onFocus={this.props.onFocus}
         >
@@ -690,7 +587,6 @@ export class _DSCard extends React.PureComponent {
             )}
           </div>
           <ImpressionStats
-            flightId={this.props.flightId}
             rows={[
               {
                 id: this.props.id,
@@ -707,7 +603,6 @@ export class _DSCard extends React.PureComponent {
                 features: this.props.features,
                 ...(format ? { format } : {}),
                 category: this.props.category,
-                attribution: this.props.attribution,
                 ...(this.props.section
                   ? {
                       section: this.props.section,
@@ -726,20 +621,13 @@ export class _DSCard extends React.PureComponent {
             source={this.props.type}
           />
 
-          {ctaButtonVariant === "variant-b" && (
-            <div className="cta-header">Shop Now</div>
-          )}
           <DefaultMeta
             source={source}
             title={this.props.title}
             excerpt={excerpt}
-            newSponsoredLabel={newSponsoredLabel}
             timeToRead={timeToRead}
             context={this.props.context}
             context_type={this.props.context_type}
-            sponsor={this.props.sponsor}
-            sponsored_by_override={this.props.sponsored_by_override}
-            ctaButtonVariant={ctaButtonVariant}
             dispatch={this.props.dispatch}
             mayHaveSectionsCards={this.props.mayHaveSectionsCards}
             state={this.state}
@@ -759,12 +647,10 @@ export class _DSCard extends React.PureComponent {
               title={this.props.title}
               source={source}
               type={this.props.type}
-              card_type={this.props.flightId ? "spoc" : "organic"}
+              card_type={"organic"}
               pocket_id={this.props.pocket_id}
               shim={this.props.shim}
               bookmarkGuid={this.props.bookmarkGuid}
-              flightId={this.props.flightId}
-              showPrivacyInfo={!!this.props.flightId}
               onMenuUpdate={this.onMenuUpdate}
               onMenuShow={this.onMenuShow}
               isRecentSave={isRecentSave}
@@ -785,7 +671,7 @@ export class _DSCard extends React.PureComponent {
                       window.innerWidth,
                       this.props.sectionsClassNames,
                       this.props.section,
-                      this.props.flightId,
+                      null,
                       getNovaColumnLayout(this.contextMenuButtonHostElement)
                     )
               }

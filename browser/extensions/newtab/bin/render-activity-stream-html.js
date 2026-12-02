@@ -6,7 +6,7 @@
 const fs = require("fs");
 const { mkdir } = require("shelljs");
 const path = require("path");
-const { pathToFileURL } = require("url");
+const { parseArgs } = require("node:util");
 const chalk = require("chalk");
 
 const DEFAULT_OPTIONS = {
@@ -188,57 +188,35 @@ const STATIC_FILES = new Map([
  * main - Parses command line arguments, generates html and js with templates,
  *        and writes files to their specified locations.
  */
-async function main() {
-  const { default: meow } = await import("meow");
-  const fileUrl = pathToFileURL(__filename);
-  const cli = meow(
-    `
-    Usage
-      $ node ./bin/render-activity-stream-html.js [options]
-
-    Options
-      -a PATH, --addon-path PATH   Path to the parent of the target directory.
-                                   default: "${DEFAULT_OPTIONS.addonPath}"
-      -b URL, --base-url URL       Base URL for assets.
-                                   default: "${DEFAULT_OPTIONS.baseUrl}"
-      --help                       Show this help message.
-`,
-    {
-      description: false,
-      // `pkg` is a tiny optimization. It prevents meow from looking for a package
-      // that doesn't technically exist. meow searches for a package and changes
-      // the process name to the package name. It resolves to the newtab
-      // package.json, which would give a confusing name and be wasteful.
-      pkg: {
-        name: "render-activity-stream-html",
-        version: "0.0.0",
+function main() {
+  const { values: options } = parseArgs({
+    options: {
+      "addon-path": {
+        type: "string",
+        short: "a",
+        default: DEFAULT_OPTIONS.addonPath,
       },
-      // `importMeta` is required by meow 10+. It was added to support ESM, but
-      // meow now requires it, and no longer supports CJS style imports. But it
-      // only uses import.meta.url, which can be polyfilled like this:
-      importMeta: { url: fileUrl },
-      flags: {
-        addonPath: {
-          type: "string",
-          shortFlag: "a",
-          default: DEFAULT_OPTIONS.addonPath,
-        },
-        baseUrl: {
-          type: "string",
-          shortFlag: "b",
-          default: DEFAULT_OPTIONS.baseUrl,
-        },
+      "base-url": {
+        type: "string",
+        short: "b",
+        default: DEFAULT_OPTIONS.baseUrl,
       },
-    }
-  );
-
-  const options = cli.flags || {};
-  const addonPath = path.resolve(__dirname, options.addonPath);
+      help: { type: "boolean", short: "h" },
+    },
+  });
+  if (options.help) {
+    console.log(
+      "Usage: node ./bin/render-activity-stream-html.js " +
+        "[-a, --addon-path PATH] [-b, --base-url URL]"
+    );
+    return;
+  }
+  const addonPath = path.resolve(__dirname, options["addon-path"]);
   const prerenderedPath = path.join(addonPath, "prerendered");
   console.log(`Writing prerendered files to ${prerenderedPath}:`);
 
   mkdir("-p", prerenderedPath);
-  writeFiles(prerenderedPath, STATIC_FILES, options);
+  writeFiles(prerenderedPath, STATIC_FILES, { baseUrl: options["base-url"] });
 }
 
 main();

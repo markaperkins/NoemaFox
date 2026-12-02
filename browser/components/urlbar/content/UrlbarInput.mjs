@@ -57,7 +57,6 @@ const lazy = XPCOMUtils.declareLazy({
     "resource://gre/modules/ExtensionSearchHandler.sys.mjs",
   ExtensionUtils: "resource://gre/modules/ExtensionUtils.sys.mjs",
   ObjectUtils: "resource://gre/modules/ObjectUtils.sys.mjs",
-  PartnerLinkAttribution: "resource:///modules/PartnerLinkAttribution.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
   ReaderMode: "moz-src:///toolkit/components/reader/ReaderMode.sys.mjs",
   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
@@ -1570,9 +1569,6 @@ ${
       globalHistoryOptions: {
         triggeringSource: this.#sapName,
         triggeringSearchEngine: result.payload?.engine,
-        triggeringSponsoredURL: result.payload?.isSponsored
-          ? result.payload.url
-          : undefined,
       },
       private: this.isPrivate,
     };
@@ -2025,20 +2021,6 @@ ${
       windowMode: this.windowMode,
     });
 
-    if (result.payload.sendAttributionRequest) {
-      lazy.PartnerLinkAttribution.makeRequest({
-        targetURL: result.payload.url,
-        source: this.#sapName,
-        campaignID: Services.prefs.getStringPref(
-          "browser.partnerlink.campaign.topsites"
-        ),
-      });
-      if (!this.isPrivate && result.providerName === "UrlbarProviderTopSites") {
-        // The position is 1-based for telemetry
-        const position = result.rowIndex + 1;
-        Glean.contextualServicesTopsites.click[`urlbar_${position}`].add(1);
-      }
-    }
 
     this._loadURL(
       url,

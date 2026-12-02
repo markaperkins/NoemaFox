@@ -29,18 +29,13 @@ import {
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  ContextId: "moz-src:///browser/modules/ContextId.sys.mjs",
   FilterAdult: "resource:///modules/FilterAdult.sys.mjs",
   LinksCache: "resource:///modules/LinksCache.sys.mjs",
   NewTabUtils: "resource://gre/modules/NewTabUtils.sys.mjs",
-  NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
-  ObliviousHTTP: "resource://gre/modules/ObliviousHTTP.sys.mjs",
   PageThumbs: "resource://gre/modules/PageThumbs.sys.mjs",
-  PersistentCache: "resource://newtab/lib/PersistentCache.sys.mjs",
   PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
   Region: "resource://gre/modules/Region.sys.mjs",
   RemoteSettings: "resource://services-settings/remote-settings.sys.mjs",
-  Sampling: "resource://gre/modules/components-utils/Sampling.sys.mjs",
   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
   Screenshots: "resource://newtab/lib/Screenshots.sys.mjs",
 });
@@ -63,39 +58,8 @@ const PINNED_FAVICON_PROPS_TO_MIGRATE = [
   "faviconSize",
 ];
 
-const CACHE_KEY = "contile";
 const ROWS_PREF = "topSitesRows";
 const PREF_MAX_SITES_PER_ROW = "topSitesMaxSitesPerRow";
-const SHOW_SPONSORED_PREF = "showSponsoredTopSites";
-// The default total number of sponsored top sites to fetch from Contile
-// and Pocket.
-const MAX_NUM_SPONSORED = 3;
-// Nimbus variable for the total number of sponsored top sites including
-// both Contile and Pocket sources.
-// The default will be `MAX_NUM_SPONSORED` if this variable is unspecified.
-const NIMBUS_VARIABLE_MAX_SPONSORED = "topSitesMaxSponsored";
-// Nimbus variable to allow more than two sponsored tiles from Contile to be
-//considered for Top Sites.
-const NIMBUS_VARIABLE_ADDITIONAL_TILES =
-  "topSitesUseAdditionalTilesFromContile";
-// Nimbu variable for the total number of sponsor topsite that come from Contile
-// The default will be `CONTILE_MAX_NUM_SPONSORED` if variable is unspecified.
-const NIMBUS_VARIABLE_CONTILE_MAX_NUM_SPONSORED = "topSitesContileMaxSponsored";
-
-const PREF_UNIFIED_ADS_TILES_ENABLED = "unifiedAds.tiles.enabled";
-const PREF_UNIFIED_ADS_ENDPOINT = "unifiedAds.endpoint";
-const PREF_UNIFIED_ADS_PLACEMENTS = "discoverystream.placements.tiles";
-const PREF_UNIFIED_ADS_COUNTS = "discoverystream.placements.tiles.counts";
-const PREF_UNIFIED_ADS_BLOCKED_LIST = "unifiedAds.blockedAds";
-const PREF_UNIFIED_ADS_ADSFEED_ENABLED = "unifiedAds.adsFeed.enabled";
-
-const PREF_SOV_ENABLED = "sov.enabled";
-const PREF_SOV_FRECENCY_EXPOSURE = "sov.frecency.exposure";
-const PREF_SOV_NAME = "sov.name";
-const PREF_SOV_AMP_ALLOCATION = "sov.amp.allocation";
-const PREF_SOV_FRECENCY_ALLOCATION = "sov.frecency.allocation";
-const DEFAULT_SOV_SLOT_COUNT = 3;
-
 // Search experiment stuff
 const FILTER_DEFAULT_SEARCH_PREF = "improvesearch.noDefaultSearchTile";
 const SEARCH_FILTERS = [
@@ -112,40 +76,6 @@ const DEFAULT_SITES_OVERRIDE_PREF =
   "browser.newtabpage.activity-stream.default.sites";
 const DEFAULT_SITES_EXPERIMENTS_PREF_BRANCH = "browser.topsites.experiment.";
 
-// Mozilla Tiles Service (Contile) prefs
-// Nimbus variable for the Contile integration. It falls back to the pref:
-// `browser.topsites.contile.enabled`.
-const NIMBUS_VARIABLE_CONTILE_ENABLED = "topSitesContileEnabled";
-const NIMBUS_VARIABLE_CONTILE_POSITIONS = "contileTopsitesPositions";
-const CONTILE_ENDPOINT_PREF = "browser.topsites.contile.endpoint";
-const CONTILE_UPDATE_INTERVAL = 15 * 60 * 1000; // 15 minutes
-// The maximum number of sponsored top sites to fetch from Contile.
-const CONTILE_MAX_NUM_SPONSORED = 3;
-const TOP_SITES_BLOCKED_SPONSORS_PREF = "browser.topsites.blockedSponsors";
-const CONTILE_CACHE_VALID_FOR_PREF = "browser.topsites.contile.cacheValidFor";
-const CONTILE_CACHE_LAST_FETCH_PREF = "browser.topsites.contile.lastFetch";
-const CONTILE_CACHE_VALID_FOR_FALLBACK = 3 * 60 * 60; // 3 hours in seconds
-
-// Partners of sponsored tiles.
-const SPONSORED_TILE_PARTNER_AMP = "amp";
-const SPONSORED_TILE_PARTNER_MOZ_SALES = "moz-sales";
-const SPONSORED_TILE_PARTNER_FREC_BOOST = "frec-boost";
-const SPONSORED_TILE_PARTNERS = new Set([
-  SPONSORED_TILE_PARTNER_AMP,
-  SPONSORED_TILE_PARTNER_MOZ_SALES,
-  SPONSORED_TILE_PARTNER_FREC_BOOST,
-]);
-
-const DISPLAY_FAIL_REASON_OVERSOLD = "oversold";
-const DISPLAY_FAIL_REASON_DISMISSED = "dismissed";
-const DISPLAY_FAIL_REASON_UNRESOLVED = "unresolved";
-
-ChromeUtils.defineLazyGetter(lazy, "userAgent", () => {
-  return Cc["@mozilla.org/network/protocol;1?name=http"].getService(
-    Ci.nsIHttpProtocolHandler
-  ).userAgent;
-});
-
 function getTopSitesCount(prefValues) {
   return (
     prefValues[ROWS_PREF] *
@@ -157,7 +87,6 @@ function getTopSitesCount(prefValues) {
 
 // Smart shortcuts
 import { RankShortcutsProvider } from "resource://newtab/lib/SmartShortcutsRanker/RankShortcuts.mjs";
-import { FrecencyBoostProvider } from "resource://newtab/lib/FrecencyBoostProvider/FrecencyBoostProvider.mjs";
 
 const PREF_SYSTEM_SHORTCUTS_PERSONALIZATION =
   "discoverystream.shortcuts.personalization.enabled";
@@ -178,711 +107,8 @@ function getShortHostnameForCurrentSearch() {
   );
 }
 
-class TopSitesTelemetry {
-  constructor() {
-    this.allSponsoredTiles = {};
-    this.sponsoredTilesConfigured = 0;
-  }
-
-  _tileProviderForTiles(tiles) {
-    // Assumption: the list of tiles is from a single provider
-    return tiles && tiles.length ? this._tileProvider(tiles[0]) : null;
-  }
-
-  _tileProvider(tile) {
-    return tile.partner || SPONSORED_TILE_PARTNER_AMP;
-  }
-
-  _buildPropertyKey(tile) {
-    let provider = this._tileProvider(tile);
-    return provider + lazy.NewTabUtils.shortURL(tile);
-  }
-
-  // Returns an array of strings indicating the property name (based on the
-  // provider and brand) of tiles that have been filtered e.g. ["moz-salesbrand1"]
-  // currentTiles: The list of tiles remaining and may be displayed in new tab.
-  // this.allSponsoredTiles: The original list of tiles set via setTiles prior to any filtering
-  // The returned list indicated the difference between these two lists (excluding any previously filtered tiles).
-  _getFilteredTiles(currentTiles) {
-    let notPreviouslyFilteredTiles = Object.assign(
-      {},
-      ...Object.entries(this.allSponsoredTiles)
-        .filter(
-          ([, v]) =>
-            v.display_fail_reason === null ||
-            v.display_fail_reason === undefined
-        )
-        .map(([k, v]) => ({ [k]: v }))
-    );
-
-    // Get the property names of the newly filtered list.
-    let remainingTiles = currentTiles.map(el => {
-      return this._buildPropertyKey(el);
-    });
-
-    // Get the property names of the tiles that were filtered.
-    let tilesToUpdate = Object.keys(notPreviouslyFilteredTiles).filter(
-      element => !remainingTiles.includes(element)
-    );
-    return tilesToUpdate;
-  }
-
-  setSponsoredTilesConfigured() {
-    const maxSponsored =
-      lazy.NimbusFeatures.pocketNewtab.getVariable(
-        NIMBUS_VARIABLE_MAX_SPONSORED
-      ) ?? MAX_NUM_SPONSORED;
-
-    this.sponsoredTilesConfigured = maxSponsored;
-    Glean.topsites.sponsoredTilesConfigured.set(maxSponsored);
-  }
-
-  clearTilesForProvider(provider) {
-    Object.entries(this.allSponsoredTiles)
-      .filter(([k]) => k.startsWith(provider))
-      .map(([k]) => delete this.allSponsoredTiles[k]);
-  }
-
-  _getAdvertiser(tile) {
-    let label = tile.label || null;
-    let title = tile.title || null;
-
-    return label ?? title ?? lazy.NewTabUtils.shortURL(tile);
-  }
-
-  setTiles(tiles) {
-    // Assumption: the list of tiles is from a single provider,
-    // should be called once per tile source.
-    if (tiles && tiles.length) {
-      let tile_provider = this._tileProviderForTiles(tiles);
-      this.clearTilesForProvider(tile_provider);
-
-      for (let sponsoredTile of tiles) {
-        this.allSponsoredTiles[this._buildPropertyKey(sponsoredTile)] = {
-          advertiser: this._getAdvertiser(sponsoredTile).toLowerCase(),
-          provider: tile_provider,
-          display_position: null,
-          display_fail_reason: null,
-        };
-      }
-    }
-  }
-
-  _setDisplayFailReason(filteredTiles, reason) {
-    for (let tile of filteredTiles) {
-      if (tile in this.allSponsoredTiles) {
-        let tileToUpdate = this.allSponsoredTiles[tile];
-        tileToUpdate.display_position = null;
-        tileToUpdate.display_fail_reason = reason;
-      }
-    }
-  }
-
-  determineFilteredTilesAndSetToOversold(nonOversoldTiles) {
-    let filteredTiles = this._getFilteredTiles(nonOversoldTiles);
-    this._setDisplayFailReason(filteredTiles, DISPLAY_FAIL_REASON_OVERSOLD);
-  }
-
-  determineFilteredTilesAndSetToDismissed(nonDismissedTiles) {
-    let filteredTiles = this._getFilteredTiles(nonDismissedTiles);
-    this._setDisplayFailReason(filteredTiles, DISPLAY_FAIL_REASON_DISMISSED);
-  }
-
-  _setTilePositions(currentTiles) {
-    // This function performs many loops over a small dataset.  The size of
-    // dataset is limited by the number of sponsored tiles displayed on
-    // the newtab instance.
-    if (this.allSponsoredTiles) {
-      let tilePositionsAssigned = [];
-      // processing the currentTiles parameter, assigns a position to the
-      // corresponding property in this.allSponsoredTiles
-      currentTiles.forEach(item => {
-        let tile = this.allSponsoredTiles[this._buildPropertyKey(item)];
-        if (
-          tile &&
-          (tile.display_fail_reason === undefined ||
-            tile.display_fail_reason === null)
-        ) {
-          tile.display_position = item.sponsored_position;
-          // Track assigned tile slots.
-          tilePositionsAssigned.push(item.sponsored_position);
-        }
-      });
-
-      // Need to check if any objects in this.allSponsoredTiles do not
-      // have either a display_fail_reason or a display_position set.
-      // This can happen if the tiles list was updated before the
-      // metric is written to Glean.
-      // See https://bugzilla.mozilla.org/show_bug.cgi?id=1877197
-      let tilesMissingPosition = [];
-      Object.keys(this.allSponsoredTiles).forEach(property => {
-        let tile = this.allSponsoredTiles[property];
-        if (!tile.display_fail_reason && !tile.display_position) {
-          tilesMissingPosition.push(property);
-        }
-      });
-
-      if (tilesMissingPosition.length) {
-        // Determine if any available slots exist based on max number of tiles
-        // and the list of tiles already used and assign to a tile with missing
-        // value.
-        for (let i = 1; i <= this.sponsoredTilesConfigured; i++) {
-          if (!tilePositionsAssigned.includes(i)) {
-            let tileProperty = tilesMissingPosition.shift();
-            this.allSponsoredTiles[tileProperty].display_position = i;
-          }
-        }
-      }
-
-      // At this point we might still have a few unresolved states.  These
-      // rows will be tagged with a display_fail_reason `unresolved`.
-      this._detectErrorConditionAndSetUnresolved();
-    }
-  }
-
-  // Checks the data for inconsistent state and updates the display_fail_reason
-  _detectErrorConditionAndSetUnresolved() {
-    Object.keys(this.allSponsoredTiles).forEach(property => {
-      let tile = this.allSponsoredTiles[property];
-      if (
-        (!tile.display_fail_reason && !tile.display_position) ||
-        (tile.display_fail_reason && tile.display_position)
-      ) {
-        tile.display_position = null;
-        tile.display_fail_reason = DISPLAY_FAIL_REASON_UNRESOLVED;
-      }
-    });
-  }
-
-  finalizeNewtabPingFields(currentTiles) {
-    this._setTilePositions(currentTiles);
-    Glean.topsites.sponsoredTilesReceived.set(
-      JSON.stringify({
-        sponsoredTilesReceived: Object.values(this.allSponsoredTiles),
-      })
-    );
-  }
-}
-
-export class ContileIntegration {
-  constructor(topSitesFeed) {
-    this._topSitesFeed = topSitesFeed;
-    this._lastPeriodicUpdate = 0;
-    this._sites = [];
-    // The Share-of-Voice object managed by Shepherd and sent via Contile.
-    this._sov = null;
-    this.cache = this.PersistentCache(CACHE_KEY, true);
-  }
-
-  get sites() {
-    return this._sites;
-  }
-
-  get sov() {
-    return this._sov;
-  }
-
-  periodicUpdate() {
-    let now = Date.now();
-    if (now - this._lastPeriodicUpdate >= CONTILE_UPDATE_INTERVAL) {
-      this._lastPeriodicUpdate = now;
-      this.refresh();
-    }
-  }
-
-  async refresh() {
-    let updateDefaultSites = await this._fetchSites();
-    await this._topSitesFeed.allocatePositions();
-    if (updateDefaultSites) {
-      this._topSitesFeed._readDefaults();
-    }
-  }
-
-  /**
-   * Clear Contile Cache.
-   */
-  _resetContileCache() {
-    Services.prefs.clearUserPref(CONTILE_CACHE_LAST_FETCH_PREF);
-    Services.prefs.clearUserPref(CONTILE_CACHE_VALID_FOR_PREF);
-
-    // This can be async, but in this case we don't need to wait.
-    this.cache.set("contile", []);
-  }
-
-  /**
-   * Filter the tiles whose sponsor is on the Top Sites sponsor blocklist.
-   *
-   * @param {Array} tiles
-   *   An array of the tile objects
-   */
-  _filterBlockedSponsors(tiles) {
-    let blocklist;
-    try {
-      blocklist = JSON.parse(
-        Services.prefs.getStringPref(TOP_SITES_BLOCKED_SPONSORS_PREF, "[]")
-      );
-    } catch (e) {
-      blocklist = [];
-    }
-    return tiles.filter(
-      tile => !blocklist.includes(lazy.NewTabUtils.shortURL(tile))
-    );
-  }
-
-  /**
-   * Calculate the time Contile response is valid for based on cache-control header
-   *
-   * @param {string} cacheHeader
-   *   string value of the Contile resposne cache-control header
-   */
-  _extractCacheValidFor(cacheHeader) {
-    const unifiedAdsTilesEnabled =
-      this._topSitesFeed.store.getState().Prefs.values[
-        PREF_UNIFIED_ADS_TILES_ENABLED
-      ];
-
-    // Note: Cache-control only applies to direct Contile API calls
-    if (!cacheHeader && !unifiedAdsTilesEnabled) {
-      lazy.log.warn("Contile response cache control header is empty");
-      return 0;
-    }
-    const [, staleIfError] = cacheHeader.match(/stale-if-error=\s*([0-9]+)/i);
-    const [, maxAge] = cacheHeader.match(/max-age=\s*([0-9]+)/i);
-    const validFor =
-      Number.parseInt(staleIfError, 10) + Number.parseInt(maxAge, 10);
-    return isNaN(validFor) ? 0 : validFor;
-  }
-
-  /**
-   * Load Tiles from Contile Cache Prefs
-   */
-  async _loadTilesFromCache() {
-    lazy.log.info("Contile client is trying to load tiles from local cache.");
-    const now = Math.round(Date.now() / 1000);
-    const lastFetch = Services.prefs.getIntPref(
-      CONTILE_CACHE_LAST_FETCH_PREF,
-      0
-    );
-    const validFor = Services.prefs.getIntPref(
-      CONTILE_CACHE_VALID_FOR_PREF,
-      CONTILE_CACHE_VALID_FOR_FALLBACK
-    );
-    this._topSitesFeed._telemetryUtility.setSponsoredTilesConfigured();
-    if (now <= lastFetch + validFor) {
-      try {
-        const cachedData = (await this.cache.get()) || {};
-        let cachedTiles = cachedData.contile;
-        this._topSitesFeed._telemetryUtility.setTiles(cachedTiles);
-        cachedTiles = this._filterBlockedSponsors(cachedTiles);
-        this._topSitesFeed._telemetryUtility.determineFilteredTilesAndSetToDismissed(
-          cachedTiles
-        );
-        this._sites = cachedTiles;
-        lazy.log.info("Local cache loaded.");
-        return true;
-      } catch (error) {
-        lazy.log.warn(`Failed to load tiles from local cache: ${error}.`);
-        return false;
-      }
-    }
-
-    return false;
-  }
-
-  /**
-   * Determine number of Tiles to get from Contile
-   */
-  _getMaxNumFromContile() {
-    return (
-      lazy.NimbusFeatures.pocketNewtab.getVariable(
-        NIMBUS_VARIABLE_CONTILE_MAX_NUM_SPONSORED
-      ) ?? CONTILE_MAX_NUM_SPONSORED
-    );
-  }
-
-  /**
-   * Normalize new Unified Ads API response into
-   * previous Contile ads response
-   */
-  _normalizeTileData(data) {
-    const formattedTileData = [];
-    const responseTilesData = Object.values(data);
-
-    for (const tileData of responseTilesData) {
-      if (tileData?.length) {
-        // eslint-disable-next-line prefer-destructuring
-        const tile = tileData[0];
-
-        const formattedData = {
-          id: tile.block_key,
-          block_key: tile.block_key,
-          name: tile.name,
-          url: tile.url,
-          click_url: tile.callbacks.click,
-          image_url: tile.image_url,
-          impression_url: tile.callbacks.impression,
-          image_size: 200,
-          attribution: tile.attributions || null,
-        };
-
-        formattedTileData.push(formattedData);
-      }
-    }
-
-    return { tiles: formattedTileData };
-  }
-
-  sovEnabled() {
-    const { values } = this._topSitesFeed.store.getState().Prefs;
-    const trainhopSovEnabled = values?.trainhopConfig?.sov?.enabled;
-    return trainhopSovEnabled || values?.[PREF_SOV_ENABLED];
-  }
-
-  csvToInts(val) {
-    if (!val) {
-      return [];
-    }
-
-    return val
-      .split(",")
-      .map(s => s.trim())
-      .filter(item => item)
-      .map(item => parseInt(item, 10));
-  }
-
-  /**
-   * Builds a Share of Voice (SOV) config.
-   *
-   * @example input data from prefs/trainhopConfig
-   * // name: "SOV-20251122215625"
-   * // amp:  "100, 100, 100"
-   * // frec: "0, 0, 0"
-   *
-   * @returns {{
-   *   name: string,
-   *   allocations: Array<{
-   *     position: number,
-   *     allocation: Array<{
-   *       partner: string,
-   *       percentage: number,
-   *     }>,
-   *   }>,
-   * }}
-   */
-  generateSov() {
-    const { values } = this._topSitesFeed.store.getState().Prefs;
-    const trainhopSovConfig = values?.trainhopConfig?.sov || {};
-    const name = trainhopSovConfig.name || values[PREF_SOV_NAME];
-    const amp = this.csvToInts(
-      trainhopSovConfig.amp || values[PREF_SOV_AMP_ALLOCATION]
-    );
-    const frec = this.csvToInts(
-      trainhopSovConfig.frec || values[PREF_SOV_FRECENCY_ALLOCATION]
-    );
-
-    const allocations = Array.from(
-      { length: DEFAULT_SOV_SLOT_COUNT },
-      (val, i) => ({
-        position: i + 1, // 1-based
-        allocation: [
-          { partner: SPONSORED_TILE_PARTNER_AMP, percentage: amp[i] || 0 },
-          {
-            partner: SPONSORED_TILE_PARTNER_FREC_BOOST,
-            percentage: frec[i] || 0,
-          },
-        ],
-      })
-    );
-
-    return { name, allocations };
-  }
-
-  // eslint-disable-next-line max-statements
-  async _fetchSites() {
-    if (
-      !lazy.NimbusFeatures.newtab.getVariable(
-        NIMBUS_VARIABLE_CONTILE_ENABLED
-      ) ||
-      !this._topSitesFeed.store.getState().Prefs.values[SHOW_SPONSORED_PREF]
-    ) {
-      if (this._sites.length) {
-        this._sites = [];
-        return true;
-      }
-      return false;
-    }
-
-    let response;
-    let body;
-
-    const state = this._topSitesFeed.store.getState();
-
-    const unifiedAdsTilesEnabled =
-      state.Prefs.values[PREF_UNIFIED_ADS_TILES_ENABLED];
-
-    const adsFeedEnabled = state.Prefs.values[PREF_UNIFIED_ADS_ADSFEED_ENABLED];
-
-    const debugServiceName = unifiedAdsTilesEnabled ? "MARS" : "Contile";
-
-    try {
-      // Fetch Data via TopSitesFeed.sys.mjs
-      if (!adsFeedEnabled) {
-        // Fetch tiles via UAPI service directly from TopSitesFeed.sys.mjs
-        if (unifiedAdsTilesEnabled) {
-          let fetchPromise;
-          const marsOhttpEnabled = Services.prefs.getBoolPref(
-            "browser.newtabpage.activity-stream.unifiedAds.ohttp.enabled",
-            false
-          );
-          const ohttpRelayURL = Services.prefs.getStringPref(
-            "browser.newtabpage.activity-stream.discoverystream.ohttp.relayURL",
-            ""
-          );
-          const ohttpConfigURL = Services.prefs.getStringPref(
-            "browser.newtabpage.activity-stream.discoverystream.ohttp.configURL",
-            ""
-          );
-          const headers = new Headers();
-          headers.append("content-type", "application/json");
-
-          const endpointBaseUrl = state.Prefs.values[PREF_UNIFIED_ADS_ENDPOINT];
-
-          // We need some basic data that we can pass along to the ohttp request.
-          // We purposefully don't use ohttp on this request. We also expect to
-          // mostly hit the HTTP cache rather than the network with these requests.
-          if (marsOhttpEnabled) {
-            const preflightResponse = await this._topSitesFeed.fetch(
-              `${endpointBaseUrl}v1/ads-preflight`,
-              {
-                method: "GET",
-              }
-            );
-            const preFlight = await preflightResponse.json();
-
-            if (preFlight) {
-              // If we don't get a normalized_ua, it means it matched the default userAgent.
-              headers.append(
-                "X-User-Agent",
-                preFlight.normalized_ua || lazy.userAgent
-              );
-              headers.append("X-Geoname-ID", preFlight.geoname_id);
-              headers.append("X-Geo-Location", preFlight.geo_location);
-            }
-          }
-
-          let blockedSponsors =
-            this._topSitesFeed.store.getState().Prefs.values[
-              PREF_UNIFIED_ADS_BLOCKED_LIST
-            ];
-
-          // Overwrite URL to Unified Ads endpoint
-          const fetchUrl = `${endpointBaseUrl}v1/ads`;
-
-          const placementsArray = state.Prefs.values[
-            PREF_UNIFIED_ADS_PLACEMENTS
-          ]?.split(`,`)
-            .map(s => s.trim())
-            .filter(item => item);
-          const countsArray = state.Prefs.values[
-            PREF_UNIFIED_ADS_COUNTS
-          ]?.split(`,`)
-            .map(s => s.trim())
-            .filter(item => item)
-            .map(item => parseInt(item, 10));
-
-          const controller = new AbortController();
-          const { signal } = controller;
-
-          const adsBackendConfig = state.Prefs.values?.adsBackendConfig || {};
-
-          const options = {
-            method: "POST",
-            headers,
-            body: JSON.stringify({
-              context_id: await lazy.ContextId.request(),
-              flags: adsBackendConfig,
-              placements: placementsArray.map((placement, index) => ({
-                placement,
-                count: countsArray[index],
-              })),
-              blocks: blockedSponsors.split(","),
-            }),
-            credentials: "omit",
-            signal,
-          };
-
-          if (marsOhttpEnabled && ohttpConfigURL && ohttpRelayURL) {
-            const config =
-              await lazy.ObliviousHTTP.getOHTTPConfig(ohttpConfigURL);
-            if (!config) {
-              console.error(
-                new Error(
-                  `OHTTP was configured for ${fetchUrl} but we couldn't fetch a valid config`
-                )
-              );
-              return null;
-            }
-
-            // ObliviousHTTP.ohttpRequest only accepts a key/value object, and not
-            // a Headers instance. We normalize any headers to a key/value object.
-            //
-            // We use instanceof here since isInstance isn't available for
-            // Headers, it seems.
-            // eslint-disable-next-line mozilla/use-isInstance
-            if (options.headers && options.headers instanceof Headers) {
-              options.headers = Object.fromEntries(options.headers);
-            }
-
-            fetchPromise = lazy.ObliviousHTTP.ohttpRequest(
-              ohttpRelayURL,
-              config,
-              fetchUrl,
-              options
-            );
-          } else {
-            fetchPromise = this._topSitesFeed.fetch(fetchUrl, options);
-          }
-
-          response = await fetchPromise;
-        } else {
-          // (Default) Fetch tiles via Contile service from TopSitesFeed.sys.mjs
-          const fetchUrl = Services.prefs.getStringPref(CONTILE_ENDPOINT_PREF);
-
-          let options = {
-            credentials: "omit",
-          };
-
-          response = await this._topSitesFeed.fetch(fetchUrl, options);
-        }
-
-        // Catch Response Error
-        if (response && !response.ok) {
-          lazy.log.warn(
-            `${debugServiceName} endpoint returned unexpected status: ${response.status}`
-          );
-          if (response.status === 304 || response.status >= 500) {
-            return await this._loadTilesFromCache();
-          }
-        }
-
-        // Set Cache Prefs
-        const lastFetch = Math.round(Date.now() / 1000);
-        Services.prefs.setIntPref(CONTILE_CACHE_LAST_FETCH_PREF, lastFetch);
-        this._topSitesFeed._telemetryUtility.setSponsoredTilesConfigured();
-
-        // Contile returns 204 indicating there is no content at the moment.
-        // If this happens, it will clear `this._sites` reset the cached tiles
-        // to an empty array.
-        if (response && response.status === 204) {
-          this._topSitesFeed._telemetryUtility.clearTilesForProvider(
-            SPONSORED_TILE_PARTNER_AMP
-          );
-          if (this._sites.length) {
-            this._sites = [];
-            await this.cache.set("contile", this._sites);
-            return true;
-          }
-          return false;
-        }
-      }
-
-      // Default behavior when ads fetched via TopSitesFeed
-      if (response && response.status === 200) {
-        body = await response.json();
-      }
-
-      // If using UAPI, normalize the data
-      if (unifiedAdsTilesEnabled) {
-        if (adsFeedEnabled) {
-          // IMPORTANT: Ignore all previous fetch logic and get ads data from AdsFeed
-          const { tiles } = state.Ads;
-          body = { tiles };
-        } else {
-          // Converts UAPI response into normalized tiles[] array
-          body = this._normalizeTileData(body);
-        }
-      }
-
-      // Logic below runs the same regardless of ad source
-      if (body?.sov) {
-        this._sov = JSON.parse(atob(body.sov));
-      } else if (this.sovEnabled()) {
-        this._sov = this.generateSov();
-      }
-
-      if (body?.tiles && Array.isArray(body.tiles)) {
-        const useAdditionalTiles = lazy.NimbusFeatures.newtab.getVariable(
-          NIMBUS_VARIABLE_ADDITIONAL_TILES
-        );
-
-        const maxNumFromContile = this._getMaxNumFromContile();
-
-        let { tiles } = body;
-        this._topSitesFeed._telemetryUtility.setTiles(tiles);
-        if (
-          useAdditionalTiles !== undefined &&
-          !useAdditionalTiles &&
-          tiles.length > maxNumFromContile
-        ) {
-          tiles.length = maxNumFromContile;
-          this._topSitesFeed._telemetryUtility.determineFilteredTilesAndSetToOversold(
-            tiles
-          );
-        }
-        tiles = this._filterBlockedSponsors(tiles);
-        this._topSitesFeed._telemetryUtility.determineFilteredTilesAndSetToDismissed(
-          tiles
-        );
-        if (tiles.length > maxNumFromContile) {
-          lazy.log.info(`Remove unused links from ${debugServiceName}`);
-          tiles.length = maxNumFromContile;
-          this._topSitesFeed._telemetryUtility.determineFilteredTilesAndSetToOversold(
-            tiles
-          );
-        }
-        this._sites = tiles;
-
-        await this.cache.set("contile", this._sites);
-
-        if (!unifiedAdsTilesEnabled) {
-          Services.prefs.setIntPref(
-            CONTILE_CACHE_VALID_FOR_PREF,
-            this._extractCacheValidFor(
-              response.headers.get("cache-control") ||
-                response.headers.get("Cache-Control")
-            )
-          );
-        } else {
-          Services.prefs.setIntPref(
-            CONTILE_CACHE_VALID_FOR_PREF,
-            CONTILE_CACHE_VALID_FOR_FALLBACK
-          );
-        }
-
-        return true;
-      }
-    } catch (error) {
-      lazy.log.warn(
-        `Failed to fetch data from ${debugServiceName} server: ${error.message}`
-      );
-      return await this._loadTilesFromCache();
-    }
-    return false;
-  }
-}
-
-/**
- * Creating a thin wrapper around PersistentCache.
- * This makes it easier for us to write automated tests that simulate responses.
- */
-ContileIntegration.prototype.PersistentCache = (...args) => {
-  return new lazy.PersistentCache(...args);
-};
-
 export class TopSitesFeed {
   constructor() {
-    this._telemetryUtility = new TopSitesTelemetry();
-    this._contile = new ContileIntegration(this);
     this._tippyTopProvider = new TippyTopProvider();
     this._refreshGeneration = 0;
     this._latestRefreshPromise = Promise.resolve();
@@ -902,43 +128,22 @@ export class TopSitesFeed {
         // Refresh if no old options or requesting more items
         !(oldOptions.numItems >= newOptions.numItems)
     );
-    this.frecencyBoostProvider = new FrecencyBoostProvider(this.frecentCache);
     this.pinnedCache = new lazy.LinksCache(
       lazy.NewTabUtils.pinnedLinks,
       "links",
       [...CACHED_LINK_PROPS_TO_MIGRATE, ...PINNED_FAVICON_PROPS_TO_MIGRATE]
     );
     lazy.PageThumbs.addExpirationFilter(this);
-    this._nimbusChangeListener = this._nimbusChangeListener.bind(this);
-  }
-
-  _nimbusChangeListener(event, reason) {
-    // The Nimbus API current doesn't specify the changed variable(s) in the
-    // listener callback, so we have to refresh unconditionally on every change
-    // of the `newtab` feature. It should be a manageable overhead given the
-    // current update cadence (6 hours) of Nimbus.
-    //
-    // Skip the experiment and rollout loading reasons since this feature has
-    // `isEarlyStartup` enabled, the feature variables are already available
-    // before the experiment or rollout loads.
-    if (
-      !["feature-experiment-loaded", "feature-rollout-loaded"].includes(reason)
-    ) {
-      this._contile.refresh();
-    }
   }
 
   init() {
     // If the feed was previously disabled PREFS_INITIAL_VALUES was never received
     this._readDefaults({ isStartup: true });
-    this._contile.refresh();
     Services.obs.addObserver(this, "browser-search-engine-modified");
     Services.obs.addObserver(this, "browser-region-updated");
     Services.prefs.addObserver(REMOTE_SETTING_DEFAULTS_PREF, this);
     Services.prefs.addObserver(DEFAULT_SITES_OVERRIDE_PREF, this);
     Services.prefs.addObserver(DEFAULT_SITES_EXPERIMENTS_PREF_BRANCH, this);
-    lazy.NimbusFeatures.newtab.onUpdate(this._nimbusChangeListener);
-    this.frecencyBoostProvider.init();
   }
 
   uninit() {
@@ -948,8 +153,6 @@ export class TopSitesFeed {
     Services.prefs.removeObserver(REMOTE_SETTING_DEFAULTS_PREF, this);
     Services.prefs.removeObserver(DEFAULT_SITES_OVERRIDE_PREF, this);
     Services.prefs.removeObserver(DEFAULT_SITES_EXPERIMENTS_PREF_BRANCH, this);
-    lazy.NimbusFeatures.newtab.offUpdate(this._nimbusChangeListener);
-    this.frecencyBoostProvider.uninit();
   }
 
   observe(subj, topic, data) {
@@ -987,69 +190,6 @@ export class TopSitesFeed {
   }
 
   /**
-   * _readContile - sets DEFAULT_TOP_SITES with contile
-   */
-  _readContile() {
-    // Keep the number of positions in the array in sync with CONTILE_MAX_NUM_SPONSORED.
-    // sponsored_position is a 1-based index, and contilePositions is a 0-based index,
-    // so we need to add 1 to each of these.
-    // Also currently this does not work with SOV.
-    let contilePositions = lazy.NimbusFeatures.pocketNewtab
-      .getVariable(NIMBUS_VARIABLE_CONTILE_POSITIONS)
-      ?.split(",")
-      .map(item => parseInt(item, 10) + 1)
-      .filter(item => !Number.isNaN(item));
-    if (!contilePositions || contilePositions.length === 0) {
-      contilePositions = [1, 2];
-    }
-
-    let hasContileTiles = false;
-
-    let contilePositionIndex = 0;
-    // We need to loop through potential spocs and set their positions.
-    // If we run out of spocs or positions, we stop.
-    // First, we need to know which array is shortest. This is our exit condition.
-    const minLength = Math.min(
-      contilePositions.length,
-      this._contile.sites.length
-    );
-    // Loop until we run out of spocs or positions.
-    for (let i = 0; i < minLength; i++) {
-      let site = this._contile.sites[i];
-      let hostname = lazy.NewTabUtils.shortURL(site);
-      let link = {
-        isDefault: true,
-        url: site.url,
-        hostname,
-        sendAttributionRequest: false,
-        label: site.name,
-        show_sponsored_label: hostname !== "yandex",
-        sponsored_position: contilePositions[contilePositionIndex++],
-        sponsored_click_url: site.click_url,
-        sponsored_impression_url: site.impression_url,
-        sponsored_tile_id: site.id,
-        partner: SPONSORED_TILE_PARTNER_AMP,
-        block_key: site.id,
-        attribution: site.attribution,
-      };
-      if (site.image_url && site.image_size >= MIN_FAVICON_SIZE) {
-        // Only use the image from Contile if it's hi-res, otherwise, fallback
-        // to the built-in favicons.
-        link.favicon = site.image_url;
-        link.faviconSize = site.image_size;
-      }
-      DEFAULT_TOP_SITES.push(link);
-    }
-    hasContileTiles = contilePositionIndex > 0;
-    // This is to catch where we receive 3 tiles but reduce to 2 early in the filtering, before blocked list applied.
-    this._telemetryUtility.determineFilteredTilesAndSetToOversold(
-      DEFAULT_TOP_SITES
-    );
-
-    return hasContileTiles;
-  }
-
-  /**
    * _readDefaults - sets DEFAULT_TOP_SITES
    */
   async _readDefaults({ isStartup = false } = {}) {
@@ -1075,56 +215,22 @@ export class TopSitesFeed {
       return;
     }
 
-    // Clear out the array of any previous defaults.
-    DEFAULT_TOP_SITES.length = 0;
-
-    // Read defaults from contile.
-    const contileEnabled = lazy.NimbusFeatures.newtab.getVariable(
-      NIMBUS_VARIABLE_CONTILE_ENABLED
-    );
-
-    let hasContileTiles = false;
-
-    if (contileEnabled) {
-      hasContileTiles = this._readContile();
-    }
-
-    // Read defaults from remote settings.
     this._useRemoteSetting = true;
-    let remoteSettingData = await this._getRemoteConfig();
+    const remoteDefaults = await this._readRemoteDefaults();
+    DEFAULT_TOP_SITES.splice(0, DEFAULT_TOP_SITES.length, ...remoteDefaults);
+    this.refresh({ broadcast: true, isStartup });
+  }
 
-    let sponsoredBlocklist;
-    try {
-      sponsoredBlocklist = JSON.parse(
-        Services.prefs.getStringPref(TOP_SITES_BLOCKED_SPONSORS_PREF, "[]")
-      );
-    } catch (e) {
-      sponsoredBlocklist = [];
-    }
-
-    for (let siteData of remoteSettingData) {
-      let hostname = lazy.NewTabUtils.shortURL(siteData);
-      // Drop default sites when Contile already provided a sponsored one with
-      // the same host name.
-      if (
-        contileEnabled &&
-        DEFAULT_TOP_SITES.findIndex(site => site.hostname === hostname) > -1
-      ) {
-        continue;
-      }
-      // Also drop those sponsored sites that were blocked by the user before
-      // with the same hostname.
-      if (
-        siteData.sponsored_position &&
-        sponsoredBlocklist.includes(hostname)
-      ) {
+  async _readRemoteDefaults() {
+    const defaults = [];
+    for (const siteData of await this._getRemoteConfig()) {
+      if (siteData.sponsored_position || siteData.send_attribution_request) {
         continue;
       }
       let link = {
         isDefault: true,
         url: siteData.url,
-        hostname,
-        sendAttributionRequest: !!siteData.send_attribution_request,
+        hostname: lazy.NewTabUtils.shortURL(siteData),
       };
       if (siteData.url_urlbar_override) {
         link.url_urlbar = siteData.url_urlbar_override;
@@ -1134,31 +240,10 @@ export class TopSitesFeed {
       }
       if (siteData.search_shortcut) {
         link = await this.topSiteToSearchTopSite(link);
-      } else if (siteData.sponsored_position) {
-        if (contileEnabled && hasContileTiles) {
-          continue;
-        }
-        const {
-          sponsored_position,
-          sponsored_tile_id,
-          sponsored_impression_url,
-          sponsored_click_url,
-          block_key,
-        } = siteData;
-        link = {
-          sponsored_position,
-          sponsored_tile_id,
-          sponsored_impression_url,
-          sponsored_click_url,
-          block_key,
-          show_sponsored_label: link.hostname !== "yandex",
-          ...link,
-        };
       }
-      DEFAULT_TOP_SITES.push(link);
+      defaults.push(link);
     }
-
-    this.refresh({ broadcast: true, isStartup });
+    return defaults;
   }
 
   refreshDefaults(sites, { isStartup = false } = {}) {
@@ -1384,147 +469,6 @@ export class TopSitesFeed {
    * This thin wrapper around global.fetch makes it easier for us to write
    * automated tests that simulate responses from this fetch.
    */
-  fetch(...args) {
-    return fetch(...args);
-  }
-
-  /**
-   * Fetch topsites spocs that are frecency boosted.
-   *
-   * @returns {Array} An array of sponsored tile objects.
-   */
-  async fetchFrecencyBoostedSpocs() {
-    let candidates = [];
-    if (
-      this._contile.sovEnabled() &&
-      this.store.getState().Prefs.values[SHOW_SPONSORED_PREF]
-    ) {
-      const { values } = this.store.getState().Prefs;
-      const numItems = values?.trainhopConfig?.sov?.numItems;
-      const randomSponsorEnabled = values?.trainhopConfig?.sov?.random_sponsor;
-
-      if (!randomSponsorEnabled) {
-        candidates = await this.frecencyBoostProvider.fetch(numItems);
-        // If we have a matched set of candidates,
-        // we can check if it's an exposure event.
-        if (candidates.length) {
-          this.frecencyBoostedSpocsExposureEvent();
-        }
-      }
-
-      if (!candidates.length) {
-        const randomTile =
-          await this.frecencyBoostProvider.retrieveRandomFrecencyTile();
-        if (randomTile) {
-          candidates = [randomTile];
-        }
-      }
-    }
-    return candidates;
-  }
-
-  /**
-   * Updates frecency boosted topsites spocs cache.
-   */
-  async updateFrecencyBoostedSpocs() {
-    const { values } = this.store.getState().Prefs;
-    const numItems = values?.trainhopConfig?.sov?.numItems;
-    await this.frecencyBoostProvider.update(numItems);
-  }
-
-  /**
-   * Flip exposure event pref,
-   * if the user is in a SOV experiment,
-   * for both control and treatment,
-   * and had frecency boosted spocs because of it.
-   */
-  frecencyBoostedSpocsExposureEvent() {
-    const { values } = this.store.getState().Prefs;
-    const trainhopSovEnabled = values?.trainhopConfig?.sov?.enabled;
-
-    if (trainhopSovEnabled) {
-      this.store.dispatch(ac.SetPref(PREF_SOV_FRECENCY_EXPOSURE, true));
-    }
-  }
-
-  /**
-   * Fetch topsites spocs from the DiscoveryStream feed.
-   *
-   * @returns {Array} An array of sponsored tile objects.
-   */
-  fetchDiscoveryStreamSpocs() {
-    let sponsored = [];
-    const { DiscoveryStream } = this.store.getState();
-    if (DiscoveryStream) {
-      const discoveryStreamSpocs =
-        DiscoveryStream.spocs.data["sponsored-topsites"]?.items || [];
-      // Find the first component of a type and remove it from layout
-      const findSponsoredTopsitesPositions = name => {
-        for (const row of DiscoveryStream.layout) {
-          for (const component of row.components) {
-            if (component.placement?.name === name) {
-              return component.spocs.positions;
-            }
-          }
-        }
-        return null;
-      };
-
-      // Get positions from layout for now. This could be improved if we store position data in state.
-      const discoveryStreamSpocPositions =
-        findSponsoredTopsitesPositions("sponsored-topsites");
-
-      if (discoveryStreamSpocPositions?.length) {
-        function reformatImageURL(url, width, height) {
-          // Change the image URL to request a size tailored for the parent container width
-          // Also: force WebP, quality 75, no upscaling, no EXIF data
-          // Uses Thumbor: https://thumbor.readthedocs.io/en/latest/usage.html
-          // For now we wrap this in single quotes because this is being used in a url() css rule, and otherwise would cause a parsing error.
-          return `'https://img-getpocket.cdn.mozilla.net/${width}x${height}/filters:format(webp):quality(75):no_upscale():strip_exif()/${encodeURIComponent(
-            url
-          )}'`;
-        }
-
-        // We need to loop through potential spocs and set their positions.
-        // If we run out of spocs or positions, we stop.
-        // First, we need to know which array is shortest. This is our exit condition.
-        const minLength = Math.min(
-          discoveryStreamSpocPositions.length,
-          discoveryStreamSpocs.length
-        );
-        // Loop until we run out of spocs or positions.
-        for (let i = 0; i < minLength; i++) {
-          const positionIndex = discoveryStreamSpocPositions[i].index;
-          const spoc = discoveryStreamSpocs[i];
-          const link = {
-            favicon: reformatImageURL(spoc.raw_image_src, 96, 96),
-            faviconSize: 96,
-            type: "SPOC",
-            label: spoc.title || spoc.sponsor,
-            title: spoc.title || spoc.sponsor,
-            url: spoc.url,
-            flightId: spoc.flight_id,
-            id: spoc.id,
-            guid: spoc.id,
-            shim: spoc.shim,
-            // For now we are assuming position based on intended position.
-            // Actual position can shift based on other content.
-            // We send the intended position in the ping.
-            pos: positionIndex,
-            // Set this so that SPOC topsites won't be shown in the URL bar.
-            // See Bug 1822027. Note that `sponsored_position` is 1-based.
-            sponsored_position: positionIndex + 1,
-            // This is used for topsites deduping.
-            hostname: lazy.NewTabUtils.shortURL({ url: spoc.url }),
-            partner: SPONSORED_TILE_PARTNER_MOZ_SALES,
-          };
-          sponsored.push(link);
-        }
-      }
-    }
-    return sponsored;
-  }
-
   // eslint-disable-next-line max-statements
   async getLinksWithDefaults(isStartup = false, refreshId = null) {
     const prefValues = this.store.getState().Prefs.values;
@@ -1543,9 +487,7 @@ export class TopSitesFeed {
     try {
       await lazy.SearchService.init();
     } catch {
-      // We continue anyway because we want the user to see their sponsored,
-      // saved, or visited shortcut tiles even if search engines are not
-      // available.
+      // Saved and visited sites remain available even if search engines are not.
     }
 
     // Get all frecent sites from history.
@@ -1582,17 +524,10 @@ export class TopSitesFeed {
     }
 
     // Get defaults.
-    let contileSponsored = [];
     let notBlockedDefaultSites = [];
 
     for (let link of DEFAULT_TOP_SITES) {
-      // For sponsored Yandex links, default filtering is reversed: we only
-      // show them if Yandex is the default search engine.
-      if (link.sponsored_position && link.hostname === "yandex") {
-        if (link.hostname !== this._currentSearchHostname) {
-          continue;
-        }
-      } else if (this.shouldFilterSearchTile(link.hostname)) {
+      if (this.shouldFilterSearchTile(link.hostname)) {
         continue;
       }
       // Drop blocked default sites.
@@ -1612,30 +547,12 @@ export class TopSitesFeed {
       ) {
         continue;
       }
-      if (link.sponsored_position) {
-        if (!prefValues[SHOW_SPONSORED_PREF]) {
-          continue;
-        }
-        contileSponsored[link.sponsored_position - 1] = link;
-
-        // Unpin search shortcut if present for the sponsored link to be shown
-        // instead.
-        this._unpinSearchShortcut(link.hostname);
-      } else {
-        notBlockedDefaultSites.push(
-          searchShortcutsExperiment
-            ? await this.topSiteToSearchTopSite(link)
-            : link
-        );
-      }
+      notBlockedDefaultSites.push(
+        searchShortcutsExperiment
+          ? await this.topSiteToSearchTopSite(link)
+          : link
+      );
     }
-    this._telemetryUtility.determineFilteredTilesAndSetToDismissed(
-      contileSponsored
-    );
-
-    const discoverySponsored = this.fetchDiscoveryStreamSpocs();
-    const frecencyBoostedSponsored = await this.fetchFrecencyBoostedSpocs();
-    this._telemetryUtility.setTiles(discoverySponsored);
 
     // Get pinned links augmented with desired properties
     let plainPinned = await this.pinnedCache.request();
@@ -1705,36 +622,12 @@ export class TopSitesFeed {
     );
 
     // Remove any duplicates from frecent and default sites
-    const [
-      ,
-      dedupedContileSponsored,
-      dedupedDiscoverySponsored,
-      dedupedFrecent,
-      dedupedFrecencyBoostedSponsored,
-      dedupedDefaults,
-    ] = this.dedupe.group(
+    const [, dedupedFrecent, dedupedDefaults] = this.dedupe.group(
       pinned,
-      contileSponsored,
-      discoverySponsored,
       frecent,
-      frecencyBoostedSponsored,
       notBlockedDefaultSites
     );
-
     const dedupedUnpinned = [...dedupedFrecent, ...dedupedDefaults];
-
-    const dedupedSponsored = this._mergeSponsoredLinks({
-      [SPONSORED_TILE_PARTNER_AMP]: dedupedContileSponsored,
-      [SPONSORED_TILE_PARTNER_MOZ_SALES]: dedupedDiscoverySponsored,
-      [SPONSORED_TILE_PARTNER_FREC_BOOST]: dedupedFrecencyBoostedSponsored,
-    });
-
-    this._maybeCapSponsoredLinks(dedupedSponsored);
-
-    // This will set all extra tiles to oversold, including moz-sales.
-    this._telemetryUtility.determineFilteredTilesAndSetToOversold(
-      dedupedSponsored
-    );
 
     // Remove adult sites if we need to
     const checkedAdult = lazy.FilterAdult.filter(dedupedUnpinned);
@@ -1746,32 +639,14 @@ export class TopSitesFeed {
         checkedAdult,
         prefValues,
         isStartup,
-        dedupedSponsored.length
+        0
       );
     } else {
       sampledSites = checkedAdult;
     }
 
     // Insert the original pinned sites into the deduped frecent and defaults.
-    let withPinned = insertPinned(sampledSites, pinned);
-
-    // Insert sponsored sites at their desired position.
-    dedupedSponsored.forEach(link => {
-      if (!link) {
-        return;
-      }
-      let index = link.sponsored_position - 1;
-      if (index >= withPinned.length) {
-        withPinned[index] = link;
-      } else if (withPinned[index]?.sponsored_position) {
-        // We currently want DiscoveryStream spocs to replace existing spocs.
-        withPinned[index] = link;
-      } else {
-        withPinned.splice(index, 0, link);
-      }
-    });
-    // Remove excess items after we inserted sponsored ones.
-    withPinned = withPinned.slice(0, numItems);
+    const withPinned = insertPinned(sampledSites, pinned).slice(0, numItems);
 
     // Now, get a tippy top icon, a rich icon, or screenshot for every item
     for (const link of withPinned) {
@@ -1795,119 +670,8 @@ export class TopSitesFeed {
 
     if (refreshId === null || refreshId === this._refreshGeneration) {
       this._linksWithDefaults = withPinned;
-      this._telemetryUtility.finalizeNewtabPingFields(dedupedSponsored);
     }
     return withPinned;
-  }
-
-  /**
-   * Cap sponsored links if they're more than the specified maximum.
-   *
-   * @param {Array} links An array of sponsored links. Capping will be performed in-place.
-   */
-  _maybeCapSponsoredLinks(links) {
-    // Set maximum sponsored top sites
-    const maxSponsored =
-      lazy.NimbusFeatures.pocketNewtab.getVariable(
-        NIMBUS_VARIABLE_MAX_SPONSORED
-      ) ?? MAX_NUM_SPONSORED;
-    if (links.length > maxSponsored) {
-      links.length = maxSponsored;
-    }
-  }
-
-  /**
-   * Merge sponsored links from all the partners using SOV if present.
-   * For each tile position, the user is assigned to one partner via stable sampling.
-   * If the chosen partner doesn't have a tile to serve, another tile from a different
-   * partner is used as the replacement.
-   *
-   * @param {object} sponsoredLinks An object with sponsored links from all the partners.
-   * @returns {Array} An array of merged sponsored links.
-   */
-  _mergeSponsoredLinks(sponsoredLinks) {
-    const { positions: allocatedPositions, ready: sovReady } =
-      this.store.getState().TopSites.sov || {};
-
-    // AMP links might have empty slots, remove them as SOV doesn't need those.
-    if (sponsoredLinks[SPONSORED_TILE_PARTNER_AMP]) {
-      sponsoredLinks[SPONSORED_TILE_PARTNER_AMP] =
-        sponsoredLinks[SPONSORED_TILE_PARTNER_AMP].filter(Boolean);
-    }
-
-    if (!this._contile.sov || !sovReady) {
-      return Object.values(sponsoredLinks).flat();
-    }
-
-    let sponsored = [];
-
-    for (const allocation of allocatedPositions) {
-      let link = null;
-      const { assignedPartner } = allocation;
-      if (assignedPartner) {
-        const candidates = sponsoredLinks[assignedPartner] || [];
-        while (candidates.length) {
-          // Unknown partners are allowed so that new partners can be added to Shepherd
-          // sooner without waiting for client changes.
-          const candidate = candidates?.shift();
-          if (!candidate) {
-            continue;
-          }
-          const candLabel = candidate.label?.trim().toLowerCase();
-          // Deduplicate against sponsored links that have already been added.
-          if (candLabel) {
-            const duplicateSponsor = sponsored.some(
-              s => s.label?.trim().toLowerCase() === candLabel
-            );
-            if (duplicateSponsor) {
-              continue; // skip this candidate, try next
-            }
-          }
-          link = candidate;
-          break;
-        }
-      }
-
-      if (!link) {
-        // If the chosen partner doesn't have a tile for this position, choose any
-        // one from another group. For simplicity, we do _not_ do resampling here
-        // against the remaining partners.
-        for (const partner of SPONSORED_TILE_PARTNERS) {
-          if (
-            partner === assignedPartner ||
-            sponsoredLinks[partner].length === 0
-          ) {
-            continue;
-          }
-          link = sponsoredLinks[partner].shift();
-          break;
-        }
-
-        if (!link) {
-          // No more links to be added across all the partners, just return.
-          return sponsored;
-        }
-      }
-
-      // Update the position fields. Note that postion is also 1-based in SOV.
-      link.sponsored_position = allocation.position;
-      if (link.pos !== undefined) {
-        // Pocket `pos` is 0-based.
-        link.pos = allocation.position - 1;
-      }
-      sponsored.push(link);
-    }
-
-    // add the remaining contile sponsoredLinks when nimbus variable present
-    if (
-      lazy.NimbusFeatures.pocketNewtab.getVariable(
-        NIMBUS_VARIABLE_CONTILE_MAX_NUM_SPONSORED
-      )
-    ) {
-      return sponsored.concat(sponsoredLinks[SPONSORED_TILE_PARTNER_AMP]);
-    }
-
-    return sponsored;
   }
 
   /**
@@ -1958,43 +722,6 @@ export class TopSitesFeed {
 
     this._latestRefreshPromise = refreshPromise.catch(() => {});
     await refreshPromise;
-  }
-
-  // Allocate ad positions to partners based on SOV via stable randomization.
-  async allocatePositions() {
-    // If the fetch to get sov fails for whatever reason, we can just return here.
-    // Code that uses this falls back to flattening allocations instead if this has failed.
-    if (!this._contile.sov) {
-      return;
-    }
-
-    // This sample input should ensure we return the same result for this allocation,
-    // even if called from other parts of the code.
-    let contextId = await lazy.ContextId.request();
-    const sampleInput = `${contextId}-${this._contile.sov.name}`;
-    const allocatedPositions = [];
-    for (const allocation of this._contile.sov.allocations) {
-      const allocatedPosition = {
-        position: allocation.position,
-      };
-      allocatedPositions.push(allocatedPosition);
-      const ratios = allocation.allocation.map(alloc => alloc.percentage);
-      if (ratios.length) {
-        const index = await lazy.Sampling.ratioSample(sampleInput, ratios);
-        allocatedPosition.assignedPartner =
-          allocation.allocation[index].partner;
-      }
-    }
-
-    this.store.dispatch(
-      ac.OnlyToMain({
-        type: at.SOV_UPDATED,
-        data: {
-          ready: !!allocatedPositions.length,
-          positions: allocatedPositions,
-        },
-      })
-    );
   }
 
   async updateCustomSearchShortcuts(isStartup = false) {
@@ -2173,8 +900,7 @@ export class TopSitesFeed {
    * Handle a pin action of a site to a position.
    */
   async pin(action) {
-    let { site, index } = action.data;
-    index = this._adjustPinIndexForSponsoredLinks(site, index);
+    const { site, index } = action.data;
     // If valid index provided, pin at that position
     if (index >= 0) {
       await this._pinSiteAt(site, index);
@@ -2237,40 +963,9 @@ export class TopSitesFeed {
   }
 
   /**
-   * Reduces the given pinning index by the number of preceding sponsored
-   * sites, to accomodate for sponsored sites pushing pinned ones to the side,
-   * effectively increasing their index again.
-   */
-  _adjustPinIndexForSponsoredLinks(site, index) {
-    if (!this._linksWithDefaults) {
-      return index;
-    }
-    // Adjust insertion index for sponsored sites since their position is
-    // fixed.
-    let adjustedIndex = index;
-    for (let i = 0; i < index; i++) {
-      const link = this._linksWithDefaults[i];
-      if (
-        link &&
-        link.sponsored_position &&
-        this._linksWithDefaults[i]?.url !== site.url
-      ) {
-        adjustedIndex--;
-      }
-    }
-    return adjustedIndex;
-  }
-
-  /**
    * Insert a site to pin at a position shifting over any other pinned sites.
    */
-  _insertPin(site, originalIndex, draggedFromIndex) {
-    let index = this._adjustPinIndexForSponsoredLinks(site, originalIndex);
-    let adjustedDraggedFromIndex = this._adjustPinIndexForSponsoredLinks(
-      site,
-      draggedFromIndex
-    );
-
+  _insertPin(site, index, draggedFromIndex) {
     // Don't insert any pins past the end of the visible top sites. Otherwise,
     // we can end up with a bunch of pinned sites that can never be unpinned again
     // from the UI.
@@ -2283,11 +978,11 @@ export class TopSitesFeed {
     if (!pinned[index]) {
       this._pinSiteAt(site, index);
     } else {
-      pinned[adjustedDraggedFromIndex] = null;
+      pinned[draggedFromIndex] = null;
       // Find the hole to shift the pinned site(s) towards. We shift towards the
       // hole left by the site being dragged.
       let holeIndex = index;
-      const indexStep = index > adjustedDraggedFromIndex ? -1 : 1;
+      const indexStep = index > draggedFromIndex ? -1 : 1;
       while (pinned[holeIndex]) {
         holeIndex += indexStep;
       }
@@ -2372,10 +1067,6 @@ export class TopSitesFeed {
       case at.DISCOVERY_STREAM_DEV_EXPIRE_CACHE:
       case at.SYSTEM_TICK:
         this.refresh({ broadcast: false });
-        this._contile.periodicUpdate();
-        // We don't need to await on this,
-        // we can let this update in the background.
-        void this.updateFrecencyBoostedSpocs();
         break;
       // All these actions mean we need new top sites
       case at.PLACES_HISTORY_CLEARED:
@@ -2404,22 +1095,6 @@ export class TopSitesFeed {
           case SEARCH_SHORTCUTS_SEARCH_ENGINES_PREF:
             this.refresh({ broadcast: true });
             break;
-          case SHOW_SPONSORED_PREF:
-          case PREF_UNIFIED_ADS_TILES_ENABLED:
-            if (
-              lazy.NimbusFeatures.newtab.getVariable(
-                NIMBUS_VARIABLE_CONTILE_ENABLED
-              )
-            ) {
-              this._contile.refresh();
-            } else {
-              this.refresh({ broadcast: true });
-            }
-            if (!action.data.value) {
-              this._contile._resetContileCache();
-            }
-
-            break;
           case SEARCH_SHORTCUTS_EXPERIMENT:
             if (action.data.value) {
               this.updateCustomSearchShortcuts();
@@ -2427,9 +1102,6 @@ export class TopSitesFeed {
               this.unpinAllSearchShortcuts();
             }
             this.refresh({ broadcast: true });
-            break;
-          case PREF_UNIFIED_ADS_ADSFEED_ENABLED:
-            this._contile.refresh();
             break;
         }
         break;
@@ -2452,9 +1124,6 @@ export class TopSitesFeed {
         break;
       case at.UPDATE_PINNED_SEARCH_SHORTCUTS:
         this.updatePinnedSearchShortcuts(action.data);
-        break;
-      case at.ADS_UPDATE_TILES:
-        this._contile.refresh();
         break;
       case at.UNINIT:
         this.uninit();

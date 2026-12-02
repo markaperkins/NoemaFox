@@ -129,24 +129,6 @@ function openInWindow(url, params, sourceWindow) {
   if (params.fromExternal !== undefined) {
     extraOptions.setPropertyAsBool("fromExternal", params.fromExternal);
   }
-  if (globalHistoryOptions?.triggeringSponsoredURL) {
-    extraOptions.setPropertyAsACString(
-      "triggeringSponsoredURL",
-      globalHistoryOptions.triggeringSponsoredURL
-    );
-    if (globalHistoryOptions.triggeringSponsoredURLVisitTimeMS) {
-      extraOptions.setPropertyAsUint64(
-        "triggeringSponsoredURLVisitTimeMS",
-        globalHistoryOptions.triggeringSponsoredURLVisitTimeMS
-      );
-    }
-    if (globalHistoryOptions.triggeringSource) {
-      extraOptions.setPropertyAsACString(
-        "triggeringSource",
-        globalHistoryOptions.triggeringSource
-      );
-    }
-  }
   if (params.schemelessInput !== undefined) {
     extraOptions.setPropertyAsUint32("schemelessInput", params.schemelessInput);
   }

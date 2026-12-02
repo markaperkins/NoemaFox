@@ -12,7 +12,6 @@ const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   BrowserUtils: "resource://gre/modules/BrowserUtils.sys.mjs",
   NewTabUtils: "resource://gre/modules/NewTabUtils.sys.mjs",
-  PartnerLinkAttribution: "resource:///modules/PartnerLinkAttribution.sys.mjs",
   PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
 });
@@ -20,16 +19,8 @@ ChromeUtils.defineESModuleGetters(lazy, {
 const LINK_BLOCKED_EVENT = "newtab-linkBlocked";
 const PLACES_LINKS_CHANGED_DELAY_TIME = 1000; // time in ms to delay timer for places links changed events
 
-// The pref to store the blocked sponsors of the sponsored Top Sites.
-// The value of this pref is an array (JSON serialized) of hostnames of the
-// blocked sponsors.
-const TOP_SITES_BLOCKED_SPONSORS_PREF = "browser.topsites.blockedSponsors";
 
-const PREF_UNIFIED_ADS_TILES_ENABLED =
-  "browser.newtabpage.activity-stream.unifiedAds.tiles.enabled";
 
-const PREF_UNIFIED_ADS_BLOCKED_LIST =
-  "browser.newtabpage.activity-stream.unifiedAds.blockedAds";
 
 /**
  * PlacesObserver - observes events from PlacesUtils.observers
@@ -219,9 +210,6 @@ export class PlacesFeed {
       targetBrowser: action._target.browser,
       forceForeground: false, // This ensure we maintain user preference for how to open new tabs.
       globalHistoryOptions: {
-        triggeringSponsoredURL: action.data.is_sponsored
-          ? action.data.url
-          : undefined,
         triggeringSource: "newtab",
       },
     };
@@ -279,24 +267,6 @@ export class PlacesFeed {
     }
   }
 
-  /**
-   * Sends an attribution request for Top Sites interactions.
-   *
-   * @param {object} data
-   *   Attribution paramters from a Top Site.
-   */
-  makeAttributionRequest(data) {
-    let args = Object.assign(
-      {
-        campaignID: Services.prefs.getStringPref(
-          "browser.partnerlink.campaign.topsites"
-        ),
-      },
-      data
-    );
-    lazy.PartnerLinkAttribution.makeRequest(args);
-  }
-
   async fillSearchTopSiteTerm({ _target, data }) {
     const searchEngine = await lazy.SearchService.getEngineByAlias(data.label);
     _target.window.gURLBar.search(data.label, {
@@ -311,74 +281,7 @@ export class PlacesFeed {
     ];
   }
 
-  /**
-   * Add the hostnames of the given urls to the Top Sites sponsor blocklist.
-   *
-   * @param {Array} urls
-   *   An array of the objects structured as `{ url }`
-   */
-  addToBlockedTopSitesSponsors(urls) {
-    let blockedPref;
-    try {
-      blockedPref = JSON.parse(
-        Services.prefs.getStringPref(TOP_SITES_BLOCKED_SPONSORS_PREF, "[]")
-      );
-    } catch (e) {
-      blockedPref = [];
-    }
-    const merged = new Set([
-      ...blockedPref,
-      ...urls.map(url => lazy.NewTabUtils.shortURL(url)),
-    ]);
-
-    Services.prefs.setStringPref(
-      TOP_SITES_BLOCKED_SPONSORS_PREF,
-      JSON.stringify([...merged])
-    );
-  }
-
-  /**
-   * Add the block key (uuid) of the given urls to the blocked ads pref
-   * to send back to the ads service when requesting new topsite ads
-   * from the unified ads service
-   *
-   * @param {Array} block_key
-   *   An array of the (string) keys
-   */
-  addToUnifiedAdsBlockedAdsList(keysArray) {
-    const blockedAdsPref = Services.prefs.getStringPref(
-      PREF_UNIFIED_ADS_BLOCKED_LIST,
-      ""
-    );
-
-    let blockedAdsArray;
-
-    if (blockedAdsPref === "") {
-      // Set new IDs as prev blocked array
-      blockedAdsArray = keysArray;
-    } else {
-      // Convert prev blocked csv list to array
-      blockedAdsArray = blockedAdsPref
-        .split(",")
-        .map(s => s.trim())
-        .filter(item => item);
-      // Add new IDs to prev blocked array
-      blockedAdsArray = blockedAdsArray.concat(keysArray);
-    }
-
-    // Save generated array as a CSV string
-    Services.prefs.setStringPref(
-      PREF_UNIFIED_ADS_BLOCKED_LIST,
-      blockedAdsArray.join(",")
-    );
-  }
-
   onAction(action) {
-    const unifiedAdsTilesEnabled = Services.prefs.getBoolPref(
-      PREF_UNIFIED_ADS_TILES_ENABLED,
-      false
-    );
-
     switch (action.type) {
       case at.INIT:
         // Briefly avoid loading services for observing for better startup timing
@@ -387,40 +290,11 @@ export class PlacesFeed {
       case at.UNINIT:
         this.removeObservers();
         break;
-      case at.ABOUT_SPONSORED_TOP_SITES: {
-        const url = `${Services.urlFormatter.formatURLPref(
-          "app.support.baseURL"
-        )}sponsor-privacy`;
-        const win = action._target.window;
-        win.openTrustedLinkIn(url, "tab");
-        break;
-      }
-      case at.BLOCK_URL: {
-        if (action.data) {
-          let sponsoredTopSites = [];
-          let sponsoredBlockKeys = [];
-          action.data.forEach(site => {
-            const { url, pocket_id, isSponsoredTopSite, block_key } = site;
-            lazy.NewTabUtils.activityStreamLinks.blockURL({ url, pocket_id });
-
-            if (isSponsoredTopSite) {
-              sponsoredTopSites.push({ url });
-
-              // Add block keys if available
-              if (unifiedAdsTilesEnabled) {
-                sponsoredBlockKeys.push(block_key);
-              }
-            }
-          });
-          if (sponsoredTopSites.length) {
-            this.addToBlockedTopSitesSponsors(sponsoredTopSites);
-          }
-          if (sponsoredBlockKeys.length) {
-            this.addToUnifiedAdsBlockedAdsList(sponsoredBlockKeys);
-          }
+      case at.BLOCK_URL:
+        for (const { url, pocket_id } of action.data ?? []) {
+          lazy.NewTabUtils.activityStreamLinks.blockURL({ url, pocket_id });
         }
         break;
-      }
       case at.BOOKMARK_URL:
         lazy.NewTabUtils.activityStreamLinks.addBookmark(
           action.data,
@@ -456,9 +330,6 @@ export class PlacesFeed {
         this.openLink(action, action.data.where);
         break;
       }
-      case at.PARTNER_LINK_ATTRIBUTION:
-        this.makeAttributionRequest(action.data);
-        break;
     }
   }
 }

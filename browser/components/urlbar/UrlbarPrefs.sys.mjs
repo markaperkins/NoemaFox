@@ -278,9 +278,6 @@ const PREF_URLBAR_DEFAULTS = /** @type {PreferenceDefinition[]} */ ([
   // Whether speculative connections should be enabled.
   ["speculativeConnect.enabled", true],
 
-  // If true, top sites may include sponsored ones.
-  ["sponsoredTopSites", false],
-
   // Whether results will include the user's bookmarks.
   ["suggest.bookmark", true],
 

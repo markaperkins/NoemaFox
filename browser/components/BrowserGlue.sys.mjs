@@ -1648,6 +1648,13 @@ BrowserGlue.prototype = {
           .catch(console.error);
       }
 
+      const removedNewTabAds = "browser.migration.removedSponsoredNewTabData";
+      if (!Services.prefs.getBoolPref(removedNewTabAds, false)) {
+        lazy.ProfileDataUpgrader.removeSponsoredNewTabData()
+          .then(() => Services.prefs.setBoolPref(removedNewTabAds, true))
+          .catch(console.error);
+      }
+
       const removedSearchSuggestions =
         "browser.migration.removedSearchSuggestions";
       if (!Services.prefs.getBoolPref(removedSearchSuggestions, false)) {

@@ -7,13 +7,10 @@ import {
   MIN_RICH_FAVICON_SIZE,
   MIN_SMALL_FAVICON_SIZE,
   TOP_SITES_CONTEXT_MENU_OPTIONS,
-  TOP_SITES_SPOC_CONTEXT_MENU_OPTIONS,
-  TOP_SITES_SPONSORED_POSITION_CONTEXT_MENU_OPTIONS,
   TOP_SITES_SEARCH_SHORTCUTS_CONTEXT_MENU_OPTIONS,
   TOP_SITES_SOURCE,
 } from "./TopSitesConstants";
 import { LinkMenu } from "content-src/components/LinkMenu/LinkMenu";
-import { ImpressionStats } from "../DiscoveryStreamImpressionStats/ImpressionStats";
 import React from "react";
 import { ScreenshotUtils } from "content-src/lib/screenshot-utils";
 import { TOP_SITES_MAX_SITES_PER_ROW } from "common/Reducers.sys.mjs";
@@ -24,17 +21,7 @@ import { MessageWrapper } from "../MessageWrapper/MessageWrapper";
 import { ShortcutFeatureHighlight } from "../DiscoveryStreamComponents/FeatureHighlight/ShortcutFeatureHighlight";
 import { shouldShowOMCHighlight } from "../../lib/asrouter-message-utils.mjs";
 
-const SPOC_TYPE = "SPOC";
 const NEWTAB_SOURCE = "newtab";
-
-// For cases if we want to know if this is sponsored by either sponsored_position or type.
-// We have two sources for sponsored topsites, and
-// sponsored_position is set by one sponsored source, and type is set by another.
-// This is not called in all cases, sometimes we want to know if it's one source
-// or the other. This function is only applicable in cases where we only care if it's either.
-function isSponsored(link) {
-  return link?.sponsored_position || link?.type === SPOC_TYPE;
-}
 
 export class TopSiteLink extends React.PureComponent {
   constructor(props) {
@@ -46,13 +33,11 @@ export class TopSiteLink extends React.PureComponent {
 
   /*
    * Helper to determine whether the drop zone should allow a drop. We only allow
-   * dropping top sites for now. We don't allow dropping on sponsored top sites
-   * or the add shortcut button as their position is fixed.
+   * dropping top sites. The add shortcut button has a fixed position.
    */
   _allowDrop(e) {
     return (
-      (this.dragged ||
-        (!isSponsored(this.props.link) && !this.props.isAddButton)) &&
+      (this.dragged || !this.props.isAddButton) &&
       e.dataTransfer.types.includes("text/topsite-index")
     );
   }
@@ -67,10 +52,6 @@ export class TopSiteLink extends React.PureComponent {
         break;
       case "dragstart":
         event.target.blur();
-        if (isSponsored(this.props.link)) {
-          event.preventDefault();
-          break;
-        }
         this.dragged = true;
         event.dataTransfer.effectAllowed = "move";
         event.dataTransfer.setData("text/topsite-index", this.props.index);
@@ -196,7 +177,6 @@ export class TopSiteLink extends React.PureComponent {
       };
     } else if (
       tippyTopIcon ||
-      link.type === SPOC_TYPE ||
       faviconSize >= MIN_RICH_FAVICON_SIZE
     ) {
       // styles and class names for top sites with rich icons
@@ -269,66 +249,24 @@ export class TopSiteLink extends React.PureComponent {
       };
     }
 
-    let impressionStats = null;
-    if (link.type === SPOC_TYPE) {
-      // Record impressions for Pocket tiles.
-      impressionStats = (
-        <ImpressionStats
-          flightId={link.flightId}
-          rows={[
-            {
-              id: link.id,
-              pos: link.pos,
-              shim: link.shim && link.shim.impression,
-              advertiser: title.toLocaleLowerCase(),
-            },
-          ]}
-          dispatch={this.props.dispatch}
-          source={TOP_SITES_SOURCE}
-        />
-      );
-    } else if (isSponsored(link)) {
-      // Record impressions for non-Pocket sponsored tiles.
-      impressionStats = (
-        <TopSiteImpressionWrapper
-          actionType={at.TOP_SITES_SPONSORED_IMPRESSION_STATS}
-          tile={{
-            position: this.props.index,
-            tile_id: link.sponsored_tile_id || -1,
-            reporting_url: link.sponsored_impression_url,
-            advertiser: title.toLocaleLowerCase(),
-            source: NEWTAB_SOURCE,
-            visible_topsites: visibleTopSites,
-            frecency_boosted: link.type === "frecency-boost",
-            attribution: link.attribution,
-          }}
-          // For testing.
-          IntersectionObserver={this.props.IntersectionObserver}
-          document={this.props.document}
-          dispatch={this.props.dispatch}
-        />
-      );
-    } else {
-      // Record impressions for organic tiles.
-      impressionStats = (
-        <TopSiteImpressionWrapper
-          actionType={at.TOP_SITES_ORGANIC_IMPRESSION_STATS}
-          tile={{
-            position: this.props.index,
-            source: NEWTAB_SOURCE,
-            isPinned: this.props.link.isPinned,
-            guid: this.props.link.guid,
-            visible_topsites: visibleTopSites,
-            smartScores: this.props.link.scores,
-            smartWeights: this.props.link.weights,
-          }}
-          // For testing.
-          IntersectionObserver={this.props.IntersectionObserver}
-          document={this.props.document}
-          dispatch={this.props.dispatch}
-        />
-      );
-    }
+    const impressionStats = (
+      <TopSiteImpressionWrapper
+        actionType={at.TOP_SITES_ORGANIC_IMPRESSION_STATS}
+        tile={{
+          position: this.props.index,
+          source: NEWTAB_SOURCE,
+          isPinned: this.props.link.isPinned,
+          guid: this.props.link.guid,
+          visible_topsites: visibleTopSites,
+          smartScores: this.props.link.scores,
+          smartWeights: this.props.link.weights,
+        }}
+        // For testing.
+        IntersectionObserver={this.props.IntersectionObserver}
+        document={this.props.document}
+        dispatch={this.props.dispatch}
+      />
+    );
 
     return (
       <li
@@ -350,7 +288,6 @@ export class TopSiteLink extends React.PureComponent {
             onKeyPress={this.onKeyPress}
             onClick={onClick}
             draggable={true}
-            data-is-sponsored-link={!!link.sponsored_tile_id}
             onFocus={this.props.onFocus}
             aria-label={link.isPinned ? undefined : title}
             {...(isAddButton && { ...addButtonTitlel10n })}
@@ -379,13 +316,7 @@ export class TopSiteLink extends React.PureComponent {
               </div>
             </div>
             {link.isPinned && <div className="icon icon-pin-small" />}
-            <div
-              className={`title${link.isPinned ? " has-icon pinned" : ""}${
-                link.type === SPOC_TYPE || link.show_sponsored_label
-                  ? " sponsored"
-                  : ""
-              }`}
-            >
+            <div className={`title${link.isPinned ? " has-icon pinned" : ""}`}>
               <span
                 className="title-label"
                 dir="auto"
@@ -396,10 +327,6 @@ export class TopSiteLink extends React.PureComponent {
                 )}
                 {title}
               </span>
-              <span
-                className="sponsored-label"
-                data-l10n-id="newtab-topsite-sponsored"
-              />
             </div>
           </a>
           {isAddButton &&
@@ -454,9 +381,6 @@ export class TopSite extends React.PureComponent {
       value.card_type = "search";
       value.search_vendor = this.props.link.hostname;
     }
-    if (isSponsored(this.props.link)) {
-      value.card_type = "spoc";
-    }
     return { value };
   }
 
@@ -488,108 +412,26 @@ export class TopSite extends React.PureComponent {
           type: at.OPEN_LINK,
           data: Object.assign(this.props.link, {
             event: { altKey, button, ctrlKey, metaKey, shiftKey },
-            is_sponsored: !!this.props.link.sponsored_tile_id,
           }),
         })
       );
 
-      if (this.props.link.type === SPOC_TYPE) {
-        // Record a Pocket-specific click.
-        this.props.dispatch(
-          ac.ImpressionStats({
-            source: TOP_SITES_SOURCE,
-            click: 0,
-            tiles: [
-              {
-                id: this.props.link.id,
-                pos: this.props.link.pos,
-                shim: this.props.link.shim && this.props.link.shim.click,
-              },
-            ],
-          })
-        );
-
-        // Record a click for a Pocket sponsored tile.
-        // This first event is for the shim property
-        // and is used by our ad service provider.
-        this.props.dispatch(
-          ac.DiscoveryStreamUserEvent({
-            event: "CLICK",
-            source: TOP_SITES_SOURCE,
-            action_position: this.props.link.pos,
-            value: {
-              card_type: "spoc",
-              tile_id: this.props.link.id,
-              shim: this.props.link.shim && this.props.link.shim.click,
-              attribution: this.props.link.attribution,
-            },
-          })
-        );
-
-        // A second event is recoded for internal usage.
-        const title = this.props.link.label || this.props.link.hostname;
-        this.props.dispatch(
-          ac.OnlyToMain({
-            type: at.TOP_SITES_SPONSORED_IMPRESSION_STATS,
-            data: {
-              type: "click",
-              position: this.props.link.pos,
-              tile_id: this.props.link.id,
-              advertiser: title.toLocaleLowerCase(),
-              source: NEWTAB_SOURCE,
-              attribution: this.props.link.attribution,
-            },
-          })
-        );
-      } else if (isSponsored(this.props.link)) {
-        // Record a click for a non-Pocket sponsored tile.
-        const title = this.props.link.label || this.props.link.hostname;
-        this.props.dispatch(
-          ac.OnlyToMain({
-            type: at.TOP_SITES_SPONSORED_IMPRESSION_STATS,
-            data: {
-              type: "click",
-              position: this.props.index,
-              tile_id: this.props.link.sponsored_tile_id || -1,
-              reporting_url: this.props.link.sponsored_click_url,
-              advertiser: title.toLocaleLowerCase(),
-              source: NEWTAB_SOURCE,
-              visible_topsites: this.props.visibleTopSites,
-              frecency_boosted: this.props.link.type === "frecency-boost",
-              attribution: this.props.link.attribution,
-            },
-          })
-        );
-      } else {
-        // Record a click for an organic tile.
-        this.props.dispatch(
-          ac.OnlyToMain({
-            type: at.TOP_SITES_ORGANIC_IMPRESSION_STATS,
-            data: {
-              type: "click",
-              position: this.props.index,
-              source: NEWTAB_SOURCE,
-              isPinned: this.props.link.isPinned,
-              guid: this.props.link.guid,
-              visible_topsites: this.props.visibleTopSites,
-              smartScores: this.props.link.scores,
-              smartWeights: this.props.link.weights,
-            },
-          })
-        );
-      }
-
-      if (this.props.link.sendAttributionRequest) {
-        this.props.dispatch(
-          ac.OnlyToMain({
-            type: at.PARTNER_LINK_ATTRIBUTION,
-            data: {
-              targetURL: this.props.link.url,
-              source: "newtab",
-            },
-          })
-        );
-      }
+      // Record a click for an organic tile.
+      this.props.dispatch(
+        ac.OnlyToMain({
+          type: at.TOP_SITES_ORGANIC_IMPRESSION_STATS,
+          data: {
+            type: "click",
+            position: this.props.index,
+            source: NEWTAB_SOURCE,
+            isPinned: this.props.link.isPinned,
+            guid: this.props.link.guid,
+            visible_topsites: this.props.visibleTopSites,
+            smartScores: this.props.link.scores,
+            smartWeights: this.props.link.weights,
+          },
+        })
+      );
     } else {
       this.props.dispatch(
         ac.OnlyToMain({
@@ -613,16 +455,9 @@ export class TopSite extends React.PureComponent {
     const { link } = props;
     const isContextMenuOpen = props.activeIndex === props.index;
     const title = link.label || link.title || link.hostname;
-    let menuOptions;
-    if (link.sponsored_position) {
-      menuOptions = TOP_SITES_SPONSORED_POSITION_CONTEXT_MENU_OPTIONS;
-    } else if (link.searchTopSite) {
-      menuOptions = TOP_SITES_SEARCH_SHORTCUTS_CONTEXT_MENU_OPTIONS;
-    } else if (link.type === SPOC_TYPE) {
-      menuOptions = TOP_SITES_SPOC_CONTEXT_MENU_OPTIONS;
-    } else {
-      menuOptions = TOP_SITES_CONTEXT_MENU_OPTIONS;
-    }
+    const menuOptions = link.searchTopSite
+      ? TOP_SITES_SEARCH_SHORTCUTS_CONTEXT_MENU_OPTIONS
+      : TOP_SITES_CONTEXT_MENU_OPTIONS;
 
     return (
       <TopSiteLink
@@ -651,7 +486,6 @@ export class TopSite extends React.PureComponent {
               onUpdate={this.onMenuUpdate}
               options={menuOptions}
               site={link}
-              shouldSendImpressionStats={link.type === SPOC_TYPE}
               siteInfo={this._getTelemetryInfo()}
               source={TOP_SITES_SOURCE}
             />
@@ -858,12 +692,12 @@ export class _TopSiteList extends React.PureComponent {
     const topSites = this._getTopSites();
     topSites[this.state.draggedIndex] = null;
     const preview = topSites.map(site =>
-      site && (site.isPinned || isSponsored(site) || site.isAddButton)
+      site && (site.isPinned || site.isAddButton)
         ? site
         : null
     );
     const unpinned = topSites.filter(
-      site => site && !site.isPinned && !isSponsored(site) && !site.isAddButton
+      site => site && !site.isPinned && !site.isAddButton
     );
     const siteToInsert = Object.assign({}, this.state.draggedSite, {
       isPinned: true,
@@ -889,7 +723,7 @@ export class _TopSiteList extends React.PureComponent {
         let nextIndex = holeIndex + shiftingStep;
         while (
           preview[nextIndex] &&
-          (isSponsored(preview[nextIndex]) || preview[nextIndex].isAddButton)
+          preview[nextIndex].isAddButton
         ) {
           nextIndex += shiftingStep;
         }
@@ -995,21 +829,8 @@ export class _TopSiteList extends React.PureComponent {
       const { key: slotKey, ...restSlotProps } = slotProps;
 
       let topSiteLink = null;
-      // Use a placeholder if the link is empty or it's rendering a sponsored
-      // tile for the about:home startup cache.
-      if (
-        !link ||
-        (props.App.isForStartupCache.TopSites && isSponsored(link))
-      ) {
-        if (link) {
-          topSiteLink = (
-            <TopSitePlaceholder
-              key={slotKey}
-              {...restSlotProps}
-              {...commonProps}
-            />
-          );
-        }
+      if (!link) {
+        continue;
       } else if (topSites[i]?.isAddButton) {
         topSiteLink = (
           <TopSiteAddButton

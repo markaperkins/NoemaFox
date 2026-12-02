@@ -11,31 +11,15 @@ import { connect } from "react-redux";
 export class _DSLinkMenu extends React.PureComponent {
   render() {
     const { index, dispatch } = this.props;
-    let TOP_STORIES_CONTEXT_MENU_OPTIONS;
-    const PREF_REPORT_ADS_ENABLED = "discoverystream.reportAds.enabled";
-    const prefs = this.props.Prefs.values;
-    const showAdsReporting = prefs[PREF_REPORT_ADS_ENABLED];
-    const isSpoc = this.props.card_type === "spoc";
-
-    if (isSpoc) {
-      TOP_STORIES_CONTEXT_MENU_OPTIONS = [
-        "BlockUrl",
-        ...(showAdsReporting ? ["ReportAd"] : []),
-        "ManageSponsoredContent",
-        "OurSponsorsAndYourPrivacy",
-      ];
-    } else {
-      TOP_STORIES_CONTEXT_MENU_OPTIONS = [
-        "CheckBookmark",
-        "Separator",
-        "OpenInNewWindow",
-        "OpenInPrivateWindow",
-        "Separator",
-        "BlockUrl",
-        ...(this.props.section ? ["ReportContent"] : []),
-      ];
-    }
-
+    const TOP_STORIES_CONTEXT_MENU_OPTIONS = [
+      "CheckBookmark",
+      "Separator",
+      "OpenInNewWindow",
+      "OpenInPrivateWindow",
+      "Separator",
+      "BlockUrl",
+      ...(this.props.section ? ["ReportContent"] : []),
+    ];
     const type = this.props.type || "DISCOVERY_STREAM";
     const title = this.props.title || this.props.source;
 
@@ -65,7 +49,6 @@ export class _DSLinkMenu extends React.PureComponent {
               card_type: this.props.card_type,
               shim: this.props.shim,
               bookmarkGuid: this.props.bookmarkGuid,
-              flight_id: this.props.flightId,
               tile_id: this.props.tile_id,
               recommendation_id: this.props.recommendation_id,
               corpus_item_id: this.props.corpus_item_id,

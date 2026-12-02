@@ -118,13 +118,8 @@ export class Store {
     this._initAction = initAction;
     this._uninitAction = uninitAction;
 
-    const telemetryKey = "feeds.telemetry";
-    if (feedFactories.has(telemetryKey) && this._prefs.get(telemetryKey)) {
-      this.initFeed(telemetryKey);
-    }
-
     for (const pref of feedFactories.keys()) {
-      if (pref !== telemetryKey && this._prefs.get(pref)) {
+      if (this._prefs.get(pref)) {
         this.initFeed(pref);
       }
     }

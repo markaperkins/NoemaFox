@@ -5,7 +5,6 @@
 import { cardContextTypes } from "../../Card/types.mjs";
 // eslint-disable-next-line no-shadow
 import { CSSTransition, TransitionGroup } from "react-transition-group";
-import { FluentOrText } from "../../FluentOrText/FluentOrText.jsx";
 import React from "react";
 
 // Animation time is mirrored in DSContextFooter.scss
@@ -53,108 +52,11 @@ export const StatusMessage = ({ icon, fluentID }) => (
   </div>
 );
 
-export const SponsorLabel = ({
-  sponsored_by_override,
-  sponsor,
-  context,
-  newSponsoredLabel,
-  novaEnabled,
-}) => {
-  const classList = `story-sponsored-label ${newSponsoredLabel || ""} clamp`;
-  // If override is not false or an empty string.
-  if (sponsored_by_override) {
-    return <p className={classList}>{sponsored_by_override}</p>;
-  } else if (sponsored_by_override === "") {
-    // We specifically want to display nothing if the server returns an empty string.
-    // So the server can turn off the label.
-    // This is to support the use cases where the sponsored context is displayed elsewhere.
-    return null;
-  } else if (sponsor) {
-    if (novaEnabled) {
-      return (
-        <div className="source-wrapper">
-          <span className="source clamp">{sponsor}</span>
-          <span className="ds-spoc-separator" aria-hidden="true"></span>
-          <span
-            className="ds-spoc-sponsored"
-            data-l10n-id="newtab-label-sponsored-fixed"
-          />
-        </div>
-      );
-    }
-    return (
-      <p className={classList}>
-        <FluentOrText
-          message={{
-            id: `newtab-label-sponsored-by`,
-            values: { sponsor },
-          }}
-        />
-      </p>
-    );
-  } else if (context) {
-    return <p className={classList}>{context}</p>;
-  }
-  return null;
-};
-
-export class DSContextFooter extends React.PureComponent {
-  render() {
-    const {
-      context,
-      context_type,
-      sponsor,
-      sponsored_by_override,
-      cta_button_variant,
-      source,
-      mayHaveSectionsCards,
-      novaEnabled,
-    } = this.props;
-
-    const sponsorLabel = SponsorLabel({
-      sponsored_by_override,
-      sponsor,
-      context,
-      novaEnabled,
-    });
-    const dsMessageLabel = DSMessageLabel({
-      context,
-      context_type,
-      mayHaveSectionsCards,
-    });
-
-    if (cta_button_variant === "variant-a") {
-      return (
-        <div className="story-footer">
-          {/* this button is decorative only */}
-          <button aria-hidden="true" className="story-cta-button">
-            Shop Now
-          </button>
-          {sponsorLabel}
-        </div>
-      );
-    }
-
-    if (cta_button_variant === "variant-b") {
-      return (
-        <div className="story-footer">
-          {sponsorLabel}
-          <span className="source clamp cta-footer-source">{source}</span>
-        </div>
-      );
-    }
-
-    if (sponsorLabel || (dsMessageLabel && context_type !== "pocket")) {
-      return (
-        <div className="story-footer">
-          {sponsorLabel}
-          {dsMessageLabel}
-        </div>
-      );
-    }
-
-    return null;
-  }
+export function DSContextFooter({ context, context_type, mayHaveSectionsCards }) {
+  const message = DSMessageLabel({ context, context_type, mayHaveSectionsCards });
+  return context_type !== "pocket" && message ? (
+    <div className="story-footer">{message}</div>
+  ) : null;
 }
 
 export const DSMessageFooter = props => {

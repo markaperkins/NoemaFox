@@ -26,13 +26,6 @@ export const INITIAL_STATE = {
     },
     customizeMenuVisible: false,
   },
-  Ads: {
-    initialized: false,
-    lastUpdated: null,
-    tiles: {},
-    spocs: {},
-    spocPlacements: {},
-  },
   TopSites: {
     // Have we received real data from history yet?
     initialized: false,
@@ -64,7 +57,6 @@ export const INITIAL_STATE = {
   Sections: [],
   Pocket: {
     pocketCta: {},
-    waitingForSpoc: true,
   },
   // This is the new pocket configurable layout state.
   DiscoveryStream: {
@@ -84,23 +76,6 @@ export const INITIAL_STATE = {
     },
     // Used to show blocks in newtab devtools.
     blocks: {},
-    spocs: {
-      spocs_endpoint: "",
-      lastUpdated: null,
-      cacheUpdateTime: null,
-      onDemand: {
-        enabled: false,
-        loaded: false,
-      },
-      data: {
-        // "spocs": {title: "", context: "", items: [], personalized: false},
-        // "placement1": {title: "", context: "", items: [], personalized: false},
-      },
-      loaded: false,
-      frequency_caps: [],
-      blocked: [],
-      placements: [],
-    },
     experimentData: {
       utmSource: "pocket-newtab",
       utmCampaign: undefined,
@@ -243,23 +218,6 @@ function App(prevState = INITIAL_STATE.App, action) {
       return Object.assign({}, prevState, action.data || {}, {
         initialized: true,
       });
-    case at.TOP_SITES_UPDATED:
-      // Toggle `isForStartupCache.TopSites` when receiving the `TOP_SITES_UPDATE` action
-      // so that sponsored tiles can be rendered as usual. See Bug 1826360.
-      return {
-        ...prevState,
-        isForStartupCache: { ...prevState.isForStartupCache, TopSites: false },
-      };
-    case at.DISCOVERY_STREAM_SPOCS_UPDATE:
-      // Toggle `isForStartupCache.DiscoveryStream` when receiving the `DISCOVERY_STREAM_SPOCS_UPDATE` action
-      // so that spoc cards can be rendered as usual.
-      return {
-        ...prevState,
-        isForStartupCache: {
-          ...prevState.isForStartupCache,
-          DiscoveryStream: false,
-        },
-      };
     case at.WEATHER_UPDATE:
       // Toggle `isForStartupCache.Weather` when receiving the `WEATHER_UPDATE` action
       // so that weather can be rendered as usual.
@@ -635,8 +593,6 @@ function Messages(prevState = INITIAL_STATE.Messages, action) {
 
 function Pocket(prevState = INITIAL_STATE.Pocket, action) {
   switch (action.type) {
-    case at.POCKET_WAITING_FOR_SPOC:
-      return { ...prevState, waitingForSpoc: action.data };
     case at.POCKET_CTA:
       return {
         ...prevState,
@@ -683,45 +639,10 @@ function InferredPersonalization(
 
 // eslint-disable-next-line complexity
 function DiscoveryStream(prevState = INITIAL_STATE.DiscoveryStream, action) {
-  // Return if action data is empty, or spocs or feeds data is not loaded
-  const isNotReady = () =>
-    !action.data || !prevState.spocs.loaded || !prevState.feeds.loaded;
-
-  const handlePlacements = handleSites => {
-    const { data, placements } = prevState.spocs;
-    const result = {};
-
-    const forPlacement = placement => {
-      const placementSpocs = data[placement.name];
-
-      if (
-        !placementSpocs ||
-        !placementSpocs.items ||
-        !placementSpocs.items.length
-      ) {
-        return;
-      }
-
-      result[placement.name] = {
-        ...placementSpocs,
-        items: handleSites(placementSpocs.items),
-      };
-    };
-
-    if (!placements || !placements.length) {
-      [{ name: "spocs" }].forEach(forPlacement);
-    } else {
-      placements.forEach(forPlacement);
-    }
-    return result;
-  };
+  const isNotReady = () => !action.data || !prevState.feeds.loaded;
 
   const nextState = handleSites => ({
     ...prevState,
-    spocs: {
-      ...prevState.spocs,
-      data: handlePlacements(handleSites),
-    },
     feeds: {
       ...prevState.feeds,
       data: Object.keys(prevState.feeds.data).reduce(
@@ -764,7 +685,6 @@ function DiscoveryStream(prevState = INITIAL_STATE.DiscoveryStream, action) {
         hideDescriptions: action.data.hideDescriptions,
         compactImages: action.data.compactImages,
         imageGradient: action.data.imageGradient,
-        newSponsoredLabel: action.data.newSponsoredLabel,
         titleLines: action.data.titleLines,
         descLines: action.data.descLines,
         readTime: action.data.readTime,
@@ -813,92 +733,6 @@ function DiscoveryStream(prevState = INITIAL_STATE.DiscoveryStream, action) {
       return {
         ...prevState,
         blocks: action.data,
-      };
-    case at.DISCOVERY_STREAM_SPOCS_CAPS:
-      return {
-        ...prevState,
-        spocs: {
-          ...prevState.spocs,
-          frequency_caps: [...prevState.spocs.frequency_caps, ...action.data],
-        },
-      };
-    case at.DISCOVERY_STREAM_SPOCS_ENDPOINT:
-      return {
-        ...prevState,
-        spocs: {
-          ...INITIAL_STATE.DiscoveryStream.spocs,
-          spocs_endpoint:
-            action.data.url ||
-            INITIAL_STATE.DiscoveryStream.spocs.spocs_endpoint,
-        },
-      };
-    case at.DISCOVERY_STREAM_SPOCS_PLACEMENTS:
-      return {
-        ...prevState,
-        spocs: {
-          ...prevState.spocs,
-          placements:
-            action.data.placements ||
-            INITIAL_STATE.DiscoveryStream.spocs.placements,
-        },
-      };
-    case at.DISCOVERY_STREAM_SPOCS_UPDATE:
-      if (action.data) {
-        // If spocs have been loaded on this tab, we can ignore future updates.
-        // This should never be true on the main store, only content pages.
-        // We check agasint onDemand just to be safe. It generally shouldn't be needed.
-        if (prevState.spocs?.onDemand?.loaded) {
-          return prevState;
-        }
-        return {
-          ...prevState,
-          spocs: {
-            ...prevState.spocs,
-            lastUpdated: action.data.lastUpdated,
-            data: action.data.spocs,
-            cacheUpdateTime: action.data.spocsCacheUpdateTime,
-            onDemand: {
-              enabled: action.data.spocsOnDemand,
-              loaded: false,
-            },
-            loaded: true,
-          },
-        };
-      }
-      return prevState;
-    case at.DISCOVERY_STREAM_SPOCS_ONDEMAND_LOAD:
-      return {
-        ...prevState,
-        spocs: {
-          ...prevState.spocs,
-          onDemand: {
-            ...prevState.spocs.onDemand,
-            loaded: true,
-          },
-        },
-      };
-    case at.DISCOVERY_STREAM_SPOCS_ONDEMAND_RESET:
-      if (action.data) {
-        return {
-          ...prevState,
-          spocs: {
-            ...prevState.spocs,
-            cacheUpdateTime: action.data.spocsCacheUpdateTime,
-            onDemand: {
-              ...prevState.spocs.onDemand,
-              enabled: action.data.spocsOnDemand,
-            },
-          },
-        };
-      }
-      return prevState;
-    case at.DISCOVERY_STREAM_SPOC_BLOCKED:
-      return {
-        ...prevState,
-        spocs: {
-          ...prevState.spocs,
-          blocked: [...prevState.spocs.blocked, action.data.url],
-        },
       };
     case at.DISCOVERY_STREAM_LINK_BLOCKED:
       return isNotReady()
@@ -958,19 +792,6 @@ function DiscoveryStream(prevState = INITIAL_STATE.DiscoveryStream, action) {
         showBlockSectionConfirmation: true,
         sectionPersonalization: action.data,
       };
-    case at.REPORT_AD_OPEN:
-      return {
-        ...prevState,
-        report: {
-          ...prevState.report,
-          card_type: action.data?.card_type,
-          position: action.data?.position,
-          placement_id: action.data?.placement_id,
-          reporting_url: action.data?.reporting_url,
-          url: action.data?.url,
-          visible: true,
-        },
-      };
     case at.REPORT_CONTENT_OPEN:
       return {
         ...prevState,
@@ -988,7 +809,6 @@ function DiscoveryStream(prevState = INITIAL_STATE.DiscoveryStream, action) {
         },
       };
     case at.REPORT_CLOSE:
-    case at.REPORT_AD_SUBMIT:
     case at.REPORT_CONTENT_SUBMIT:
       return {
         ...prevState,
@@ -1093,31 +913,6 @@ function Weather(prevState = INITIAL_STATE.Weather, action) {
       return { ...prevState, suggestedLocations: action.data };
     case at.WEATHER_LOCATION_DATA_UPDATE:
       return { ...prevState, locationData: action.data };
-    default:
-      return prevState;
-  }
-}
-
-function Ads(prevState = INITIAL_STATE.Ads, action) {
-  switch (action.type) {
-    case at.ADS_INIT:
-      return {
-        ...prevState,
-        initialized: true,
-      };
-    case at.ADS_UPDATE_TILES:
-      return {
-        ...prevState,
-        tiles: action.data.tiles,
-      };
-    case at.ADS_UPDATE_SPOCS:
-      return {
-        ...prevState,
-        spocs: action.data.spocs,
-        spocPlacements: action.data.spocPlacements,
-      };
-    case at.ADS_RESET:
-      return { ...INITIAL_STATE.Ads };
     default:
       return prevState;
   }
@@ -1269,7 +1064,6 @@ function SportsWidget(prevState = INITIAL_STATE.SportsWidget, action) {
 export const reducers = {
   TopSites,
   App,
-  Ads,
   Prefs,
   Dialog,
   Sections,

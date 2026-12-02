@@ -362,13 +362,15 @@ class _TopSites {
     this._useRemoteSetting = true;
     let remoteSettingData = await this._getRemoteConfig();
 
-    for (let siteData of remoteSettingData) {
+    for (const siteData of remoteSettingData) {
+      if (siteData.sponsored_position || siteData.send_attribution_request) {
+        continue;
+      }
       let hostname = lazy.NewTabUtils.shortURL(siteData);
       let link = {
         isDefault: true,
         url: siteData.url,
         hostname,
-        sendAttributionRequest: !!siteData.send_attribution_request,
       };
       if (siteData.url_urlbar_override) {
         link.url_urlbar = siteData.url_urlbar_override;
@@ -914,8 +916,7 @@ class _TopSites {
    * Handle a pin action of a site to a position.
    */
   async pin(action) {
-    let { site, index } = action.data;
-    index = this._adjustPinIndexForSponsoredLinks(site, index);
+    const { site, index } = action.data;
     // If valid index provided, pin at that position
     if (index >= 0) {
       await this._pinSiteAt(site, index);
@@ -975,32 +976,9 @@ class _TopSites {
   }
 
   /**
-   * Reduces the given pinning index by the number of preceding sponsored
-   * sites, to accomodate for sponsored sites pushing pinned ones to the side,
-   * effectively increasing their index again.
-   */
-  _adjustPinIndexForSponsoredLinks(site, index) {
-    if (!this.#sites) {
-      return index;
-    }
-    // Adjust insertion index for sponsored sites since their position is
-    // fixed.
-    let adjustedIndex = index;
-    for (let i = 0; i < index; i++) {
-      const link = this.#sites[i];
-      if (link && link.sponsored_position && this.#sites[i]?.url !== site.url) {
-        adjustedIndex--;
-      }
-    }
-    return adjustedIndex;
-  }
-
-  /**
    * Insert a site to pin at a position shifting over any other pinned sites.
    */
-  _insertPin(site, originalIndex, draggedFromIndex) {
-    let index = this._adjustPinIndexForSponsoredLinks(site, originalIndex);
-
+  _insertPin(site, index, draggedFromIndex) {
     // Don't insert any pins past the end of the visible top sites. Otherwise,
     // we can end up with a bunch of pinned sites that can never be unpinned again
     // from the UI.

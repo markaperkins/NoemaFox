@@ -7,23 +7,11 @@ import { connect } from "react-redux";
 import React from "react";
 
 // Pref Constants
-const PREF_AD_SIZE_MEDIUM_RECTANGLE = "newtabAdSize.mediumRectangle";
-const PREF_AD_SIZE_BILLBOARD = "newtabAdSize.billboard";
-const PREF_AD_SIZE_LEADERBOARD = "newtabAdSize.leaderboard";
 const PREF_SECTIONS_ENABLED = "discoverystream.sections.enabled";
-const PREF_SPOC_PLACEMENTS = "discoverystream.placements.spocs";
-const PREF_SPOC_COUNTS = "discoverystream.placements.spocs.counts";
-const PREF_CONTEXTUAL_ADS_ENABLED =
-  "discoverystream.sections.contextualAds.enabled";
 const PREF_CONTEXTUAL_BANNER_PLACEMENTS =
   "discoverystream.placements.contextualBanners";
 const PREF_CONTEXTUAL_BANNER_COUNTS =
   "discoverystream.placements.contextualBanners.counts";
-const PREF_UNIFIED_ADS_ENABLED = "unifiedAds.spocs.enabled";
-const PREF_UNIFIED_ADS_ENDPOINT = "unifiedAds.endpoint";
-const PREF_ALLOWED_ENDPOINTS = "discoverystream.endpoints";
-const PREF_OHTTP_CONFIG = "discoverystream.ohttp.configURL";
-const PREF_OHTTP_RELAY = "discoverystream.ohttp.relayURL";
 
 const Row = props => (
   <tr className="message-item" {...props}>
@@ -115,9 +103,6 @@ export class DiscoveryStreamAdminUI extends React.PureComponent {
     this.handleDebugOverrideChange = this.handleDebugOverrideChange.bind(this);
     this.handleResetAllOverrides = this.handleResetAllOverrides.bind(this);
     this.handleSectionsToggle = this.handleSectionsToggle.bind(this);
-    this.toggleIABBanners = this.toggleIABBanners.bind(this);
-    this.handleAllizomToggle = this.handleAllizomToggle.bind(this);
-    this.sendConversionEvent = this.sendConversionEvent.bind(this);
     this.state = {
       toggledStories: {},
       weatherQuery: "",
@@ -294,127 +279,12 @@ export class DiscoveryStreamAdminUI extends React.PureComponent {
     this.props.dispatch(ac.SetPref("weather.query", weatherQuery));
   }
 
-  toggleIABBanners(e) {
-    const { pressed, id } = e.target;
-
-    // Set the active pref to true/false
-    switch (id) {
-      case "newtab_billboard":
-        // Update boolean pref for billboard ad size
-        this.props.dispatch(ac.SetPref(PREF_AD_SIZE_BILLBOARD, pressed));
-
-        break;
-      case "newtab_leaderboard":
-        // Update boolean pref for billboard ad size
-        this.props.dispatch(ac.SetPref(PREF_AD_SIZE_LEADERBOARD, pressed));
-
-        break;
-      case "newtab_rectangle":
-        // Update boolean pref for mediumRectangle (MREC) ad size
-        this.props.dispatch(ac.SetPref(PREF_AD_SIZE_MEDIUM_RECTANGLE, pressed));
-
-        break;
-    }
-
-    // Note: The counts array is passively updated whenever the placements array is updated.
-    // The default pref values for each are:
-    // PREF_SPOC_PLACEMENTS: "newtab_spocs"
-    // PREF_SPOC_COUNTS: "6"
-    const generateSpocPrefValues = () => {
-      const placements =
-        this.props.otherPrefs[PREF_SPOC_PLACEMENTS]?.split(",")
-          .map(item => item.trim())
-          .filter(item => item) || [];
-
-      const counts =
-        this.props.otherPrefs[PREF_SPOC_COUNTS]?.split(",")
-          .map(item => item.trim())
-          .filter(item => item) || [];
-
-      // Confirm that the IAB type will have a count value of "1"
-      const supportIABAdTypes = [
-        "newtab_leaderboard",
-        "newtab_rectangle",
-        "newtab_billboard",
-      ];
-      let countValue;
-      if (supportIABAdTypes.includes(id)) {
-        countValue = "1"; // Default count value for all IAB ad types
-      } else {
-        throw new Error("IAB ad type not supported");
-      }
-
-      if (pressed) {
-        // If pressed is true, add the id to the placements array
-        if (!placements.includes(id)) {
-          placements.push(id);
-          counts.push(countValue);
-        }
-      } else {
-        // If pressed is false, remove the id from the placements array
-        const index = placements.indexOf(id);
-        if (index !== -1) {
-          placements.splice(index, 1);
-          counts.splice(index, 1);
-        }
-      }
-
-      return {
-        placements: placements.join(", "),
-        counts: counts.join(", "),
-      };
-    };
-
-    const { placements, counts } = generateSpocPrefValues();
-
-    // Update prefs with new values
-    this.props.dispatch(ac.SetPref(PREF_SPOC_PLACEMENTS, placements));
-    this.props.dispatch(ac.SetPref(PREF_SPOC_COUNTS, counts));
-
-    // If contextual ads, sections, and one of the banners are enabled
-    // update the contextualBanner prefs to include the banner value and count
-    // Else, clear the prefs
-    if (PREF_CONTEXTUAL_ADS_ENABLED && PREF_SECTIONS_ENABLED) {
-      if (PREF_AD_SIZE_BILLBOARD && placements.includes("newtab_billboard")) {
-        this.props.dispatch(
-          ac.SetPref(PREF_CONTEXTUAL_BANNER_PLACEMENTS, "newtab_billboard")
-        );
-        this.props.dispatch(ac.SetPref(PREF_CONTEXTUAL_BANNER_COUNTS, "1"));
-      } else if (
-        PREF_AD_SIZE_LEADERBOARD &&
-        placements.includes("newtab_leaderboard")
-      ) {
-        this.props.dispatch(
-          ac.SetPref(PREF_CONTEXTUAL_BANNER_PLACEMENTS, "newtab_leaderboard")
-        );
-        this.props.dispatch(ac.SetPref(PREF_CONTEXTUAL_BANNER_COUNTS, "1"));
-      } else {
-        this.props.dispatch(ac.SetPref(PREF_CONTEXTUAL_BANNER_PLACEMENTS, ""));
-        this.props.dispatch(ac.SetPref(PREF_CONTEXTUAL_BANNER_COUNTS, ""));
-      }
-    }
-  }
-
   handleSectionsToggle(e) {
     const { pressed } = e.target;
     this.props.dispatch(ac.SetPref(PREF_SECTIONS_ENABLED, pressed));
     this.props.dispatch(
       ac.SetPref("discoverystream.sections.cards.enabled", pressed)
     );
-  }
-
-  sendConversionEvent() {
-    const detail = {
-      partnerId: "295BEEF7-1E3B-4128-B8F8-858E12AA660B",
-      lookbackDays: 7,
-      impressionType: "default",
-    };
-    const event = new CustomEvent("FirefoxConversionNotification", {
-      detail,
-      bubbles: true,
-      composed: true,
-    });
-    window?.dispatchEvent(event);
   }
 
   renderComponent(width, component) {
@@ -709,120 +579,6 @@ export class DiscoveryStreamAdminUI extends React.PureComponent {
     );
   }
 
-  handleAllizomToggle(e) {
-    const prefs = this.props.otherPrefs;
-    const unifiedAdsSpocsEnabled = prefs[PREF_UNIFIED_ADS_ENABLED];
-    if (!unifiedAdsSpocsEnabled) {
-      return;
-    }
-    const { pressed } = e.target;
-    const { dispatch } = this.props;
-    const allowedEndpoints = prefs[PREF_ALLOWED_ENDPOINTS];
-    const setPref = (pref = "", value = "") => {
-      dispatch(ac.SetPref(pref, value));
-    };
-    const clearPref = (pref = "") => {
-      dispatch(
-        ac.OnlyToMain({
-          type: at.CLEAR_PREF,
-          data: {
-            name: pref,
-          },
-        })
-      );
-    };
-    if (pressed) {
-      setPref(PREF_UNIFIED_ADS_ENDPOINT, "https://ads.allizom.org/");
-      setPref(
-        PREF_ALLOWED_ENDPOINTS,
-        `${allowedEndpoints},https://ads.allizom.org/`
-      );
-      setPref(
-        PREF_OHTTP_CONFIG,
-        "https://stage.ohttp-gateway.nonprod.webservices.mozgcp.net/ohttp-configs"
-      );
-      setPref(
-        PREF_OHTTP_RELAY,
-        "https://mozilla-ohttp-relay-test.edgecompute.app/"
-      );
-    } else {
-      clearPref(PREF_UNIFIED_ADS_ENDPOINT);
-      clearPref(PREF_ALLOWED_ENDPOINTS);
-      clearPref(PREF_OHTTP_CONFIG);
-      clearPref(PREF_OHTTP_RELAY);
-    }
-  }
-
-  renderSpocs() {
-    const { spocs } = this.props.state.DiscoveryStream;
-
-    const unifiedAdsSpocsEnabled =
-      this.props.otherPrefs[PREF_UNIFIED_ADS_ENABLED];
-
-    // Determine which mechanism is querying the UAPI ads server
-    const PREF_UNIFIED_ADS_ADSFEED_ENABLED = "unifiedAds.adsFeed.enabled";
-    const adsFeedEnabled =
-      this.props.otherPrefs[PREF_UNIFIED_ADS_ADSFEED_ENABLED];
-
-    const unifiedAdsEndpoint = this.props.otherPrefs[PREF_UNIFIED_ADS_ENDPOINT];
-    const spocsEndpoint = unifiedAdsSpocsEnabled
-      ? unifiedAdsEndpoint
-      : spocs.spocs_endpoint;
-
-    let spocsData = [];
-    let allizomEnabled = spocsEndpoint?.includes("allizom");
-
-    if (
-      spocs.data &&
-      spocs.data.newtab_spocs &&
-      spocs.data.newtab_spocs.items
-    ) {
-      spocsData = spocs.data.newtab_spocs.items || [];
-    }
-
-    return (
-      <React.Fragment>
-        <table>
-          <tbody>
-            <Row>
-              <td colSpan="2">
-                <moz-toggle
-                  id="sections-toggle"
-                  disabled={!unifiedAdsSpocsEnabled || null}
-                  pressed={allizomEnabled || null}
-                  ontoggle={this.handleAllizomToggle}
-                  label="Toggle allizom"
-                />
-              </td>
-            </Row>
-            <Row>
-              <td className="min">adsfeed enabled</td>
-              <td>{adsFeedEnabled ? "true" : "false"}</td>
-            </Row>
-            <Row>
-              <td className="min">spocs endpoint</td>
-              <td>{spocsEndpoint}</td>
-            </Row>
-            <Row>
-              <td className="min">Data last fetched</td>
-              <td>{relativeTime(spocs.lastUpdated)}</td>
-            </Row>
-          </tbody>
-        </table>
-        <h4>Spoc data</h4>
-        <table>
-          <tbody>{spocsData.map(spoc => this.renderStoryData(spoc))}</tbody>
-        </table>
-        <h4>Spoc frequency caps</h4>
-        <table>
-          <tbody>
-            {spocs.frequency_caps.map(spoc => this.renderStoryData(spoc))}
-          </tbody>
-        </table>
-      </React.Fragment>
-    );
-  }
-
   onStoryToggle(story) {
     const { toggledStories } = this.state;
     this.setState({
@@ -880,19 +636,6 @@ export class DiscoveryStreamAdminUI extends React.PureComponent {
     const { layout } = this.props.state.DiscoveryStream;
     const sectionsEnabled = this.props.otherPrefs[PREF_SECTIONS_ENABLED];
 
-    // Prefs for IAB Banners
-    const mediumRectangleEnabled =
-      this.props.otherPrefs[PREF_AD_SIZE_MEDIUM_RECTANGLE];
-    const billboardsEnabled = this.props.otherPrefs[PREF_AD_SIZE_BILLBOARD];
-    const leaderboardEnabled = this.props.otherPrefs[PREF_AD_SIZE_LEADERBOARD];
-    const spocPlacements = this.props.otherPrefs[PREF_SPOC_PLACEMENTS];
-    const mediumRectangleEnabledPressed =
-      mediumRectangleEnabled && spocPlacements.includes("newtab_rectangle");
-    const billboardPressed =
-      billboardsEnabled && spocPlacements.includes("newtab_billboard");
-    const leaderboardPressed =
-      leaderboardEnabled && spocPlacements.includes("newtab_leaderboard");
-
     return (
       <div>
         <button className="button" onClick={this.refreshCache}>
@@ -927,37 +670,6 @@ export class DiscoveryStreamAdminUI extends React.PureComponent {
             label="Toggle DS Sections"
           />
         </div>
-        {/* Collapsible Sections for experiments for easy on/off */}
-        <details className="details-section">
-          <summary>IAB Banner Ad Sizes</summary>
-          <div className="toggle-wrapper">
-            <moz-toggle
-              id="newtab_leaderboard"
-              pressed={leaderboardPressed || null}
-              ontoggle={this.toggleIABBanners}
-              label="Enable IAB Leaderboard"
-            />
-          </div>
-          <div className="toggle-wrapper">
-            <moz-toggle
-              id="newtab_billboard"
-              pressed={billboardPressed || null}
-              ontoggle={this.toggleIABBanners}
-              label="Enable IAB Billboard"
-            />
-          </div>
-          <div className="toggle-wrapper">
-            <moz-toggle
-              id="newtab_rectangle"
-              pressed={mediumRectangleEnabledPressed || null}
-              ontoggle={this.toggleIABBanners}
-              label="Enable IAB Medium Rectangle (MREC)"
-            />
-          </div>
-        </details>
-        <button className="button" onClick={this.sendConversionEvent}>
-          Send conversion event
-        </button>
         <h3>Layout</h3>
         {layout.map((row, rowIndex) => (
           <div key={`row-${rowIndex}`}>
@@ -968,8 +680,6 @@ export class DiscoveryStreamAdminUI extends React.PureComponent {
             ))}
           </div>
         ))}
-        <h3>Spocs</h3>
-        {this.renderSpocs()}
         <h3>Feeds Data</h3>
         <div className="large-data-container">{this.renderFeedsData()}</div>
         <h3>Impressions Data</h3>
