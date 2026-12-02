@@ -41,11 +41,11 @@ body {
   // rules for HNT wallpapers
   background-repeat: no-repeat;
   background-size: cover;
-  background-position: var(--newtab-wallpaper-backgroundPosition);
+  background-position: var(--newtab-wallpaper-backgroundPosition, center);
   background-attachment: fixed;
   background-image:
-    var(--newtab-wallpaper, ''),
-    linear-gradient(to right, var(--newtab-wallpaper-color, ''), var(--newtab-wallpaper-color, ''));
+    var(--newtab-wallpaper, var(--noema-default-wallpaper, none)),
+    linear-gradient(to right, var(--newtab-wallpaper-color, transparent), var(--newtab-wallpaper-color, transparent));
   overflow-y: auto;
 }
 
@@ -225,3 +225,13 @@ input {
 @import 'DSCard';
 
 // stylelint-enable no-invalid-position-at-import-rule
+
+@media (prefers-color-scheme: dark) and (not (forced-colors: active)) {
+  :root:not([lwt-newtab]) {
+    color-scheme: dark;
+    --noema-default-wallpaper: url("chrome://branding/content/noema-wallpaper.webp");
+    --newtab-background-color: #10171d;
+    --newtab-background-color-secondary: #172a34;
+    --newtab-wordmark-color: #f8f7f2;
+  }
+}

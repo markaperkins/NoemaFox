@@ -1,0 +1,29 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+@import url("noema-fonts.css");
+
+#aboutDialog {
+  font-family: "Noema Inter", system-ui, sans-serif;
+}
+
+#rightBox {
+  background-size: clamp(145px, 90%, 216px) auto;
+  padding-block-start: 64px;
+}
+
+#version {
+  font-family: "Noema DM Mono", monospace;
+}
+
+@media not (forced-colors: active) {
+  #aboutDialogContainer {
+    background-color: light-dark(#f8f7f2, #10171d);
+    color: light-dark(#10171d, #f8f7f2);
+  }
+
+  #bottomBox {
+    background-color: light-dark(#f0f0e9, #172a34);
+  }
+}

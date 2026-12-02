@@ -73,7 +73,6 @@ function init() {
     versionAttributes.isodate = `${year}-${month}-${day}`;
 
     document.getElementById("experimental").hidden = false;
-    document.getElementById("communityDesc").hidden = true;
   }
 
   // Use Fluent arguments for append version and the architecture of the build
@@ -125,14 +124,6 @@ function init() {
       window.close();
     });
   if (AppConstants.MOZ_UPDATER) {
-    document
-      .getElementById("aboutDialogHelpLink")
-      .addEventListener("click", () => {
-        openHelpLink("firefox-help");
-      });
-    document
-      .getElementById("submit-feedback")
-      .addEventListener("click", openFeedbackPage);
     document
       .getElementById("checkForUpdatesButton")
       .addEventListener("command", () => {

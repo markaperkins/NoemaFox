@@ -74,17 +74,10 @@ aboutdialog-channel-description = You are currently on the <label data-l10n-name
 warningDesc-version = { -brand-short-name } is experimental and may be unstable.
 
 aboutdialog-help-user = { -brand-product-name } Help
-aboutdialog-submit-feedback = Submit Feedback
-
-community-exp = <label data-l10n-name="community-exp-mozillaLink">{ -vendor-short-name }</label> is a <label data-l10n-name="community-exp-creditsLink">global community</label> working together to keep the Web open, public and accessible to all.
-
-community-2 = { -brand-short-name } is designed by <label data-l10n-name="community-mozillaLink">{ -vendor-short-name }</label>, a <label data-l10n-name="community-creditsLink">global community</label> working together to keep the Web open, public and accessible to all.
-
-helpus = Want to help? <label data-l10n-name="helpus-donateLink">Make a donation</label> or <label data-l10n-name="helpus-getInvolvedLink">get involved!</label>
+aboutdialog-noemafox-description = { -brand-short-name } is an open-source browser built for Noema. View the <label data-l10n-name="credits-link">project credits</label>.
+aboutdialog-noemafox-source = View the source on GitHub
 
 bottomLinks-license = Licensing Information
-bottom-links-terms = Terms of Use
-bottom-links-privacy = Privacy Notice
 
 # Example of resulting string: 66.0.1 (64-bit)
 # Variables:

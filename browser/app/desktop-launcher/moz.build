@@ -42,10 +42,13 @@ LDFLAGS = ["-SUBSYSTEM:WINDOWS", "-ENTRY:wmainCRTStartup"]
 USE_STATIC_MSVCRT = True
 Program("desktop-launcher")
 DisableStlWrapping()
+icon = "firefox"
+if CONFIG["MOZ_BRANDING_DIRECTORY"] == "browser/branding/noemafox":
+    icon = "noemafox"
 DEFINES["FIREFOX_ICO"] = '"%s/%s/%s.ico"' % (
     TOPSRCDIR,
     CONFIG["MOZ_BRANDING_DIRECTORY"],
-    "firefox",
+    icon,
 )
 
 RCINCLUDE = "desktop-launcher.rc"

@@ -181,10 +181,16 @@ if CONFIG["MOZ_LINUX_32_SSE2_STARTUP_ERROR"]:
     ]
 
 for icon in ("firefox", "document", "newwindow", "newtab", "pbmode", "document_pdf"):
+    filename = icon
+    if (
+        icon == "firefox"
+        and CONFIG["MOZ_BRANDING_DIRECTORY"] == "browser/branding/noemafox"
+    ):
+        filename = "noemafox"
     DEFINES[icon.upper() + "_ICO"] = '"%s/%s/%s.ico"' % (
         TOPSRCDIR,
         CONFIG["MOZ_BRANDING_DIRECTORY"],
-        icon,
+        filename,
     )
 
 if CONFIG["MOZ_ASAN"] or CONFIG["MOZ_DEBUG"]:

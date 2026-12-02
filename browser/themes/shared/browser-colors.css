@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 @import url("chrome://global/skin/design-system/toolbar.css");
+@import url("chrome://branding/content/noema-fonts.css");
 
 @layer tokens-foundation {
   /* These tokens are declared inside of tokens-foundation layer so that the
@@ -16,6 +17,35 @@
       --toolbox-text-color-inactive: InactiveCaptionText;
     }
   }
+}
+
+@media not (forced-colors: active) {
+  :root:not([lwtheme]) {
+    --noema-surface: light-dark(#f8f7f2, #10171d);
+    --noema-raised-surface: light-dark(#eeeee7, #172a34);
+    --noema-border: light-dark(#d1d8d7, #304651);
+    --noema-text: light-dark(#10171d, #f8f7f2);
+    --toolbox-background-color: var(--noema-surface);
+    --toolbox-background-color-inactive: var(--noema-surface);
+    --toolbox-text-color: var(--noema-text);
+    --toolbox-text-color-inactive: var(--noema-text);
+    --toolbar-bgcolor: var(--noema-raised-surface);
+    --toolbar-color: var(--noema-text);
+    --toolbar-field-background-color: var(--noema-surface);
+    --toolbar-field-focus-background-color: var(--noema-raised-surface);
+    --toolbar-field-text-color: var(--noema-text);
+    --toolbar-field-border-color: var(--noema-border);
+    --chrome-content-separator-color: var(--noema-border);
+    --arrowpanel-background: var(--noema-raised-surface);
+    --arrowpanel-color: var(--noema-text);
+    --arrowpanel-border-color: var(--noema-border);
+    --focus-outline-color: light-dark(#246460, #69d8cd);
+    --tab-selected-bgcolor: var(--noema-raised-surface);
+  }
+}
+
+#navigator-toolbox {
+  font-family: "Noema Inter", system-ui, sans-serif;
 }
 
 :root {
