@@ -8,10 +8,15 @@
 
 "use strict";
 
-Services.scriptloader.loadSubScript(
-  "chrome://mochitests/content/browser/toolkit/mozapps/update/tests/browser/head.js",
-  this
-);
+if (
+  ChromeUtils.importESModule("resource://gre/modules/AppConstants.sys.mjs")
+    .AppConstants.MOZ_UPDATER
+) {
+  Services.scriptloader.loadSubScript(
+    "chrome://mochitests/content/browser/toolkit/mozapps/update/tests/browser/head.js",
+    this
+  );
+}
 Services.scriptloader.loadSubScript(
   "chrome://mochitests/content/browser/browser/components/profiles/tests/browser/head.js",
   this
