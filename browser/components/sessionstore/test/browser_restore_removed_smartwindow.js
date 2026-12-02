@@ -14,12 +14,18 @@ add_task(async function test_restore_window_without_smart_window() {
             tabs: [
               {
                 entries: [
-                  { url: "chrome://browser/content/aiwindow/firstrun.html" },
-                  { url: "about:robots" },
+                  {
+                    url: "chrome://browser/content/aiwindow/firstrun.html",
+                    triggeringPrincipal_base64,
+                  },
+                  { url: "about:robots", triggeringPrincipal_base64 },
                 ],
                 index: 1,
               },
-              { entries: [{ url: "about:about" }], index: 1 },
+              {
+                entries: [{ url: "about:about", triggeringPrincipal_base64 }],
+                index: 1,
+              },
             ],
           },
         ],
@@ -31,7 +37,7 @@ add_task(async function test_restore_window_without_smart_window() {
       !win.document.documentElement.hasAttribute("ai-window"),
       "The saved window has ordinary browser chrome"
     );
-    const restored = JSON.parse(ss.getWindowState(win)).windows[0];
+    const restored = ss.getWindowState(win).windows[0];
     Assert.deepEqual(
       restored.tabs.map(tab => tab.entries.map(entry => entry.url)),
       [["about:newtab", "about:robots"], ["about:about"]],

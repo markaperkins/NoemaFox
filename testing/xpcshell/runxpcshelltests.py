@@ -2110,7 +2110,9 @@ class XPCShellTests:
         # defined we pass 'grePath/$appDirKey' for the -a parameter of the xpcshell
         # test harness.
         appDirKey = None
-        if "appname" in self.mozInfo:
+        if self.mozInfo.get("buildapp") == "browser":
+            appDirKey = "firefox-appdir"
+        elif "appname" in self.mozInfo:
             appDirKey = self.mozInfo["appname"] + "-appdir"
 
         # We have to do this before we run tests that depend on having the node

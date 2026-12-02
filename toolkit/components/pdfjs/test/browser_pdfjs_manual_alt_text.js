@@ -12,11 +12,7 @@ add_task(async function test_manual_alt_text_survives_pdf_save() {
     ],
   });
 
-  const filePicker = SpecialPowers.MockFilePicker;
-  filePicker.init();
-  filePicker.setFiles([new FileUtils.File(getTestFilePath("moz.png"))]);
-  filePicker.returnValue = filePicker.returnOK;
-  registerCleanupFunction(() => filePicker.cleanup());
+  const image = await IOUtils.read(getTestFilePath("moz.png"));
 
   const url =
     "https://example.com/browser/toolkit/components/pdfjs/test/file_pdfjs_test.pdf";
@@ -29,7 +25,20 @@ add_task(async function test_manual_alt_text_survives_pdf_save() {
       ]);
 
       await enableEditor(browser, "Stamp", 1);
-      await clickOn(browser, "#editorStampAddImage");
+      await SpecialPowers.spawn(browser, [image], bytes => {
+        const imageFile = new content.File([bytes], "moz.png", {
+          type: "image/png",
+        });
+        const clipboardData = new content.DataTransfer();
+        clipboardData.items.add(imageFile);
+        content.document.dispatchEvent(
+          new content.ClipboardEvent("paste", {
+            bubbles: true,
+            cancelable: true,
+            clipboardData,
+          })
+        );
+      });
       await waitForSelector(browser, "#newAltTextDialog[open]");
       const description = "A manually described test image.";
       await SpecialPowers.spawn(browser, [description], text => {

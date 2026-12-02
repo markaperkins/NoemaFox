@@ -46,28 +46,18 @@ async function ensureIcon(tab, expectedIcon) {
       let computedStyle = content.window.getComputedStyle(
         content.document.body
       );
-      await ContentTaskUtils.waitForCondition(
-        () => computedStyle.getPropertyValue("--newtab-search-icon") != "null",
-        "Search Icon not set."
-      );
-
+      const iconValue = () =>
+        computedStyle.getPropertyValue("--newtab-search-icon");
       if (icon.startsWith("blob:")) {
-        // We don't check the data here as `browser_contentSearch.js` performs
-        // those checks.
-        Assert.ok(
-          computedStyle
-            .getPropertyValue("--newtab-search-icon")
-            .startsWith("url(blob:"),
-          "Should have a blob URL"
+        await ContentTaskUtils.waitForCondition(
+          () => iconValue().startsWith("url(blob:"),
+          "The search icon should use a blob URL"
         );
-        return computedStyle
-          .getPropertyValue("--newtab-search-icon")
-          .slice(4, -1);
+        return iconValue().slice(4, -1);
       }
-      Assert.equal(
-        computedStyle.getPropertyValue("--newtab-search-icon"),
-        `url(${icon})`,
-        "Should have the expected icon"
+      await ContentTaskUtils.waitForCondition(
+        () => iconValue() === `url(${icon})`,
+        "The expected search icon should be visible"
       );
       return icon;
     }
@@ -112,10 +102,10 @@ async function ensurePlaceholder(tab, expectedId, expectedEngine) {
   );
 }
 
-async function runNewTabTest() {
+async function runNewTabTest(win = window) {
   let tab = await BrowserTestUtils.openNewForegroundTab({
     url: "about:newtab",
-    gBrowser,
+    gBrowser: win.gBrowser,
     waitForLoad: false,
   });
 
@@ -178,7 +168,7 @@ add_task(async function test_content_search_permanent_private_browsing() {
   });
 
   let win = await BrowserTestUtils.openNewBrowserWindow();
-  await runNewTabTest();
+  await runNewTabTest(win);
   await BrowserTestUtils.closeWindow(win);
   await SpecialPowers.popPrefEnv();
 });

@@ -11,8 +11,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   ActivityStream: "resource://newtab/lib/ActivityStream.sys.mjs",
   ObjectUtils: "resource://gre/modules/ObjectUtils.sys.mjs",
   ProfileAge: "resource://gre/modules/ProfileAge.sys.mjs",
-  TelemetryReportingPolicy:
-    "resource://gre/modules/TelemetryReportingPolicy.sys.mjs",
 });
 
 const ABOUT_URL = "about:newtab";
@@ -77,30 +75,14 @@ export const AboutNewTab = {
       }
     );
 
-    // ActivityStream.init() also sets this default,
-    // but it is gated behind TOU acceptance, which is too late for
-    // about:welcome's first-screen impression.
-    // Setting it here lets AboutWelcomeTelemetry and ASRouter
-    // telemetry submit pings before TOU is accepted while Glean gates the
-    // upload on datareporting.healthreport.uploadEnabled.
-    const AStelemetryPref = "browser.newtabpage.activity-stream.telemetry";
-    if (
-      Services.prefs.getPrefType(AStelemetryPref) ===
-      Services.prefs.PREF_INVALID
-    ) {
-      Services.prefs
-        .getDefaultBranch("")
-        .setBoolPref(AStelemetryPref, AppConstants.MOZILLA_OFFICIAL);
-    }
-
-    // More initialization happens here
     this.toggleActivityStream(true);
     this.initialized = true;
 
-    Services.obs.addObserver(
-      this,
-      lazy.TelemetryReportingPolicy.TELEMETRY_TOU_ACCEPTED_OR_INELIGIBLE
-    );
+    Services.tm.dispatchToMainThread(() => {
+      if (this.initialized) {
+        this.onBrowserReady().catch(console.error);
+      }
+    });
   },
 
   /**
@@ -243,10 +225,6 @@ export const AboutNewTab = {
     }
     try {
       Services.obs.removeObserver(this, TOPIC_APP_QUIT);
-      Services.obs.removeObserver(
-        this,
-        lazy.TelemetryReportingPolicy.TELEMETRY_TOU_ACCEPTED_OR_INELIGIBLE
-      );
     } catch (e) {
       // If init failed before registering these observers, removeObserver may throw.
       // Safe to ignore during shutdown.
@@ -284,21 +262,8 @@ export const AboutNewTab = {
   // nsIObserver implementation
 
   observe(subject, topic) {
-    switch (topic) {
-      case TOPIC_APP_QUIT: {
-        this.uninit();
-        break;
-      }
-      case lazy.TelemetryReportingPolicy.TELEMETRY_TOU_ACCEPTED_OR_INELIGIBLE: {
-        Services.obs.removeObserver(
-          this,
-          lazy.TelemetryReportingPolicy.TELEMETRY_TOU_ACCEPTED_OR_INELIGIBLE
-        );
-
-        // Avoid running synchronously during this event that's used for timing
-        Services.tm.dispatchToMainThread(() => this.onBrowserReady());
-        break;
-      }
+    if (topic === TOPIC_APP_QUIT) {
+      this.uninit();
     }
   },
 };

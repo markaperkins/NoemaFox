@@ -55,7 +55,9 @@ add_task(async function explicitSearchWithoutSuggestions() {
             "The address bar returned no query suggestions"
           );
           await submit(browser, win, "sample query");
-          await searchInSearchbar("toolbar query", win);
+          const searchbar = win.document.getElementById("searchbar");
+          searchbar.focus();
+          searchbar.value = "toolbar query";
           await submit(browser, win, "toolbar query");
         }
       );

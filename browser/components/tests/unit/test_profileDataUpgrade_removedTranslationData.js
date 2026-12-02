@@ -22,8 +22,9 @@ add_task(async function test_remove_only_translation_collections() {
     await collection.importChanges({}, 1, [
       { id: "record", last_modified: 1 },
     ]);
-    await collection.saveAttachment("record", { source: "fixture" });
-    await collection.saveAttachment("orphan", { source: "fixture" });
+    for (const id of ["record", "orphan"]) {
+      await collection.saveAttachment(id, { record: { id } });
+    }
   }
 
   const pref = "browser.translations.enable";

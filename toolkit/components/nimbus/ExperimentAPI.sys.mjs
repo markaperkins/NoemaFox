@@ -491,7 +491,8 @@ export const ExperimentAPI = new (class {
     );
 
     this.#prefValues.aiFeaturesEnabled = Services.prefs.getStringPref(
-      Prefs.AI_FEATURES_ENABLED
+      Prefs.AI_FEATURES_ENABLED,
+      "blocked"
     );
 
     this.#studiesEnabled =

@@ -670,6 +670,7 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
       usedLimits[key] = 0;
     }
 
+    const addedResults = [];
     let groupResults = state.resultsByGroup.get(groupConst);
     while (
       groupResults?.length &&
