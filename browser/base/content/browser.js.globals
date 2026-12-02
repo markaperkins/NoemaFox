@@ -133,7 +133,6 @@
   "SubDialog",
   "SubDialogManager",
   "TabCrashHandler",
-  "TabsSetupFlowManager",
   "TaskbarTabsChrome",
   "TelemetryEnvironment",
   "UITour",
