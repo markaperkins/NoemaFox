@@ -1618,18 +1618,6 @@ export var UITour = {
           lazy.ResetProfile.resetSupported()
         );
         break;
-      case "aiControls":
-        this.sendPageCallback(aBrowser, aCallbackID, {
-          default: Services.prefs.getStringPref(
-            "browser.ai.control.default",
-            "available"
-          ),
-          translations: Services.prefs.getStringPref(
-            "browser.ai.control.translations",
-            "default"
-          ),
-        });
-        break;
       default:
         lazy.log.error(
           "getConfiguration: Unknown configuration requested: " + aConfiguration

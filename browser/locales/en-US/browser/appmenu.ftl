@@ -41,8 +41,6 @@ appmenuitem-print =
   .label = Print…
 appmenuitem-find-in-page =
     .label = Find in Page…
-appmenuitem-translate =
-    .label = Translate Page…
 appmenuitem-zoom =
     .value = Zoom
 appmenuitem-more-tools =
@@ -302,9 +300,6 @@ appmenu-help-not-deceptive =
 
 appmenu-customizetoolbar =
     .label = Customize toolbar…
-appmenu-abouttranslations =
-    .label = Translate…
-
 appmenu-developer-tools-subheader = Browser tools
 appmenu-developer-tools-extensions =
     .label = Extensions for developers

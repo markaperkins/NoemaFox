@@ -45,7 +45,7 @@ skip-if = [
 
 ["test_profileDataUpgrade_removedSmartWindow.js"]
 
-["test_startupTelemetry_aiControlBlocking.js"]
+["test_profileDataUpgrade_removedTranslationData.js"]
 
 ["test_startupTelemetry_launchMethod.js"]
 run-if = [

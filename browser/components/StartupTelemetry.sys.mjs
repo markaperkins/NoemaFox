@@ -76,7 +76,6 @@ export let StartupTelemetry = {
       () => this.startupConditions(),
       () => this.httpsOnlyState(),
       () => this.globalPrivacyControl(),
-      () => this.aiControlBlocking(),
       () => this.launchOnLoginState(),
     ];
     if (this._willUseExpensiveTelemetry) {
@@ -361,38 +360,6 @@ export let StartupTelemetry = {
     Services.prefs.addObserver(FEATURE_PREF_ENABLED, _checkGPCPref);
     Services.prefs.addObserver(FUNCTIONALITY_PREF_ENABLED, _checkGPCPref);
     _checkGPCPref();
-  },
-
-  aiControlBlocking() {
-    const GLOBAL_AI_PREF = "browser.ai.control.default";
-    const AI_CONTROL_FEATURES = {
-      "browser.ai.control.translations": "translations",
-    };
-    const _checkAiControlPrefs = async () => {
-      const globalIsBlocked =
-        Services.prefs.getStringPref(GLOBAL_AI_PREF, null) === "blocked";
-      Glean.browser.globalAiControlIsBlocking.set(globalIsBlocked);
-
-      for (let [pref, key] of Object.entries(AI_CONTROL_FEATURES)) {
-        let controlState = Services.prefs.getStringPref(pref, "");
-        let isBlocked =
-          controlState === "blocked" ||
-          (controlState == "default" && globalIsBlocked);
-        Glean.browser.aiControlIsBlocking[key].set(isBlocked);
-      }
-    };
-
-    Services.prefs.addObserver(GLOBAL_AI_PREF, _checkAiControlPrefs);
-    for (let pref in AI_CONTROL_FEATURES) {
-      Services.prefs.addObserver(pref, _checkAiControlPrefs);
-    }
-    _checkAiControlPrefs();
-    return () => {
-      Services.prefs.removeObserver(GLOBAL_AI_PREF, _checkAiControlPrefs);
-      for (let pref in AI_CONTROL_FEATURES) {
-        Services.prefs.removeObserver(pref, _checkAiControlPrefs);
-      }
-    };
   },
 
   // check if the launcher was used to open firefox

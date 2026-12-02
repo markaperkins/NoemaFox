@@ -510,10 +510,6 @@
               "copyProfileSelect": {
                 "state": "",
                 "value": ""
-              },
-              "aiControlTranslationsSelect": {
-                "state": "available",
-                "value": "available"
               }
             }
           },

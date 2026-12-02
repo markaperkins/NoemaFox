@@ -1343,38 +1343,6 @@ const POLICIES_TESTS = [
       "dom.xslt.enabled": false,
     },
   },
-
-  // AIControls - all features locked via Default.Locked
-  {
-    policies: {
-      AIControls: {
-        Default: { Value: "blocked", Locked: true },
-        Translations: { Value: "available" },
-      },
-    },
-    lockedPrefs: {
-      "browser.ai.control.default": "blocked",
-      "browser.ai.control.translations": "available",
-      "browser.translations.enable": true,
-    },
-  },
-
-  // AIControls - per-feature locked override
-  {
-    policies: {
-      AIControls: {
-        Default: { Value: "blocked", Locked: true },
-        Translations: { Value: "available", Locked: false },
-      },
-    },
-    lockedPrefs: {
-      "browser.ai.control.default": "blocked",
-    },
-    unlockedPrefs: {
-      "browser.ai.control.translations": "available",
-      "browser.translations.enable": true,
-    },
-  },
 ];
 
 add_task(async function test_policy_simple_prefs() {

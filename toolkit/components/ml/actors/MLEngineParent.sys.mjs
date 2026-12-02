@@ -3,6 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
 import { MLTelemetry } from "chrome://global/content/ml/MLTelemetry.sys.mjs";
+import { RemoteSettingsManager } from "chrome://global/content/ml/Utils.sys.mjs";
 
 /**
  * @import { MLEngineChild } from "./MLEngineChild.sys.mjs"
@@ -17,8 +18,8 @@ import { MLTelemetry } from "chrome://global/content/ml/MLTelemetry.sys.mjs";
  *   RemoteSettingsInferenceOptions,
  *   StatusByEngineId,
  *   SyncEvent,
+ *   WasmRecord,
  * } from "../ml.d.ts"
- * @import { WasmRecord } from "../../translations/translations.d.ts"
  * @import { ModelHub } from "chrome://global/content/ml/ModelHub.sys.mjs"
  * @import { ProgressAndStatusCallbackParams } from "chrome://global/content/ml/Utils.sys.mjs"
  * @import { PipelineOptions } from "chrome://global/content/ml/EngineProcess.sys.mjs";
@@ -27,7 +28,6 @@ import { MLTelemetry } from "chrome://global/content/ml/MLTelemetry.sys.mjs";
 const lazy = XPCOMUtils.declareLazy({
   RemoteSettings: "resource://services-settings/remote-settings.sys.mjs",
   Utils: "resource://services-settings/Utils.sys.mjs",
-  TranslationsParent: "resource://gre/actors/TranslationsParent.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
   ModelHub: "chrome://global/content/ml/ModelHub.sys.mjs",
@@ -211,7 +211,7 @@ export class MLEngineParent extends JSProcessActorParent {
    *
    * NOTE: Invalidating this keepAlive does not guarantee that the process will
    * exit, and this actor may be re-used if it does not (e.g. because the
-   * inference process was kept alive by TranslationsEngine).
+   * process was kept alive by another inference client).
    *
    * @type {nsIContentParentKeepAlive | null}
    */
@@ -606,7 +606,7 @@ export class MLEngineParent extends JSProcessActorParent {
    */
   static async #getWasmArrayRecord(client, backend) {
     const wasmRecords = /** @type {WasmRecord[]} */ (
-      await lazy.TranslationsParent.getMaxSupportedVersionRecords(client, {
+      await RemoteSettingsManager.getMaxSupportedVersionRecords(client, {
         filters: {
           name: MLEngineParent.WASM_FILENAME[
             backend || MLEngineParent.DEFAULT_BACKEND

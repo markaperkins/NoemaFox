@@ -58,6 +58,8 @@ The sidebar chatbot has been removed from source, including provider integration
 
 Smart Window has been removed from source, including the separate window and startup routes, assistant, Smart Bar and provider, chat history and memories, prompts, rollout and onboarding hooks, support styles, and the page extraction and tool policy code that served the assistant. NoemaFox restores saved ordinary tabs and substitutes a new tab for retired assistant pages. It also deletes the old assistant profile data and retires cache ownership by engine ID, preserving files shared with other engines. Profile cleanup and session restore have regression coverage. Package and runtime verification are pending.
 
+Full-page and selection translation have been removed from the source, including the translation engine, address-bar and selection controls, language-pack downloads, and the AI settings and policies that managed the removed features. The language detector still serves Reader View and WebExtensions. NoemaFox clears retired translation preferences, permissions, and local model collections. Package and runtime verification are pending.
+
 ## Upstream references
 
 - [Firefox ESR source](https://github.com/mozilla-firefox/firefox/tree/FIREFOX_153_8_0esr_RELEASE)

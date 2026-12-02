@@ -54,49 +54,6 @@ var gBrowserInit = {
   idleTasksFinished: Promise.withResolvers(),
   _reducedProtectionPrefObserver: null,
 
-  /**
-   * Handles considerations when the enabled state of the Translations feature
-   * changes during runtime, such as being blocked or re-enabled in the AI Settings.
-   */
-  _translationsEnabledStateObserver: {
-    observe(_subject, topic, data) {
-      if (topic !== "translations:enabled-state-changed") {
-        console.warn(`received unexpected topic: ${topic}`);
-        return;
-      }
-
-      // Ensures that the Application Menu correctly includes or omits the translate-page menu item.
-      XULBrowserWindow._updateElementsForContentType();
-
-      if (data === "enabled") {
-        // When the feature is re-enabled, ensure that actor instances exist for all tabs.
-        // This loop is synchronous, but should be lightweight to instantiate only the actor objects.
-        // Any expensive work is scheduled asynchronously to the event loop by the actor itself after construction.
-        for (const tab of gBrowser.tabs) {
-          try {
-            const windowGlobal =
-              tab.linkedBrowser?.browsingContext?.currentWindowGlobal;
-
-            if (
-              !windowGlobal ||
-              windowGlobal.isClosed ||
-              !windowGlobal.isCurrentGlobal
-            ) {
-              // This tab's windowGlobal is not relevant to create a Translations actor.
-              continue;
-            }
-
-            // Ensure that a Translations actor instance is (re)created for each open tab that is allowed to have one.
-            windowGlobal.getActor("Translations");
-          } catch {
-            // Not every tab is allowed to have a Translations actor, which is okay.
-            // See ActorManagerParent for the official allow list of URLs.
-          }
-        }
-      }
-    },
-  },
-
   _setupFirstContentWindowPaintPromise() {
     let lastTransactionId = window.windowUtils.lastTransactionId;
     let layerTreeListener = () => {
@@ -306,19 +263,6 @@ var gBrowserInit = {
     gBrowser.addEventListener("DOMUpdateBlockedRedirect", e =>
       PopupAndRedirectBlockerObserver.handleEvent(e)
     );
-    gBrowser.addEventListener(
-      "TranslationsParent:LanguageState",
-      FullPageTranslationsPanel
-    );
-    gBrowser.addEventListener(
-      "TranslationsParent:OfferTranslation",
-      FullPageTranslationsPanel
-    );
-    gBrowser.tabContainer.addEventListener("TabSelect", () => {
-      FullPageTranslationsPanel.onLocationChange(gBrowser.selectedBrowser);
-    });
-    gBrowser.addTabsProgressListener(FullPageTranslationsPanel);
-
     window.addEventListener("AppCommand", HandleAppCommandEvent, true);
 
     if (!gMultiProcessBrowser) {
@@ -517,11 +461,6 @@ var gBrowserInit = {
     Services.obs.addObserver(gXPInstallObserver, "addon-install-confirmation");
     Services.obs.addObserver(gKeywordURIFixup, "keyword-uri-fixup");
     Services.obs.addObserver(gLocaleChangeObserver, "intl:app-locales-changed");
-    TranslationsParent.ensurePrefObservers();
-    Services.obs.addObserver(
-      this._translationsEnabledStateObserver,
-      "translations:enabled-state-changed"
-    );
     Services.obs.addObserver(
       gSerialDeviceObserver,
       "serial-device-state-changed"
@@ -1271,10 +1210,6 @@ var gBrowserInit = {
       Services.obs.removeObserver(
         gLocaleChangeObserver,
         "intl:app-locales-changed"
-      );
-      Services.obs.removeObserver(
-        this._translationsEnabledStateObserver,
-        "translations:enabled-state-changed"
       );
       Services.obs.removeObserver(
         gSerialDeviceObserver,

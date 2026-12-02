@@ -82,26 +82,7 @@ function getVisibleMenuItems(aMenu) {
         if (item.id != FRAME_OS_PID) {
           ok(key, "menuitem " + item.id + " has an access key");
         }
-        // These entries already had overlapping access keys and we are keeping
-        // their existing ones to avoid disorienting users by changing them.
-        // The duplicate access keys do work, you just have to hit the access
-        // key more than once to use them.
-        // This test did not catch the duplicate access keys initially because
-        // it only tests the entries in the context menu by default and the
-        // Send Tab entry was originally only in the context menu if the user is
-        // signed in. See Bug 2035895.
-        const allowedAccessKeyDuplicates = [
-          "context-translate-selection",
-          "context-sendlinktodevice",
-        ];
-
-        if (
-          accessKeys[key] &&
-          !(
-            allowedAccessKeyDuplicates.includes(item.id) &&
-            allowedAccessKeyDuplicates.includes(accessKeys[key])
-          )
-        ) {
+        if (accessKeys[key]) {
           ok(
             false,
             "menuitem " + item.id + " has same accesskey as " + accessKeys[key]

@@ -73,7 +73,6 @@ DIRS += [
     "taskbartabs",
     "textrecognition",
     "topsites",
-    "translations",
     "uitour",
     "urlbar",
     "webrtc",

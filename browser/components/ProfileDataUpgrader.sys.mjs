@@ -13,6 +13,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
     "resource:///modules/FirefoxBridgeExtensionUtils.sys.mjs",
   LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
   ModelHub: "chrome://global/content/ml/ModelHub.sys.mjs",
+  Database: "resource://services-settings/Database.sys.mjs",
   PlacesUIUtils: "moz-src:///browser/components/places/PlacesUIUtils.sys.mjs",
   UsageReporting: "resource://gre/modules/UsageReporting.sys.mjs",
 });
@@ -80,6 +81,34 @@ export let ProfileDataUpgrader = {
         })
       )
     );
+  },
+
+  async removeTranslationData() {
+    for (const branch of ["browser.translations.", "browser.ai.control."]) {
+      for (const pref of Services.prefs.getChildList(branch)) {
+        Services.prefs.clearUserPref(pref);
+      }
+    }
+    Services.prefs.clearUserPref("browser.translation.neverForLanguages");
+    Services.perms.removeByType("translations");
+
+    if (!(await indexedDB.databases()).some(db => db.name === "remote-settings")) {
+      return;
+    }
+
+    for (const bucket of ["main", "main-preview"]) {
+      for (const collection of [
+        "translations-models",
+        "translations-models-v2",
+        "translations-wasm",
+        "translations-wasm-v2",
+      ]) {
+        // Use the local collection store without registering a sync client.
+        const database = new lazy.Database(bucket + "/" + collection);
+        await database.clear();
+        await database.pruneAttachments([]);
+      }
+    }
   },
 
   async removeSemanticHistoryIndex() {

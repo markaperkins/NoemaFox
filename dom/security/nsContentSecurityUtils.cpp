@@ -620,7 +620,7 @@ bool nsContentSecurityUtils::IsEvalAllowed(JSContext* cx,
       "resource://testing-common/content-task.js"_ns,
 
       // Tracked by Bug 1584605
-      "resource://gre/modules/translations/cld-worker.js"_ns,
+      "resource://gre/modules/languagedetector/cld-worker.js"_ns,
 
       // require.js implements a script loader for workers. It uses eval
       // to load the script; but injection is only possible in situations
@@ -1281,7 +1281,6 @@ static nsLiteralCString sStyleSrcUnsafeInlineAllowList[] = {
     "chrome://browser/content/preferences/dialogs/siteDataSettings.xhtml"_ns,
     "chrome://browser/content/preferences/dialogs/sitePermissions.xhtml"_ns,
     "chrome://browser/content/preferences/dialogs/syncChooseWhatToSync.xhtml"_ns,
-    "chrome://browser/content/preferences/dialogs/translations.xhtml"_ns,
     "chrome://browser/content/preferences/fxaPairDevice.xhtml"_ns,
     "chrome://browser/content/safeMode.xhtml"_ns,
     "chrome://browser/content/sanitize_v2.xhtml"_ns,

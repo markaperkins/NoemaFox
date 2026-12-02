@@ -322,7 +322,6 @@ export const LogLevel = {
 export const AllowedBoolean = [false, true];
 
 /**
- * @import { TranslationsEngineParent } from "../../translations/actors/TranslationsEngineParent.sys.mjs"
  * @import { StaticEmbeddingsOptions } from "./backends/StaticEmbeddingsPipeline.d.ts"
  */
 
@@ -1069,13 +1068,6 @@ export class EngineProcess {
   }
 
   /**
-   * @returns {Promise<TranslationsEngineParent>}
-   */
-  static async getTranslationsEngineParent() {
-    return EngineProcess.#getEngineActor({ actorName: "TranslationsEngine" });
-  }
-
-  /**
    * @returns {Promise<MLEngineParent>}
    */
   static async getMLEngineParent() {
@@ -1127,16 +1119,6 @@ export class EngineProcess {
         keepAlive.invalidateKeepAlive();
       }
     }
-  }
-
-  /**
-   * Send the `ForceShutdown` message to the TranslationsEngine, terminating
-   * running engines, and potentially leading to "inference" process shutdown.
-   */
-  static destroyTranslationsEngine() {
-    return EngineProcess.#forceShutdownEngine({
-      actorName: "TranslationsEngine",
-    });
   }
 
   /**

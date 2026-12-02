@@ -128,42 +128,6 @@ export var Policies = {
     },
   },
 
-  AIControls: {
-    onBeforeAddons(manager, param) {
-      const features = [
-        [
-          "Translations",
-          ["browser.translations.enable"],
-          "browser.ai.control.translations",
-        ],
-      ];
-
-      const defaultItem = param.Default;
-      const defaultLocked = defaultItem?.Locked ?? false;
-
-      for (const [key, prefs, aiControlPref] of features) {
-        let item = param[key] ?? defaultItem;
-        if (!item) {
-          continue;
-        }
-        let value = item.Value;
-        let locked = item.Locked ?? defaultLocked;
-        PoliciesUtils.setDefaultPref(aiControlPref, value, locked);
-        for (const pref of prefs) {
-          PoliciesUtils.setDefaultPref(pref, value === "available", locked);
-        }
-      }
-
-      if (defaultItem) {
-        PoliciesUtils.setDefaultPref(
-          "browser.ai.control.default",
-          defaultItem.Value,
-          defaultLocked
-        );
-      }
-    },
-  },
-
   AllowedDomainsForApps: {
     onBeforeAddons(manager, param) {
       Services.obs.addObserver(function (subject) {
@@ -3381,23 +3345,6 @@ export var Policies = {
     },
   },
 
-  TranslateEnabled: {
-    onBeforeAddons(manager, param) {
-      let policies = Services.policies.getActivePolicies();
-      if (policies.AIControls?.Translations || policies.AIControls?.Default) {
-        lazy.log.warn(
-          "Ignoring TranslateEnabled policy in favor of AIControls"
-        );
-        return;
-      }
-      setAndLockPref("browser.translations.enable", param);
-      setAndLockPref(
-        "browser.ai.control.translations",
-        param ? "enabled" : "blocked"
-      );
-    },
-  },
-
   UserMessaging: {
     onBeforeAddons(manager, param) {
       if ("ExtensionRecommendations" in param) {
@@ -3411,24 +3358,6 @@ export var Policies = {
         PoliciesUtils.setDefaultPref(
           "browser.newtabpage.activity-stream.asrouter.userprefs.cfr.features",
           param.FeatureRecommendations,
-          param.Locked
-        );
-
-        // We use the mostRecentTargetLanguages pref to control the
-        // translations panel intro. Setting a language value simulates a
-        // first translation, which skips the intro panel for users with
-        // FeatureRecommendations disabled.
-        const topWebPreferredLanguage = Services.locale.acceptLanguages
-          .split(",")[0]
-          .trim();
-
-        const preferredLanguage = topWebPreferredLanguage.length
-          ? topWebPreferredLanguage
-          : Services.locale.appLocaleAsBCP47;
-
-        PoliciesUtils.setDefaultPref(
-          "browser.translations.mostRecentTargetLanguages",
-          param.FeatureRecommendations ? "" : preferredLanguage,
           param.Locked
         );
       }

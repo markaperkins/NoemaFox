@@ -146,7 +146,6 @@ const ENTRYPOINT_TRACKED_CONTEXT_MENU_IDS = {
 const PREFERENCES_PANES = [
   "paneAbout",
   "paneAccessibility",
-  "paneAi",
   "paneAppearance",
   "paneContainers",
   "paneDownloads",

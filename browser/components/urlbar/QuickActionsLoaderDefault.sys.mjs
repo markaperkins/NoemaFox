@@ -14,7 +14,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   ResetProfile: "resource://gre/modules/ResetProfile.sys.mjs",
   ScreenshotsUtils:
     "moz-src:///browser/components/screenshots/ScreenshotsUtils.sys.mjs",
-  TranslationsParent: "resource://gre/actors/TranslationsParent.sys.mjs",
 });
 
 import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
@@ -278,28 +277,6 @@ const DEFAULT_ACTIONS = {
     icon: "chrome://mozapps/skin/extensions/category-themes.svg",
     label: "quickactions-themes",
     onPick: openAddonsUrl("addons://list/theme"),
-  },
-  translate: {
-    l10nCommands: ["quickactions-cmd-translate"],
-    icon: "chrome://browser/skin/translations.svg",
-    label: "quickactions-translate",
-    isVisible: () => {
-      return (
-        lazy.TranslationsParent.AIFeature.isEnabled &&
-        Services.prefs.getBoolPref(
-          "browser.translations.quickAction.enabled",
-          false
-        )
-      );
-    },
-    onPick: async (_queryContext, controller) => {
-      await lazy.TranslationsParent.openAboutTranslationsPage({
-        browserWindow: controller.browserWindow,
-        targetLanguage: "derive",
-      });
-
-      return { focusContent: true };
-    },
   },
   update: {
     l10nCommands: ["quickactions-cmd-update"],

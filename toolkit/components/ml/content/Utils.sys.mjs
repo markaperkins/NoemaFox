@@ -20,7 +20,6 @@ ChromeUtils.defineESModuleGetters(
     MLEngine: "resource://gre/actors/MLEngineParent.sys.mjs",
     EngineProcess: "chrome://global/content/ml/EngineProcess.sys.mjs",
     RemoteSettings: "resource://services-settings/remote-settings.sys.mjs",
-    TranslationsParent: "resource://gre/actors/TranslationsParent.sys.mjs",
     FEATURES: "chrome://global/content/ml/EngineProcess.sys.mjs",
     PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
   },
@@ -865,6 +864,54 @@ export class BlockListManager {
  */
 export class RemoteSettingsManager {
   /**
+   * Get the newest compatible record for each key in a versioned ML collection.
+   */
+  static async getMaxSupportedVersionRecords(
+    client,
+    {
+      filters = {},
+      minSupportedMajorVersion,
+      maxSupportedMajorVersion,
+      lookupKey = record => record.name,
+    }
+  ) {
+    if (!minSupportedMajorVersion || !maxSupportedMajorVersion) {
+      throw new Error("A minimum and maximum major version must be specified.");
+    }
+
+    const records = await client.get({
+      filters,
+      syncIfEmpty: true,
+      loadDumpIfNewer: false,
+      verifySignature: false,
+    });
+    const minimum = minSupportedMajorVersion + ".0a";
+    const upperBound = (maxSupportedMajorVersion + 1) + ".0a";
+    const latest = new Map();
+
+    for (const record of records) {
+      if (!record.version) {
+        throw new Error("Expected the record to have a version.");
+      }
+      if (
+        Services.vc.compare(record.version, minimum) < 0 ||
+        Services.vc.compare(record.version, upperBound) >= 0
+      ) {
+        continue;
+      }
+
+      const key = lookupKey(record);
+      const current = latest.get(key);
+      if (!current || Services.vc.compare(record.version, current.version) > 0) {
+        latest.set(key, record);
+      }
+    }
+
+    return [...latest.values()];
+  }
+
+
+  /**
    * The cached remote settings clients that downloads the data.
    *
    * @type {Record<string, RemoteSettingsClient>}
@@ -954,7 +1001,7 @@ export class RemoteSettingsManager {
     let records = [];
 
     if (majorVersion) {
-      records = await lazy.TranslationsParent.getMaxSupportedVersionRecords(
+      records = await RemoteSettingsManager.getMaxSupportedVersionRecords(
         client,
         {
           filters,

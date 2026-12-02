@@ -4702,27 +4702,6 @@ modules:
           - *mixedpuppy
         machine_name: webextensions
     machine_name: toolkit
-  - machine_name: translation
-    name: Translation
-    description: Support for translation in Firefox, and the infrastructure to train
-      new translation language models.
-    includes:
-      - toolkit/components/translations/**/*
-      - browser/components/translations/**/*
-    excludes: []
-    owners:
-      - *nordzilla
-    peers:
-      - *gregtatum
-      - *epavlov
-      - *marco
-    meta:
-      group: dev-platform
-      url: https://github.com/mozilla/firefox-translations-training https://github.com/mozilla/firefox-translations-models
-        https://github.com/mozilla/firefox-translations-evaluations https://github.com/mozilla/firefox-translations
-      components:
-        - Firefox::Translation
-      review_group: translations-reviewers
   - machine_name: tree_sheriffs
     name: Tree Sheriffs
     description: Tree Sheriffs aid developers to easily, quickly, and seamlessly land

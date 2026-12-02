@@ -960,8 +960,6 @@ toolkit/components/printing/tests/simplifyArticleSample.html
 toolkit/components/processtools/tests/browser/dummy.html
 toolkit/components/reader/tests/browser/readerModeArticleMedium.html
 toolkit/components/reader/tests/browser/readerModeArticleShort.html
-toolkit/components/translations/content/translations.html
-toolkit/components/translations/tests/browser/translations-tester-no-tag.html
 toolkit/components/url-classifier/tests/mochitest/classifiedAnnotatedFrame.html
 toolkit/components/url-classifier/tests/mochitest/classifiedAnnotatedPBFrame.html
 toolkit/components/url-classifier/tests/mochitest/classifierFrame.html
@@ -1225,7 +1223,7 @@ toolkit/components/pdfjs/content/web
 toolkit/components/reader/Readerable.sys.mjs
 
 # Generated & special files in cld2
-toolkit/components/translations/cld2/
+toolkit/components/languagedetector/cld2/
 
 # Uses preprocessing
 toolkit/mozapps/update/tests/data/xpcshellConstantsPP.js
@@ -1240,8 +1238,6 @@ tools/tryselect/selectors/chooser/templates/chooser.html
 # Ignore preprocessed *(P)refs.js files in update-packaging.
 tools/update-packaging/**/*refs.js
 
-# Ignore pre-generated webpack and typescript transpiled files for translations
-browser/extensions/translations/extension/
 
 # "scaffolding" used by uniffi which isn't valid JS in its original form.
 toolkit/components/uniffi-bindgen-gecko-js/src/templates/js/
@@ -1541,9 +1537,7 @@ toolkit/components/protobuf/
 toolkit/components/reader/readability/
 toolkit/components/reputationservice/chromium/
 toolkit/components/resistfingerprinting/content/gl-matrix.js
-toolkit/components/translations/cld2/
-toolkit/components/translations/bergamot-translator/thirdparty
-toolkit/components/translations/bergamot-translator/bergamot-translator.js
+toolkit/components/languagedetector/cld2/
 toolkit/components/url-classifier/chromium/
 toolkit/components/utils/mozjexl.sys.mjs
 toolkit/content/vendor/react/

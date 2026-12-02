@@ -340,9 +340,6 @@
       "chrome://browser/content/tabbrowser/tab-hover-preview.mjs": [
         "../../../browser/components/tabbrowser/content/tab-hover-preview.mjs"
       ],
-      "chrome://browser/content/translations/TranslationsPanelShared.sys.mjs": [
-        "../../../browser/components/translations/content/TranslationsPanelShared.sys.mjs"
-      ],
       "chrome://browser/content/urlbar/SearchModeSwitcher.mjs": [
         "../../../browser/components/urlbar/content/SearchModeSwitcher.mjs"
       ],
@@ -640,27 +637,6 @@
       "chrome://global/content/reader/moz-slider.mjs": [
         "../../../toolkit/components/reader/moz-slider.mjs"
       ],
-      "chrome://global/content/translations/TranslationsFeature.sys.mjs": [
-        "../../../toolkit/components/translations/TranslationsFeature.sys.mjs"
-      ],
-      "chrome://global/content/translations/TranslationsTelemetry.sys.mjs": [
-        "../../../toolkit/components/translations/TranslationsTelemetry.sys.mjs"
-      ],
-      "chrome://global/content/translations/TranslationsUtils.mjs": [
-        "../../../toolkit/components/translations/TranslationsUtils.mjs"
-      ],
-      "chrome://global/content/translations/Translator.mjs": [
-        "../../../toolkit/components/translations/content/Translator.mjs"
-      ],
-      "chrome://global/content/translations/bergamot-translator.js": [
-        "../../../toolkit/components/translations/bergamot-translator/bergamot-translator.js"
-      ],
-      "chrome://global/content/translations/translations-document.sys.mjs": [
-        "../../../toolkit/components/translations/content/translations-document.sys.mjs"
-      ],
-      "chrome://global/content/translations/translations-engine.sys.mjs": [
-        "../../../toolkit/components/translations/content/translations-engine.sys.mjs"
-      ],
       "chrome://global/content/vendor/Redux.sys.mjs": [
         "../../../toolkit/content/vendor/react/Redux.sys.mjs"
       ],
@@ -717,9 +693,6 @@
       ],
       "chrome://mochitests/content/browser/js/xpconnect/tests/browser/worker_source.mjs": [
         "../../../js/xpconnect/tests/browser/worker_source.mjs"
-      ],
-      "chrome://mochitests/content/browser/toolkit/components/translations/tests/browser/translations-test.mjs": [
-        "../../../toolkit/components/translations/tests/browser/translations-test.mjs"
       ],
       "chrome://mochitests/content/chrome/dom/network/tests/tcpsocket_test.sys.mjs": [
         "../../../dom/network/tests/tcpsocket_test.sys.mjs"
@@ -5629,9 +5602,6 @@
       "resource://gre/actors/SelectParent.sys.mjs": [
         "../../../toolkit/actors/SelectParent.sys.mjs"
       ],
-      "resource://gre/actors/TranslationsParent.sys.mjs": [
-        "../../../toolkit/components/translations/actors/TranslationsParent.sys.mjs"
-      ],
       "resource://gre/actors/ViewSourcePageChild.sys.mjs": [
         "../../../toolkit/actors/ViewSourcePageChild.sys.mjs"
       ],
@@ -6862,8 +6832,8 @@
       "resource://gre/modules/third_party/jsesc/jsesc.mjs": [
         "../../../toolkit/modules/third_party/jsesc/jsesc.mjs"
       ],
-      "resource://gre/modules/translations/LanguageDetector.sys.mjs": [
-        "../../../toolkit/components/translations/LanguageDetector.sys.mjs"
+      "resource://gre/modules/languagedetector/LanguageDetector.sys.mjs": [
+        "../../../toolkit/components/languagedetector/LanguageDetector.sys.mjs"
       ],
       "resource://gre/modules/vtt.sys.mjs": [
         "../../../dom/media/webvtt/vtt.sys.mjs"

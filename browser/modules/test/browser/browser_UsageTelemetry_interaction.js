@@ -22,7 +22,6 @@ const AREAS = [
 
   "preferencesPaneAbout",
   "preferencesPaneAccessibility",
-  "preferencesPaneAi",
   "preferencesPaneAppearance",
   "preferencesPaneContainers",
   "preferencesPaneDownloads",

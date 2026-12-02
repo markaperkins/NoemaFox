@@ -291,3 +291,29 @@ export type TypedArray =
   | Uint32Array
   | Float32Array
   | Float64Array;
+
+export interface WasmRecord {
+  // e.g. "0d4db293-a17c-4085-9bd8-e2e146c85000"
+  id: string;
+  // The name of the Wasm project.
+  name: string;
+  // The human readable identifier for the release. e.g. "v0.4.4"
+  release: string;
+  // The commit hash for the project that generated the wasm.
+  revision: string;
+  // The license of the wasm, as a https://spdx.org/licenses/
+  license: string;
+  // The semver number, used for handling future format changes. e.g. 1.0
+  version: string;
+  // The sha256 hash of the decompressed file
+  decompressedHash: string;
+  // The size of the decompressed wasm file (bytes)
+  decompressedSize: number;
+  // The file attachment for this record
+  attachment: Attachment;
+  // e.g. 1673455932527
+  last_modified: string;
+  // A JEXL expression to determine whether this record should be pulled from Remote Settings
+  // See: https://remote-settings.readthedocs.io/en/latest/target-filters.html#filter-expressions
+  filter_expression: string;
+}

@@ -81,7 +81,7 @@ DIRS += [
     "startup",
     "statusfilter",
     "telemetry",
-    "translations",
+    "languagedetector",
     "thumbnails",
     "timermanager",
     "tooltiptext",

@@ -1634,6 +1634,13 @@ BrowserGlue.prototype = {
           .catch(console.error);
       }
 
+      const removedTranslationData = "browser.migration.removedTranslationData";
+      if (!Services.prefs.getBoolPref(removedTranslationData, false)) {
+        lazy.ProfileDataUpgrader.removeTranslationData()
+          .then(() => Services.prefs.setBoolPref(removedTranslationData, true))
+          .catch(console.error);
+      }
+
       const removedHistoryIndex = "browser.migration.removedSemanticHistoryIndex";
       if (!Services.prefs.getBoolPref(removedHistoryIndex, false)) {
         lazy.ProfileDataUpgrader.removeSemanticHistoryIndex()

@@ -2,12 +2,11 @@
  * http://creativecommons.org/publicdomain/zero/1.0/ */
 
 // Smoke test for the top-level Languages settings pane: its sidebar entry
-// exists and the pane hosts the four migrated groups.
+// exists and the pane hosts the language and spell check groups.
 
 const LANGUAGE_GROUP_IDS = [
   "browserLanguage",
   "websiteLanguage",
-  "translations",
   "spellCheck",
 ];
 

@@ -30,36 +30,6 @@
       }
     },
 
-    "AIControls": {
-      "type": "object",
-      "properties": {
-        "Default": {
-          "type": "object",
-          "properties": {
-            "Value": {
-              "type": "string",
-              "enum": ["available", "blocked"]
-            },
-            "Locked": {
-              "type": "boolean"
-            }
-          }
-        },
-        "Translations": {
-          "type": "object",
-          "properties": {
-            "Value": {
-              "type": "string",
-              "enum": ["available", "blocked"]
-            },
-            "Locked": {
-              "type": "boolean"
-            }
-          }
-        }
-      }
-    },
-
     "AllowedDomainsForApps": {
       "type": "string"
     },
@@ -1767,10 +1737,6 @@
         }
       },
       "required": ["Title", "URL"]
-    },
-
-    "TranslateEnabled": {
-      "type": "boolean"
     },
 
     "UserMessaging": {

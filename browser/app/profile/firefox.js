@@ -1381,11 +1381,7 @@ pref("accessibility.typeaheadfind.flashBar", 1);
 pref("browser.preferences.experimental.hidden", false);
 // Whether we show the "More from Mozilla" section.
 pref("browser.preferences.moreFromMozilla", true);
-// Whether we show the "AI Controls" pane.
-pref("browser.preferences.aiControls", true);
-// Whether to show unavailable AI controls regardless of region/locale
-// restrictions. This is intended for localizers to be able to see the strings.
-pref("browser.preferences.aiControls.showUnavailable", false);
+
 
 // Used by settings to track whether the user customized advanced
 // performance settings. Not used directly elsewhere.
@@ -2318,22 +2314,6 @@ pref("media.videocontrols.picture-in-picture.auto-close.enabled", true);
 pref("media.videocontrols.picture-in-picture.auto-close.timeoutMs", 1000);
 
 pref("media.contextmenu.video-overlay-detection", true);
-// TODO (Bug 1817084) - This pref is used for managing translation preferences
-// in the Firefox Translations addon. It should be removed when the addon is
-// removed.
-pref("browser.translation.neverForLanguages", "");
-
-// Enable Firefox translations powered by the Bergamot translations
-// engine https://browser.mt/.
-pref("browser.translations.enable", true);
-
-// Enable Firefox Select translations powered by Bergamot translations
-// engine https://browser.mt/.
-pref("browser.translations.select.enable", true);
-
-// Enable the Translations QuickAction in the URL bar.
-pref("browser.translations.quickAction.enabled", true);
-
 // Telemetry settings.
 // Determines if Telemetry pings can be archived locally.
 pref("toolkit.telemetry.archive.enabled", true);
@@ -3299,11 +3279,6 @@ pref("browser.shareqrcode.embed_logo", true);
 // are expected to go away once a standardized alternative becomes
 // available.
 pref("svg.context-properties.content.allowed-domains", "profile.accounts.firefox.com,profile.stage.mozaws.net");
-
-// Preference that allows individual users to disable Firefox Translations.
-#ifdef NIGHTLY_BUILD
-  pref("extensions.translations.disabled", true);
-#endif
 
 #if defined(XP_MACOSX) || defined(XP_WIN)
 pref("browser.firefoxbridge.enabled", false);

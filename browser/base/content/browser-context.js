@@ -206,9 +206,6 @@ document.addEventListener(
           });
           break;
         }
-        case "context-translate-selection":
-          gContextMenu.openSelectTranslationsPanel(event);
-          break;
         case "context-showonlythisframe":
           gContextMenu.showOnlyThisFrame();
           break;

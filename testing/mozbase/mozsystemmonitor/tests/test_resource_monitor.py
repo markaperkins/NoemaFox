@@ -481,8 +481,8 @@ class TestResourceMonitor(unittest.TestCase):
         monitor.start()
         self._process_output(
             monitor,
-            'console.error: (new Error("Unable to retrieve the translation models.",'
-            ' "resource://gre/actors/TranslationsParent.sys.mjs", 2674))',
+            'console.error: (new Error("Unable to load the downloaded file.",'
+            ' "resource://gre/modules/Downloads.sys.mjs", 2674))',
         )
         self._process_output(
             monitor, 'console.warn: "No view for invalid view, switching to default"'

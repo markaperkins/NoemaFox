@@ -249,14 +249,6 @@ const CONFIG_PANES = Object.freeze({
     iconSrc: "chrome://global/skin/icons/eye.svg",
     visible: () => srdSectionPrefs.all,
   },
-  ai: {
-    l10nId: "preferences-ai-controls-header3",
-    iconSrc: "chrome://global/skin/icons/highlights.svg",
-    groupIds: ["aiControlsDescription", "aiFeatures", "aiStatesDescription"],
-    module: "chrome://browser/content/preferences/config/aiFeatures.mjs",
-    visible: () =>
-      Services.prefs.getBoolPref("browser.preferences.aiControls", false),
-  },
   downloads: {
     l10nId: "pane-downloads3",
     iconSrc: "chrome://browser/skin/downloads/downloads.svg",
@@ -321,13 +313,8 @@ const CONFIG_PANES = Object.freeze({
   },
   languages: {
     l10nId: "preferences-languages-header3",
-    iconSrc: "chrome://browser/skin/translations.svg",
-    groupIds: [
-      "browserLanguage",
-      "websiteLanguage",
-      "translations",
-      "spellCheck",
-    ],
+    iconSrc: "chrome://browser/skin/languages.svg",
+    groupIds: ["browserLanguage", "websiteLanguage", "spellCheck"],
     module: "chrome://browser/content/preferences/config/languages.mjs",
     visible: () => srdSectionEnabled("languages"),
   },
@@ -431,17 +418,6 @@ const CONFIG_PANES = Object.freeze({
     iconSrc: "chrome://global/skin/icons/cursor-arrow.svg",
     module: "chrome://browser/content/preferences/config/tabs-browsing.mjs",
     visible: () => srdSectionEnabled("tabsBrowsing"),
-  },
-  translations: {
-    parent: srdSectionEnabled("languages") ? "languages" : "general",
-    l10nId: "settings-translations-subpage-header",
-    groupIds: [
-      "translationsAutomaticTranslation",
-      "translationsDownloadLanguages",
-    ],
-    iconSrc: "chrome://browser/skin/translations.svg",
-    module: "chrome://browser/content/preferences/config/translations.mjs",
-    visible: () => srdSectionEnabled("translations"),
   },
   containers: {
     parent: srdSectionEnabled("tabsBrowsing") ? "tabsBrowsing" : "general",
