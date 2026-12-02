@@ -8,7 +8,7 @@ import {
   repeat,
 } from "chrome://global/content/vendor/lit.all.mjs";
 import { MozLitElement } from "chrome://global/content/lit-utils.mjs";
-import { navigateToLink } from "chrome://browser/content/firefoxview/helpers.mjs";
+import { navigateToLink } from "chrome://browser/content/taboverview/helpers.mjs";
 
 /**
  * An empty state card to be used throughout Firefox View
@@ -63,7 +63,7 @@ class FxviewEmptyState extends MozLitElement {
     return html`
       <link
         rel="stylesheet"
-        href="chrome://browser/content/firefoxview/fxview-empty-state.css"
+        href="chrome://browser/content/taboverview/fxview-empty-state.css"
       />
       <card-container
         hideHeader="true"

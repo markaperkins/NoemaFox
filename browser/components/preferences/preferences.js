@@ -212,7 +212,7 @@ const CONFIG_PANES = Object.freeze({
     l10nId: "about-firefox-header",
     iconSrc: "chrome://browser/skin/sidebar/browser-mark.svg",
     groupIds: ["updates", "support"],
-    module: "chrome://browser/content/preferences/config/about-firefox.mjs",
+    module: "chrome://browser/content/preferences/config/about-browser.mjs",
     visible: () => srdSectionPrefs.all,
   },
   accessibility: {

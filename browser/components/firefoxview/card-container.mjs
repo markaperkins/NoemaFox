@@ -128,7 +128,7 @@ class CardContainer extends MozLitElement {
     return html`
       <link
         rel="stylesheet"
-        href="chrome://browser/content/firefoxview/card-container.css"
+        href="chrome://browser/content/taboverview/card-container.css"
       />
       ${when(
         this.toggleDisabled,

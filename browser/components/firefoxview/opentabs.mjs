@@ -13,7 +13,7 @@ import { MAX_TABS_FOR_RECENT_BROWSING } from "./helpers.mjs";
 import { searchTabList } from "./search-helpers.mjs";
 import { ViewPage, ViewPageContent } from "./viewpage.mjs";
 // eslint-disable-next-line import/no-unassigned-import
-import "chrome://browser/content/firefoxview/opentabs-tab-list.mjs";
+import "chrome://browser/content/taboverview/opentabs-tab-list.mjs";
 // eslint-disable-next-line import/no-unassigned-import
 import "chrome://global/content/elements/moz-label.mjs";
 
@@ -204,11 +204,11 @@ class OpenTabsInView extends ViewPage {
     return html`
       <link
         rel="stylesheet"
-        href="chrome://browser/content/firefoxview/view-opentabs.css"
+        href="chrome://browser/content/taboverview/view-opentabs.css"
       />
       <link
         rel="stylesheet"
-        href="chrome://browser/content/firefoxview/firefoxview.css"
+        href="chrome://browser/content/taboverview/tab-overview.css"
       />
       <div class="sticky-container bottom-fade">
         <h2 class="page-header" data-l10n-id="firefoxview-opentabs-header"></h2>
@@ -531,7 +531,7 @@ class OpenTabsInViewCard extends ViewPageContent {
     return html`
       <link
         rel="stylesheet"
-        href="chrome://browser/content/firefoxview/firefoxview.css"
+        href="chrome://browser/content/taboverview/tab-overview.css"
       />
       <card-container
         ?preserveCollapseState=${this.recentBrowsing}
@@ -766,7 +766,7 @@ class OpenTabsContextMenu extends MozLitElement {
     return html`
       <link
         rel="stylesheet"
-        href="chrome://browser/content/firefoxview/firefoxview.css"
+        href="chrome://browser/content/taboverview/tab-overview.css"
       />
       <panel-list data-tab-type="opentabs">
         <panel-item

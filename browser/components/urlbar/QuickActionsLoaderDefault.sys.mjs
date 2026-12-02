@@ -129,7 +129,7 @@ const DEFAULT_ACTIONS = {
   },
   firefoxview: {
     l10nCommands: ["quickactions-cmd-firefoxview"],
-    icon: "chrome://browser/skin/firefox-view.svg",
+    icon: "chrome://browser/skin/tab-overview.svg",
     label: "quickactions-firefoxview",
     onPick: (_queryContext, controller) => {
       controller.browserWindow.FirefoxViewHandler.openTab();

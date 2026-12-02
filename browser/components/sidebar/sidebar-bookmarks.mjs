@@ -10,7 +10,7 @@ import { SidebarPage } from "./sidebar-page.mjs";
 import {
   navigateToLink,
   escapeHtmlEntities,
-} from "chrome://browser/content/firefoxview/helpers.mjs";
+} from "chrome://browser/content/taboverview/helpers.mjs";
 // eslint-disable-next-line import/no-unassigned-import
 import "chrome://browser/content/sidebar/sidebar-bookmark-list.mjs";
 

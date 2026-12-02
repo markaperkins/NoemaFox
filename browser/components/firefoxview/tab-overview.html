@@ -13,14 +13,14 @@
     <meta name="color-scheme" content="light dark" />
     <title data-l10n-id="firefoxview-page-title"></title>
     <link rel="localization" href="branding/brand.ftl" />
-    <link rel="localization" href="browser/firefoxView.ftl" />
+    <link rel="localization" href="browser/tabOverview.ftl" />
     <link rel="localization" href="browser/sidebar.ftl" />
     <link rel="localization" href="toolkit/global/textActions.ftl" />
     <link rel="localization" href="toolkit/branding/brandings.ftl" />
     <link rel="localization" href="browser/migrationWizard.ftl" />
     <link
       rel="stylesheet"
-      href="chrome://browser/content/firefoxview/firefoxview.css"
+      href="chrome://browser/content/taboverview/tab-overview.css"
     />
     <script src="chrome://browser/content/contentTheme.js"></script>
   </head>
@@ -36,13 +36,13 @@
       <moz-page-nav-button
         view="opentabs"
         data-l10n-id="firefoxview-opentabs-nav"
-        iconSrc="chrome://browser/content/firefoxview/view-opentabs.svg"
+        iconSrc="chrome://browser/content/taboverview/view-opentabs.svg"
       >
       </moz-page-nav-button>
       <moz-page-nav-button
         view="recentlyclosed"
         data-l10n-id="firefoxview-recently-closed-nav"
-        iconSrc="chrome://browser/content/firefoxview/view-recentlyclosed.svg"
+        iconSrc="chrome://browser/content/taboverview/view-recentlyclosed.svg"
       >
       </moz-page-nav-button>
       <moz-page-nav-button
@@ -73,7 +73,7 @@
       </div>
     </main>
     <script
-      src="chrome://browser/content/firefoxview/firefoxview.mjs"
+      src="chrome://browser/content/taboverview/tab-overview.mjs"
       type="module"
     ></script>
   </body>

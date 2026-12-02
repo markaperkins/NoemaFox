@@ -183,7 +183,7 @@ add_task(async function supportedActionsOnly() {
 add_task(async function customizableIconLogo() {
   const message = getTestMessage();
   message.id = "TEST_BMB_BAR_BUTTON_4";
-  let iconUrl = "chrome://browser/content/callout-tab-pickup.svg";
+  const iconUrl = "chrome://branding/content/about-logo.svg";
   message.content.logo = {
     imageURL: iconUrl,
   };
@@ -199,7 +199,7 @@ add_task(async function customizableIconLogo() {
   ok(doc.querySelector("#fxms-bmb-button"), "Bookmarks Bar Button exists");
   Assert.strictEqual(
     doc.querySelector("#fxms-bmb-button").style.listStyleImage,
-    'url("chrome://browser/content/callout-tab-pickup.svg")',
+    `url("${iconUrl}")`,
     `Should use customizable logo URL`
   );
 

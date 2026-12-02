@@ -12,9 +12,9 @@ import { MAX_TABS_FOR_RECENT_BROWSING } from "./helpers.mjs";
 import { searchTabList } from "./search-helpers.mjs";
 import { ViewPage } from "./viewpage.mjs";
 // eslint-disable-next-line import/no-unassigned-import
-import "chrome://browser/content/firefoxview/card-container.mjs";
+import "chrome://browser/content/taboverview/card-container.mjs";
 // eslint-disable-next-line import/no-unassigned-import
-import "chrome://browser/content/firefoxview/fxview-tab-list.mjs";
+import "chrome://browser/content/taboverview/fxview-tab-list.mjs";
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
@@ -339,7 +339,7 @@ class RecentlyClosedTabsInView extends ViewPage {
         class="empty-state recentlyclosed"
         ?isInnerCard=${this.recentBrowsing}
         ?isSelectedTab=${this.selectedTab}
-        mainImageUrl="chrome://browser/content/firefoxview/history-empty.svg"
+        mainImageUrl="chrome://browser/content/taboverview/history-empty.svg"
       >
       </fxview-empty-state>
     `;
@@ -349,7 +349,7 @@ class RecentlyClosedTabsInView extends ViewPage {
     return html`
       <link
         rel="stylesheet"
-        href="chrome://browser/content/firefoxview/firefoxview.css"
+        href="chrome://browser/content/taboverview/tab-overview.css"
       />
       ${when(
         !this.recentBrowsing,

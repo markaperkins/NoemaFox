@@ -3,30 +3,28 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 browser.jar:
-    content/browser/firefoxview/card-container.css
-    content/browser/firefoxview/card-container.mjs
-    content/browser/firefoxview/firefoxview.html
-    content/browser/firefoxview/firefoxview.mjs
-    content/browser/firefoxview/history.css
-    content/browser/firefoxview/history.mjs
-    content/browser/firefoxview/opentabs.mjs
-    content/browser/firefoxview/view-opentabs.css
-    content/browser/firefoxview/recentbrowsing.mjs
-    content/browser/firefoxview/firefoxview.css
-    content/browser/firefoxview/fxview-empty-state.css
-    content/browser/firefoxview/fxview-empty-state.mjs
-    content/browser/firefoxview/helpers.mjs
-    content/browser/firefoxview/search-helpers.mjs
-    content/browser/firefoxview/fxview-tab-list.css
-    content/browser/firefoxview/fxview-tab-list.mjs
-    content/browser/firefoxview/fxview-tab-row.css
-    content/browser/firefoxview/opentabs-tab-list.css
-    content/browser/firefoxview/opentabs-tab-list.mjs
-    content/browser/firefoxview/opentabs-tab-row.css
-    content/browser/firefoxview/recentlyclosed.mjs
-    content/browser/firefoxview/viewpage.mjs
-    content/browser/firefoxview/history-empty.svg (content/history-empty.svg)
-    content/browser/callout-tab-pickup.svg (content/callout-tab-pickup.svg)
-    content/browser/callout-tab-pickup-dark.svg (content/callout-tab-pickup-dark.svg)
-    content/browser/firefoxview/view-opentabs.svg (content/view-opentabs.svg)
-    content/browser/firefoxview/view-recentlyclosed.svg (content/view-recentlyclosed.svg)
+    content/browser/taboverview/card-container.css
+    content/browser/taboverview/card-container.mjs
+    content/browser/taboverview/tab-overview.html
+    content/browser/taboverview/tab-overview.mjs
+    content/browser/taboverview/history.css
+    content/browser/taboverview/history.mjs
+    content/browser/taboverview/opentabs.mjs
+    content/browser/taboverview/view-opentabs.css
+    content/browser/taboverview/recentbrowsing.mjs
+    content/browser/taboverview/tab-overview.css
+    content/browser/taboverview/fxview-empty-state.css
+    content/browser/taboverview/fxview-empty-state.mjs
+    content/browser/taboverview/helpers.mjs
+    content/browser/taboverview/search-helpers.mjs
+    content/browser/taboverview/fxview-tab-list.css
+    content/browser/taboverview/fxview-tab-list.mjs
+    content/browser/taboverview/fxview-tab-row.css
+    content/browser/taboverview/opentabs-tab-list.css
+    content/browser/taboverview/opentabs-tab-list.mjs
+    content/browser/taboverview/opentabs-tab-row.css
+    content/browser/taboverview/recentlyclosed.mjs
+    content/browser/taboverview/viewpage.mjs
+    content/browser/taboverview/history-empty.svg (content/history-empty.svg)
+    content/browser/taboverview/view-opentabs.svg (content/view-opentabs.svg)
+    content/browser/taboverview/view-recentlyclosed.svg (content/view-recentlyclosed.svg)

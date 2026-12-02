@@ -4,7 +4,7 @@
 
 toolbar-button-firefox-view-2 =
   .label = { -firefoxview-brand-name }
-  .tooltiptext = View recent browsing across windows and devices
+  .tooltiptext = View recent browsing across windows
 
 menu-tools-firefox-view =
   .label = { -firefoxview-brand-name }
@@ -20,47 +20,6 @@ firefoxview-page-label =
 
 # Used instead of the localized relative time when a timestamp is within a minute or so of now
 firefoxview-just-now-timestamp = Just now
-
-firefoxview-syncedtabs-signin-header-2 = Your { -brand-product-name } on all your devices
-firefoxview-syncedtabs-signin-description-2 = To see tabs you have open on your phone and other devices, sign in or sign up for an account. With an account, you can also sync your passwords, history, and more.
-firefoxview-syncedtabs-signin-primarybutton-2 = Sign in
-
-firefoxview-syncedtabs-adddevice-header-2 = Grab tabs from anywhere
-firefoxview-syncedtabs-adddevice-description-2 = Sign in to { -brand-product-name } on your phone or another computer to see tabs here. Learn how to <a data-l10n-name="url">connect additional devices</a>.
-firefoxview-syncedtabs-adddevice-primarybutton = Try { -brand-product-name } for mobile
-
-firefoxview-tabpickup-synctabs-primarybutton = Sync open tabs
-
-firefoxview-syncedtabs-synctabs-header = Update your sync settings
-firefoxview-syncedtabs-synctabs-description = To see tabs from other devices, you need to sync your open tabs.
-
-firefoxview-syncedtabs-loading-header = Sync in progress
-firefoxview-syncedtabs-loading-description = When it’s done, you’ll see any tabs you have open on other devices. Check back soon.
-
-firefoxview-tabpickup-fxa-admin-disabled-header = Your organization has disabled sync
-firefoxview-tabpickup-fxa-disabled-by-policy-description = { -brand-short-name } is not able to sync tabs between devices because your organization has disabled syncing.
-
-firefoxview-tabpickup-network-offline-header = Check your internet connection
-firefoxview-tabpickup-network-offline-description = If you’re using a firewall or proxy, check that { -brand-short-name } has permission to access the web.
-firefoxview-tabpickup-network-offline-primarybutton = Try again
-
-firefoxview-tabpickup-sync-error-header = We’re having trouble syncing
-firefoxview-tabpickup-generic-sync-error-description = { -brand-short-name } can’t reach the syncing service right now. Try again in a few moments.
-firefoxview-tabpickup-sync-error-primarybutton = Try again
-
-firefoxview-tabpickup-sync-disconnected-header = Turn on syncing to continue
-firefoxview-tabpickup-sync-disconnected-description = To grab your tabs, you’ll need to allow syncing in { -brand-short-name }.
-firefoxview-tabpickup-sync-disconnected-primarybutton = Turn on sync in settings
-
-firefoxview-tabpickup-password-locked-header = Enter your Primary Password to view tabs
-firefoxview-tabpickup-password-locked-description = To grab your tabs, you’ll need to enter the Primary Password for { -brand-short-name }.
-firefoxview-tabpickup-password-locked-link = Learn more
-firefoxview-tabpickup-password-locked-primarybutton = Enter Primary Password
-firefoxview-syncedtab-password-locked-link = <a data-l10n-name="syncedtab-password-locked-link">Learn more</a>
-
-firefoxview-tabpickup-signed-out-header = Sign in to reconnect
-firefoxview-tabpickup-signed-out-description2 = To reconnect and grab your tabs, sign in to your account.
-firefoxview-tabpickup-signed-out-primarybutton = Sign in
 
 # Variables:
 #   $tabTitle (string) - Title of tab being dismissed
@@ -105,14 +64,6 @@ firefoxview-recently-closed-nav = Recently closed tabs
   .title = Recently closed tabs
 firefoxview-recently-closed-header = Recently closed tabs
 
-## Tabs from other devices refers in this context refers to synced tabs from other devices
-
-firefoxview-synced-tabs-nav = Tabs from other devices
-  .title = Tabs from other devices
-firefoxview-synced-tabs-header = Tabs from other devices
-
-##
-
 # Used for a link in collapsible cards, in the ’Recent browsing’ page of Firefox View
 firefoxview-view-all-link = View all
 
@@ -148,10 +99,6 @@ firefoxview-search-text-box-bookmarks =
 # Placeholder for the input field to search in recently closed tabs ("search" is a verb).
 firefoxview-search-text-box-recentlyclosed =
   .placeholder = Search recently closed tabs
-
-# Placeholder for the input field to search in tabs from other devices ("search" is a verb).
-firefoxview-search-text-box-tabs =
-  .placeholder = Search tabs
 
 # Placeholder for the input field to search in open tabs ("search" is a verb).
 firefoxview-search-text-box-opentabs =
@@ -230,12 +177,6 @@ firefoxview-import-history-description = Make { -brand-short-name } your go-to b
 firefoxview-recentlyclosed-empty-header = Closed a tab too soon?
 firefoxview-recentlyclosed-empty-description = Here you’ll find the tabs you recently closed, so you can reopen any of them quickly.
 firefoxview-recentlyclosed-empty-description-two = To find tabs from longer ago, view your <a data-l10n-name="history-url">browsing history</a>.
-
-## This message is displayed below the name of another connected device when it doesn't have any open tabs.
-
-firefoxview-syncedtabs-device-notabs = No tabs open on this device
-
-firefoxview-syncedtabs-connect-another-device = Connect another device
 
 firefoxview-pinned-tabs =
   .title = Pinned Tabs

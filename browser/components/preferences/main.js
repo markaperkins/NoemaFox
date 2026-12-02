@@ -55,7 +55,7 @@ importIntoWindow(
   "chrome://browser/content/preferences/config/accessibility.mjs"
 );
 importIntoWindow(
-  "chrome://browser/content/preferences/config/about-firefox.mjs"
+  "chrome://browser/content/preferences/config/about-browser.mjs"
 );
 importIntoWindow("chrome://browser/content/preferences/config/appearance.mjs");
 importIntoWindow(

@@ -112,7 +112,11 @@ stage-package: clean-retired-noemafox-resources
 # Incremental chrome staging can retain files removed from a jar manifest.
 .PHONY: clean-retired-noemafox-resources
 clean-retired-noemafox-resources:
+	$(RM) "$(DIST)/bin/browser/chrome/browser/content/browser/firefoxview/"*
 	$(RM) "$(DIST)/bin/chrome/toolkit/content/global/megalist/icons/cpm-fox-illustration.svg" \
+	  "$(DIST)/bin/browser/chrome/browser/content/browser/preferences/config/about-firefox.mjs" \
+	  "$(DIST)/bin/browser/chrome/browser/skin/classic/browser/firefox-view.svg" \
+	  "$(DIST)/bin/browser/localization/$(AB_CD)/browser/firefoxView.ftl" \
 	  "$(DIST)/bin/browser/chrome/browser/skin/classic/browser/sidebar/firefox.svg" \
 	  "$(DIST)/bin/browser/chrome/browser/skin/classic/browser/sidebar/foxy.svg" \
 	  "$(DIST)/bin/browser/chrome/browser/content/activity-stream/data/content/assets/mr-gratitude.svg" \
@@ -139,6 +143,8 @@ clean-retired-noemafox-resources:
 	  "$(DIST)/bin/browser/chrome/devtools/skin/images/aboutdebugging-firefox-nightly.svg" \
 	  "$(DIST)/bin/browser/chrome/devtools/skin/images/aboutdebugging-firefox-release.svg" \
 	  "$(DIST)/bin/browser/chrome/devtools/skin/images/browsers/firefox.svg" \
+	  "$(DIST)/bin/browser/chrome/browser/content/browser/callout-tab-pickup.svg" \
+	  "$(DIST)/bin/browser/chrome/browser/content/browser/callout-tab-pickup-dark.svg" \
 	  "$(DIST)/bin/chrome/$(AB_CD)/locale/$(AB_CD)/global/aboutStudies.properties" \
 	  "$(DIST)/bin/localization/$(AB_CD)/toolkit/firefoxlabs/features.ftl"
 endif

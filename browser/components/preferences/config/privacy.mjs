@@ -1856,7 +1856,7 @@ if (SECURITY_PRIVACY_STATUS_CARD_ENABLED) {
         if (!lazy.AppConstants.MOZ_UPDATER || lazy.isPackagedApp) {
           return () => {};
         }
-        // Reuse the AppUpdater driven by about-firefox.mjs's updateState
+        // Reuse the AppUpdater driven by about-browser.mjs's updateState
         // setting so we don't kick off a parallel update check and download.
         let sharedAppUpdater = window.gAppUpdater?._appUpdater;
         let appUpdater = sharedAppUpdater ?? new lazy.AppUpdater();

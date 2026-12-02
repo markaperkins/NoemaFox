@@ -20,7 +20,7 @@ The source for `fxview-tab-list` can be found under
 `fxview-tab-list` can be imported into `.html`/`.xhtml` files:
 
 ```html
-<script type="module" src="chrome://content/browser/firefoxview/fxview-tab-list.mjs"></script>
+<script type="module" src="chrome://browser/content/taboverview/fxview-tab-list.mjs"></script>
 ```
 
 And used as follows:

@@ -308,7 +308,7 @@
 }
 
 #firefox-view-button {
-  list-style-image: url("chrome://browser/skin/firefox-view.svg");
+  list-style-image: url("chrome://browser/skin/tab-overview.svg");
 }
 
 .content-analysis-indicator {

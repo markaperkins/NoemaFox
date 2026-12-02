@@ -11,7 +11,7 @@ import {
   when,
   nothing,
 } from "chrome://global/content/vendor/lit.all.mjs";
-import { navigateToLink } from "chrome://browser/content/firefoxview/helpers.mjs";
+import { navigateToLink } from "chrome://browser/content/taboverview/helpers.mjs";
 
 import { SidebarPage } from "./sidebar-page.mjs";
 
@@ -464,7 +464,7 @@ export class SidebarHistory extends SidebarPage {
         .descriptionLink=${descriptionLink}
         class="empty-state history"
         isSelectedTab
-        mainImageUrl="chrome://browser/content/firefoxview/history-empty.svg"
+        mainImageUrl="chrome://browser/content/taboverview/history-empty.svg"
         openLinkInParentWindow
       >
       </fxview-empty-state>

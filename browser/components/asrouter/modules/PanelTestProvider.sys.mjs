@@ -947,14 +947,7 @@ const MESSAGES = () => [
               string_id: "onboarding-easy-setup-security-and-privacy-title",
             },
             logo: {
-              imageURL: "chrome://browser/content/callout-tab-pickup.svg",
-              darkModeImageURL:
-                "chrome://browser/content/callout-tab-pickup-dark.svg",
-              reducedMotionImageURL:
-                "chrome://browser/content/callout-tab-pickup.svg",
-              darkModeReducedMotionImageURL:
-                "chrome://browser/content/callout-tab-pickup-dark.svg",
-              alt: "sample alt text",
+              imageURL: "chrome://branding/content/about-logo.svg",
             },
             hero_text: {
               string_id: "fx100-thank-you-hero-text",

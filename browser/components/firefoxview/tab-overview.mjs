@@ -3,13 +3,13 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 // eslint-disable-next-line import/no-unassigned-import
-import "chrome://browser/content/firefoxview/recentbrowsing.mjs";
+import "chrome://browser/content/taboverview/recentbrowsing.mjs";
 // eslint-disable-next-line import/no-unassigned-import
-import "chrome://browser/content/firefoxview/history.mjs";
+import "chrome://browser/content/taboverview/history.mjs";
 // eslint-disable-next-line import/no-unassigned-import
-import "chrome://browser/content/firefoxview/opentabs.mjs";
+import "chrome://browser/content/taboverview/opentabs.mjs";
 // eslint-disable-next-line import/no-unassigned-import
-import "chrome://browser/content/firefoxview/recentlyclosed.mjs";
+import "chrome://browser/content/taboverview/recentlyclosed.mjs";
 // eslint-disable-next-line import/no-unassigned-import
 import "chrome://global/content/elements/moz-page-nav.mjs";
 

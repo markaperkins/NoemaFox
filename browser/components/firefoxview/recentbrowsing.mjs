@@ -47,7 +47,7 @@ class RecentBrowsingInView extends ViewPage {
     return html`
       <link
         rel="stylesheet"
-        href="chrome://browser/content/firefoxview/firefoxview.css"
+        href="chrome://browser/content/taboverview/tab-overview.css"
       />
       <div class="sticky-container bottom-fade">
         <h2 class="page-header" data-l10n-id="firefoxview-overview-header"></h2>

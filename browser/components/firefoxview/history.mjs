@@ -384,7 +384,7 @@ class HistoryInView extends ViewPage {
         .descriptionLink=${descriptionLink}
         class="empty-state history"
         ?isSelectedTab=${this.selectedTab}
-        mainImageUrl="chrome://browser/content/firefoxview/history-empty.svg"
+        mainImageUrl="chrome://browser/content/taboverview/history-empty.svg"
       >
       </fxview-empty-state>
     `;
@@ -432,11 +432,11 @@ class HistoryInView extends ViewPage {
     return html`
       <link
         rel="stylesheet"
-        href="chrome://browser/content/firefoxview/firefoxview.css"
+        href="chrome://browser/content/taboverview/tab-overview.css"
       />
       <link
         rel="stylesheet"
-        href="chrome://browser/content/firefoxview/history.css"
+        href="chrome://browser/content/taboverview/history.css"
       />
       <dialog id="migrationWizardDialog"></dialog>
       ${this.panelListTemplate()}

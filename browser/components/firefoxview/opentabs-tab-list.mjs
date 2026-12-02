@@ -12,7 +12,7 @@ import {
 import {
   FxviewTabListBase,
   FxviewTabRowBase,
-} from "chrome://browser/content/firefoxview/fxview-tab-list.mjs";
+} from "chrome://browser/content/taboverview/fxview-tab-list.mjs";
 // eslint-disable-next-line import/no-unassigned-import
 import "chrome://global/content/elements/moz-button.mjs";
 
@@ -221,7 +221,7 @@ export class OpenTabsTabList extends FxviewTabListBase {
       ${this.stylesheets()}
       <link
         rel="stylesheet"
-        href="chrome://browser/content/firefoxview/opentabs-tab-list.css"
+        href="chrome://browser/content/taboverview/opentabs-tab-list.css"
       />
       ${when(
         this.pinnedTabsGridView && this.pinnedTabs.length,
@@ -549,7 +549,7 @@ export class OpenTabsTabRow extends FxviewTabRowBase {
       ${this.stylesheets()}
       <link
         rel="stylesheet"
-        href="chrome://browser/content/firefoxview/opentabs-tab-row.css"
+        href="chrome://browser/content/taboverview/opentabs-tab-row.css"
       />
       ${when(
         this.containerObj,

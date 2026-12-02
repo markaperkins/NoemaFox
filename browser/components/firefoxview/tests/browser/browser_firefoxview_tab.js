@@ -57,6 +57,13 @@ function triggerClickOn(target, options) {
 
 add_task(async function aria_attributes() {
   let win = await BrowserTestUtils.openNewBrowserWindow();
+  const button = win.FirefoxViewHandler.button;
+  await win.document.l10n.translateElements([button]);
+  is(
+    button.getAttribute("tooltiptext"),
+    "View recent browsing across windows",
+    "The Tab Overview tooltip describes local windows"
+  );
   is(
     win.FirefoxViewHandler.button.getAttribute("role"),
     "button",

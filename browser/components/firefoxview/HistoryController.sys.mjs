@@ -4,7 +4,7 @@
 
 const lazy = {};
 
-import { getLogger } from "chrome://browser/content/firefoxview/helpers.mjs";
+import { getLogger } from "chrome://browser/content/taboverview/helpers.mjs";
 
 ChromeUtils.defineESModuleGetters(lazy, {
   PlacesQuery: "resource://gre/modules/PlacesQuery.sys.mjs",

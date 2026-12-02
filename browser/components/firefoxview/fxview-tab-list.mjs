@@ -301,7 +301,7 @@ export class FxviewTabListBase extends MozLitElement {
   stylesheets() {
     return html`<link
       rel="stylesheet"
-      href="chrome://browser/content/firefoxview/fxview-tab-list.css"
+      href="chrome://browser/content/taboverview/fxview-tab-list.css"
     />`;
   }
 
@@ -625,7 +625,7 @@ export class FxviewTabRowBase extends MozLitElement {
   stylesheets() {
     return html`<link
       rel="stylesheet"
-      href="chrome://browser/content/firefoxview/fxview-tab-row.css"
+      href="chrome://browser/content/taboverview/fxview-tab-row.css"
     />`;
   }
 

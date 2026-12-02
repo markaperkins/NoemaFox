@@ -5,11 +5,11 @@
 import { MozLitElement } from "chrome://global/content/lit-utils.mjs";
 
 // eslint-disable-next-line import/no-unassigned-import
-import "chrome://browser/content/firefoxview/card-container.mjs";
+import "chrome://browser/content/taboverview/card-container.mjs";
 // eslint-disable-next-line import/no-unassigned-import
-import "chrome://browser/content/firefoxview/fxview-empty-state.mjs";
+import "chrome://browser/content/taboverview/fxview-empty-state.mjs";
 // eslint-disable-next-line import/no-unassigned-import
-import "chrome://browser/content/firefoxview/fxview-tab-list.mjs";
+import "chrome://browser/content/taboverview/fxview-tab-list.mjs";
 
 const lazy = {};
 

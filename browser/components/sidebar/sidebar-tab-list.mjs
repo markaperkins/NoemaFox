@@ -12,7 +12,7 @@ import {
 import {
   FxviewTabListBase,
   FxviewTabRowBase,
-} from "chrome://browser/content/firefoxview/fxview-tab-list.mjs";
+} from "chrome://browser/content/taboverview/fxview-tab-list.mjs";
 
 export class SidebarTabList extends FxviewTabListBase {
   constructor() {

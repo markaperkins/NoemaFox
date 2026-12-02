@@ -4,7 +4,7 @@
 
 import { html, when } from "chrome://global/content/vendor/lit.all.mjs";
 import { MozLitElement } from "chrome://global/content/lit-utils.mjs";
-import { escapeHtmlEntities } from "chrome://browser/content/firefoxview/helpers.mjs";
+import { escapeHtmlEntities } from "chrome://browser/content/taboverview/helpers.mjs";
 
 const lazy = {};
 const BROWSER_NEW_TAB_URL = "about:newtab";
@@ -173,7 +173,7 @@ class OpenTabsInSplitView extends MozLitElement {
       />
       <link
         rel="stylesheet"
-        href="chrome://browser/content/firefoxview/firefoxview.css"
+        href="chrome://browser/content/taboverview/tab-overview.css"
       />
       <div class="sticky-header">
         <h3 data-l10n-id="opentabs-page-title"></h3>
