@@ -42,158 +42,14 @@ const CFR_MESSAGES = [
         label: {
           string_id: "cfr-doorhanger-extension-sumo-link",
         },
-        sumo_path: "extensionrecommendations",
+        sumo_path: "dns-over-https",
       },
-      notification_text: "Message from Firefox",
+      notification_text: { string_id: "cfr-doorhanger-doh-header" },
       category: "cfrFeatures",
     },
     trigger: {
       id: "openURL",
       patterns: ["*://*/*"],
-    },
-  },
-  {
-    id: "SAVE_LOGIN",
-    groups: ["cfr-message-provider"],
-    frequency: {
-      lifetime: 3,
-    },
-    targeting:
-      "(!type || type == 'save') && isFxAEnabled == true && usesFirefoxSync == false",
-    template: "cfr_doorhanger",
-    content: {
-      layout: "icon_and_message",
-      text: "Securely store and sync your passwords to all your devices.",
-      icon: "chrome://browser/content/aboutlogins/icons/intro-illustration.svg",
-      icon_class: "cfr-doorhanger-large-icon",
-      buttons: {
-        secondary: [
-          {
-            label: {
-              string_id: "cfr-doorhanger-extension-cancel-button",
-            },
-            action: {
-              type: "CANCEL",
-            },
-          },
-          {
-            label: {
-              string_id: "cfr-doorhanger-extension-never-show-recommendation",
-            },
-          },
-          {
-            label: {
-              string_id: "cfr-doorhanger-extension-manage-settings-button",
-            },
-            action: {
-              type: "OPEN_PREFERENCES_PAGE",
-              data: {
-                category: "general-cfrfeatures",
-              },
-            },
-          },
-        ],
-        primary: {
-          label: {
-            value: "Turn on Sync",
-            attributes: { accesskey: "T" },
-          },
-          action: {
-            type: "OPEN_PREFERENCES_PAGE",
-            data: {
-              category: "sync",
-              entrypoint: "cfr-save-login",
-            },
-          },
-        },
-      },
-      bucket_id: "CFR_SAVE_LOGIN",
-      heading_text: "Never Lose a Password Again",
-      info_icon: {
-        label: {
-          string_id: "cfr-doorhanger-extension-sumo-link",
-        },
-        sumo_path: "extensionrecommendations",
-      },
-      notification_text: {
-        string_id: "cfr-doorhanger-feature-notification",
-      },
-      category: "cfrFeatures",
-    },
-    trigger: {
-      id: "newSavedLogin",
-    },
-  },
-  {
-    id: "UPDATE_LOGIN",
-    groups: ["cfr-message-provider"],
-    frequency: {
-      lifetime: 3,
-    },
-    targeting:
-      "type == 'update' && isFxAEnabled == true && usesFirefoxSync == false",
-    template: "cfr_doorhanger",
-    content: {
-      layout: "icon_and_message",
-      text: "Securely store and sync your passwords to all your devices.",
-      icon: "chrome://browser/content/aboutlogins/icons/intro-illustration.svg",
-      icon_class: "cfr-doorhanger-large-icon",
-      buttons: {
-        secondary: [
-          {
-            label: {
-              string_id: "cfr-doorhanger-extension-cancel-button",
-            },
-            action: {
-              type: "CANCEL",
-            },
-          },
-          {
-            label: {
-              string_id: "cfr-doorhanger-extension-never-show-recommendation",
-            },
-          },
-          {
-            label: {
-              string_id: "cfr-doorhanger-extension-manage-settings-button",
-            },
-            action: {
-              type: "OPEN_PREFERENCES_PAGE",
-              data: {
-                category: "general-cfrfeatures",
-              },
-            },
-          },
-        ],
-        primary: {
-          label: {
-            value: "Turn on Sync",
-            attributes: { accesskey: "T" },
-          },
-          action: {
-            type: "OPEN_PREFERENCES_PAGE",
-            data: {
-              category: "sync",
-              entrypoint: "cfr-update-login",
-            },
-          },
-        },
-      },
-      bucket_id: "CFR_UPDATE_LOGIN",
-      heading_text: "Never Lose a Password Again",
-      info_icon: {
-        label: {
-          string_id: "cfr-doorhanger-extension-sumo-link",
-        },
-        sumo_path: "extensionrecommendations",
-      },
-      notification_text: {
-        string_id: "cfr-doorhanger-feature-notification",
-      },
-      category: "cfrFeatures",
-    },
-    trigger: {
-      id: "newSavedLogin",
     },
   },
   {
@@ -241,7 +97,7 @@ const CFR_MESSAGES = [
       layout: "chiclet_open_url",
       category: "cfrHeartbeat",
       bucket_id: "HEARTBEAT_TACTIC_2",
-      notification_text: "Improve Firefox",
+      notification_text: "Improve NoemaFox",
       active_color: "#595e91",
       action: {
         url: "http://example.com/%VERSION%/",
@@ -268,7 +124,7 @@ const CFR_MESSAGES = [
     template: "cfr_doorhanger",
     content: {
       layout: "icon_and_message",
-      text: "Update your homepage to search Google while also being able to search your Firefox history and bookmarks.",
+      text: "Update your homepage to search Google while also being able to search your browsing history and bookmarks.",
       icon: "chrome://global/skin/icons/search-glass.svg",
       buttons: {
         secondary: [

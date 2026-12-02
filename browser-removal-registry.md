@@ -138,4 +138,6 @@ The r13 audit found six shipped [CFR add-on prompts](browser/components/asrouter
 
 The follow-up Windows and Ubuntu packages omitted all six prompts and cleared both old settings in disposable profiles. The targeted tests passed for shared profile cleanup, backup exclusion, and locking the retained feature recommendation preference through enterprise policy. The broader backup suite still reports a missing local size metric in its existing measurement case.
 
+The same audit found two unused Sync promotions that were attached to saving and updating local passwords. The provider, login event listener, Sync username observer, and account-specific message invalidation callback have been removed. The local password manager still uses its own save and update doorhangers. The encrypted-DNS prompt now labels itself with its localized heading and links to DNS help.
+
 The r8 packages repeated the archive, profile cleanup, and explicit search checks. The Windows and Linux browser and backup suites reported zero unexpected results. Both signed add-ons installed and updated successfully and stayed active after restart. [NoemaFox r8](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r8)

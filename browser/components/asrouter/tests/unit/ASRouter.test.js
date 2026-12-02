@@ -8,10 +8,7 @@ import {
   FAKE_REMOTE_PROVIDER,
   FAKE_REMOTE_SETTINGS_PROVIDER,
 } from "./constants";
-import {
-  ASRouterPreferences,
-  TARGETING_PREFERENCES,
-} from "modules/ASRouterPreferences.sys.mjs";
+import { ASRouterPreferences } from "modules/ASRouterPreferences.sys.mjs";
 import { ASRouterTriggerListeners } from "modules/ASRouterTriggerListeners.sys.mjs";
 import { CFRPageActions } from "modules/CFRPageActions.sys.mjs";
 import { GlobalOverrider } from "tests/unit/utils";
@@ -97,7 +94,6 @@ describe("ASRouter", () => {
         resetSharedMessageStorage: sandbox.stub().resolves(),
       },
       sendTelemetry: sandbox.stub().resolves(),
-      clearChildMessages: sandbox.stub().resolves(),
       clearChildProviders: sandbox.stub().resolves(),
       updateAdminState: sandbox.stub().resolves(),
       dispatchCFRAction: sandbox.stub().resolves(),
@@ -263,7 +259,6 @@ describe("ASRouter", () => {
       // importing these modules into the global scope ourselves.
       GroupsConfigurationProvider: { getMessages: () => Promise.resolve([]) },
       ASRouterPreferences,
-      TARGETING_PREFERENCES,
       ASRouterTargeting,
       ASRouterTriggerListeners,
       QueryCache,
@@ -648,31 +643,6 @@ describe("ASRouter", () => {
         ASRouterPreferences.removeListener,
         Router.onPrefChange
       );
-    });
-    it("should call clearChildMessages (does nothing, see bug 1899028)", async () => {
-      const messageTargeted = {
-        id: "1",
-        campaign: "foocampaign",
-        targeting: "true",
-        groups: ["cfr"],
-        provider: "cfr",
-      };
-      const messageNotTargeted = {
-        id: "2",
-        campaign: "foocampaign",
-        groups: ["cfr"],
-        provider: "cfr",
-      };
-      await Router.setState({
-        messages: [messageTargeted, messageNotTargeted],
-        providers: [{ id: "cfr" }],
-      });
-      fakeTargetingContext.evalWithDefault.resolves(false);
-
-      await Router.onPrefChange("services.sync.username");
-
-      assert.calledOnce(initParams.clearChildMessages);
-      assert.calledWith(initParams.clearChildMessages, [messageTargeted.id]);
     });
     it("should call loadMessagesFromAllProviders on pref change", () => {
       ASRouterPreferences.observe(null, null, MESSAGE_PROVIDER_PREF_NAME);
@@ -1650,7 +1620,6 @@ describe("ASRouter", () => {
     it("should set .dispatchCFRAction to null", () => {
       Router.uninit();
       assert.isNull(Router.dispatchCFRAction);
-      assert.isNull(Router.clearChildMessages);
       assert.isNull(Router.sendTelemetry);
     });
     it("should save previousSessionEnd", () => {
