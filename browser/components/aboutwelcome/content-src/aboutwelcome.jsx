@@ -8,21 +8,7 @@ import { MultiStageUtils } from "../../asrouter/content-src/lib/multistage-utils
 import { MultiStageAboutWelcome } from "../../asrouter/content-src/components/MultiStageAboutWelcome";
 
 class AboutWelcome extends React.PureComponent {
-  constructor(props) {
-    super(props);
-    this.state = { metricsFlowUri: null };
-    this.fetchFxAFlowUri = this.fetchFxAFlowUri.bind(this);
-  }
-
-  async fetchFxAFlowUri() {
-    this.setState({ metricsFlowUri: await window.AWGetFxAMetricsFlowURI?.() });
-  }
-
   componentDidMount() {
-    if (!this.props.skipFxA) {
-      this.fetchFxAFlowUri();
-    }
-
     if (document.location.href === "about:welcome") {
       // Record impression with performance data after allowing the page to load
       const recordImpression = domState => {
@@ -38,9 +24,7 @@ class AboutWelcome extends React.PureComponent {
         });
       };
       if (document.readyState === "complete") {
-        // Page might have already triggered a load event because it waited for async data,
-        // e.g., attribution, so the dom load timing could be of a empty content
-        // with domState in telemetry captured as 'complete'
+        // The page may already have finished loading while it waited for configuration.
         recordImpression(document.readyState);
       } else {
         window.addEventListener("load", () => recordImpression("load"), {
@@ -67,7 +51,6 @@ class AboutWelcome extends React.PureComponent {
         message_id={props.messageId}
         defaultScreens={props.screens}
         updateHistory={!props.disableHistoryUpdates}
-        metricsFlowUri={this.state.metricsFlowUri}
         utm_term={props.UTMTerm}
         transitions={props.transitions}
         backdrop={props.backdrop}
@@ -83,10 +66,7 @@ class AboutWelcome extends React.PureComponent {
 
 // Computes messageId and UTMTerm info used in telemetry
 function ComputeTelemetryInfo(welcomeContent, experimentId, branchId) {
-  let messageId =
-    welcomeContent.template === "return_to_amo"
-      ? `RTAMO_DEFAULT_WELCOME_${welcomeContent.type.toUpperCase()}`
-      : "DEFAULT_ID";
+  let messageId = "DEFAULT_ID";
   let UTMTerm = "aboutwelcome-default";
 
   if (welcomeContent.id) {
@@ -114,11 +94,6 @@ async function retrieveRenderContent() {
       console.error("AWWaitForNimbus failed", e);
     }
   }
-  // Feature config includes RTAMO attribution data if exists
-  // else below data in order specified
-  // user prefs
-  // experiment data
-  // defaults
   let featureConfig = await window.AWGetFeatureConfig();
 
   let { messageId, UTMTerm } = ComputeTelemetryInfo(

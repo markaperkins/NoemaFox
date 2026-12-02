@@ -92,23 +92,6 @@ const MultiStageUtils = {
       this.sendActionTelemetry(messageId, elementId, "DISMISS", context);
     }
   },
-  async fetchFlowParams(metricsFlowUri) {
-    let flowParams;
-    try {
-      const response = await fetch(metricsFlowUri, {
-        credentials: "omit",
-      });
-      if (response.status === 200) {
-        const { deviceId, flowId, flowBeginTime } = await response.json();
-        flowParams = { deviceId, flowId, flowBeginTime };
-      } else {
-        console.error("Non-200 response", response);
-      }
-    } catch (e) {
-      flowParams = null;
-    }
-    return flowParams;
-  },
   sendEvent(type, detail) {
     document.dispatchEvent(
       new CustomEvent(`AWPage:${type}`, {
@@ -165,11 +148,9 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _MultiStageProtonScreen__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(6);
 /* harmony import */ var _LanguageSwitcher__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(7);
 /* harmony import */ var _SubmenuButton__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(12);
-/* harmony import */ var _lib_addUtmParams_mjs__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(32);
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
-
 
 
 
@@ -251,18 +232,6 @@ const MultiStageAboutWelcome = props => {
       setPreviousOrder(index);
     })();
   }, [index, didMount]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const [flowParams, setFlowParams] = (0,react__WEBPACK_IMPORTED_MODULE_0__.useState)(null);
-  const {
-    metricsFlowUri
-  } = props;
-  (0,react__WEBPACK_IMPORTED_MODULE_0__.useEffect)(() => {
-    (async () => {
-      if (metricsFlowUri) {
-        setFlowParams(await _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_2__.MultiStageUtils.fetchFlowParams(metricsFlowUri));
-      }
-    })();
-  }, [metricsFlowUri]);
 
   // Allow "in" style to render to actually transition towards regular state,
   // which also makes using browser back/forward navigation skip transitions.
@@ -465,8 +434,6 @@ const MultiStageAboutWelcome = props => {
       autoAdvance: currentScreen.auto_advance,
       advanceOnExperimentLoad: currentScreen.advance_on_experiment_load,
       messageId: `${props.message_id}_${order}_${currentScreen.id}`,
-      UTMTerm: props.utm_term,
-      flowParams: flowParams,
       activeTheme: activeTheme,
       initialTheme: initialTheme,
       setActiveTheme: setActiveTheme,
@@ -678,47 +645,6 @@ class WelcomeScreen extends (react__WEBPACK_IMPORTED_MODULE_0___default().PureCo
     super(props);
     this.handleAction = this.handleAction.bind(this);
   }
-  handleOpenURL(action, flowParams, UTMTerm) {
-    let {
-      type,
-      data
-    } = action;
-    if (type === "SHOW_FIREFOX_ACCOUNTS") {
-      let params = {
-        ..._lib_addUtmParams_mjs__WEBPACK_IMPORTED_MODULE_6__.BASE_PARAMS,
-        utm_term: `${UTMTerm}-screen`
-      };
-      if (action.addFlowParams && flowParams) {
-        params = {
-          ...params,
-          ...flowParams
-        };
-      }
-      data = {
-        ...data,
-        extraParams: {
-          ...params,
-          ...data?.extraParams
-        }
-      };
-    } else if (type === "OPEN_URL") {
-      let url = new URL(data.args);
-      (0,_lib_addUtmParams_mjs__WEBPACK_IMPORTED_MODULE_6__.addUtmParams)(url, `${UTMTerm}-screen`);
-      if (action.addFlowParams && flowParams) {
-        url.searchParams.append("device_id", flowParams.deviceId);
-        url.searchParams.append("flow_id", flowParams.flowId);
-        url.searchParams.append("flow_begin_time", flowParams.flowBeginTime);
-      }
-      data = {
-        ...data,
-        args: url.toString()
-      };
-    }
-    return _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_2__.MultiStageUtils.handleUserAction({
-      type,
-      data
-    });
-  }
   async handleMigrationIfNeeded(action, props) {
     const hasMigrate = a => a.type === "SHOW_MIGRATION_WIZARD" || a.type === "MULTI_ACTION" && a.data?.actions?.some(hasMigrate);
     if (hasMigrate(action)) {
@@ -797,9 +723,7 @@ class WelcomeScreen extends (react__WEBPACK_IMPORTED_MODULE_0___default().PureCo
     if (action.collectTextInput && Object.values(props.textInputs).length) {
       this.setTextInputActions(action);
     }
-    if (["OPEN_URL", "SHOW_FIREFOX_ACCOUNTS"].includes(action.type)) {
-      this.handleOpenURL(action, props.flowParams, props.UTMTerm);
-    } else if (action.type === "INSTALL_ADDON_FROM_URL") {
+    if (action.type === "INSTALL_ADDON_FROM_URL") {
       const url = props.addonURL && props.isRtamo ? props.addonURL : action.data?.url;
       // Set add-on url in action.data.url property from JSON
       action.data = {
@@ -811,9 +735,6 @@ class WelcomeScreen extends (react__WEBPACK_IMPORTED_MODULE_0___default().PureCo
       let actionPromise = _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_2__.MultiStageUtils.handleUserAction(action);
       if (action.needsAwait) {
         actionResult = await actionPromise;
-      }
-      if (action.type === "FXA_SIGNIN_FLOW") {
-        _lib_multistage_utils_mjs__WEBPACK_IMPORTED_MODULE_2__.MultiStageUtils.sendActionTelemetry(props.messageId, actionResult ? "sign_in" : "sign_in_cancel", "FXA_SIGNIN_FLOW");
       }
       // Wait until migration closes to complete the action
       await this.handleMigrationIfNeeded(action, props);
@@ -4603,51 +4524,6 @@ const TextBoxTile = ({
   }, activeContent ?? ""));
 };
 
-/***/ }),
-/* 32 */
-/***/ ((__unused_webpack___webpack_module__, __webpack_exports__, __webpack_require__) => {
-
-__webpack_require__.r(__webpack_exports__);
-/* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   BASE_PARAMS: () => (/* binding */ BASE_PARAMS),
-/* harmony export */   addUtmParams: () => (/* binding */ addUtmParams)
-/* harmony export */ });
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this file,
- * You can obtain one at http://mozilla.org/MPL/2.0/. */
-
-/**
- * BASE_PARAMS keys/values can be modified from outside this file
- */
-const BASE_PARAMS = {
-  utm_source: "activity-stream",
-  utm_campaign: "firstrun",
-  utm_medium: "referral",
-};
-
-/**
- * Takes in a url as a string or URL object and returns a URL object with the
- * utm_* parameters added to it. If a URL object is passed in, the paraemeters
- * are added to it (the return value can be ignored in that case as it's the
- * same object).
- */
-function addUtmParams(url, utmTerm) {
-  let returnUrl = url;
-  if (typeof returnUrl === "string") {
-    returnUrl = new URL(url);
-  }
-  for (let [key, value] of Object.entries(BASE_PARAMS)) {
-    if (!returnUrl.searchParams.has(key)) {
-      returnUrl.searchParams.append(key, value);
-    }
-  }
-  if (!returnUrl.searchParams.has("utm_term")) {
-    returnUrl.searchParams.append("utm_term", utmTerm);
-  }
-  return returnUrl;
-}
-
-
 /***/ })
 /******/ 	]);
 /************************************************************************/
@@ -4737,22 +4613,7 @@ function _extends() { return _extends = Object.assign ? Object.assign.bind() : f
 
 
 class AboutWelcome extends (react__WEBPACK_IMPORTED_MODULE_0___default().PureComponent) {
-  constructor(props) {
-    super(props);
-    this.state = {
-      metricsFlowUri: null
-    };
-    this.fetchFxAFlowUri = this.fetchFxAFlowUri.bind(this);
-  }
-  async fetchFxAFlowUri() {
-    this.setState({
-      metricsFlowUri: await window.AWGetFxAMetricsFlowURI?.()
-    });
-  }
   componentDidMount() {
-    if (!this.props.skipFxA) {
-      this.fetchFxAFlowUri();
-    }
     if (document.location.href === "about:welcome") {
       // Record impression with performance data after allowing the page to load
       const recordImpression = domState => {
@@ -4769,9 +4630,7 @@ class AboutWelcome extends (react__WEBPACK_IMPORTED_MODULE_0___default().PureCom
         });
       };
       if (document.readyState === "complete") {
-        // Page might have already triggered a load event because it waited for async data,
-        // e.g., attribution, so the dom load timing could be of a empty content
-        // with domState in telemetry captured as 'complete'
+        // The page may already have finished loading while it waited for configuration.
         recordImpression(document.readyState);
       } else {
         window.addEventListener("load", () => recordImpression("load"), {
@@ -4798,7 +4657,6 @@ class AboutWelcome extends (react__WEBPACK_IMPORTED_MODULE_0___default().PureCom
       message_id: props.messageId,
       defaultScreens: props.screens,
       updateHistory: !props.disableHistoryUpdates,
-      metricsFlowUri: this.state.metricsFlowUri,
       utm_term: props.UTMTerm,
       transitions: props.transitions,
       backdrop: props.backdrop,
@@ -4813,7 +4671,7 @@ class AboutWelcome extends (react__WEBPACK_IMPORTED_MODULE_0___default().PureCom
 
 // Computes messageId and UTMTerm info used in telemetry
 function ComputeTelemetryInfo(welcomeContent, experimentId, branchId) {
-  let messageId = welcomeContent.template === "return_to_amo" ? `RTAMO_DEFAULT_WELCOME_${welcomeContent.type.toUpperCase()}` : "DEFAULT_ID";
+  let messageId = "DEFAULT_ID";
   let UTMTerm = "aboutwelcome-default";
   if (welcomeContent.id) {
     messageId = welcomeContent.id.toUpperCase();
@@ -4838,11 +4696,6 @@ async function retrieveRenderContent() {
       console.error("AWWaitForNimbus failed", e);
     }
   }
-  // Feature config includes RTAMO attribution data if exists
-  // else below data in order specified
-  // user prefs
-  // experiment data
-  // defaults
   let featureConfig = await window.AWGetFeatureConfig();
   let {
     messageId,

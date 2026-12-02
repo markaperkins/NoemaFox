@@ -208,23 +208,6 @@ const MultiStageUtils = {
       this.sendActionTelemetry(messageId, elementId, "DISMISS", context);
     }
   },
-  async fetchFlowParams(metricsFlowUri) {
-    let flowParams;
-    try {
-      const response = await fetch(metricsFlowUri, {
-        credentials: "omit",
-      });
-      if (response.status === 200) {
-        const { deviceId, flowId, flowBeginTime } = await response.json();
-        flowParams = { deviceId, flowId, flowBeginTime };
-      } else {
-        console.error("Non-200 response", response);
-      }
-    } catch (e) {
-      flowParams = null;
-    }
-    return flowParams;
-  },
   sendEvent(type, detail) {
     document.dispatchEvent(
       new CustomEvent(`AWPage:${type}`, {
@@ -3389,47 +3372,10 @@ class ProtonScreen extends (external_React_default()).PureComponent {
     })));
   }
 }
-;// ./content-src/lib/addUtmParams.mjs
-/* This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this file,
- * You can obtain one at http://mozilla.org/MPL/2.0/. */
-
-/**
- * BASE_PARAMS keys/values can be modified from outside this file
- */
-const BASE_PARAMS = {
-  utm_source: "activity-stream",
-  utm_campaign: "firstrun",
-  utm_medium: "referral",
-};
-
-/**
- * Takes in a url as a string or URL object and returns a URL object with the
- * utm_* parameters added to it. If a URL object is passed in, the paraemeters
- * are added to it (the return value can be ignored in that case as it's the
- * same object).
- */
-function addUtmParams(url, utmTerm) {
-  let returnUrl = url;
-  if (typeof returnUrl === "string") {
-    returnUrl = new URL(url);
-  }
-  for (let [key, value] of Object.entries(BASE_PARAMS)) {
-    if (!returnUrl.searchParams.has(key)) {
-      returnUrl.searchParams.append(key, value);
-    }
-  }
-  if (!returnUrl.searchParams.has("utm_term")) {
-    returnUrl.searchParams.append("utm_term", utmTerm);
-  }
-  return returnUrl;
-}
-
 ;// ./content-src/components/MultiStageAboutWelcome.jsx
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
-
 
 
 
@@ -3511,18 +3457,6 @@ const MultiStageAboutWelcome = props => {
       setPreviousOrder(index);
     })();
   }, [index, didMount]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const [flowParams, setFlowParams] = (0,external_React_namespaceObject.useState)(null);
-  const {
-    metricsFlowUri
-  } = props;
-  (0,external_React_namespaceObject.useEffect)(() => {
-    (async () => {
-      if (metricsFlowUri) {
-        setFlowParams(await MultiStageUtils.fetchFlowParams(metricsFlowUri));
-      }
-    })();
-  }, [metricsFlowUri]);
 
   // Allow "in" style to render to actually transition towards regular state,
   // which also makes using browser back/forward navigation skip transitions.
@@ -3725,8 +3659,6 @@ const MultiStageAboutWelcome = props => {
       autoAdvance: currentScreen.auto_advance,
       advanceOnExperimentLoad: currentScreen.advance_on_experiment_load,
       messageId: `${props.message_id}_${order}_${currentScreen.id}`,
-      UTMTerm: props.utm_term,
-      flowParams: flowParams,
       activeTheme: activeTheme,
       initialTheme: initialTheme,
       setActiveTheme: setActiveTheme,
@@ -3938,47 +3870,6 @@ class WelcomeScreen extends (external_React_default()).PureComponent {
     super(props);
     this.handleAction = this.handleAction.bind(this);
   }
-  handleOpenURL(action, flowParams, UTMTerm) {
-    let {
-      type,
-      data
-    } = action;
-    if (type === "SHOW_FIREFOX_ACCOUNTS") {
-      let params = {
-        ...BASE_PARAMS,
-        utm_term: `${UTMTerm}-screen`
-      };
-      if (action.addFlowParams && flowParams) {
-        params = {
-          ...params,
-          ...flowParams
-        };
-      }
-      data = {
-        ...data,
-        extraParams: {
-          ...params,
-          ...data?.extraParams
-        }
-      };
-    } else if (type === "OPEN_URL") {
-      let url = new URL(data.args);
-      addUtmParams(url, `${UTMTerm}-screen`);
-      if (action.addFlowParams && flowParams) {
-        url.searchParams.append("device_id", flowParams.deviceId);
-        url.searchParams.append("flow_id", flowParams.flowId);
-        url.searchParams.append("flow_begin_time", flowParams.flowBeginTime);
-      }
-      data = {
-        ...data,
-        args: url.toString()
-      };
-    }
-    return MultiStageUtils.handleUserAction({
-      type,
-      data
-    });
-  }
   async handleMigrationIfNeeded(action, props) {
     const hasMigrate = a => a.type === "SHOW_MIGRATION_WIZARD" || a.type === "MULTI_ACTION" && a.data?.actions?.some(hasMigrate);
     if (hasMigrate(action)) {
@@ -4057,9 +3948,7 @@ class WelcomeScreen extends (external_React_default()).PureComponent {
     if (action.collectTextInput && Object.values(props.textInputs).length) {
       this.setTextInputActions(action);
     }
-    if (["OPEN_URL", "SHOW_FIREFOX_ACCOUNTS"].includes(action.type)) {
-      this.handleOpenURL(action, props.flowParams, props.UTMTerm);
-    } else if (action.type === "INSTALL_ADDON_FROM_URL") {
+    if (action.type === "INSTALL_ADDON_FROM_URL") {
       const url = props.addonURL && props.isRtamo ? props.addonURL : action.data?.url;
       // Set add-on url in action.data.url property from JSON
       action.data = {
@@ -4071,9 +3960,6 @@ class WelcomeScreen extends (external_React_default()).PureComponent {
       let actionPromise = MultiStageUtils.handleUserAction(action);
       if (action.needsAwait) {
         actionResult = await actionPromise;
-      }
-      if (action.type === "FXA_SIGNIN_FLOW") {
-        MultiStageUtils.sendActionTelemetry(props.messageId, actionResult ? "sign_in" : "sign_in_cancel", "FXA_SIGNIN_FLOW");
       }
       // Wait until migration closes to complete the action
       await this.handleMigrationIfNeeded(action, props);

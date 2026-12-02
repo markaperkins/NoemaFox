@@ -8,7 +8,6 @@ import { MultiStageUtils } from "../lib/multistage-utils.mjs";
 import { MultiStageProtonScreen } from "./MultiStageProtonScreen";
 import { useLanguageSwitcher } from "./LanguageSwitcher";
 import { SubmenuButton } from "./SubmenuButton";
-import { BASE_PARAMS, addUtmParams } from "../lib/addUtmParams.mjs";
 
 // Amount of milliseconds for all transitions to complete (including delays).
 const TRANSITION_OUT_TIME = 1000;
@@ -106,16 +105,6 @@ export const MultiStageAboutWelcome = props => {
       setPreviousOrder(index);
     })();
   }, [index, didMount]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const [flowParams, setFlowParams] = useState(null);
-  const { metricsFlowUri } = props;
-  useEffect(() => {
-    (async () => {
-      if (metricsFlowUri) {
-        setFlowParams(await MultiStageUtils.fetchFlowParams(metricsFlowUri));
-      }
-    })();
-  }, [metricsFlowUri]);
 
   // Allow "in" style to render to actually transition towards regular state,
   // which also makes using browser back/forward navigation skip transitions.
@@ -358,8 +347,6 @@ export const MultiStageAboutWelcome = props => {
               autoAdvance={currentScreen.auto_advance}
               advanceOnExperimentLoad={currentScreen.advance_on_experiment_load}
               messageId={`${props.message_id}_${order}_${currentScreen.id}`}
-              UTMTerm={props.utm_term}
-              flowParams={flowParams}
               activeTheme={activeTheme}
               initialTheme={initialTheme}
               setActiveTheme={setActiveTheme}
@@ -617,36 +604,6 @@ export class WelcomeScreen extends React.PureComponent {
     this.handleAction = this.handleAction.bind(this);
   }
 
-  handleOpenURL(action, flowParams, UTMTerm) {
-    let { type, data } = action;
-    if (type === "SHOW_FIREFOX_ACCOUNTS") {
-      let params = {
-        ...BASE_PARAMS,
-        utm_term: `${UTMTerm}-screen`,
-      };
-      if (action.addFlowParams && flowParams) {
-        params = {
-          ...params,
-          ...flowParams,
-        };
-      }
-      data = {
-        ...data,
-        extraParams: { ...params, ...data?.extraParams },
-      };
-    } else if (type === "OPEN_URL") {
-      let url = new URL(data.args);
-      addUtmParams(url, `${UTMTerm}-screen`);
-      if (action.addFlowParams && flowParams) {
-        url.searchParams.append("device_id", flowParams.deviceId);
-        url.searchParams.append("flow_id", flowParams.flowId);
-        url.searchParams.append("flow_begin_time", flowParams.flowBeginTime);
-      }
-      data = { ...data, args: url.toString() };
-    }
-    return MultiStageUtils.handleUserAction({ type, data });
-  }
-
   async handleMigrationIfNeeded(action, props) {
     const hasMigrate = a =>
       a.type === "SHOW_MIGRATION_WIZARD" ||
@@ -763,9 +720,7 @@ export class WelcomeScreen extends React.PureComponent {
     if (action.collectTextInput && Object.values(props.textInputs).length) {
       this.setTextInputActions(action);
     }
-    if (["OPEN_URL", "SHOW_FIREFOX_ACCOUNTS"].includes(action.type)) {
-      this.handleOpenURL(action, props.flowParams, props.UTMTerm);
-    } else if (action.type === "INSTALL_ADDON_FROM_URL") {
+    if (action.type === "INSTALL_ADDON_FROM_URL") {
       const url =
         props.addonURL && props.isRtamo ? props.addonURL : action.data?.url;
       // Set add-on url in action.data.url property from JSON
@@ -775,13 +730,6 @@ export class WelcomeScreen extends React.PureComponent {
       let actionPromise = MultiStageUtils.handleUserAction(action);
       if (action.needsAwait) {
         actionResult = await actionPromise;
-      }
-      if (action.type === "FXA_SIGNIN_FLOW") {
-        MultiStageUtils.sendActionTelemetry(
-          props.messageId,
-          actionResult ? "sign_in" : "sign_in_cancel",
-          "FXA_SIGNIN_FLOW"
-        );
       }
       // Wait until migration closes to complete the action
       await this.handleMigrationIfNeeded(action, props);

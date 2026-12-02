@@ -5,7 +5,6 @@
 const NOEMAFOX_WELCOME = {
   id: "NOEMAFOX_WELCOME",
   template: "multistage",
-  skipFxA: true,
   transitions: false,
   backdrop:
     "center / cover no-repeat url(chrome://branding/content/noema-wallpaper.webp) #10171d",

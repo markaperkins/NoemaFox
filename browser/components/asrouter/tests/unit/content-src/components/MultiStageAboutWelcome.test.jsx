@@ -1091,57 +1091,17 @@ describe("MultiStageAboutWelcome module", () => {
         assert.calledOnce(finishStub);
         assert.calledOnce(telemetrySpy);
       });
-      it("should handle SHOW_FIREFOX_ACCOUNTS", () => {
-        TEST_ACTION.type = "SHOW_FIREFOX_ACCOUNTS";
+      it("passes the selected URL through without adding tracking parameters", () => {
+        TEST_ACTION.type = "OPEN_URL";
+        TEST_ACTION.data = { args: "https://example.com/?mode=help" };
         const wrapper = mount(<WelcomeScreen {...SCREEN_PROPS} />);
 
         wrapper.find(".primary").simulate("click");
 
         assert.calledWith(MultiStageUtils.handleUserAction, {
-          data: {
-            extraParams: {
-              utm_campaign: "firstrun",
-              utm_medium: "referral",
-              utm_source: "activity-stream",
-              utm_term: "you_tee_emm-screen",
-            },
-          },
-          type: "SHOW_FIREFOX_ACCOUNTS",
+          type: "OPEN_URL",
+          data: { args: "https://example.com/?mode=help" },
         });
-      });
-      it("should handle OPEN_URL", () => {
-        TEST_ACTION.type = "OPEN_URL";
-        TEST_ACTION.data = {
-          args: "https://example.com?utm_campaign=test-campaign",
-        };
-        TEST_ACTION.addFlowParams = true;
-        let flowBeginTime = Date.now();
-        const wrapper = mount(
-          <WelcomeScreen
-            {...SCREEN_PROPS}
-            flowParams={{
-              deviceId: "test-device-id",
-              flowId: "test-flow-id",
-              flowBeginTime,
-            }}
-          />
-        );
-
-        wrapper.find(".primary").simulate("click");
-
-        let [handledAction] = MultiStageUtils.handleUserAction.firstCall.args;
-        assert.equal(handledAction.type, "OPEN_URL");
-        let { searchParams } = new URL(handledAction.data.args);
-        assert.equal(searchParams.get("utm_campaign"), "test-campaign");
-        assert.equal(searchParams.get("utm_medium"), "referral");
-        assert.equal(searchParams.get("utm_source"), "activity-stream");
-        assert.equal(searchParams.get("utm_term"), "you_tee_emm-screen");
-        assert.equal(searchParams.get("device_id"), "test-device-id");
-        assert.equal(searchParams.get("flow_id"), "test-flow-id");
-        assert.equal(
-          searchParams.get("flow_begin_time"),
-          flowBeginTime.toString()
-        );
       });
       it("should handle SHOW_MIGRATION_WIZARD", () => {
         TEST_ACTION.type = "SHOW_MIGRATION_WIZARD";
