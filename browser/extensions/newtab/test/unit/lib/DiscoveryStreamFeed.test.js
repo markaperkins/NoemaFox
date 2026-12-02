@@ -494,8 +494,7 @@ describe("DiscoveryStreamFeed", () => {
     beforeEach(() => {
       fakeDiscoveryStream = {
         Prefs: {
-          values: {
-          },
+          values: {},
         },
         DiscoveryStream: {
           layout: [
@@ -748,10 +747,13 @@ describe("DiscoveryStreamFeed", () => {
 
       await feed.resetCache();
 
-      assert.deepEqual(feed.cache.set.getCalls().map(call => call.args), [
-        ["feeds", {}],
-        ["recsImpressions", {}],
-      ]);
+      assert.deepEqual(
+        feed.cache.set.getCalls().map(call => call.args),
+        [
+          ["feeds", {}],
+          ["recsImpressions", {}],
+        ]
+      );
     });
   });
 
@@ -1990,5 +1992,4 @@ describe("DiscoveryStreamFeed", () => {
       });
     });
   });
-
 });

@@ -4,7 +4,6 @@
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
-  ContextId: "moz-src:///browser/modules/ContextId.sys.mjs",
   SectionsLayoutManager: "resource://newtab/lib/SectionsLayoutFeed.sys.mjs",
   NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
   NewTabUtils: "resource://gre/modules/NewTabUtils.sys.mjs",
@@ -40,7 +39,6 @@ const STARTUP_CACHE_EXPIRE_TIME = 7 * 24 * 60 * 60 * 1000; // 1 week
 const COMPONENT_FEEDS_UPDATE_TIME = 30 * 60 * 1000; // 30 minutes
 const DEFAULT_RECS_ROTATION_TIME = 60 * 60 * 1000; // 1 hour
 const DEFAULT_RECS_IMPRESSION_EXPIRE_TIME = 7 * 24 * 60 * 60 * 1000; // 7 days
-const MAX_LIFETIME_CAP = 500; // Guard against misconfiguration on the server
 const FETCH_TIMEOUT = 45 * 1000;
 const TOPIC_LOADING_TIMEOUT = 1 * 1000;
 const TOPIC_SELECTION_DISPLAY_COUNT =
@@ -86,12 +84,6 @@ const PREF_CLIENT_LAYOUT_ENABLED =
   "discoverystream.sections.clientLayout.enabled";
 
 let getHardcodedLayout;
-
-ChromeUtils.defineLazyGetter(lazy, "userAgent", () => {
-  return Cc["@mozilla.org/network/protocol;1?name=http"].getService(
-    Ci.nsIHttpProtocolHandler
-  ).userAgent;
-});
 
 export class DiscoveryStreamFeed {
   constructor() {
@@ -458,7 +450,6 @@ export class DiscoveryStreamFeed {
    * @param {boolean} is this check done at initial browser load
    */
   isExpired({ cachedData, url, isStartup }) {
-
     const feed = cachedData.feeds?.[url];
     const expiration = isStartup
       ? STARTUP_CACHE_EXPIRE_TIME
@@ -479,7 +470,9 @@ export class DiscoveryStreamFeed {
     const { feeds } = (await this.cache.get()) || {};
     return (
       !feeds ||
-      Object.keys(feeds).some(url => this.isExpired({ cachedData: { feeds }, url }))
+      Object.keys(feeds).some(url =>
+        this.isExpired({ cachedData: { feeds }, url })
+      )
     );
   }
 
@@ -513,7 +506,6 @@ export class DiscoveryStreamFeed {
   }
 
   loadLayout(sendUpdate, isStartup) {
-
     const isBasicLayout =
       this.config.hardcoded_basic_layout ||
       this.store.getState().Prefs.values[PREF_HARDCODED_BASIC_LAYOUT] ||
@@ -563,7 +555,6 @@ export class DiscoveryStreamFeed {
         isStartup,
       },
     });
-
   }
 
   /**
@@ -1263,13 +1254,11 @@ export class DiscoveryStreamFeed {
     await this.cache.set("feeds", {});
   }
 
-
   async resetAllCache() {
     await this.resetContentCache();
     // Reset in-memory caches.
     this._doLocalInferredRerank = undefined;
   }
-
 
   resetState() {
     // Reset reducer
@@ -1302,7 +1291,6 @@ export class DiscoveryStreamFeed {
       })
     );
   }
-
 
   async recordTopRecImpression(recId) {
     const cachedData = (await this.cache.get()) || {};
@@ -1580,7 +1568,6 @@ export class DiscoveryStreamFeed {
         }
 
         await this.cache.set("feeds", feeds);
-
 
         this.store.dispatch(
           ac.BroadcastToContent({

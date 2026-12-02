@@ -1616,7 +1616,9 @@ BrowserGlue.prototype = {
         "browser.migration.removedPrivateAttribution";
       if (!Services.prefs.getBoolPref(removedPrivateAttribution, false)) {
         lazy.ProfileDataUpgrader.removePrivateAttributionData()
-          .then(() => Services.prefs.setBoolPref(removedPrivateAttribution, true))
+          .then(() =>
+            Services.prefs.setBoolPref(removedPrivateAttribution, true)
+          )
           .catch(console.error);
       }
 
@@ -1639,7 +1641,8 @@ BrowserGlue.prototype = {
           .then(() => Services.prefs.setBoolPref(removedAccountData, true))
           .catch(console.error);
       }
-      const removedRetiredMLModels = "browser.migration.removedRetiredMLModelsV2";
+      const removedRetiredMLModels =
+        "browser.migration.removedRetiredMLModelsV2";
       if (!Services.prefs.getBoolPref(removedRetiredMLModels, false)) {
         lazy.ProfileDataUpgrader.removeRetiredMLModels()
           .then(() => Services.prefs.setBoolPref(removedRetiredMLModels, true))
@@ -1678,7 +1681,9 @@ BrowserGlue.prototype = {
         "browser.migration.removedSearchSuggestions";
       if (!Services.prefs.getBoolPref(removedSearchSuggestions, false)) {
         lazy.ProfileDataUpgrader.removeSearchSuggestionData()
-          .then(() => Services.prefs.setBoolPref(removedSearchSuggestions, true))
+          .then(() =>
+            Services.prefs.setBoolPref(removedSearchSuggestions, true)
+          )
           .catch(console.error);
       }
 
@@ -1692,7 +1697,8 @@ BrowserGlue.prototype = {
           .catch(console.error);
       }
 
-      const removedHistoryIndex = "browser.migration.removedSemanticHistoryIndex";
+      const removedHistoryIndex =
+        "browser.migration.removedSemanticHistoryIndex";
       if (!Services.prefs.getBoolPref(removedHistoryIndex, false)) {
         lazy.ProfileDataUpgrader.removeSemanticHistoryIndex()
           .then(() => Services.prefs.setBoolPref(removedHistoryIndex, true))

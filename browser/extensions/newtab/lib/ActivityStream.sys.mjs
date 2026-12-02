@@ -60,11 +60,6 @@ const REGION_INFERRED_PERSONALIZATION_CONFIG =
   "browser.newtabpage.activity-stream.discoverystream.sections.personalization.inferred.region-config";
 const LOCALE_INFERRED_PERSONALIZATION_CONFIG =
   "browser.newtabpage.activity-stream.discoverystream.sections.personalization.inferred.locale-config";
-const REGION_SOV_CONFIG =
-  "browser.newtabpage.activity-stream.sov.region-config";
-const LOCALE_SOV_CONFIG =
-  "browser.newtabpage.activity-stream.sov.locale-config";
-
 const REGION_WEATHER_CONFIG =
   "browser.newtabpage.activity-stream.discoverystream.region-weather-config";
 const LOCALE_WEATHER_CONFIG =
@@ -167,14 +162,6 @@ function useInferredPersonalization({ geo, locale }) {
     csvPrefHasValue(LOCALE_INFERRED_PERSONALIZATION_CONFIG, locale)
   );
 }
-
-function useSov({ geo, locale }) {
-  return (
-    csvPrefHasValue(REGION_SOV_CONFIG, geo) &&
-    csvPrefHasValue(LOCALE_SOV_CONFIG, locale)
-  );
-}
-
 
 function showWeather({ geo, locale }) {
   return (
@@ -1615,7 +1602,6 @@ export class ActivityStream {
     this._defaultPrefs = new lazy.DefaultPrefs(PREFS_CONFIG);
     this._proxyRegistered = false;
     this.#createdInstant = createdInstant ?? null;
-
   }
 
   /**
