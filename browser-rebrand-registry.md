@@ -105,6 +105,10 @@ The published r7 Windows update installed through the default GitHub URL. The pu
 
 Windows packaging now takes the outer setup program’s version information from the branded NSIS setup and applies the NoemaFox icon. The checked-in Win32 and ARM64 wrappers carry the same four icon frames. Native executables use the configured Noema publisher name in file properties.
 
+The packaged r8 Windows installer and all six bundled application executables report Noema as the publisher. The installer reports NoemaFox 153.8.0. Its four icon frames match the original NoemaFox artwork, and its manifest declares DPI awareness. The r8 installer is unsigned. [NoemaFox r8](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r8)
+
+Windows installed the signed r8 update through its default GitHub URL. It rejected the older signed r7 archive. NoemaFox and the upstream ESR updater each rejected the other product’s archive. The signed public APT archive selected r8 and returned the exact release package. The installed Noema guest applied it and opened pages through both the desktop entry and the running browser’s default link handler. [r8 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46917058344)
+
 ## Upstream references
 
 - [Firefox branding documentation](https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html)
