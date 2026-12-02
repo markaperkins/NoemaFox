@@ -135,6 +135,8 @@ The r13 archive audit checked 7,040 Windows and 6,987 Ubuntu resources, includin
 
 Windows upgraded from r12 to r13 through the default GitHub endpoint. The public APT feed returned the exact signed release package, and a Noema guest upgraded from r12 and opened test pages using both the desktop entry and the default browser handler. [Signed APT index](https://markaperkins.github.io/NoemaFox/dists/noema/InRelease)
 
+Windows then upgraded from r13 to r14 through the default GitHub endpoint. The signed APT index returned the exact r14 package, and a Noema desktop guest upgraded from r13 and opened test pages through its desktop entry and default handler. [NoemaFox r14](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r14)
+
 The Windows update store still uses an upstream-named `ProgramData` parent with a distinct hash for each installation. Rebranding that parent requires the browser, installer, and updater to agree on the path and preserve upgrade and uninstall behavior on existing NoemaFox installations.
 
 ## Upstream references
