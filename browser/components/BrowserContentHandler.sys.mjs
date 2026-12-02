@@ -15,7 +15,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   HeadlessShell: "moz-src:///browser/components/shell/HeadlessShell.sys.mjs",
   HomePage: "resource:///modules/HomePage.sys.mjs",
   LaterRun: "resource:///modules/LaterRun.sys.mjs",
-  NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
   SearchUIUtils: "moz-src:///browser/components/search/SearchUIUtils.sys.mjs",
   SessionStartup: "resource:///modules/sessionstore/SessionStartup.sys.mjs",
@@ -45,11 +44,7 @@ ChromeUtils.defineLazyGetter(lazy, "gWindowsAlertsService", () => {
     ?.QueryInterface(Ci.nsIWindowsAlertsService);
 });
 
-// One-time startup homepage override configurations
-const ONCE_DOMAINS = new Set(["mozilla.org", "firefox.com"]);
-const ONCE_PREF = "browser.startup.homepage_override.once";
-
-// Index of Private Browsing icon in firefox.exe
+// Index of the Private Browsing application icon
 // Must line up with the one in nsNativeAppSupportWin.h.
 const PRIVATE_BROWSING_ICON_INDEX = 5;
 
@@ -192,22 +187,9 @@ function needHomepageOverride(updateMilestones = true) {
  *         The nsIUpdate for the update that has been applied.
  * @param  defaultOverridePage
  *         The default override page
- * @param  nimbusOverridePage
- *         Nimbus provided URL
- * @param  disableWnp
- *         Boolean, disables all WNPs if true
  * @return The override page.
  */
-function getPostUpdateOverridePage(
-  update,
-  defaultOverridePage,
-  nimbusOverridePage,
-  disableWnp
-) {
-  if (disableWnp) {
-    return "";
-  }
-
+function getPostUpdateOverridePage(update, defaultOverridePage) {
   update = update.QueryInterface(Ci.nsIWritablePropertyBag);
   let actions = update.getProperty("actions");
   // When the update doesn't specify actions fallback to the original behavior
@@ -226,10 +208,6 @@ function getPostUpdateOverridePage(
   // use the default fallback (which will also be provided by the policy).
   if (!Services.policies.isAllowed("postUpdateCustomPage")) {
     return defaultOverridePage;
-  }
-
-  if (nimbusOverridePage) {
-    return nimbusOverridePage;
   }
 
   return update.getProperty("openURL") || defaultOverridePage;
@@ -829,98 +807,11 @@ nsBrowserContentHandler.prototype = {
               overridePage = null;
             }
 
-            /**
-             * If the override URL is provided by an experiment, is a valid
-             * Firefox What's New Page URL, and the update version is less than
-             * or equal to the maxVersion set by the experiment, we'll try to use
-             * the experiment override URL instead of the default or the
-             * update-provided URL. Additional policy checks are done in
-             *
-             * @see getPostUpdateOverridePage
-             */
-            const nimbusOverrideUrl = Services.urlFormatter.formatURLPref(
-              "startup.homepage_override_url_nimbus"
-            );
-            // This defines the maximum allowed Fx update version to see the
-            // nimbus WNP. For ex, if maxVersion is set to 127 but user updates
-            // to 128, they will not qualify.
-            const maxVersion = Services.prefs.getCharPref(
-              "startup.homepage_override_nimbus_maxVersion",
-              ""
-            );
-            // This defines the minimum allowed Fx update version to see the
-            // nimbus WNP. For ex, if minVersion is set to 126 but user updates
-            // to 124, they will not qualify.
-            const minVersion = Services.prefs.getCharPref(
-              "startup.homepage_override_nimbus_minVersion",
-              ""
-            );
-            // Pref used to disable all WNPs
-            const disableWNP = Services.prefs.getBoolPref(
-              "startup.homepage_override_nimbus_disable_wnp",
-              false
-            );
-            let nimbusWNP;
-            // minVersion and maxVersion optional variables
-            const versionMatch =
-              (!maxVersion ||
-                Services.vc.compare(update.appVersion, maxVersion) <= 0) &&
-              (!minVersion ||
-                Services.vc.compare(update.appVersion, minVersion) >= 0);
-
-            // The update version should be less than or equal to maxVersion and
-            // greater or equal to minVersion set by the experiment.
-            if (nimbusOverrideUrl && versionMatch) {
-              try {
-                let uri = Services.io.newURI(
-                  nimbusOverrideUrl.split("|")[0].trim()
-                );
-                // Only allow https://www.mozilla.org, https://www.mozilla.com, and https://www.firefox.com
-                if (
-                  uri.scheme === "https" &&
-                  [
-                    "www.mozilla.org",
-                    "www.mozilla.com",
-                    "www.firefox.com",
-                  ].includes(uri.host)
-                ) {
-                  nimbusWNP = nimbusOverrideUrl;
-                } else {
-                  throw new Error("Bad URL");
-                }
-              } catch {
-                console.error("Invalid WNP URL: ", nimbusOverrideUrl);
-              }
-            }
-
             if (
               update &&
               Services.vc.compare(update.appVersion, old_mstone) > 0
             ) {
-              overridePage = getPostUpdateOverridePage(
-                update,
-                overridePage,
-                nimbusWNP,
-                disableWNP
-              );
-              // Record a Nimbus exposure event for the whatsNewPage feature.
-              // The override page could be set in 3 ways: 1. set by Nimbus; 2.
-              // set by the update file (openURL); 3. defaulting to the
-              // evergreen page (set by the startup.homepage_override_url pref,
-              // value depends on the Fx channel). This is done to record that
-              // the control cohort could have seen the experimental What's New
-              // Page (and will instead see the default What's New Page, or
-              // won't see a WNP if the experiment disabled it by setting
-              // disable_wnp). `recordExposureEvent` only records an event if
-              // the user is enrolled in an experiment or rollout on the
-              // whatsNewPage feature, so it's safe to call it unconditionally.
-              if (overridePage || (versionMatch && disableWNP)) {
-                let nimbusWNPFeature = lazy.NimbusFeatures.whatsNewPage;
-                nimbusWNPFeature
-                  .ready()
-                  .then(() => nimbusWNPFeature.recordExposureEvent());
-              }
-
+              overridePage = getPostUpdateOverridePage(update, overridePage);
               lazy.LaterRun.enable(lazy.LaterRun.ENABLE_REASON_UPDATE_APPLIED);
             }
 
@@ -983,51 +874,6 @@ nsBrowserContentHandler.prototype = {
     // formatURLPref might return "about:blank" if getting the pref fails
     if (overridePage == "about:blank") {
       overridePage = "";
-    }
-
-    // Allow showing a one-time startup override if we're not showing one
-    if (overridePage == "" && prefb.prefHasUserValue(ONCE_PREF)) {
-      try {
-        // Show if we haven't passed the expiration or there's no expiration
-        let { expire, url, feature_id, slug } = JSON.parse(
-          prefb.getStringPref(ONCE_PREF)
-        );
-        url = Services.urlFormatter.formatURL(url);
-        if (!(Date.now() > expire)) {
-          // Only set allowed urls as override pages
-          overridePage = url
-            .split("|")
-            .map(val => {
-              let parsed = URL.parse(val);
-              if (!parsed) {
-                // Invalid URL, so filter out below
-                console.error(`Invalid once url: ${val}`);
-              }
-              return parsed;
-            })
-            .filter(
-              parsed =>
-                parsed?.protocol == "https:" &&
-                // Only accept exact hostname or subdomain; without port
-                ONCE_DOMAINS.has(
-                  Services.eTLD.getBaseDomainFromHost(parsed.host)
-                )
-            )
-            .join("|");
-          if (feature_id && slug) {
-            lazy.NimbusFeatures[feature_id]?.recordExposureEvent({ slug });
-          }
-          // Be noisy as properly configured urls should be unchanged
-          if (overridePage != url) {
-            console.error(`Mismatched once urls: ${url}`);
-          }
-        }
-      } catch (ex) {
-        // Invalid json pref, so ignore (and clear below)
-        console.error("Invalid once pref:", ex);
-      } finally {
-        prefb.clearUserPref(ONCE_PREF);
-      }
     }
 
     if (!additionalPage) {

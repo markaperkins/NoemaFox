@@ -41,7 +41,6 @@ https_first_disabled = true
 
 ["browser_asrouter_milestone_message_cfr.js"]
 
-["browser_asrouter_momentspagehub.js"]
 tags = "remote-settings"
 
 ["browser_asrouter_newtab_messages.js"]

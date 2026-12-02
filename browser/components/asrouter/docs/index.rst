@@ -82,7 +82,6 @@ Current templates include\:
   :maxdepth: 1
 
   action-only
-  moments-page
   feature-callout
   contextual-feature-recommendation
   about-welcome

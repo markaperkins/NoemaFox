@@ -18,7 +18,6 @@
 export const MESSAGING_EXPERIMENTS_DEFAULT_FEATURES = [
   "cfr",
   "infobar",
-  "moments-page",
   "pbNewtab",
   "setToDefaultPrompt",
   "spotlight",

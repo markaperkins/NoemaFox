@@ -1586,6 +1586,11 @@ BrowserGlue.prototype = {
         "dap.ohttp.hpke",
         "dap.ohttp.relayURL",
         "services.sync.engine.creditcards.available",
+        "browser.startup.homepage_override.once",
+        "startup.homepage_override_url_nimbus",
+        "startup.homepage_override_nimbus_maxVersion",
+        "startup.homepage_override_nimbus_minVersion",
+        "startup.homepage_override_nimbus_disable_wnp",
       ]) {
         if (!Services.prefs.prefIsLocked(pref)) {
           Services.prefs.clearUserPref(pref);

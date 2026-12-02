@@ -33,7 +33,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
     "resource:///modules/asrouter/FeatureCalloutBroker.sys.mjs",
   InfoBar: "resource:///modules/asrouter/InfoBar.sys.mjs",
   MenuMessage: "resource:///modules/asrouter/MenuMessage.sys.mjs",
-  MomentsPageHub: "resource:///modules/asrouter/MomentsPageHub.sys.mjs",
   NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
   PanelTestProvider: "resource:///modules/asrouter/PanelTestProvider.sys.mjs",
   SpecialMessageActions:
@@ -654,12 +653,6 @@ export class _ASRouter {
       unblockMessageById: this.unblockMessageById,
       sendTelemetry: this.sendTelemetry,
     });
-    lazy.MomentsPageHub.init(this.waitForInitialized, {
-      handleMessageRequest: this.handleMessageRequest,
-      addImpression: this.addImpression,
-      blockMessageById: this.blockMessageById,
-      sendTelemetry: this.sendTelemetry,
-    });
 
     this._loadLocalProviders();
 
@@ -725,7 +718,6 @@ export class _ASRouter {
     lazy.ASRouterPreferences.removeListener(this.onPrefChange);
     lazy.ASRouterPreferences.uninit();
     lazy.ToolbarBadgeHub.uninit();
-    lazy.MomentsPageHub.uninit();
 
     // Uninitialise all trigger listeners
     for (const listener of lazy.ASRouterTriggerListeners.values()) {
@@ -1123,9 +1115,6 @@ export class _ASRouter {
         lazy.ToolbarBadgeHub.registerBadgeNotificationListener(message, {
           force,
         });
-        break;
-      case "update_action":
-        lazy.MomentsPageHub.executeAction(message);
         break;
       case "action_only": {
         const { action } = message.content ?? {};

@@ -86,9 +86,6 @@ SCHEMAS = [
             "ToolbarBadgeMessage": (
                 SCHEMA_DIR / "OnboardingMessage" / "ToolbarBadgeMessage.schema.json"
             ),
-            "UpdateAction": (
-                SCHEMA_DIR / "OnboardingMessage" / "UpdateAction.schema.json"
-            ),
         },
         bundle_common=True,
         test_corpus={

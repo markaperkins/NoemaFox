@@ -2704,13 +2704,6 @@ pref("browser.profiles.profile-name.updated", false);
 // Whether to allow the user to merge profile data
 pref("browser.profiles.sync.allow-danger-merge", false);
 
-pref("startup.homepage_override_url_nimbus", "");
-// These prefs are referring to the Fx update version
-pref("startup.homepage_override_nimbus_maxVersion", "");
-pref("startup.homepage_override_nimbus_minVersion", "");
-// Pref to disable all What's New pages
-pref("startup.homepage_override_nimbus_disable_wnp", false);
-
 // Pref to enable the content relevancy feature.
 pref("toolkit.contentRelevancy.enabled", false);
 // Pref to enable the ingestion through the Rust component.

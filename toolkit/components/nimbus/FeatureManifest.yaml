@@ -1377,17 +1377,6 @@ cfr:
     path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
   variables: {}
 
-"moments-page":
-  description: "A Firefox Messaging System message for the moments-page message channel"
-  owner: omc-core@mozilla.com
-  hasExposure: true
-  exposureDescription: >-
-    "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
-  schema:
-    uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
-    path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
-  variables: {}
-
 infobar:
   description: "A Firefox Messaging system message for the infobar message channel"
   owner: omc-core@mozilla.com
@@ -1791,40 +1780,6 @@ fxms-message-25:
     uri: "chrome://browser/content/asrouter/schemas/MessagingExperiment.schema.json"
     path: "browser/components/asrouter/content-src/schemas/MessagingExperiment.schema.json"
   variables: {}
-
-whatsNewPage:
-  description: "A Firefox Messaging System message for the What's new page channel"
-  owner: omc-core@mozilla.com
-  hasExposure: true
-  exposureDescription: >-
-    "Exposure is sent if the message is about to be shown after trigger and targeting conditions on the message matched."
-  variables:
-    overrideUrl:
-      description: URL of the What's new page
-      type: string
-      setPref:
-        branch: user
-        pref: startup.homepage_override_url_nimbus
-    maxVersion:
-      description: Maximum Firefox update version
-      type: string
-      setPref:
-        branch: user
-        pref: startup.homepage_override_nimbus_maxVersion
-    minVersion:
-      description: Minimum Firefox update version
-      type: string
-      setPref:
-        branch: user
-        pref: startup.homepage_override_nimbus_minVersion
-    disableWNP:
-      description: >-
-        Block all What's New Pages. Used to compare no-WNP control branches to
-        WNP treatment branches.
-      type: boolean
-      setPref:
-        branch: user
-        pref: startup.homepage_override_nimbus_disable_wnp
 
 pbNewtab:
   description: "A Firefox Messaging System message for the pbNewtab message channel"

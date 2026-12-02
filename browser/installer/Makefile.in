@@ -117,6 +117,7 @@ clean-retired-noemafox-resources:
 	$(RM) "$(DIST)/bin/chrome/toolkit/content/global/megalist/icons/cpm-fox-illustration.svg" \
 	  "$(DIST)/bin/browser/chrome/browser/content/browser/preferences/config/about-firefox.mjs" \
 	  "$(DIST)/bin/browser/modules/asrouter/BookmarksBarButton.sys.mjs" \
+	  "$(DIST)/bin/browser/modules/asrouter/MomentsPageHub.sys.mjs" \
 	  "$(DIST)/bin/browser/$(PREF_DIR)/firefox.js" \
 	  "$(DIST)/bin/browser/$(PREF_DIR)/firefox-branding.js" \
 	  "$(DIST)/bin/browser/chrome/browser/skin/classic/browser/firefox-view.svg" \

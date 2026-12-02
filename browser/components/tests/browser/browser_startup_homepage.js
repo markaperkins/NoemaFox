@@ -24,98 +24,32 @@ async function checkArgs(message, expect, prefs = {}) {
   );
 }
 
-add_task(async function test_once_expire() {
-  const url = "https://www.mozilla.org/";
-  await checkArgs("no expiration", url, {
-    "browser.startup.homepage_override.once": { url },
-  });
+add_task(async function test_retired_startup_override() {
+  await checkArgs("No homepage opens when startup is blank", "about:blank");
 
-  await checkArgs("expired", "about:blank", {
-    "browser.startup.homepage_override.once": { expire: 0, url },
-  });
-
-  await checkArgs("not expired", url, {
-    "browser.startup.homepage_override.once": { expire: Date.now() * 2, url },
-  });
-});
-
-add_task(async function test_once_invalid() {
-  await checkArgs("not json", "about:blank", {
-    "browser.startup.homepage_override.once": "https://not.json",
-  });
-
-  await checkArgs("not string", "about:blank", {
-    "browser.startup.homepage_override.once": { url: 5 },
-  });
-
-  await checkArgs("not https", "about:blank", {
-    "browser.startup.homepage_override.once": {
-      url: "http://www.mozilla.org/",
-    },
-  });
-
-  await checkArgs("not portless", "about:blank", {
-    "browser.startup.homepage_override.once": {
-      url: "https://www.mozilla.org:123/",
-    },
-  });
-
-  await checkArgs("invalid protocol", "about:blank", {
-    "browser.startup.homepage_override.once": {
-      url: "data:text/plain,hello world",
-    },
-  });
-
-  await checkArgs("invalid domain", "about:blank", {
-    "browser.startup.homepage_override.once": {
-      url: "https://wwwmozilla.org/",
-    },
-  });
-
-  await checkArgs(
-    "invalid second domain",
-    "https://valid.firefox.com/|https://mozilla.org/",
-    {
-      "browser.startup.homepage_override.once": {
-        url: "https://valid.firefox.com|https://invalidfirefox.com|https://mozilla.org",
-      },
-    }
-  );
-});
-
-add_task(async function test_once() {
-  await checkArgs("initial test prefs (no homepage)", "about:blank");
-
-  const url = "https://www.mozilla.org/";
-  await checkArgs("override once", url, {
-    "browser.startup.homepage_override.once": { url },
-  });
-
-  await checkArgs("once cleared", "about:blank");
-
-  await checkArgs("formatted", "https://www.mozilla.org/en-US", {
-    "browser.startup.homepage_override.once": {
-      url: "https://www.mozilla.org/%LOCALE%",
-    },
-  });
-
-  await checkArgs("use homepage", "about:home", {
+  await checkArgs("The local homepage opens at startup", "about:home", {
     "browser.startup.page": 1,
   });
 
-  await checkArgs("once with homepage", `${url}|about:home`, {
-    "browser.startup.homepage_override.once": { url },
-  });
+  await checkArgs(
+    "A saved promotion cannot replace the homepage",
+    "about:home",
+    {
+      "browser.startup.homepage_override.once": {
+        url: "https://www.mozilla.org/",
+        expire: Date.now() + 60_000,
+      },
+    }
+  );
 
-  await checkArgs("once cleared again", "about:home");
-
-  await checkArgs("prefer major version override", `about:welcome|about:home`, {
-    "browser.startup.homepage_override.mstone": "1.0",
-    "browser.startup.homepage_override.once": { url },
-    "startup.homepage_override_url": "about:welcome",
-  });
-
-  await checkArgs("once after major", `${url}|about:home`);
-
-  await checkArgs("once cleared yet again", "about:home");
+  await checkArgs(
+    "The configured version page still opens without the saved promotion",
+    "about:welcome|about:home",
+    {
+      "browser.startup.homepage_override.mstone": "1.0",
+      "startup.homepage_override_url": "about:welcome",
+      "startup.homepage_override_url_nimbus": "https://www.mozilla.org/",
+      "startup.homepage_override_nimbus_minVersion": "1",
+    }
+  );
 });

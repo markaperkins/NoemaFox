@@ -45,7 +45,6 @@ describe("ASRouter", () => {
   let clock;
   let fakeTargetingContext;
   let FakeToolbarBadgeHub;
-  let FakeMomentsPageHub;
   let FakeSpecialMessageActions;
   let ASRouterTargeting;
   let gBrowser;
@@ -222,11 +221,6 @@ describe("ASRouter", () => {
       uninit: sandbox.stub(),
       registerBadgeNotificationListener: sandbox.stub(),
     };
-    FakeMomentsPageHub = {
-      init: sandbox.stub(),
-      uninit: sandbox.stub(),
-      executeAction: sandbox.stub(),
-    };
     fakeTargetingContext = {
       combineContexts: sandbox.stub(),
       evalWithDefault: sandbox.stub().resolves(),
@@ -235,7 +229,6 @@ describe("ASRouter", () => {
       "cfr",
       "infobar",
       "spotlight",
-      "moments-page",
       "pbNewtab",
       "fxms-message-15",
     ].reduce((features, featureId) => {
@@ -268,7 +261,6 @@ describe("ASRouter", () => {
       PanelTestProvider,
       MacAttribution: { applicationPath: "" },
       ToolbarBadgeHub: FakeToolbarBadgeHub,
-      MomentsPageHub: FakeMomentsPageHub,
       UnstoredDownloader: class {
         download() {
           return Promise.resolve({ buffer: "fake buffer" });
@@ -347,7 +339,6 @@ describe("ASRouter", () => {
       // ASRouter init called in `beforeEach` block above
 
       assert.calledOnce(FakeToolbarBadgeHub.init);
-      assert.calledOnce(FakeMomentsPageHub.init);
 
       assert.calledWithExactly(
         FakeToolbarBadgeHub.init,
@@ -358,17 +349,6 @@ describe("ASRouter", () => {
           blockMessageById: Router.blockMessageById,
           sendTelemetry: Router.sendTelemetry,
           unblockMessageById: Router.unblockMessageById,
-        }
-      );
-
-      assert.calledWithExactly(
-        FakeMomentsPageHub.init,
-        Router.waitForInitialized,
-        {
-          handleMessageRequest: Router.handleMessageRequest,
-          addImpression: Router.addImpression,
-          blockMessageById: Router.blockMessageById,
-          sendTelemetry: Router.sendTelemetry,
         }
       );
     });
@@ -756,21 +736,12 @@ describe("ASRouter", () => {
       sandbox.stub(CFRPageActions, "addRecommendation");
       browser = {};
     });
-    it("should route moments messages to the right hub", () => {
-      Router.routeCFRMessage({ template: "update_action" }, browser, "", true);
-
-      assert.calledOnce(FakeMomentsPageHub.executeAction);
-      assert.notCalled(FakeToolbarBadgeHub.registerBadgeNotificationListener);
-      assert.notCalled(CFRPageActions.addRecommendation);
-      assert.notCalled(CFRPageActions.forceRecommendation);
-    });
     it("should route toolbar_badge message to the right hub", () => {
       Router.routeCFRMessage({ template: "toolbar_badge" }, browser);
 
       assert.calledOnce(FakeToolbarBadgeHub.registerBadgeNotificationListener);
       assert.notCalled(CFRPageActions.addRecommendation);
       assert.notCalled(CFRPageActions.forceRecommendation);
-      assert.notCalled(FakeMomentsPageHub.executeAction);
     });
     it("should route milestone_message to the right hub", () => {
       Router.routeCFRMessage(
@@ -783,7 +754,6 @@ describe("ASRouter", () => {
       assert.calledOnce(CFRPageActions.addRecommendation);
       assert.notCalled(CFRPageActions.forceRecommendation);
       assert.notCalled(FakeToolbarBadgeHub.registerBadgeNotificationListener);
-      assert.notCalled(FakeMomentsPageHub.executeAction);
     });
     it("should route cfr_doorhanger message to the right hub force = false", () => {
       Router.routeCFRMessage(
@@ -796,7 +766,6 @@ describe("ASRouter", () => {
       assert.calledOnce(CFRPageActions.addRecommendation);
       assert.notCalled(FakeToolbarBadgeHub.registerBadgeNotificationListener);
       assert.notCalled(CFRPageActions.forceRecommendation);
-      assert.notCalled(FakeMomentsPageHub.executeAction);
     });
     it("should route cfr_doorhanger message to the right hub force = true", () => {
       Router.routeCFRMessage({ template: "cfr_doorhanger" }, browser, {}, true);
@@ -804,7 +773,6 @@ describe("ASRouter", () => {
       assert.calledOnce(CFRPageActions.forceRecommendation);
       assert.notCalled(CFRPageActions.addRecommendation);
       assert.notCalled(FakeToolbarBadgeHub.registerBadgeNotificationListener);
-      assert.notCalled(FakeMomentsPageHub.executeAction);
     });
     it("should route cfr_urlbar_chiclet message to the right hub force = false", () => {
       Router.routeCFRMessage(
@@ -820,7 +788,6 @@ describe("ASRouter", () => {
       assert.isNull(args[1]);
       assert.notCalled(FakeToolbarBadgeHub.registerBadgeNotificationListener);
       assert.notCalled(CFRPageActions.forceRecommendation);
-      assert.notCalled(FakeMomentsPageHub.executeAction);
     });
     it("should route cfr_urlbar_chiclet message to the right hub force = true", () => {
       Router.routeCFRMessage(
@@ -833,7 +800,6 @@ describe("ASRouter", () => {
       assert.calledOnce(CFRPageActions.forceRecommendation);
       assert.notCalled(CFRPageActions.addRecommendation);
       assert.notCalled(FakeToolbarBadgeHub.registerBadgeNotificationListener);
-      assert.notCalled(FakeMomentsPageHub.executeAction);
     });
     it("should route default to sending to content", () => {
       Router.routeCFRMessage(
@@ -846,7 +812,6 @@ describe("ASRouter", () => {
       assert.notCalled(CFRPageActions.forceRecommendation);
       assert.notCalled(CFRPageActions.addRecommendation);
       assert.notCalled(FakeToolbarBadgeHub.registerBadgeNotificationListener);
-      assert.notCalled(FakeMomentsPageHub.executeAction);
     });
     describe("action template", () => {
       let addImpressionStub;
@@ -1157,7 +1122,6 @@ describe("ASRouter", () => {
           messages: [
             "cfr_doorhanger",
             "toolbar_badge",
-            "update_action",
             "infobar",
             "spotlight",
             "toast_notification",
@@ -1810,7 +1774,7 @@ describe("ASRouter", () => {
 
   describe("#reachEvent", () => {
     let experimentAPIStub;
-    let featureIds = ["cfr", "moments-page", "infobar", "spotlight"];
+    let featureIds = ["cfr", "infobar", "spotlight"];
     beforeEach(() => {
       let getAllBranchesStub = sandbox.stub();
       featureIds.forEach(feature => {
@@ -1998,13 +1962,12 @@ describe("ASRouter", () => {
     // four tests with `forEach`) doesn't work, because it will always
     // pass, so don't use it as a pattern to write other tests. Bug 1967593
     it("should record the Exposure event for each valid feature", async () => {
-      ["cfr_doorhanger", "update_action", "infobar", "spotlight"].forEach(
+      ["cfr_doorhanger", "infobar", "spotlight"].forEach(
         async template => {
           let featureMap = {
             cfr_doorhanger: "cfr",
             spotlight: "spotlight",
             infobar: "infobar",
-            update_action: "moments-page",
           };
           assert.notCalled(
             global.NimbusFeatures[featureMap[template]].recordExposureEvent

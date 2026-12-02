@@ -439,7 +439,6 @@ add_task(async function test_onAction_calls_handleASRouterUserEvent() {
     msg.AS_ROUTER_TELEMETRY_USER_EVENT,
     msg.TOOLBAR_BADGE_TELEMETRY,
     msg.TOOLBAR_PANEL_TELEMETRY,
-    msg.MOMENTS_PAGE_TELEMETRY,
     msg.DOORHANGER_TELEMETRY,
   ];
 

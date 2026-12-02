@@ -238,8 +238,6 @@ export class ASRouterTelemetry {
       // Intentional fall-through
       case msg.TOOLBAR_PANEL_TELEMETRY:
       // Intentional fall-through
-      case msg.MOMENTS_PAGE_TELEMETRY:
-      // Intentional fall-through
       case msg.DOORHANGER_TELEMETRY:
       // Intentional fall-through
       case msg.INFOBAR_TELEMETRY:
