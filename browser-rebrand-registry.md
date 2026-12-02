@@ -83,6 +83,10 @@ The r5 offline installer contains the exact NoemaFox header and welcome images. 
 
 Tab Overview opens at `about:taboverview`. New Tab and Private Browsing load the NoemaFox artwork from `browser-wordmark.svg`. The Privacy Protections report uses a Noema-style key illustration for the browser’s local password manager.
 
+Both r6 packages opened the new Tab Overview address, displayed the local password illustration, and loaded the updated New Tab wordmark. The Windows installer still embeds the matching NoemaFox banner and welcome graphic. The installer executables declare DPI awareness. The interactive preview stopped at Windows elevation before opening the wizard.
+
+Windows installed the signed r6 update through its default GitHub endpoint and rejected the older signed r5 package. The public APT archive selected r6 for an r5 installation and returned the exact published Debian file. [NoemaFox r6](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r6) · [APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46901993977)
+
 Keep license notices and website and extension compatibility identifiers accurate when refreshing the ESR source.
 
 The Noema 26.10 installer image includes the browser provisioning script, APT source, and signing key. An installed VM target downloaded the original package and then applied the revised package from the public signed feed. Its desktop configuration selects NoemaFox for HTTP, HTTPS, and HTML and includes `noemafox.desktop` in GNOME favorites. [Signed APT index](https://markaperkins.github.io/NoemaFox/dists/noema/InRelease)
