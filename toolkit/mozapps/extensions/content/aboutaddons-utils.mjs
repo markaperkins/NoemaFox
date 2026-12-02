@@ -21,7 +21,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   AppConstants: "resource://gre/modules/AppConstants.sys.mjs",
   // eslint-disable-next-line mozilla/no-browser-refs-in-toolkit
   BuiltInThemes: "resource:///modules/BuiltInThemes.sys.mjs",
-  ClientID: "resource://gre/modules/ClientID.sys.mjs",
   Extension: "resource://gre/modules/Extension.sys.mjs",
   ExtensionPermissions: "resource://gre/modules/ExtensionPermissions.sys.mjs",
   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
@@ -65,10 +64,7 @@ export const PERMISSION_MASKS = {
 export const PREF_DISCOVER_ENABLED = "extensions.getAddons.showPane";
 export const PREF_UI_LASTCATEGORY = "extensions.ui.lastCategory";
 export const PREF_DISCOVERY_API_URL = "extensions.getAddons.discovery.api_url";
-export const PREF_RECOMMENDATION_ENABLED = "browser.discovery.enabled";
-export const PREF_TELEMETRY_ENABLED =
-  "datareporting.healthreport.uploadEnabled";
-export const PRIVATE_BROWSING_PERM_NAME = "internal:privateBrowsingAllowed";
+
 
 export const INLINE_OPTIONS_ENABLED = Services.prefs.getBoolPref(
   "extensions.htmlaboutaddons.inline-options.enabled"
@@ -819,81 +815,25 @@ export class DiscoAddonWrapper {
  * A helper to retrieve the list of recommended add-ons via AMO's discovery API.
  */
 export var DiscoveryAPI = {
-  // Map<boolean, Promise> Promises from fetching the API results with or
-  // without a client ID. The `false` (no client ID) case could actually
-  // have been fetched with a client ID. See getResults() for more info.
-  _resultPromises: new Map(),
+  _results: null,
 
-  /**
-   * Fetch the list of recommended add-ons. The results are cached.
-   *
-   * Pending requests are coalesced, so there is only one request at any given
-   * time. If a request fails, the pending promises are rejected, but a new
-   * call will result in a new request. A succesful response is cached for the
-   * lifetime of the document.
-   *
-   * @param {boolean} preferClientId
-   *                  A boolean indicating a preference for using a client ID.
-   *                  This will not overwrite the user preference but will
-   *                  avoid sending a client ID if no request has been made yet.
-   * @returns {Promise<DiscoAddonWrapper[]>}
-   */
-  async getResults(preferClientId = true) {
-    // Allow a caller to set preferClientId to false, but not true if discovery
-    // is disabled.
-    preferClientId = preferClientId && this.clientIdDiscoveryEnabled;
-
-    // Reuse a request for this preference first.
-    let resultPromise =
-      this._resultPromises.get(preferClientId) ||
-      // If the client ID isn't preferred, we can still reuse a request with the
-      // client ID.
-      (!preferClientId && this._resultPromises.get(true));
-
-    if (resultPromise) {
-      return resultPromise;
-    }
-
-    // Nothing is prepared for this preference, make a new request.
-    resultPromise = this._fetchRecommendedAddons(preferClientId).catch(e => {
-      // Delete the pending promise, so _fetchRecommendedAddons can be
-      // called again at the next property access.
-      this._resultPromises.delete(preferClientId);
-      Cu.reportError(e);
-      throw e;
+  getResults() {
+    // Share the in-flight request and cache successful results for the page.
+    this._results ??= this._fetchRecommendedAddons().catch(error => {
+      this._results = null;
+      Cu.reportError(error);
+      throw error;
     });
-
-    // Store the new result for the preference.
-    this._resultPromises.set(preferClientId, resultPromise);
-
-    return resultPromise;
+    return this._results;
   },
 
-  get clientIdDiscoveryEnabled() {
-    // These prefs match Discovery.sys.mjs for enabling clientId cookies.
-    return (
-      Services.prefs.getBoolPref(PREF_RECOMMENDATION_ENABLED, false) &&
-      Services.prefs.getBoolPref(PREF_TELEMETRY_ENABLED, false) &&
-      !lazy.PrivateBrowsingUtils.isContentWindowPrivate(window)
-    );
-  },
-
-  async _fetchRecommendedAddons(useClientId) {
-    let discoveryApiUrl = new URL(
-      Services.urlFormatter.formatURLPref(PREF_DISCOVERY_API_URL)
-    );
-
-    if (useClientId) {
-      let clientId = await lazy.ClientID.getClientIdHash();
-      discoveryApiUrl.searchParams.set("telemetry-client-id", clientId);
+  async _fetchRecommendedAddons() {
+    const url = Services.urlFormatter.formatURLPref(PREF_DISCOVERY_API_URL);
+    const response = await fetch(url, { credentials: "omit" });
+    if (!response.ok) {
+      throw new Error(`Failed to fetch recommended add-ons, ${response.status}`);
     }
-    let res = await fetch(discoveryApiUrl.href, {
-      credentials: "omit",
-    });
-    if (!res.ok) {
-      throw new Error(`Failed to fetch recommended add-ons, ${res.status}`);
-    }
-    let { results } = await res.json();
+    const { results } = await response.json();
     return results.map(details => new DiscoAddonWrapper(details));
   },
 };

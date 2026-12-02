@@ -96,8 +96,6 @@ skip-if = [
   "os == 'linux' && os_version == '24.04' && arch == 'x86_64' && opt && a11y_checks && swgl && verify-standalone",
 ]
 
-["browser_html_discover_view_clientid.js"]
-
 ["browser_html_discover_view_prefs.js"]
 
 ["browser_html_embedder_hook.js"]

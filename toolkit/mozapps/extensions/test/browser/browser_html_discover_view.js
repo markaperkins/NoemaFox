@@ -215,9 +215,6 @@ add_setup(async function () {
       // Disable non-discopane recommendations to avoid unexpected discovery
       // API requests.
       ["extensions.htmlaboutaddons.recommendations.enabled", false],
-      // Disable the telemetry client ID (and its associated UI warning).
-      // browser_html_discover_view_clientid.js covers this functionality.
-      ["browser.discovery.enabled", false],
       // Disable mixed-content upgrading as this test is expecting an HTTP load
       ["security.mixed_content.upgrade_display_content", false],
     ],
@@ -626,46 +623,6 @@ add_task(async function csp_img_src() {
 
   apiHandler.unblockResponses();
   await cspPromise;
-
-  await closeView(win);
-});
-
-add_task(async function checkDiscopaneNotice() {
-  await SpecialPowers.pushPrefEnv({
-    set: [
-      ["browser.discovery.enabled", true],
-      // Enabling the Data Upload pref may upload data.
-      // Point data reporting services to localhost so the data doesn't escape.
-      ["toolkit.telemetry.server", "https://localhost:1337"],
-      ["telemetry.fog.test.localhost_port", -1],
-      ["datareporting.healthreport.uploadEnabled", true],
-      ["extensions.htmlaboutaddons.recommendations.enabled", true],
-      ["extensions.recommendations.hideNotice", false],
-      // Disable mixed-content upgrading as this test is expecting an HTTP load
-      ["security.mixed_content.upgrade_display_content", false],
-    ],
-  });
-
-  let win = await loadInitialView("extension");
-  let messageBar = win.document.querySelector(
-    "moz-message-bar.discopane-notice"
-  );
-  ok(messageBar, "Recommended notice should exist in extensions view");
-  is(
-    messageBar.getAttribute("role"),
-    "alert",
-    "Recommended notice is an alert"
-  );
-  await switchToDiscoView(win);
-  messageBar = win.document.querySelector("moz-message-bar.discopane-notice");
-  ok(messageBar, "Recommended notice should exist in disco view");
-
-  messageBar.closeButton.click();
-  messageBar = win.document.querySelector("moz-message-bar.discopane-notice");
-  ok(!messageBar, "Recommended notice should not exist in disco view");
-  await switchToNonDiscoView(win);
-  messageBar = win.document.querySelector("moz-message-bar.discopane-notice");
-  ok(!messageBar, "Recommended notice should not exist in extensions view");
 
   await closeView(win);
 });

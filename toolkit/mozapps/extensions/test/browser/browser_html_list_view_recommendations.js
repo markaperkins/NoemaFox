@@ -40,7 +40,6 @@ add_setup(async function () {
   await SpecialPowers.pushPrefEnv({
     set: [
       // Disable personalized recommendations, they will break the data URI.
-      ["browser.discovery.enabled", false],
       ["extensions.getAddons.discovery.api_url", `data:;base64,${results}`],
       [
         "extensions.recommendations.themeRecommendationUrl",

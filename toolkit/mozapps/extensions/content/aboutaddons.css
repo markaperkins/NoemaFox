@@ -403,10 +403,6 @@ recommended-addon-card .addon-description:not(:empty) {
   margin-inline-end: 0;
 }
 
-.discopane-notice {
-  margin: 24px 0;
-}
-
 .view-footer {
   text-align: center;
 }

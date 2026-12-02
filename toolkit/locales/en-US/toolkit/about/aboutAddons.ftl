@@ -320,23 +320,9 @@ header-back-button =
 
 ## Recommended add-ons page
 
-# Explanatory introduction to the list of recommended add-ons. The action word
-# ("recommends") in the final sentence is a link to external documentation.
-# We hard code "Firefox" because we do not want to imply that a Firefox fork is
-# making this recommendation.
 discopane-intro3 =
-    Extensions and themes let you customize { -brand-product-name }. They can boost privacy,
-    enhance productivity, improve media, change the way { -brand-product-name } looks, and
-    so much more. These small software programs are often developed by a third party. Here’s
-    a selection Firefox <a data-l10n-name="learn-more-trigger">recommends</a> for
-    exceptional security, performance, and functionality.
-
-# Notice to make user aware that the recommendations are personalized.
-discopane-notice-recommendations2 =
-    .message =
-        Some of these recommendations are personalized. They are based on other
-        extensions you’ve installed, profile preferences, and usage statistics.
-discopane-notice-learn-more = Learn more
+    Extensions and themes let you customize { -brand-product-name }. These add-ons are
+    <a data-l10n-name="learn-more-trigger">recommended by Mozilla Add-ons</a>.
 
 # Notice for the colorway theme removal
 colorway-removal-notice-message =

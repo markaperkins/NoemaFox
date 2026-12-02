@@ -18,7 +18,6 @@ class RecommendedExtensionsSection extends RecommendedSection {
           data-l10n-id="recommended-extensions-heading"
           class="header-name recommended-heading"
         ></h2>
-        <taar-notice></taar-notice>
         <recommended-addon-list
           type="extension"
           hide-installed

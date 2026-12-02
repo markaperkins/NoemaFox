@@ -963,7 +963,7 @@ var RawPayloadData = {
     document
       .getElementById("payload-json-viewer")
       .addEventListener("click", () => {
-        openJsonInFirefoxJsonViewer(JSON.stringify(gPingData.payload, null, 2));
+        openJsonInViewer(JSON.stringify(gPingData.payload, null, 2));
       });
   },
 };
@@ -2036,7 +2036,7 @@ function changeUrlSearch(searchText) {
 function show(selected) {
   let selectedValue = selected.getAttribute("value");
   if (selectedValue === "raw-json-viewer") {
-    openJsonInFirefoxJsonViewer(JSON.stringify(gPingData, null, 2));
+    openJsonInViewer(JSON.stringify(gPingData, null, 2));
     return;
   }
 
@@ -2153,7 +2153,7 @@ function urlStateRestore() {
   }
 }
 
-function openJsonInFirefoxJsonViewer(json) {
+function openJsonInViewer(json) {
   json = unescape(encodeURIComponent(json));
   try {
     window.open("data:application/json;base64," + btoa(json));

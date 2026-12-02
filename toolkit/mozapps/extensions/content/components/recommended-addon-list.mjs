@@ -78,14 +78,6 @@ class RecommendedAddonList extends HTMLElement {
     }
   }
 
-  /**
-   * Whether the client ID should be preferred. This is disabled for themes
-   * since they don't use the telemetry data and don't show the TAAR notice.
-   */
-  get preferClientId() {
-    return !this.type || this.type == "extension";
-  }
-
   async updateCardsWithAddonManager() {
     let cards = Array.from(this.children);
     let addonIds = cards.map(card => card.addonId);
@@ -111,7 +103,7 @@ class RecommendedAddonList extends HTMLElement {
   async _loadCards() {
     let recommendedAddons;
     try {
-      recommendedAddons = await DiscoveryAPI.getResults(this.preferClientId);
+      recommendedAddons = await DiscoveryAPI.getResults();
     } catch (e) {
       return;
     }

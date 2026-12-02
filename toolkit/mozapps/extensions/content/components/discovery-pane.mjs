@@ -27,7 +27,6 @@ class DiscoveryPane extends RecommendedSection {
             </span>
           </p>
         </header>
-        <taar-notice></taar-notice>
         <recommended-addon-list></recommended-addon-list>
         <footer is="recommended-footer" class="view-footer"></footer>
       </template>

@@ -26,6 +26,21 @@ add_task(async function clear_outgoing_telemetry_from_old_profiles() {
   await IOUtils.writeJSON(aborted, {});
   const oldPreference = "datareporting.usage.uploadEnabled";
   Services.prefs.setBoolPref(oldPreference, true);
+  for (const name of ["taarId", "ordinary-cookie"]) {
+    Services.cookies.add(
+      "addons.mozilla.org",
+      "/",
+      name,
+      "fixture",
+      true,
+      true,
+      true,
+      Number.MAX_SAFE_INTEGER,
+      {},
+      Ci.nsICookie.SAMESITE_LAX,
+      Ci.nsICookie.SCHEME_HTTPS
+    );
+  }
 
   await ProfileDataUpgrader.removeTelemetryQueue();
   for (const path of [pending, oldAppPings, aborted]) {
@@ -33,4 +48,6 @@ add_task(async function clear_outgoing_telemetry_from_old_profiles() {
   }
   Assert.ok(await IOUtils.exists(archive), "The local diagnostics archive remains");
   Assert.ok(!Services.prefs.prefHasUserValue(oldPreference));
+  Assert.ok(!Services.cookies.cookieExists("addons.mozilla.org", "/", "taarId", {}));
+  Assert.ok(Services.cookies.cookieExists("addons.mozilla.org", "/", "ordinary-cookie", {}));
 });

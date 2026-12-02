@@ -22,6 +22,7 @@ export let ProfileDataUpgrader = {
   async removeTelemetryQueue() {
     const prefs = Services.prefs;
     for (const prefix of [
+      "browser.discovery.",
       "datareporting.policy.",
       "datareporting.healthreport.",
       "datareporting.usage.",
@@ -36,6 +37,20 @@ export let ProfileDataUpgrader = {
         if (!prefs.prefIsLocked(pref)) {
           prefs.clearUserPref(pref);
         }
+      }
+    }
+
+    for (const cookie of Services.cookies.getCookiesWithOriginAttributes(
+      "{}",
+      "addons.mozilla.org"
+    )) {
+      if (cookie.name === "taarId" && cookie.path === "/") {
+        Services.cookies.remove(
+          cookie.host,
+          cookie.name,
+          cookie.path,
+          cookie.originAttributes
+        );
       }
     }
 

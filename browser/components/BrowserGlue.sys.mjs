@@ -29,7 +29,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
     "moz-src:///browser/components/DefaultBrowserCheck.sys.mjs",
   DesktopActorRegistry:
     "moz-src:///browser/components/DesktopActorRegistry.sys.mjs",
-  Discovery: "resource:///modules/Discovery.sys.mjs",
   DistributionManagement: "resource:///modules/distribution.sys.mjs",
   DownloadsViewableInternally:
     "moz-src:///browser/components/downloads/DownloadsViewableInternally.sys.mjs",
@@ -1047,7 +1046,6 @@ BrowserGlue.prototype = {
         name: "ContextualIdentityService.load",
         task: async () => {
           await lazy.ContextualIdentityService.load();
-          lazy.Discovery.update();
         },
       },
     ];
