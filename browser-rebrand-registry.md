@@ -177,6 +177,10 @@ In r23, searching for NoemaFox help about browsing data or profile refresh retur
 
 Windows applied the signed r23 update through the default GitHub URL. The signed APT archive served the exact r23 Debian package. A disposable Noema desktop guest upgraded from r22 and opened pages from its launcher and default link handler. [NoemaFox r23](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r23) · [r23 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46990043560)
 
+The r24 packages give Profile Refresh, Debugger, Network Monitor, and Web Console internal resource names that describe their function. Both browser packages opened the Debugger, discovered a script from a local page, recorded its HTTP 200 response in Network Monitor, and loaded the shared network provider in Web Console. The remaining three package resource filenames with the upstream product name belong to shipped website compatibility interventions. Upstream attribution, service URLs, and website and extension compatibility identifiers still contain references to Firefox.
+
+Windows applied the signed r24 update through the default GitHub URL. The public APT feed offered r24 to r23 and downloaded the exact release file. A disposable Noema desktop guest upgraded through APT and opened pages through the launcher and the default link handler. [NoemaFox r24](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r24) · [r24 APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46993448585)
+
 ## Upstream references
 
 - [Firefox branding documentation](https://firefox-source-docs.mozilla.org/browser/branding/docs/index.html)
