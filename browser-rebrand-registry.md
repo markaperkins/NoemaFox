@@ -71,6 +71,8 @@ On Windows and Linux, NoemaFox ran beside a verified copy of the upstream ESR re
 
 The Windows installer also ran with the upstream ESR browser installed. NoemaFox registered three product-specific associations. Uninstall removed them and preserved the other browser’s executable and registrations. On Linux, the Debian maintainer scripts registered and removed the NoemaFox alternatives while preserving an existing manual browser choice. The Windows installer contains the same 150 × 57 header and 164 × 314 welcome graphic as the branding directory.
 
+The Arabic repack used a local NoemaFox package. It launched with the Arabic locale, displayed the Arabic New Tab title right to left, and carried the NoemaFox branding. Its full installer embeds the right-to-left NoemaFox header and welcome artwork. The English release uses `en-US` as its packaged default. [NoemaFox 153.8.0-r4](https://github.com/markaperkins/NoemaFox/releases/tag/v153.8.0-r4)
+
 The remaining upstream references in product packages identify external tools such as Firefox for Android, an import source, components used for website and extension compatibility, or upstream licensing. Those references have to remain accurate when the ESR source is refreshed.
 
 The Noema 26.10 installer image includes the browser provisioning script, APT source, and signing key. An installed VM target downloaded the original package and then applied the revised package from the public signed feed. Its desktop configuration selects NoemaFox for HTTP, HTTPS, and HTML and includes `noemafox.desktop` in GNOME favorites. [Signed APT index](https://markaperkins.github.io/NoemaFox/dists/noema/InRelease)

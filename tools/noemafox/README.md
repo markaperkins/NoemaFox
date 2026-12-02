@@ -2,6 +2,8 @@
 
 Build Windows x64 and Linux amd64 from the same NoemaFox source revision. Before a security release, compare the current base with the newest supported ESR tag, integrate the upstream fixes, and review both registries for features or artwork that have returned. Use the upstream ESR version files for the browser version. Set `MOZ_BUILD_DATE` to one fresh 14-digit UTC timestamp and keep it set through `mach build`, `mach package`, and any locale repacks so the executable and package use the same build ID. The Windows full installer appears under the object directory’s `dist` directory. Locale repacks use the NoemaFox package in that directory. Pass `ZIP_IN` to the repack target if the native package is elsewhere.
 
+Package the English release before starting other locale repacks. To reuse an object directory after a repack, restore its default locale with `make -C "$objdir/toolkit/locales" misc AB_CD=en-US IS_LANGUAGE_REPACK=1`, using the build environment’s Make executable. Check that `dist/bin/default.locale` contains `en-US` before packaging or running the English browser tests.
+
 On Windows, unpack the Windows x64 archive into an isolated staging directory. From a build host that has `mar`, an NSS-enabled `signmar`, and `certutil`, run the following command. The NSS database must contain the release signing key under the nickname `NoemaFox MAR release`. The script verifies the signed update against the certificate checked into the browser branding directory and writes the update manifest only after verification.
 
 ```sh
