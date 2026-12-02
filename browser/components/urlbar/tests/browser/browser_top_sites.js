@@ -6,6 +6,7 @@
 ChromeUtils.defineESModuleGetters(this, {
   AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
   NewTabUtils: "resource://gre/modules/NewTabUtils.sys.mjs",
+  sinon: "resource://testing-common/Sinon.sys.mjs",
   TopSites: "resource:///modules/topsites/TopSites.sys.mjs",
 });
 
@@ -185,6 +186,41 @@ add_task(async function topSitesShown() {
     // This pops updateTopSites changes.
     await SpecialPowers.popPrefEnv();
     await SpecialPowers.popPrefEnv();
+  }
+});
+
+add_task(async function sponsoredTopSitesAreExcluded() {
+  const shortcut = { url: "https://example.com/shortcut", title: "Shortcut" };
+  const sites = [
+    shortcut,
+    { url: "https://example.com/sponsored", sponsored_position: 1 },
+    { url: "https://example.com/attributed", sendAttributionRequest: true },
+  ];
+  const sandbox = sinon.createSandbox();
+  const query = Services.prefs.getBoolPref("browser.topsites.component.enabled")
+    ? sandbox.stub(TopSites, "getSites").resolves(sites)
+    : sandbox.stub(AboutNewTab, "getTopSites").returns(sites);
+
+  try {
+    await UrlbarTestUtils.promisePopupOpen(window, () => {
+      gURLBar.handleRevert();
+      EventUtils.synthesizeMouseAtCenter(gURLBar.inputField, {});
+    });
+    await UrlbarTestUtils.promiseSearchComplete(window);
+
+    Assert.ok(query.called, "The address bar queried the Top Sites fixture.");
+    Assert.equal(
+      UrlbarTestUtils.getResultCount(window),
+      1,
+      "Only the ordinary shortcut appears."
+    );
+    const result = await UrlbarTestUtils.getDetailsOfResultAt(window, 0);
+    Assert.equal(result.url, shortcut.url, "The shortcut retains its URL.");
+  } finally {
+    sandbox.restore();
+    if (gURLBar.view.isOpen) {
+      await UrlbarTestUtils.promisePopupClose(window, () => gURLBar.blur());
+    }
   }
 });
 
