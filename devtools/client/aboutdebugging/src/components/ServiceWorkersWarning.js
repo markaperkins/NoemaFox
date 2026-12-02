@@ -18,10 +18,10 @@ const Message = createFactory(
 );
 
 const {
+  DEBUGGING_HELP_URL,
   MESSAGE_LEVEL,
 } = require("resource://devtools/client/aboutdebugging/src/constants.js");
-const DOC_URL =
-  "https://firefox-source-docs.mozilla.org/devtools-user/about_colon_debugging/index.html#service-workers-not-compatible";
+const DOC_URL = DEBUGGING_HELP_URL + "#debugging-service-workers";
 
 class ServiceWorkersWarning extends PureComponent {
   render() {

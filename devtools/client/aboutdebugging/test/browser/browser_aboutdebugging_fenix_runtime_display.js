@@ -10,10 +10,8 @@ const ADB_RUNTIME_NAME = "Firefox Preview";
 const SERVER_VERSION = "v7.3.31";
 const ADB_VERSION = "v1.3.37";
 
-const FENIX_RELEASE_ICON_SRC =
-  "chrome://devtools/skin/images/aboutdebugging-fenix.svg";
-const FENIX_NIGHTLY_ICON_SRC =
-  "chrome://devtools/skin/images/aboutdebugging-fenix-nightly.svg";
+const USB_ICON_SRC =
+  "chrome://devtools/skin/images/aboutdebugging-connect-icon.svg";
 
 /**
  * Check that Fenix runtime information is correctly displayed in about:debugging.
@@ -55,11 +53,7 @@ add_task(async function () {
   );
 
   const runtimeIcon = document.querySelector(".qa-runtime-icon");
-  is(
-    runtimeIcon.src,
-    FENIX_RELEASE_ICON_SRC,
-    "The runtime icon is the Fenix icon"
-  );
+  is(runtimeIcon.src, USB_ICON_SRC, "The runtime uses the USB icon");
 
   info("Remove USB runtime");
   mocks.removeUSBRuntime(RUNTIME_ID);
@@ -120,11 +114,7 @@ add_task(async function () {
   ok(runtimeInfoText.includes(ADB_VERSION), "Version is the ADB version");
 
   const runtimeIcon = devtoolsDocument.querySelector(".qa-runtime-icon");
-  is(
-    runtimeIcon.src,
-    FENIX_NIGHTLY_ICON_SRC,
-    "The runtime icon is the Fenix icon"
-  );
+  is(runtimeIcon.src, USB_ICON_SRC, "The runtime uses the USB icon");
 
   info("Wait for all pending requests to settle on the DevToolsClient");
   await clientWrapper.client.waitForRequestsToSettle();

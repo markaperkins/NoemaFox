@@ -48,7 +48,7 @@ const PREF_WIDGETS_ROW_EXPANDED = "widgets.row.expanded";
 const PREF_WIDGETS_FEEDBACK_ENABLED = "widgets.feedback.enabled";
 const PREF_WIDGETS_HIDE_ALL_TOAST_ENABLED = "widgets.hideAllToast.enabled";
 const WIDGETS_FEEDBACK_URL =
-  "https://support.mozilla.org/kb/firefox-new-tab-widgets";
+  "https://github.com/markaperkins/NoemaFox/issues/new";
 
 // resets timer to default values (exported for testing)
 // In practice, this logic runs inside a useEffect when

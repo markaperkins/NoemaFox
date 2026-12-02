@@ -134,6 +134,15 @@ const RUNTIMES = {
   USB: CONNECTION_TYPES.USB,
 };
 
+const RUNTIME_ICONS = {
+  [RUNTIMES.NETWORK]: "chrome://devtools/skin/images/aboutdebugging-globe-icon.svg",
+  [RUNTIMES.THIS_FIREFOX]: "chrome://branding/content/about-logo.svg",
+  [RUNTIMES.USB]: "chrome://devtools/skin/images/aboutdebugging-connect-icon.svg",
+};
+
+const DEBUGGING_HELP_URL =
+  "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md";
+
 const SERVICE_WORKER_FETCH_STATES = {
   LISTENING: "LISTENING",
   NOT_LISTENING: "NOT_LISTENING",
@@ -170,6 +179,7 @@ const PROFILER_PAGE_CONTEXT = {
 module.exports = Object.assign(
   {},
   {
+    DEBUGGING_HELP_URL,
     DEBUG_TARGETS,
     DEBUG_TARGET_PANE,
     EXTENSION_BGSCRIPT_STATUSES,
@@ -177,6 +187,7 @@ module.exports = Object.assign(
     MESSAGE_LEVEL,
     PAGE_TYPES,
     PREFERENCES,
+    RUNTIME_ICONS,
     RUNTIME_PREFERENCE,
     RUNTIMES,
     SERVICE_WORKER_FETCH_STATES,

@@ -32,6 +32,19 @@ add_task(async function () {
   const { document, tab, window } = await openAboutDebugging();
   await selectThisFirefoxPage(document, window.AboutDebugging.store);
 
+  const runtimeIcon = document.querySelector(".qa-runtime-icon");
+  is(
+    runtimeIcon.src,
+    "chrome://branding/content/about-logo.svg",
+    "The local runtime uses the current browser mark"
+  );
+  await runtimeIcon.decode();
+  is(
+    document.querySelector(".qa-sidebar-item-selected img").src,
+    runtimeIcon.src,
+    "The selected sidebar entry uses the same mark"
+  );
+
   info("Check that the 'This Firefox' mock is properly displayed");
   const thisFirefoxRuntimeInfo = document.querySelector(".qa-runtime-name");
   ok(

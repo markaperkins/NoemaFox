@@ -5,7 +5,7 @@
 import React, { useCallback, useEffect, useRef } from "react";
 import { useSelector, batch } from "react-redux";
 import { actionCreators as ac, actionTypes as at } from "common/Actions.mjs";
-import { PREF_WEATHER_SIZE } from "common/WidgetsRegistry.mjs";
+import { PREF_WEATHER_SIZE, WIDGETS_HELP_URL } from "common/WidgetsRegistry.mjs";
 import { useIntersectionObserver, useSizeSubmenu } from "../../../lib/utils";
 import { LocationSearch } from "content-src/components/Weather/LocationSearch";
 import { MoveSubmenu } from "../MoveSubmenu";
@@ -248,7 +248,7 @@ function Weather({ dispatch, size, widgetEnabledMap }) {
         ac.OnlyToMain({
           type: at.OPEN_LINK,
           data: {
-            url: "https://support.mozilla.org/kb/firefox-new-tab-widgets",
+            url: WIDGETS_HELP_URL,
           },
         })
       );

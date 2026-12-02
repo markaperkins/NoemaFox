@@ -21,6 +21,8 @@ const {
   COMPATIBILITY_UPDATE_TARGET_BROWSERS_COMPLETE,
 } = require("resource://devtools/client/inspector/compatibility/actions/index.js");
 
+const GECKO_ICON = '.compatibility-browser-icon__image[src$="/globe.svg"]';
+
 add_task(async function () {
   registerCleanupFunction(() => {
     Services.prefs.clearUserPref(
@@ -34,14 +36,14 @@ add_task(async function () {
 
   info("Check initial state");
   ok(
-    panel.querySelector(`.compatibility-browser-icon__image[src*="firefox"]`),
+    panel.querySelector(GECKO_ICON),
     "Firefox browsers are the target"
   );
 
   info("Make Firefox browsers out of target");
   await updateTargetBrowsers(panel, store, id => !id.includes("firefox"));
   ok(
-    !panel.querySelector(`.compatibility-browser-icon__image[src*="firefox"]`),
+    !panel.querySelector(GECKO_ICON),
     "Firefox browsers are not the target"
   );
 
@@ -55,7 +57,7 @@ add_task(async function () {
   info("Make Firefox browsers target");
   await updateTargetBrowsers(panel, store, id => id.includes("firefox"));
   ok(
-    panel.querySelector(`.compatibility-browser-icon__image[src*="firefox"]`),
+    panel.querySelector(GECKO_ICON),
     "Firefox browsers are the target now"
   );
 });

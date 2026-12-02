@@ -107,11 +107,11 @@ endif
 include $(topsrcdir)/toolkit/mozapps/installer/packager.mk
 
 ifeq ($(MOZ_APP_NAME),noemafox)
-stage-package: clean-retired-noemafox-artwork
+stage-package: clean-retired-noemafox-resources
 
 # Incremental chrome staging can retain files removed from a jar manifest.
-.PHONY: clean-retired-noemafox-artwork
-clean-retired-noemafox-artwork:
+.PHONY: clean-retired-noemafox-resources
+clean-retired-noemafox-resources:
 	$(RM) "$(DIST)/bin/chrome/toolkit/content/global/megalist/icons/cpm-fox-illustration.svg" \
 	  "$(DIST)/bin/browser/chrome/browser/skin/classic/browser/sidebar/firefox.svg" \
 	  "$(DIST)/bin/browser/chrome/browser/skin/classic/browser/sidebar/foxy.svg" \
@@ -130,7 +130,17 @@ clean-retired-noemafox-artwork:
 	  "$(DIST)/bin/browser/chrome/browser/content/browser/asrouter/assets/fox-with-devices.svg" \
 	  "$(DIST)/bin/browser/chrome/browser/builtin-addons/newtab/data/data/content/assets/download-qr-code-var-a.png" \
 	  "$(DIST)/bin/browser/chrome/browser/builtin-addons/newtab/data/data/content/assets/download-qr-code-var-b.png" \
-	  "$(DIST)/bin/browser/chrome/browser/builtin-addons/newtab/data/data/content/assets/download-qr-code-var-c.png"
+	  "$(DIST)/bin/browser/chrome/browser/builtin-addons/newtab/data/data/content/assets/download-qr-code-var-c.png" \
+	  "$(DIST)/bin/browser/chrome/devtools/skin/images/aboutdebugging-fenix-nightly.svg" \
+	  "$(DIST)/bin/browser/chrome/devtools/skin/images/aboutdebugging-fenix.svg" \
+	  "$(DIST)/bin/browser/chrome/devtools/skin/images/aboutdebugging-firefox-aurora.svg" \
+	  "$(DIST)/bin/browser/chrome/devtools/skin/images/aboutdebugging-firefox-beta.svg" \
+	  "$(DIST)/bin/browser/chrome/devtools/skin/images/aboutdebugging-firefox-logo.svg" \
+	  "$(DIST)/bin/browser/chrome/devtools/skin/images/aboutdebugging-firefox-nightly.svg" \
+	  "$(DIST)/bin/browser/chrome/devtools/skin/images/aboutdebugging-firefox-release.svg" \
+	  "$(DIST)/bin/browser/chrome/devtools/skin/images/browsers/firefox.svg" \
+	  "$(DIST)/bin/chrome/$(AB_CD)/locale/$(AB_CD)/global/aboutStudies.properties" \
+	  "$(DIST)/bin/localization/$(AB_CD)/toolkit/firefoxlabs/features.ftl"
 endif
 
 BINPATH = $(MOZ_PKG_BINPATH)

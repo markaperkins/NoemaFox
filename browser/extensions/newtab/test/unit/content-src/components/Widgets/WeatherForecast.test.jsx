@@ -476,7 +476,7 @@ describe("<WeatherForecast>", () => {
       assert.equal(action.type, at.OPEN_LINK);
       assert.equal(
         action.data.url,
-        "https://support.mozilla.org/kb/firefox-new-tab-widgets"
+        "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#new-tab-widgets"
       );
 
       // Verify telemetry

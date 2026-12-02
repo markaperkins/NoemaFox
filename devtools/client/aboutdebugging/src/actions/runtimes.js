@@ -42,6 +42,7 @@ const {
   DISCONNECT_RUNTIME_SUCCESS,
   PAGE_TYPES,
   REMOTE_RUNTIMES_UPDATED,
+  RUNTIME_ICONS,
   RUNTIME_PREFERENCE,
   RUNTIMES,
   THIS_FIREFOX_RUNTIME_CREATED,
@@ -58,23 +59,6 @@ const {
 
 const CONNECTION_TIMING_OUT_DELAY = 3000;
 const CONNECTION_CANCEL_DELAY = 13000;
-
-async function getRuntimeIcon(runtime, channel) {
-  if (runtime.isFenix) {
-    switch (channel) {
-      case "release":
-      case "beta":
-        return "chrome://devtools/skin/images/aboutdebugging-fenix.svg";
-      case "aurora":
-      default:
-        return "chrome://devtools/skin/images/aboutdebugging-fenix-nightly.svg";
-    }
-  }
-
-  return channel === "release" || channel === "beta" || channel === "aurora"
-    ? `chrome://devtools/skin/images/aboutdebugging-firefox-${channel}.svg`
-    : "chrome://devtools/skin/images/aboutdebugging-firefox-nightly.svg";
-}
 
 function onRemoteDevToolsClientClosed() {
   window.AboutDebugging.onNetworkLocationsUpdated();
@@ -123,7 +107,7 @@ function connectRuntime(id) {
       const deviceDescription = await clientWrapper.getDeviceDescription();
       const compatibilityReport =
         await clientWrapper.checkVersionCompatibility();
-      const icon = await getRuntimeIcon(runtime, deviceDescription.channel);
+      const icon = RUNTIME_ICONS[runtime.type];
 
       const {
         CONNECTION_PROMPT,

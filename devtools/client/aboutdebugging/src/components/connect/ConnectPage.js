@@ -44,6 +44,7 @@ const NetworkLocationsList = createFactory(
 );
 
 const {
+  DEBUGGING_HELP_URL,
   PAGE_TYPES,
   RUNTIMES,
 } = require("resource://devtools/client/aboutdebugging/src/constants.js");
@@ -54,10 +55,8 @@ const USB_ICON_SRC =
 const GLOBE_ICON_SRC =
   "chrome://devtools/skin/images/aboutdebugging-globe-icon.svg";
 
-const TROUBLESHOOT_USB_URL =
-  "https://firefox-source-docs.mozilla.org/devtools-user/about_colon_debugging/index.html#connecting-to-a-remote-device";
-const TROUBLESHOOT_NETWORK_URL =
-  "https://firefox-source-docs.mozilla.org/devtools-user/about_colon_debugging/index.html#connecting-over-the-network";
+const TROUBLESHOOT_USB_URL = DEBUGGING_HELP_URL + "#usb-debugging";
+const TROUBLESHOOT_NETWORK_URL = DEBUGGING_HELP_URL + "#network-debugging";
 
 class ConnectPage extends PureComponent {
   static get propTypes() {
@@ -198,7 +197,7 @@ class ConnectPage extends PureComponent {
                 className: "qa-connect-usb-disabled-message",
               },
               "Enabling this will download and add the required Android USB debugging " +
-                "components to Firefox."
+                "components to this browser."
             )
           ),
       this.renderTroubleshootText(RUNTIMES.USB)

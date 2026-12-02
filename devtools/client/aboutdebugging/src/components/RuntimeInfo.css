@@ -28,6 +28,8 @@
 }
 
 .runtime-info__icon {
+  -moz-context-properties: fill;
+  fill: currentColor;
   grid-area: icon;
 }
 .runtime-info__title {

@@ -625,7 +625,7 @@ describe("<Clocks> (Widgets/Clocks)", () => {
       expect(dispatch.mock.calls[0][0]).toMatchObject({
         type: at.OPEN_LINK,
         data: {
-          url: "https://support.mozilla.org/kb/firefox-new-tab-widgets",
+          url: "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#new-tab-widgets",
         },
       });
       expect(dispatch.mock.calls[1][0]).toMatchObject({

@@ -42,6 +42,7 @@ class SidebarFixedItem extends PureComponent {
           className: "sidebar-fixed-item__container",
         },
         dom.img({
+          alt: "",
           className: "sidebar-fixed-item__icon",
           src: icon,
         }),

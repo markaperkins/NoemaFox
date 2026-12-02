@@ -165,7 +165,6 @@ export class Section extends React.PureComponent {
       read_more_endpoint,
       contextMenuOptions,
       initialized,
-      learnMore,
       pref,
       privacyNoticeURL,
       isFirst,
@@ -235,7 +234,6 @@ export class Section extends React.PureComponent {
           isFixed={this.props.isFixed}
           isFirst={isFirst}
           isLast={isLast}
-          learnMore={learnMore}
           dispatch={this.props.dispatch}
           isWebExtension={this.props.isWebExtension}
         >

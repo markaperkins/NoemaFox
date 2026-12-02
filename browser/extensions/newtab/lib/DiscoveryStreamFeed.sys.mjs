@@ -1680,11 +1680,6 @@ getHardcodedLayout = ({
               id: pocketStoriesHeadlineId,
             },
             subtitle: "",
-            link_text: {
-              id: "newtab-pocket-learn-more",
-            },
-            link_url: "",
-            icon: "chrome://global/skin/icons/pocket.svg",
           },
           styles: {
             ".ds-message": "margin-block-end: -20px",

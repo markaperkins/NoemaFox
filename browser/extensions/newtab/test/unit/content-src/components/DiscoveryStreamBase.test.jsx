@@ -284,7 +284,7 @@ describe("<DiscoveryStreamBase> ASRouterNewTabMessage positions", () => {
         Prefs={{ values: { ...BASE_PREFS, ...prefsOverrides } }}
         App={{ locale: "en-US" }}
         document={{ documentElement: { lang: "en-US" } }}
-        Sections={[{ id: "topstories", learnMore: { link: {} }, pref: {} }]}
+        Sections={[{ id: "topstories", pref: {} }]}
         dispatch={() => {}}
       />
     );

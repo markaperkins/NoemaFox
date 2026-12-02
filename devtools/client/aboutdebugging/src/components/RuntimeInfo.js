@@ -41,6 +41,7 @@ class RuntimeInfo extends PureComponent {
         className: "main-heading runtime-info",
       },
       dom.img({
+        alt: "",
         className: "main-heading__icon runtime-info__icon qa-runtime-icon",
         src: icon,
       }),

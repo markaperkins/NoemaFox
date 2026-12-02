@@ -260,22 +260,9 @@ export class _DiscoveryStreamBase extends React.PureComponent {
       widgetsNimbusEnabled ||
       widgetsSystemPrefsEnabled;
 
-    const message = extractComponent("Message") || {
-      header: {
-        link_text: topStories.learnMore.link.message,
-        link_url: topStories.learnMore.link.href,
-        title: topStories.title,
-      },
-    };
-
+    const sectionTitle =
+      extractComponent("Message")?.header.title ?? topStories.title;
     const privacyLinkComponent = extractComponent("PrivacyLink");
-    let learnMore = {
-      link: {
-        href: message.header.link_url,
-        message: message.header.link_text,
-      },
-    };
-    let sectionTitle = message.header.title;
     let subTitle = "";
 
     const { DiscoveryStream } = this.props;
@@ -358,7 +345,6 @@ export class _DiscoveryStreamBase extends React.PureComponent {
             dispatch={this.props.dispatch}
             id={topStories.id}
             isFixed={true}
-            learnMore={learnMore}
             privacyNoticeURL={topStories.privacyNoticeURL}
             showPrefName={topStories.pref.feed}
             title={sectionTitle}

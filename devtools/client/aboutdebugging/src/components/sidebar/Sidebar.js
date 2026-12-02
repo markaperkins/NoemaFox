@@ -15,8 +15,10 @@ const FluentReact = require("resource://devtools/client/shared/vendor/fluent-rea
 const Localized = createFactory(FluentReact.Localized);
 
 const {
+  DEBUGGING_HELP_URL,
   ICON_LABEL_LEVEL,
   PAGE_TYPES,
+  RUNTIME_ICONS,
   RUNTIMES,
 } = require("resource://devtools/client/aboutdebugging/src/constants.js");
 const Types = require("resource://devtools/client/aboutdebugging/src/types/index.js");
@@ -42,13 +44,7 @@ const SidebarRuntimeItem = createFactory(
 const RefreshDevicesButton = createFactory(
   require("resource://devtools/client/aboutdebugging/src/components/sidebar/RefreshDevicesButton.js")
 );
-const FIREFOX_ICON =
-  "chrome://devtools/skin/images/aboutdebugging-firefox-logo.svg";
 const CONNECT_ICON = "chrome://devtools/skin/images/settings.svg";
-const GLOBE_ICON =
-  "chrome://devtools/skin/images/aboutdebugging-globe-icon.svg";
-const USB_ICON =
-  "chrome://devtools/skin/images/aboutdebugging-connect-icon.svg";
 
 class Sidebar extends PureComponent {
   static get propTypes() {
@@ -116,12 +112,12 @@ class Sidebar extends PureComponent {
     }
     // render all devices otherwise
     return [
-      ...this.renderRuntimeItems(GLOBE_ICON, networkRuntimes),
-      ...this.renderRuntimeItems(USB_ICON, usbRuntimes),
+      ...this.renderRuntimeItems(networkRuntimes),
+      ...this.renderRuntimeItems(usbRuntimes),
     ];
   }
 
-  renderRuntimeItems(icon, runtimes) {
+  renderRuntimeItems(runtimes) {
     const { dispatch, selectedPage, selectedRuntimeId } = this.props;
 
     return runtimes.map(runtime => {
@@ -139,7 +135,7 @@ class Sidebar extends PureComponent {
       return SidebarRuntimeItem({
         deviceName: runtime.extra.deviceName,
         dispatch,
-        icon,
+        icon: RUNTIME_ICONS[runtime.type],
         key: keyId,
         isConnected: runtimeHasDetails,
         isConnecting: runtime.isConnecting,
@@ -157,8 +153,6 @@ class Sidebar extends PureComponent {
 
   renderFooter() {
     const HELP_ICON_SRC = "chrome://global/skin/icons/help.svg";
-    const SUPPORT_URL =
-      "https://firefox-source-docs.mozilla.org/devtools-user/about_colon_debugging/";
 
     return dom.footer(
       {
@@ -169,7 +163,7 @@ class Sidebar extends PureComponent {
         SidebarItem(
           {
             className: "sidebar-item--condensed",
-            to: SUPPORT_URL,
+            to: DEBUGGING_HELP_URL + "#debugging",
           },
           dom.span(
             {
@@ -223,12 +217,12 @@ class Sidebar extends PureComponent {
         Localized(
           { id: "about-debugging-sidebar-this-firefox", attrs: { name: true } },
           SidebarFixedItem({
-            icon: FIREFOX_ICON,
+            icon: RUNTIME_ICONS[RUNTIMES.THIS_FIREFOX],
             isSelected:
               PAGE_TYPES.RUNTIME === selectedPage &&
               selectedRuntimeId === RUNTIMES.THIS_FIREFOX,
             key: RUNTIMES.THIS_FIREFOX,
-            name: "This Firefox",
+            name: "This browser",
             to: `/runtime/${RUNTIMES.THIS_FIREFOX}`,
           })
         ),

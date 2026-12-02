@@ -17,7 +17,11 @@ import { SportsMatchRow, UpcomingMatchPlaceholder } from "./SportsMatchRow";
 import { LivePagination } from "./LivePagination";
 import { MoveSubmenu } from "../MoveSubmenu";
 import { WatchLiveModal } from "./WatchLiveModal";
-import { WIDGET_REGISTRY, resolveWidgetSize } from "common/WidgetsRegistry.mjs";
+import {
+  WIDGET_REGISTRY,
+  WIDGETS_HELP_URL,
+  resolveWidgetSize,
+} from "common/WidgetsRegistry.mjs";
 import {
   useLocalizedTeamNames,
   useTbdTeamName,
@@ -853,7 +857,7 @@ function SportsWidget({ dispatch, handleUserInteraction, widgetEnabledMap }) {
         ac.OnlyToMain({
           type: at.OPEN_LINK,
           data: {
-            url: "https://support.mozilla.org/kb/firefox-new-tab-widgets",
+            url: WIDGETS_HELP_URL,
           },
         })
       );

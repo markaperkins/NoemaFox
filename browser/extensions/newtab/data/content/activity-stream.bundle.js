@@ -8605,7 +8605,6 @@ class Section extends (external_React_default()).PureComponent {
       read_more_endpoint,
       contextMenuOptions,
       initialized,
-      learnMore,
       pref,
       privacyNoticeURL,
       isFirst,
@@ -8663,7 +8662,6 @@ class Section extends (external_React_default()).PureComponent {
       isFixed: this.props.isFixed,
       isFirst: isFirst,
       isLast: isLast,
-      learnMore: learnMore,
       dispatch: this.props.dispatch,
       isWebExtension: this.props.isWebExtension
     }, !shouldShowEmptyState && /*#__PURE__*/external_React_default().createElement("ul", {
@@ -10535,6 +10533,9 @@ const BaseContext = /*#__PURE__*/external_React_default().createContext({});
  * same position when re-enabled. See resolveWidgetOrder() below.
  */
 
+const WIDGETS_HELP_URL =
+  "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#new-tab-widgets";
+
 const PREF_WIDGETS_LISTS_ENABLED = "widgets.lists.enabled";
 const PREF_WIDGETS_TIMER_ENABLED = "widgets.focusTimer.enabled";
 const PREF_WIDGETS_WEATHER_ENABLED = "widgets.weather.enabled";
@@ -12059,7 +12060,7 @@ function Lists({
     dispatch(actionCreators.OnlyToMain({
       type: actionTypes.OPEN_LINK,
       data: {
-        url: "https://support.mozilla.org/kb/firefox-new-tab-widgets",
+        url: WIDGETS_HELP_URL,
         where: "tab"
       }
     }));
@@ -13196,7 +13197,7 @@ const FocusTimer = ({
     dispatch(actionCreators.OnlyToMain({
       type: actionTypes.OPEN_LINK,
       data: {
-        url: "https://support.mozilla.org/kb/firefox-new-tab-widgets"
+        url: WIDGETS_HELP_URL
       }
     }));
     handleTimerInteraction();
@@ -13806,6 +13807,7 @@ function LocationSearch({
 
 
 
+
 const WeatherForecast_USER_ACTION_TYPES = {
   CHANGE_LOCATION: "change_location",
   DETECT_LOCATION: "detect_location",
@@ -14054,7 +14056,7 @@ function WeatherForecast({
       dispatch(actionCreators.OnlyToMain({
         type: actionTypes.OPEN_LINK,
         data: {
-          url: "https://support.mozilla.org/kb/firefox-new-tab-widgets"
+          url: WIDGETS_HELP_URL
         }
       }));
       const telemetryData = {
@@ -14415,7 +14417,7 @@ function Weather_Weather({
       dispatch(actionCreators.OnlyToMain({
         type: actionTypes.OPEN_LINK,
         data: {
-          url: "https://support.mozilla.org/kb/firefox-new-tab-widgets"
+          url: WIDGETS_HELP_URL
         }
       }));
       dispatch(actionCreators.OnlyToMain({
@@ -16617,7 +16619,7 @@ function SportsWidget_SportsWidget({
       dispatch(actionCreators.OnlyToMain({
         type: actionTypes.OPEN_LINK,
         data: {
-          url: "https://support.mozilla.org/kb/firefox-new-tab-widgets"
+          url: WIDGETS_HELP_URL
         }
       }));
       const telemetryData = {
@@ -18397,7 +18399,7 @@ function Clocks({
       dispatch(actionCreators.OnlyToMain({
         type: actionTypes.OPEN_LINK,
         data: {
-          url: "https://support.mozilla.org/kb/firefox-new-tab-widgets"
+          url: WIDGETS_HELP_URL
         }
       }));
       dispatch(actionCreators.OnlyToMain({
@@ -18994,7 +18996,7 @@ const PREF_WIDGETS_SYSTEM_MAXIMIZED = "widgets.system.maximized";
 const PREF_WIDGETS_ROW_EXPANDED = "widgets.row.expanded";
 const PREF_WIDGETS_FEEDBACK_ENABLED = "widgets.feedback.enabled";
 const PREF_WIDGETS_HIDE_ALL_TOAST_ENABLED = "widgets.hideAllToast.enabled";
-const WIDGETS_FEEDBACK_URL = "https://support.mozilla.org/kb/firefox-new-tab-widgets";
+const WIDGETS_FEEDBACK_URL = "https://github.com/markaperkins/NoemaFox/issues/new";
 
 // resets timer to default values (exported for testing)
 // In practice, this logic runs inside a useEffect when
@@ -19987,21 +19989,8 @@ class _DiscoveryStreamBase extends (external_React_default()).PureComponent {
     const widgetsNimbusEnabled = this.props.Prefs.values.widgetsConfig?.enabled;
     const widgetsSystemPrefsEnabled = this.props.Prefs.values["widgets.system.enabled"];
     const widgets = widgetsNimbusTrainhopEnabled || widgetsNimbusEnabled || widgetsSystemPrefsEnabled;
-    const message = extractComponent("Message") || {
-      header: {
-        link_text: topStories.learnMore.link.message,
-        link_url: topStories.learnMore.link.href,
-        title: topStories.title
-      }
-    };
+    const sectionTitle = extractComponent("Message")?.header.title ?? topStories.title;
     const privacyLinkComponent = extractComponent("PrivacyLink");
-    let learnMore = {
-      link: {
-        href: message.header.link_url,
-        message: message.header.link_text
-      }
-    };
-    let sectionTitle = message.header.title;
     let subTitle = "";
     const {
       DiscoveryStream
@@ -20034,7 +20023,6 @@ class _DiscoveryStreamBase extends (external_React_default()).PureComponent {
       dispatch: this.props.dispatch,
       id: topStories.id,
       isFixed: true,
-      learnMore: learnMore,
       privacyNoticeURL: topStories.privacyNoticeURL,
       showPrefName: topStories.pref.feed,
       title: sectionTitle,

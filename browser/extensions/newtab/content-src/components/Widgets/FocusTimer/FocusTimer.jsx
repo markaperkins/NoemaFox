@@ -6,7 +6,11 @@ import { actionCreators as ac, actionTypes as at } from "common/Actions.mjs";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useSelector, batch } from "react-redux";
 import { useIntersectionObserver, useSizeSubmenu } from "../../../lib/utils";
-import { WIDGET_REGISTRY, resolveWidgetSize } from "common/WidgetsRegistry.mjs";
+import {
+  WIDGET_REGISTRY,
+  WIDGETS_HELP_URL,
+  resolveWidgetSize,
+} from "common/WidgetsRegistry.mjs";
 import { WidgetCelebration } from "../WidgetCelebration";
 import { useWidgetCelebration } from "../useWidgetCelebration";
 import { MoveSubmenu } from "../MoveSubmenu";
@@ -755,7 +759,7 @@ export const FocusTimer = ({
       ac.OnlyToMain({
         type: at.OPEN_LINK,
         data: {
-          url: "https://support.mozilla.org/kb/firefox-new-tab-widgets",
+          url: WIDGETS_HELP_URL,
         },
       })
     );

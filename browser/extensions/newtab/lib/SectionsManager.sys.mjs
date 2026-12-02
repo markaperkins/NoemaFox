@@ -41,24 +41,12 @@ const BUILT_IN_SECTIONS = () => ({
       descString: {
         id: "home-prefs-recommended-by-description-generic",
       },
-      learnMore: {
-        link: {
-          href: "https://getpocket.com/firefox/new_tab_learn_more",
-          id: "home-prefs-recommended-by-learn-more",
-        },
-      },
     },
     shouldHidePref: options.hidden,
     eventSource: "TOP_STORIES",
     icon: options.provider_icon,
     title: {
       id: "newtab-section-header-stories",
-    },
-    learnMore: {
-      link: {
-        href: "https://getpocket.com/firefox/new_tab_learn_more",
-        message: { id: "newtab-pocket-learn-more" },
-      },
     },
     compactCards: false,
     rowsPref: "section.topstories.rows",

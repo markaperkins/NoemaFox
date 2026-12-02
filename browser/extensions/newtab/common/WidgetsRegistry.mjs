@@ -72,6 +72,9 @@
  * same position when re-enabled. See resolveWidgetOrder() below.
  */
 
+export const WIDGETS_HELP_URL =
+  "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#new-tab-widgets";
+
 export const PREF_WIDGETS_LISTS_ENABLED = "widgets.lists.enabled";
 export const PREF_WIDGETS_TIMER_ENABLED = "widgets.focusTimer.enabled";
 export const PREF_WIDGETS_WEATHER_ENABLED = "widgets.weather.enabled";

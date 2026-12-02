@@ -14,11 +14,11 @@ const Types = require("resource://devtools/client/inspector/compatibility/types.
 
 const ICONS = {
   firefox: {
-    src: "chrome://devtools/skin/images/browsers/firefox.svg",
+    src: "chrome://devtools/skin/images/globe.svg",
     isMobileIconNeeded: false,
   },
   firefox_android: {
-    src: "chrome://devtools/skin/images/browsers/firefox.svg",
+    src: "chrome://devtools/skin/images/globe.svg",
     isMobileIconNeeded: true,
   },
   chrome: {

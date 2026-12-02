@@ -1467,7 +1467,7 @@ describe("<Widgets>", () => {
         assert.ok(openLink, "should dispatch OPEN_LINK");
         assert.equal(
           openLink.data.url,
-          "https://support.mozilla.org/kb/firefox-new-tab-widgets"
+          "https://github.com/markaperkins/NoemaFox/issues/new"
         );
         assert.equal(openLink.data.where, "tab");
         assert.ok(containerAction, "should dispatch WIDGETS_CONTAINER_ACTION");

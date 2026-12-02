@@ -1,5 +1,29 @@
 # NoemaFox browser help
 
+## New Tab widgets
+
+Open a new tab and choose **Customize** to show or hide the available widgets. The menu on an individual widget lets you resize or move it where the layout supports it. The weather widget lets you select a location and temperature units. Lists, the focus timer, and clocks keep their settings in your local profile.
+
+## Debugging
+
+Open `about:debugging` and select **This NoemaFox** to inspect local extensions and service workers. Select **Setup** to connect to a browser that supports the same debugging protocol.
+
+### USB debugging
+
+Enable USB debugging on your Android device and its browser, then connect it with a USB data cable. In the NoemaFox setup page, enable USB devices and accept prompts on your device. If the device is missing, use **Refresh devices** after unlocking the device and checking the USB connection.
+
+### Network debugging
+
+Start a debugging server on a browser you control. In the NoemaFox setup page, add the server's hostname and port under **Network Location**. Connect to the listed runtime and approve the connection on the device if prompted.
+
+### Debugging compatibility
+
+If the connected browser is newer than your local build, update NoemaFox. If the connected browser is older than the minimum supported version, update that browser and reconnect. Very old Android releases use an incompatible debugging protocol.
+
+### Debugging service workers
+
+Service workers can be unavailable when the target browser uses permanent private browsing or when service workers are disabled. Check the target's settings and use a normal browsing window for this test.
+
 ## Privacy Protections
 
 Open **Privacy Protections** from the application menu to see what NoemaFox blocked. To review or change the protections themselves, open **Settings → Privacy & Security → Enhanced Tracking Protection**. If a site stops working, use the shield next to the address bar to review its protections and choose whether to make an exception for that site.

@@ -2942,7 +2942,7 @@ describe("<SportsWidget> telemetry", () => {
       expect.objectContaining({
         type: at.OPEN_LINK,
         data: expect.objectContaining({
-          url: "https://support.mozilla.org/kb/firefox-new-tab-widgets",
+          url: "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#new-tab-widgets",
         }),
       })
     );
