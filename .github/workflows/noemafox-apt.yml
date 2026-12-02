@@ -28,6 +28,9 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: browser/branding/noemafox/update/noemafox-archive.asc
+          sparse-checkout-cone-mode: false
       - name: Download and verify the release archive
         shell: bash
         env:
