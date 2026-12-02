@@ -116,7 +116,7 @@ const PREF_IMAGE_PROXY_ENABLED =
 const PREF_IMAGE_PROXY_ENABLED_STORE = "discoverystream.imageProxy.enabled";
 
 export const PREF_DEFAULT_VALUE_TOPSITES_ENABLED = true;
-export const PREF_DEFAULT_VALUE_TOPSTORIES_ENABLED = true;
+export const PREF_DEFAULT_VALUE_TOPSTORIES_ENABLED = false;
 
 export const WEATHER_OPTIN_REGIONS = [
   "AT", // Austria

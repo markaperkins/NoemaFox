@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+@import url("chrome://branding/content/noema-fonts.css");
 @import './normalize';
 @import './variables';
 @import './theme';
@@ -28,7 +29,7 @@ body,
 
 body {
   background-color: var(--newtab-background-color);
-  font-family: system-ui;
+  font-family: "Noema Inter", system-ui;
   font-size: var(--font-size-root);
 
   // rules for HNT wallpapers
@@ -233,12 +234,22 @@ panel-item::part(button) {
 
 // stylelint-enable no-invalid-position-at-import-rule
 
-@media (prefers-color-scheme: dark) and (not (forced-colors: active)) {
+@media (forced-colors: none) {
+  :root {
+    --newtab-primary-action-background: light-dark(#246460, #69d8cd);
+    --newtab-primary-element-text-color: light-dark(#f8f7f2, #10171d);
+    --focus-outline-color: light-dark(#246460, #69d8cd);
+  }
+
   :root:not([lwt-newtab]) {
-    color-scheme: dark;
+    --newtab-background-color: light-dark(#f8f7f2, #10171d);
+    --newtab-background-color-secondary: light-dark(#eeeee7, #172a34);
+    --newtab-wordmark-color: light-dark(#10171d, #f8f7f2);
+  }
+}
+
+@media (prefers-color-scheme: dark) and (not (forced-colors: active)) {
+  :root {
     --noema-default-wallpaper: url("chrome://branding/content/noema-wallpaper.webp");
-    --newtab-background-color: #10171d;
-    --newtab-background-color-secondary: #172a34;
-    --newtab-wordmark-color: #f8f7f2;
   }
 }

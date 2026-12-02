@@ -650,26 +650,8 @@ function CardSections({
     sectionPersonalization &&
     Object.values(sectionPersonalization).some(section => section?.isFollowed);
 
-  let sectionsData = data.sections;
-
-  if (spocsLoading) {
-    // To clean up the placeholder state for sections if the whole section is loading still.
-    sectionsData = [
-      {
-        ...sectionsData[0],
-        title: "",
-        subtitle: "",
-      },
-      {
-        ...sectionsData[1],
-        title: "",
-        subtitle: "",
-      },
-    ];
-  }
-
-  let filteredSections = sectionsData.filter(
-    section => !sectionPersonalization[section.sectionKey]?.isBlocked
+  let filteredSections = (data.sections ?? []).filter(
+    section => !sectionPersonalization?.[section.sectionKey]?.isBlocked
   );
 
   if (interestPickerEnabled && visibleSections.length) {

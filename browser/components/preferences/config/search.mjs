@@ -237,6 +237,8 @@ Preferences.addSetting(
   })
 );
 
+Preferences.addSetting({ id: "locationBarGroupHeader" });
+
 Preferences.addSetting({
   id: "historySuggestion",
   pref: "browser.urlbar.suggest.history",

@@ -14,6 +14,28 @@
 
   "icons": { "32": "icon.svg" },
   "theme": {
+    "colors": {
+      "frame": "#10171D",
+      "frame_inactive": "#10171D",
+      "tab_background_text": "#F8F7F2",
+      "tab_selected": "#172A34",
+      "tab_text": "#F8F7F2",
+      "toolbar": "#172A34",
+      "toolbar_text": "#F8F7F2",
+      "toolbar_field": "#10171D",
+      "toolbar_field_text": "#F8F7F2",
+      "toolbar_field_border": "#547886",
+      "toolbar_field_focus": "#10171D",
+      "toolbar_field_border_focus": "#69D8CD",
+      "toolbar_top_separator": "#304651",
+      "popup": "#172A34",
+      "popup_text": "#F8F7F2",
+      "popup_border": "#304651",
+      "icons_attention": "#69D8CD",
+      "ntp_background": "#10171D",
+      "ntp_card_background": "#172A34",
+      "ntp_text": "#F8F7F2"
+    },
     "properties": {
       "color_scheme": "dark"
     }

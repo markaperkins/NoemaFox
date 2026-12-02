@@ -5,6 +5,7 @@
 pref("startup.homepage_override_url", "");
 pref("startup.homepage_welcome_url", "");
 pref("startup.homepage_welcome_url.additional", "");
+pref("extensions.activeThemeID", "firefox-compact-dark@mozilla.org");
 pref("app.update.interval", 86400);
 pref("app.update.promptWaitTime", 86400);
 pref("app.update.url.manual", "https://github.com/markaperkins/NoemaFox/releases");
