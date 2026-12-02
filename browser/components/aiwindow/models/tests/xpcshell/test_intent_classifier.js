@@ -21,7 +21,7 @@ add_task(async function test_getPromptIntent_basic() {
     const cases = [
       { prompt: "please search for news on firefox", expected: "search" },
       {
-        prompt: "Can you FIND me the docs for PageAssist?",
+        prompt: "Can you FIND me the docs for browser settings?",
         expected: "search",
       }, // case-insensitive
       { prompt: "look up the best pizza in SF", expected: "search" },
