@@ -111,7 +111,6 @@ VIAddVersionKey "OriginalFilename" "setup.exe"
 !insertmacro LogStartMenuShortcut
 !insertmacro ManualCloseAppPrompt
 !insertmacro PinnedToStartMenuLnkCount
-!insertmacro RegCleanAppHandler
 !insertmacro RegCleanMain
 !insertmacro RegCleanUninstall
 !insertmacro RemovePrecompleteEntries

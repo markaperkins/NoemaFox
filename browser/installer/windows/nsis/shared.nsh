@@ -925,17 +925,7 @@ FunctionEnd
 !macroend
 !define RegisterAccessibleMarshal "!insertmacro RegisterAccessibleMarshal"
 
-; Removes various registry entries for reasons noted below (does not use SHCTX).
 !macro RemoveDeprecatedKeys
-  StrCpy $0 "SOFTWARE\Classes"
-  ; Remove support for launching chrome urls from the shell during install or
-  ; update if the DefaultIcon is from firefox.exe (Bug 301073).
-  ${RegCleanAppHandler} "chrome"
-
-  ; Remove protocol handler registry keys added by the MS shim
-  DeleteRegKey HKLM "Software\Classes\Firefox.URL"
-  DeleteRegKey HKCU "Software\Classes\Firefox.URL"
-
   ; Unregister deprecated AccessibleHandler.dll.
   ${If} ${FileExists} "$INSTDIR\AccessibleHandler.dll"
     ${UnregisterDLL} "$INSTDIR\AccessibleHandler.dll"
