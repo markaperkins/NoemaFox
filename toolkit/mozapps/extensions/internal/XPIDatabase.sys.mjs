@@ -3836,25 +3836,19 @@ export const XPIDatabaseReconcile = {
     }
 
     // Validate the updated system add-ons
+    const systemAddonLocation = XPIExports.XPIInternal.XPIStates.getLocation(
+      KEY_APP_SYSTEM_ADDONS
+    );
+    const invalidAddonIds = systemAddonLocation?.installer.getInvalidAddonIds(
+      currentAddons.get(KEY_APP_SYSTEM_ADDONS)
+    );
     let hideAddonCb;
-    {
-      let systemAddonLocation = XPIExports.XPIInternal.XPIStates.getLocation(
-        KEY_APP_SYSTEM_ADDONS
+    if (invalidAddonIds?.length) {
+      logger.info(
+        `Detected invalid system-signed addons to be disabled: ${invalidAddonIds.join(", ")}`
       );
-      let addons = currentAddons.get(systemAddonLocation.name);
-      let invalidAddonIds =
-        systemAddonLocation.installer.getInvalidAddonIds(addons);
-      if (invalidAddonIds?.length) {
-        logger.info(
-          `Detected invalid system-signed addons to be disabled: ${invalidAddonIds.join(", ")}`
-        );
-        // Set the callback passed to flattenByID, this callback
-        // should return true if both the location name and addon id
-        // match one that should be disabled.
-        hideAddonCb = (locName, addonId) =>
-          locName === systemAddonLocation.name &&
-          invalidAddonIds?.includes(addonId);
-      }
+      hideAddonCb = (locName, addonId) =>
+        locName === KEY_APP_SYSTEM_ADDONS && invalidAddonIds.includes(addonId);
     }
 
     // Apply startup changes to any currently-visible add-ons, and
