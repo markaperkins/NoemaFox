@@ -1131,7 +1131,6 @@ class MigrationUtils {
 
     /** Migration is being started from about:preferences */
     PREFERENCES: "preferences",
-
   });
 
   /**
