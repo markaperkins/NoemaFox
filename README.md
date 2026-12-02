@@ -11,3 +11,5 @@ One of the first NoemaFox features will be browser-native agent control. The ide
 NoemaFox takes security patches by updating its ESR source and rebuilding both packages. A stable GitHub release supplies the Windows update manifest and the signed archive it points to. On Noema and Ubuntu, APT checks the NoemaFox archive signature and handles browser updates with the rest of the system. The [release instructions](tools/noemafox/README.md) describe how to build and verify both packages. For setting up a build machine, start with Mozilla’s [Windows build guide](https://firefox-source-docs.mozilla.org/setup/windows_build.html) or [Linux build guide](https://firefox-source-docs.mozilla.org/setup/linux_build.html).
 
 The upstream source and its license notices remain in this repository. See the [licensing notice](LICENSE), the [full license texts](toolkit/content/license.html), and notices for individual files and dependencies.
+
+The [browser help](tools/noemafox/browser-help.md) covers privacy controls, password alerts, PDF editing, and setting NoemaFox as your default on Windows.

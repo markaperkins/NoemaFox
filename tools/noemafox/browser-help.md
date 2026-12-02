@@ -1,0 +1,47 @@
+# NoemaFox browser help
+
+Open **Privacy Protections** from the application menu to see what NoemaFox blocked. To review or change the protections themselves, open **Settings → Privacy & Security → Enhanced Tracking Protection**. If a site stops working, use the shield next to the address bar to review its protections and choose whether to make an exception for that site.
+
+## Social media trackers
+
+Other websites can embed social media widgets that contact the social network when you load the page. NoemaFox can block known trackers associated with those widgets.
+
+## Cross-site cookies
+
+A site can load content from another site that stores its own cookies. When the same provider appears on many sites, it can use those cookies to link your visits. NoemaFox can block known tracking cookies and isolate other cross-site cookies to the site you’re visiting.
+
+## Tracking content
+
+Scripts, pixels, and embedded content can collect information about visits across multiple sites. NoemaFox can block content from known trackers. The protection level and site exceptions determine which content is blocked.
+
+## Fingerprinters
+
+Fingerprinting combines details about your browser and device to recognize it across sites. NoemaFox can block requests to known fingerprinting services.
+
+## Cryptominers
+
+Some scripts use your device’s processing power to mine cryptocurrency. NoemaFox can block known cryptomining scripts. Blocking them can reduce unnecessary processor and battery use.
+
+## Cookie Banner Blocker
+
+When enabled in **Settings → Privacy & Security**, the Cookie Banner Blocker attempts to reject optional cookies on supported sites in private windows. You may still see a banner when NoemaFox can’t handle the site’s consent prompt.
+
+## Local network permissions
+
+Some websites need to reach a printer, media device, or another service on your network. Others may request access to software running on this computer. Allow a request when you trust the site and expect that connection. You can review device permissions under **Settings → Privacy & Security → Permissions → Local Network Devices**.
+
+## Saved password alerts
+
+NoemaFox can alert you when a saved login may have been exposed in a known breach or when it reuses a password associated with an exposed login. Visit the affected site directly and change the password to a new, unique one. Update the saved login in NoemaFox when prompted. If you used the same password elsewhere, change those passwords too.
+
+## PDF image descriptions
+
+Alternative text describes an image to someone who cannot see it. When adding an image in the PDF viewer, open its alternative text editor and enter a concise description. Mark an image as decorative when it carries no information the reader needs.
+
+## PDF comments
+
+Use the PDF viewer’s comment controls to attach a note to a supported annotation. Save or download the edited PDF to keep the changes.
+
+## Default browser on Windows
+
+In NoemaFox, open **Settings → General** and choose **Make Default**. If Windows opens **Default apps**, select **NoemaFox** and choose **Set default**. Windows also lets you choose NoemaFox for individual file or link types.

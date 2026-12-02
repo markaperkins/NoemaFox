@@ -1023,7 +1023,7 @@ const BASE_MESSAGES = () => [
       launch_action: {
         type: "OPEN_URL",
         data: {
-          args: "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/win-set-firefox-default-browser",
+          args: "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#default-browser-on-windows",
           where: "tabshifted",
         },
       },
@@ -1037,7 +1037,7 @@ const BASE_MESSAGES = () => [
           launch_action: {
             type: "OPEN_URL",
             data: {
-              args: "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/win-set-firefox-default-browser",
+              args: "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#default-browser-on-windows",
               where: "tabshifted",
             },
           },
@@ -1073,7 +1073,7 @@ const BASE_MESSAGES = () => [
       launch_action: {
         type: "OPEN_URL",
         data: {
-          args: "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/win-set-firefox-default-browser",
+          args: "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#default-browser-on-windows",
           where: "tabshifted",
         },
       },
@@ -1087,7 +1087,7 @@ const BASE_MESSAGES = () => [
           launch_action: {
             type: "OPEN_URL",
             data: {
-              args: "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/win-set-firefox-default-browser",
+              args: "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#default-browser-on-windows",
               where: "tabshifted",
             },
           },

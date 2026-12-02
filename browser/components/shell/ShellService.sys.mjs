@@ -82,10 +82,9 @@ const MSIX_PREVIOUSLY_PINNED_PREF =
 // these to the OS picker; on the round-trip WindowsSetDefaultAppCmdHandler
 // matches it via the stashed redirect.
 export const DEFAULT_PROTOCOL_URLS = {
-  http: "http://www.firefox.com/?utm_medium=platform&utm_source=windows&utm_campaign=owl",
-  https:
-    "https://www.firefox.com/?utm_medium=platform&utm_source=windows&utm_campaign=owl",
-  mailto: "mailto:owl@firefox.com",
+  http: "http://github.com/markaperkins/NoemaFox",
+  https: "https://github.com/markaperkins/NoemaFox",
+  mailto: "mailto:noemafox@example.invalid",
 };
 
 /**

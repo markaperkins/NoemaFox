@@ -17,11 +17,11 @@
 //
 // Any overrides should be placed in `PdfJsOverridePrefs.js`.
 
-pref("pdfjs.altTextLearnMoreUrl", "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/pdf-alt-text");
+pref("pdfjs.altTextLearnMoreUrl", "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#pdf-image-descriptions");
 pref("pdfjs.annotationEditorMode", 0);
 pref("pdfjs.annotationMode", 2);
 pref("pdfjs.capCanvasAreaFactor", 200);
-pref("pdfjs.commentLearnMoreUrl", "https://support.mozilla.org/%LOCALE%/kb/view-pdf-files-firefox-or-choose-another-viewer#w_add-a-comment-to-a-pdf");
+pref("pdfjs.commentLearnMoreUrl", "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#pdf-comments");
 pref("pdfjs.cursorToolOnLoad", 0);
 pref("pdfjs.defaultZoomDelay", 400);
 pref("pdfjs.defaultZoomValue", "");

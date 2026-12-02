@@ -755,7 +755,7 @@ const MESSAGES = () => {
                 action: {
                   type: "OPEN_URL",
                   data: {
-                    args: "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/cookie-banner-reduction",
+                    args: "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#cookie-banner-blocker",
                     where: "tabshifted",
                   },
                 },

@@ -17,13 +17,16 @@ add_task(async function test_supported_update_channel_links() {
 });
 
 /**
- * Tests that a fallback links is produced for an unsupported update channel.
+ * Tests that a channel without an override uses the manual update URL.
  */
 add_task(async function test_unsupported_update_channel() {
   const UNSUPPORTED_CHANNEL = "test123";
 
   let bs = new BackupService();
   let linkHref = await bs.resolveDownloadLink(UNSUPPORTED_CHANNEL);
-  let url = URL.parse(linkHref);
-  Assert.ok(url, "Got a valid URL back for unsupported channel");
+  Assert.equal(
+    linkHref,
+    Services.urlFormatter.formatURLPref("app.update.url.manual"),
+    "Got the manual update URL for a channel without a download preference"
+  );
 });

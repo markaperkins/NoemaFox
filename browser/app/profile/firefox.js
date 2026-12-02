@@ -1195,7 +1195,7 @@ pref("browser.send_pings", false);
 
 pref("browser.geolocation.warning.infoURL", "https://www.mozilla.org/%LOCALE%/firefox/geolocation/");
 pref("browser.xr.warning.infoURL", "https://www.mozilla.org/%LOCALE%/firefox/xr/");
-pref("browser.lna.warning.infoURL", "https://support.mozilla.org/%LOCALE%/kb/control-personal-device-local-network-permissions-firefox");
+pref("browser.lna.warning.infoURL", "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#local-network-permissions");
 
 pref("browser.sessionstore.resume_from_crash", true);
 pref("browser.sessionstore.resume_session_once", false);
@@ -1952,11 +1952,11 @@ pref("browser.contentblocking.report.passwords.enabled", true);
 #endif
 
 // Protection Report's SUMO urls
-pref("browser.contentblocking.report.social.url", "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/social-media-tracking-report");
-pref("browser.contentblocking.report.cookie.url", "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/cross-site-tracking-report");
-pref("browser.contentblocking.report.tracker.url", "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/tracking-content-report");
-pref("browser.contentblocking.report.fingerprinter.url", "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/fingerprinters-report");
-pref("browser.contentblocking.report.cryptominer.url", "https://support.mozilla.org/1/firefox/%VERSION%/%OS%/%LOCALE%/cryptominers-report");
+pref("browser.contentblocking.report.social.url", "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#social-media-trackers");
+pref("browser.contentblocking.report.cookie.url", "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#cross-site-cookies");
+pref("browser.contentblocking.report.tracker.url", "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#tracking-content");
+pref("browser.contentblocking.report.fingerprinter.url", "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#fingerprinters");
+pref("browser.contentblocking.report.cryptominer.url", "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#cryptominers");
 
 pref("browser.contentblocking.cfr-milestone.enabled", true);
 pref("browser.contentblocking.cfr-milestone.milestone-achieved", 0);
@@ -2766,11 +2766,6 @@ pref("browser.backup.sqlite.pages_per_step", 50);
 pref("browser.backup.sqlite.step_delay_ms", 50);
 pref("browser.backup.scheduled.idle-threshold-seconds", 15);
 pref("browser.backup.scheduled.minimum-time-between-backups-seconds", 86400);
-pref("browser.backup.template.fallback-download.release", "https://www.firefox.com/?utm_medium=firefox-desktop&utm_source=html-backup");
-pref("browser.backup.template.fallback-download.beta", "https://www.firefox.com/channel/desktop/?utm_medium=firefox-desktop&utm_source=html-backup");
-pref("browser.backup.template.fallback-download.aurora", "https://www.firefox.com/channel/desktop/?utm_medium=firefox-desktop&utm_source=html-backup");
-pref("browser.backup.template.fallback-download.nightly", "https://www.firefox.com/channel/desktop/?utm_medium=firefox-desktop&utm_source=html-backup");
-pref("browser.backup.template.fallback-download.esr", " https://www.firefox.com/download/all/desktop-esr/?utm_medium=firefox-desktop&utm_source=html-backup");
 pref("browser.backup.errorCode", 0);
 pref("browser.backup.backup-retry-limit", 10);
 pref("browser.backup.disabled-on-idle-backup-retry", false);

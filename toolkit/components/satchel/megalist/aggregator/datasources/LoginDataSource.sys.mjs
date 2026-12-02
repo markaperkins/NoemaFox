@@ -50,7 +50,7 @@ export const SUPPORT_URL =
 export const PREFERENCES_URL = "about:preferences#privacy-logins";
 
 const ORIGIN_BREACHED_URL =
-  "https://support.mozilla.org/en-US/kb/firefox-password-manager-alerts-breached-websites";
+  "https://github.com/markaperkins/NoemaFox/blob/noemafox/tools/noemafox/browser-help.md#saved-password-alerts";
 
 const VULNERABLE_PASSWORD_URL =
   "https://support.mozilla.org/en-US/kb/create-secure-passwords-keep-your-identity-safe";

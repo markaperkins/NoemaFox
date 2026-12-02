@@ -1520,14 +1520,8 @@ export class BackupService extends EventTarget {
    * Computes the appropriate link to place in the single-file archive for
    * downloading a version of this application for the same update channel.
    *
-   * When bug 1905909 lands, we'll first check to see if there are download
-   * links available in Remote Settings.
-   *
-   * If there aren't any, we will fallback by looking for preference values at
+   * A channel can override the browser's manual update URL using
    * browser.backup.template.fallback-download.${updateChannel}.
-   *
-   * If no such preference exists, a final "ultimate" fallback download link is
-   * chosen for the release channel.
    *
    * @param {string} updateChannel
    *  The current update channel for the application, as provided by
@@ -1535,19 +1529,10 @@ export class BackupService extends EventTarget {
    * @returns {Promise<string>}
    */
   async resolveDownloadLink(updateChannel) {
-    // If all else fails, this is the download link we'll put into the rendered
-    // template.
-    const ULTIMATE_FALLBACK_DOWNLOAD_URL =
-      "https://www.firefox.com/?utm_medium=firefox-desktop&utm_source=html-backup";
-    const FALLBACK_DOWNLOAD_URL = Services.prefs.getStringPref(
+    return Services.prefs.getStringPref(
       `browser.backup.template.fallback-download.${updateChannel}`,
-      ULTIMATE_FALLBACK_DOWNLOAD_URL
+      Services.urlFormatter.formatURLPref("app.update.url.manual")
     );
-
-    // Bug 1905909: Once we set up the download links in RemoteSettings, we can
-    // query for them here.
-
-    return FALLBACK_DOWNLOAD_URL;
   }
 
   /**

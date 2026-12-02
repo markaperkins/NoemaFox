@@ -121,9 +121,11 @@ const DEFAULT_ACTIONS = {
     l10nCommands: ["quickactions-cmd-help"],
     icon: "chrome://global/skin/icons/help.svg",
     label: "quickactions-help",
-    onPick: openUrlFun(
-      "https://support.mozilla.org/products/firefox?as=u&utm_source=inproduct"
-    ),
+    onPick: (_queryContext, controller) =>
+      openUrl(
+        Services.urlFormatter.formatURLPref("app.support.baseURL"),
+        controller.browserWindow
+      ),
   },
   firefoxview: {
     l10nCommands: ["quickactions-cmd-firefoxview"],

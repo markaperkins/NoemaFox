@@ -1099,7 +1099,7 @@ int childgltest(bool aWayland) {
 
 static void PrintUsage() {
   printf(
-      "Firefox OpenGL probe utility\n"
+      "OpenGL probe utility\n"
       "\n"
       "usage: glxtest [options]\n"
       "\n"
