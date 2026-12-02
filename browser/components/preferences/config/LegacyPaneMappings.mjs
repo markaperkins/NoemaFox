@@ -18,7 +18,7 @@ export const LEGACY_PANE_MAPPINGS = new Map([
     { category: "privacy", subcategory: "etpStatus" },
   ],
   ["privacy-doh", { category: "privacy", subcategory: "dnsOverHttps" }],
-  ["search-firefoxSuggest", { category: "search", subcategory: "locationBar" }],
+  ["search-addressBar", { category: "search", subcategory: "locationBar" }],
 
   ["general", { category: "sync" }],
   ["general-layout", { category: "appearance", subcategory: "layout" }],

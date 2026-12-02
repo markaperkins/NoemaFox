@@ -37,28 +37,8 @@ export type EngineRequests = EnsureAllFeatures<{
   "about-inference": UntypedEngineRequest;
   "formfill-classification": UntypedEngineRequest;
 
-  "suggest-intent-classification": {
-    /**
-     * The list of classification requests. Often just one.
-     */
-    args: string[];
-    /**
-     * If any options are use, type them here. Currently this just passed as a blank object.
-     */
-    options: {};
-    streamerOptions?: {};
   };
 
-  "suggest-NER": {
-    /**
-     * All of the requests for running named entity recognition.
-     */
-    args: string[];
-    /**
-     * If any options are use, type them here. Currently this just passed as a blank object.
-     */
-    options: {};
-    streamerOptions?: {};
   };
 }>;
 
@@ -68,9 +48,7 @@ export type EngineRequests = EnsureAllFeatures<{
  */
 export type EngineFeatureIds =
   | "about-inference"
-  | "formfill-classification"
-  | "suggest-intent-classification"
-  | "suggest-NER";
+  | "formfill-classification";
 
 /**
  * If a feature is missing, this will turn the type into a `never` and cause type issues.
@@ -92,66 +70,13 @@ type BasicEngineOptions = Partial<{
 export type EngineCreateOptions = EnsureAllFeatures<{
   "about-inference": BasicEngineOptions;
   "formfill-classification": BasicEngineOptions;
-  "suggest-intent-classification": BasicEngineOptions;
-  "suggest-NER": BasicEngineOptions;
-}>;
-
-/**
- * This is a type-friendly way to pass around engine options keyed off of the FeatureId.
- */
-export type EngineOptions<FeatureId extends EngineFeatureIds> =
-  EngineRequests[FeatureId]["options"];
-
-/**
- * Measurements from ChromeUtils.cpuTimeSinceProcessStart and
- * ChromeUtils.currentProcessMemoryUsage that happen inside of the inference process
- * where work is actually happening
- */
-interface ResourceMeasurement {
-  cpuTime: number | null;
-  memory: number | null;
-}
-
-type UntypedEngineResponse = {
-  resourcesBefore: ResourceMeasurement;
-  resourcesAfter: ResourceMeasurement;
-};
-
-/**
- * Base metrics common to all pipeline runs.
- */
-interface BaseMetrics {
-  preprocessingTime: number;
-  inferenceTime: number;
-  decodingTime: number;
-  runTimestamps: Array<{ name: string; when: number }>;
-}
-
-/**
- * Metrics for classification tasks (text-classification, token-classification).
- */
-interface ClassificationMetrics extends BaseMetrics {
-  tokenizingTime: number;
-  inputTokens: number;
-  outputTokens: number;
-}
-
-export type EngineResponses = EnsureAllFeatures<{
   "about-inference": UntypedEngineResponse;
   "formfill-classification": UntypedEngineResponse;
-  "suggest-intent-classification": Array<{
-    label: string;
-    score: number;
   }> & {
     metrics?: ClassificationMetrics;
     resourcesBefore: ResourceMeasurement;
     resourcesAfter: ResourceMeasurement;
   };
-  "suggest-NER": Array<{
-    label: string;
-    score: number;
-    entity: string;
-    word: string;
   }> & {
     metrics?: ClassificationMetrics;
     resourcesBefore: ResourceMeasurement;

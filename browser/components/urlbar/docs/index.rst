@@ -9,7 +9,7 @@ The address bar is a specialized search access point that aggregates data from
 several different sources, including:
 
   * Places (Firefox's history and bookmarks system)
-  * Search engines (including search suggestions)
+  * Search engines
   * WebExtensions
   * Open tabs
 
@@ -37,7 +37,6 @@ Table of Contents
    lifetime
    utilities
    telemetry
-   firefox-suggest-telemetry
    debugging
    ranking
    dynamic-result-types

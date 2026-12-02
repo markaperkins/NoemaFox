@@ -60,6 +60,8 @@ Smart Window has been removed from source, including the separate window and sta
 
 Full-page and selection translation have been removed from the source, including the translation engine, address-bar and selection controls, language-pack downloads, and the AI settings and policies that managed the removed features. The language detector still serves Reader View and WebExtensions. NoemaFox clears retired translation preferences, permissions, and local model collections. Package and runtime verification are pending.
 
+The built-in search query providers, trending searches, recent query suggestions, and the address-bar Firefox Suggest providers and Rust bindings have been removed from desktop source. Search engines that declare suggestion URLs can still install and serve explicit searches. New Tab's weather and sports widgets use their shared service separately. NoemaFox clears the old suggestion database, search history field, and feature preferences from its active profile. Tests cover explicit search, the lack of suggestion requests, and the preservation of ordinary form history. Package and runtime verification are pending.
+
 ## Upstream references
 
 - [Firefox ESR source](https://github.com/mozilla-firefox/firefox/tree/FIREFOX_153_8_0esr_RELEASE)

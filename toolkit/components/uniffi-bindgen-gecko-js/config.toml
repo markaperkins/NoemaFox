@@ -23,20 +23,6 @@ ContextIDComponent = "AsyncWrapped"
 SearchEngineSelector = "Sync"
 "SearchEngineSelector.use_remote_settings_server" = "AsyncWrapped"
 
-[suggest.async_wrappers]
-SuggestStore = "AsyncWrapped"
-"SuggestStore.interrupt" = "Sync"
-"SuggestStore.new" = "Sync"
-"SuggestStoreBuilder.build" = "Sync"
-"SuggestStoreBuilder.cache_path" = "AsyncWrapped"
-"SuggestStoreBuilder.data_path" = "Sync"
-"SuggestStoreBuilder.load_extension" = "Sync"
-"SuggestStoreBuilder.new" = "Sync"
-"SuggestStoreBuilder.remote_settings_bucket_name" = "Sync"
-"SuggestStoreBuilder.remote_settings_server" = "Sync"
-"SuggestStoreBuilder.remote_settings_service" = "Sync"
-"raw_suggestion_url_matches" = "Sync"
-
 [relevancy.async_wrappers]
 "score" = "Sync"
 RelevancyStore = "Sync"

@@ -4,7 +4,7 @@
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  MerinoClient: "moz-src:///browser/components/urlbar/MerinoClient.sys.mjs",
+  TemporaryMerinoClientShim: "resource://newtab/lib/TemporaryMerinoClientShim.sys.mjs",
   UrlbarPrefs: "moz-src:///browser/components/urlbar/UrlbarPrefs.sys.mjs",
 });
 
@@ -216,13 +216,9 @@ class _MerinoTestUtils {
     // Enabling weather will trigger a fetch. Queue another fetch and await it
     // so no fetches are ongoing when this function returns.
     this.info("MockMerinoServer initializing weather, setting prefs");
-    lazy.UrlbarPrefs.set("weather.featureGate", true);
-    lazy.UrlbarPrefs.set("suggest.weather", true);
     this.info("MockMerinoServer initializing weather, done setting prefs");
 
     this.registerCleanupFunction?.(async () => {
-      lazy.UrlbarPrefs.clear("weather.featureGate");
-      lazy.UrlbarPrefs.clear("suggest.weather");
     });
   }
 
@@ -242,7 +238,7 @@ class _MerinoTestUtils {
    *   Whether caching should be enabled.
    */
   enableClientCache(enable) {
-    lazy.MerinoClient._test_disableCache = !enable;
+    lazy.TemporaryMerinoClientShim._test_disableCache = !enable;
   }
 
   #initDepth = 0;

@@ -111,8 +111,6 @@ prefs = [
 
 ["test_escaping_escapeSelf.js"]
 
-["test_exposure.js"]
-
 ["test_frecency.js"]
 
 ["test_frecency_alternative_nimbus.js"]

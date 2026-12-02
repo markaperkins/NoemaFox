@@ -1620,7 +1620,7 @@ BrowserGlue.prototype = {
 
     if (AppConstants.MOZ_APP_NAME === "noemafox") {
       lazy.ProfileDataUpgrader.removeSidebarChatbotState();
-      const removedRetiredMLModels = "browser.migration.removedRetiredMLModels";
+      const removedRetiredMLModels = "browser.migration.removedRetiredMLModelsV2";
       if (!Services.prefs.getBoolPref(removedRetiredMLModels, false)) {
         lazy.ProfileDataUpgrader.removeRetiredMLModels()
           .then(() => Services.prefs.setBoolPref(removedRetiredMLModels, true))
@@ -1638,6 +1638,13 @@ BrowserGlue.prototype = {
       if (!Services.prefs.getBoolPref(removedTranslationData, false)) {
         lazy.ProfileDataUpgrader.removeTranslationData()
           .then(() => Services.prefs.setBoolPref(removedTranslationData, true))
+          .catch(console.error);
+      }
+
+      const removedSearchSuggestions = "browser.migration.removedSearchSuggestions";
+      if (!Services.prefs.getBoolPref(removedSearchSuggestions, false)) {
+        lazy.ProfileDataUpgrader.removeSearchSuggestionData()
+          .then(() => Services.prefs.setBoolPref(removedSearchSuggestions, true))
           .catch(console.error);
       }
 

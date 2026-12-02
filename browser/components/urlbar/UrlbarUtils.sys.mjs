@@ -629,8 +629,6 @@ export var UrlbarUtils = {
         return this.RESULT_GROUP.ABOUT_PAGES;
       case "UrlbarProviderInputHistory":
         return this.RESULT_GROUP.INPUT_HISTORY;
-      case "UrlbarProviderQuickSuggest":
-        return this.RESULT_GROUP.GENERAL_PARENT;
       default:
         break;
     }
@@ -1810,9 +1808,6 @@ export var UrlbarUtils = {
         ) {
           return "visiturl";
         }
-        if (result.providerName == "UrlbarProviderQuickSuggest") {
-          return "quicksuggest";
-        }
         if (result.providerName == "UrlbarProviderClipboard") {
           return "clipboard";
         }
@@ -1989,10 +1984,6 @@ export var UrlbarUtils = {
       case this.RESULT_GROUP.GENERAL: {
         return "general";
       }
-      // Group of UrlbarProviderQuickSuggest is GENERAL_PARENT.
-      case this.RESULT_GROUP.GENERAL_PARENT: {
-        return "suggest";
-      }
       case this.RESULT_GROUP.ABOUT_PAGES: {
         return "about_page";
       }
@@ -2028,9 +2019,6 @@ export var UrlbarUtils = {
       return "experimental_addon";
     }
 
-    if (result.providerName == "UrlbarProviderQuickSuggest") {
-      return this._getQuickSuggestTelemetryType(result);
-    }
 
     // Appends subtype to certain result types.
     function checkForSubType(type, res) {
@@ -2058,8 +2046,6 @@ export var UrlbarUtils = {
             return "tab_to_search";
           case "UrlbarProviderUnitConversion":
             return "unit";
-          case "UrlbarProviderQuickSuggestContextualOptIn":
-            return "fxsuggest_data_sharing_opt_in";
           case "UrlbarProviderGlobalActions":
           case "UrlbarProviderActionsSearchMode":
             return "action";
@@ -2179,14 +2165,6 @@ export var UrlbarUtils = {
     return result.payload.actionsResults.map(({ key }) => key).join(",");
   },
 
-  _getQuickSuggestTelemetryType(result) {
-    if (result.payload.telemetryType == "weather") {
-      // Return "weather" without the usual source prefix for consistency with
-      // past reporting of weather suggestions.
-      return "weather";
-    }
-    return result.payload.source + "_" + result.payload.telemetryType;
-  },
 
   /**
    * For use when we want to hash a pair of items in a dictionary

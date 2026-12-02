@@ -14,13 +14,10 @@ import {
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  QuickSuggest: "moz-src:///browser/components/urlbar/QuickSuggest.sys.mjs",
   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
   UrlbarPrefs: "moz-src:///browser/components/urlbar/UrlbarPrefs.sys.mjs",
   UrlbarProviderOpenTabs:
     "moz-src:///browser/components/urlbar/UrlbarProviderOpenTabs.sys.mjs",
-  UrlbarProviderQuickSuggest:
-    "moz-src:///browser/components/urlbar/UrlbarProviderQuickSuggest.sys.mjs",
   UrlbarSearchUtils:
     "moz-src:///browser/components/urlbar/UrlbarSearchUtils.sys.mjs",
 });
@@ -715,48 +712,6 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
   // error or increase the complexity threshold.
   // eslint-disable-next-line complexity
   _canAddResult(result, state) {
-    // Typically the first visible Suggest result is always added.
-    if (result.providerName == lazy.UrlbarProviderQuickSuggest.name) {
-      if (result.isHiddenExposure) {
-        // Always allow hidden exposure Suggest results.
-        return true;
-      }
-      if (
-        result.payload.suggestionObject?.suggestionType == "important_dates"
-      ) {
-        // Always allow important date results since they are considered
-        // utility suggestions rather than typical suggestions.
-        // We assume that there will be at most one.
-        return true;
-      }
-
-      if (state.quickSuggestResult && state.quickSuggestResult != result) {
-        // A Suggest result was already added.
-        return false;
-      }
-
-      // Don't add navigational suggestions that dupe the heuristic.
-      let heuristicUrl = state.context.heuristicResult?.payload.url;
-      if (
-        heuristicUrl &&
-        result.payload.telemetryType == "top_picks" &&
-        !lazy.UrlbarPrefs.get("experimental.hideHeuristic")
-      ) {
-        let opts = {
-          stripHttp: true,
-          stripHttps: true,
-          stripWww: true,
-          trimSlash: true,
-        };
-        result.payload.dupedHeuristic =
-          UrlbarUtils.stripPrefixAndTrim(heuristicUrl, opts)[0] ==
-          UrlbarUtils.stripPrefixAndTrim(result.payload.url, opts)[0];
-        return !result.payload.dupedHeuristic;
-      }
-
-      return true;
-    }
-
     // We expect UrlbarProviderPlaces sent us the highest-ranked www. and non-www
     // origins, if any. Now, compare them to each other and to the heuristic
     // result.
@@ -996,18 +951,6 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
       }
     }
 
-    // Discard history results that dupe the quick suggest result.
-    if (
-      state.quickSuggestResult &&
-      !result.heuristic &&
-      result.type == UrlbarUtils.RESULT_TYPE.URL &&
-      lazy.QuickSuggest.isUrlEquivalentToResultUrl(
-        result.payload.url,
-        state.quickSuggestResult
-      )
-    ) {
-      return false;
-    }
 
     // Discard history results whose URLs were originally sponsored. We use the
     // presence of a partner's URL search param to detect these. The param is
@@ -1156,14 +1099,7 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
       let topPrefixData = state.strippedUrlToTopPrefixAndTitle.get(strippedUrl);
       let topPrefixRank = topPrefixData ? topPrefixData.rank : -1;
       if (
-        topPrefixRank < prefixRank ||
-        // If a quick suggest result has the same stripped URL and prefix rank
-        // as another result, store the quick suggest as the top rank so we
-        // discard the other during deduping. That happens after the user picks
-        // the quick suggest: The URL is added to history and later both a
-        // history result and the quick suggest may match a query.
-        (topPrefixRank == prefixRank &&
-          result.providerName == lazy.UrlbarProviderQuickSuggest.name)
+        topPrefixRank < prefixRank
       ) {
         // strippedUrl => { prefix, title, rank, providerName }
         state.strippedUrlToTopPrefixAndTitle.set(strippedUrl, {
@@ -1220,12 +1156,6 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
       state.canShowTailSuggestions = false;
     }
 
-    if (
-      result.providerName == lazy.UrlbarProviderQuickSuggest.name &&
-      result.payload.suggestionObject?.suggestionType != "important_dates"
-    ) {
-      state.quickSuggestResult ??= result;
-    }
 
     state.hasUnitConversionResult ||=
       result.providerName == "UrlbarProviderUnitConversion";
@@ -1366,21 +1296,13 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
       }
 
       if (a.providerName === b.providerName) {
-        if (a.providerName === lazy.UrlbarProviderQuickSuggest.name) {
-          // The important dates suggestion should be before the other suggestion.
-          let aIsDate =
-            a.payload.suggestionObject?.suggestionType === "important_dates";
-          let bIsDate =
-            b.payload.suggestionObject?.suggestionType === "important_dates";
-          return Number(aIsDate) - Number(bIsDate);
-        }
 
         return 0;
       }
 
       // If same suggestedIndex, change the displaying order along to following
       // provider priority.
-      // GlobalActions == TabToSearch (legacy) > QuickSuggest > Other providers
+      // Global actions and tab-to-search have priority over other providers.
       if (
         a.providerName === "UrlbarProviderTabToSearch" ||
         a.providerName === "UrlbarProviderGlobalActions"
@@ -1391,12 +1313,6 @@ class MuxerUnifiedComplete extends UrlbarMuxer {
         b.providerName === "UrlbarProviderTabToSearch" ||
         b.providerName === "UrlbarProviderGlobalActions"
       ) {
-        return -1;
-      }
-      if (a.providerName === lazy.UrlbarProviderQuickSuggest.name) {
-        return 1;
-      }
-      if (b.providerName === lazy.UrlbarProviderQuickSuggest.name) {
         return -1;
       }
 

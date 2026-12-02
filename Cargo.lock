@@ -3023,7 +3023,6 @@ dependencies = [
  "logins",
  "relevancy",
  "search",
- "suggest",
  "tabs",
  "tracing-support",
  "uniffi",

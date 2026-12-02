@@ -129,18 +129,6 @@ var localProviderModules = [
     supportedSAPs: ["searchbar", "urlbar"],
   },
   {
-    name: "UrlbarProviderQuickSuggest",
-    module:
-      "moz-src:///browser/components/urlbar/UrlbarProviderQuickSuggest.sys.mjs",
-    supportedSAPs: ["urlbar"],
-  },
-  {
-    name: "UrlbarProviderQuickSuggestContextualOptIn",
-    module:
-      "moz-src:///browser/components/urlbar/UrlbarProviderQuickSuggestContextualOptIn.sys.mjs",
-    supportedSAPs: ["urlbar"],
-  },
-  {
     name: "UrlbarProviderRemoteTabs",
     module:
       "moz-src:///browser/components/urlbar/UrlbarProviderRemoteTabs.sys.mjs",

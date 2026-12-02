@@ -9,9 +9,6 @@ Address Bar.
 This document only covers Legacy telemetry, not Glean telemetry.
 Glean metrics are self-documenting and can be looked up in the Glean dictionary.
 
-For telemetry specific to Firefox Suggest, see the
-:doc:`firefox-suggest-telemetry` document.
-
 .. contents::
    :depth: 2
 
@@ -743,12 +740,3 @@ Telemetry Environment
       history autofill in the urlbar is enabled.
     - ``browser.urlbar.suggest.searches``: True if search suggestions are
       enabled in the urlbar. Defaults to false.
-
-Firefox Suggest
-~~~~~~~~~~~~~~~
-
-  Telemetry specific to Firefox Suggest is described in the
-  :doc:`firefox-suggest-telemetry` document.
-
-.. _the search telemetry: /browser/search/telemetry.html
-.. _1919180: https://bugzilla.mozilla.org/show_bug.cgi?id=1919180

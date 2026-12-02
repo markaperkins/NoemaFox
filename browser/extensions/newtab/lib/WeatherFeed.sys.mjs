@@ -4,40 +4,15 @@
 
 import { WEATHER_OPTIN_REGIONS } from "./ActivityStream.sys.mjs";
 
-// eslint-disable-next-line mozilla/use-static-import
-const { AppConstants } = ChromeUtils.importESModule(
-  "resource://gre/modules/AppConstants.sys.mjs"
-);
-
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
+  TemporaryMerinoClientShim: "resource://newtab/lib/TemporaryMerinoClientShim.sys.mjs",
   clearTimeout: "resource://gre/modules/Timer.sys.mjs",
   setTimeout: "resource://gre/modules/Timer.sys.mjs",
   PersistentCache: "resource://newtab/lib/PersistentCache.sys.mjs",
   Region: "resource://gre/modules/Region.sys.mjs",
 });
 
-ChromeUtils.defineLazyGetter(lazy, "MerinoClient", () => {
-  // @backward-compat { version 151 }
-  // Bug 2018111 - TemporaryMerinoClientShim backports fetchWeatherReport() and
-  // fetchHourlyForecasts() with endpoint URL support. Remove this block
-  // and use MerinoClient directly once Firefox 151 ships to release.
-  if (Services.vc.compare(AppConstants.MOZ_APP_VERSION, "151.0a1") < 0) {
-    return ChromeUtils.importESModule(
-      "resource://newtab/lib/TemporaryMerinoClientShim.sys.mjs"
-    ).TemporaryMerinoClientShim;
-  }
-  try {
-    return ChromeUtils.importESModule(
-      "moz-src:///browser/components/urlbar/MerinoClient.sys.mjs"
-    ).MerinoClient;
-  } catch {
-    // Fallback to URI format prior to FF 144.
-    return ChromeUtils.importESModule(
-      "resource:///modules/MerinoClient.sys.mjs"
-    ).MerinoClient;
-  }
-});
 
 ChromeUtils.defineLazyGetter(lazy, "GeolocationUtils", () => {
   try {
@@ -511,7 +486,7 @@ export class WeatherFeed {
  * This makes it easier for us to write automated tests that simulate responses.
  */
 WeatherFeed.prototype.MerinoClient = name => {
-  return new lazy.MerinoClient(name, { allowOhttp: false });
+  return new lazy.TemporaryMerinoClientShim(name, { allowOhttp: false });
 };
 WeatherFeed.prototype.PersistentCache = (...args) => {
   return new lazy.PersistentCache(...args);

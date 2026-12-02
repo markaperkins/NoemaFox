@@ -957,12 +957,6 @@
   --urlbarView-icon-border-radius: var(--urlbarView-icon-border-radius-rounded);
 }
 
-@media not -moz-pref("browser.urlbar.quicksuggest.ampTopPickUseNovaIconSize") {
-  .urlbarView-row[type$="_adm_sponsored"][is-top-pick] {
-    --urlbarView-icon-size: var(--urlbarView-rich-search-suggestion-icon-size);
-  }
-}
-
 .urlbarView-row[type$="_amo"] {
   /* Draw the icon at 24px but give it a padding and background color to make it
      overall the size of top-pick icons. */

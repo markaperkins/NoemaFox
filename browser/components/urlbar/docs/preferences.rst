@@ -22,10 +22,6 @@ browser.urlbar.shortcuts.history (boolean, default: true)
   Whether to show the history search shortcut button in the view.
   Can be controlled from Search Preferences.
 
-browser.urlbar.showSearchSuggestionsFirst (boolean, default: true)
-  Whether to show search suggestions before general results.
-  Can be controlled from Search Preferences.
-
 browser.urlbar.showSearchTerms.enabled (boolean, default: true)
   Whether to show the search term in the urlbar
   on a default search engine results page.
@@ -43,21 +39,6 @@ browser.urlbar.suggest.openpage (boolean, default: true)
   Whether results will include switch-to-tab results.
   Can be controlled from Privacy Preferences.
 
-browser.urlbar.suggest.quicksuggest.all (boolean, default: false)
-  If ``browser.urlbar.quicksuggest.enabled`` is true, this controls whether
-  results will include suggestions that are part of the Firefox Suggest brand.
-  Otherwise they will not be included.
-
-browser.urlbar.suggest.quicksuggest.sponsored (boolean, default: false)
-  If ``browser.urlbar.quicksuggest.enabled`` and
-  ``browser.urlbar.suggest.quicksuggest.all`` are true, this controls whether
-  results will include sponsored Firefox Suggest suggestions. Otherwise they
-  will not be included.
-
-browser.urlbar.suggest.searches (boolean, default: true)
-  Whether results will include search suggestions.
-  Can be controlled from Search Preferences.
-
 browser.urlbar.suggest.engines (boolean, default: true)
   Whether results will include search engines (e.g. tab-to-search).
   Can be controlled from Privacy Preferences.
@@ -66,17 +47,6 @@ browser.urlbar.suggest.topsites (boolean, default: true)
   Whether results will include top sites and the view will open on focus.
   Can be controlled from Privacy Preferences.
 
-browser.search.suggest.enabled (boolean, default: true)
-  Whether search suggestions are enabled globally, including the separate search
-  bar.
-  Can be controlled from Search Preferences.
-
-browser.search.suggest.enabled.private (boolean, default: false)
-  When search suggestions are enabled, controls whether they are provided in
-  Private Browsing windows.
-  Can be controlled from Search Preferences.
-
-
 Hidden
 ------
 These preferences are normally hidden, and should not be used unless you really
@@ -84,9 +54,6 @@ know what you are doing.
 
 browser.urlbar.accessibility.tabToSearch.announceResults (boolean: default: true)
   Whether we announce to screen readers when tab-to-search results are inserted.
-
-browser.urlbar.addons.featureGate (boolean, default: false)
-  Feature gate pref for add-on suggestions in the urlbar.
 
 browser.urlbar.autoFill (boolean, default: true)
   Autofill is the the feature that automatically completes domains and URLs that
@@ -141,9 +108,6 @@ browser.urlbar.maxCharsForSearchSuggestions (integer, default: 100)
   searches that start by pasting a string longer than this. The pref name
   indicates search suggestions, but this is used for all remote results.
 
-browser.urlbar.maxHistoricalSearchSuggestions (integer, default: 2)
-  The maximum number of form history results to include as search history.
-
 browser.urlbar.maxRichResults (integer, default: 10)
   The maximum number of results in the urlbar popup.
 
@@ -161,29 +125,6 @@ browser.urlbar.merino.providers (string, default: "")
 browser.urlbar.openintab (boolean, default: false)
   Whether address bar results should be opened in new tabs by default.
 
-browser.urlbar.quicksuggest.enabled (boolean, default: false)
-  Whether the quick suggest feature is enabled, i.e., sponsored and recommended
-  results related to the user's search string. This pref can be overridden by
-  the ``quickSuggestEnabled`` Nimbus variable. If false, neither sponsored nor
-  non-sponsored quick suggest results will be shown. If true, then we look at
-  the individual prefs ``browser.urlbar.suggest.quicksuggest.all`` and
-  ``browser.urlbar.suggest.quicksuggest.sponsored``.
-
-browser.urlbar.quicksuggest.online.available (boolean, default: false)
-  Whether online Firefox Suggest is available to the user. This is only
-  relevant when Suggest overall is enabled. When true, a checkbox will be
-  shown in the settings UI allowing to the user to toggle online Suggest.
-
-browser.urlbar.quicksuggest.online.enabled (boolean, default: true)
-  Whether Firefox Suggest retrieves online suggestions from Merino. This pref
-  is only relevant when Suggest overall is enabled and online Suggest is
-  available to the user; otherwise online suggestions are disabled. In
-  addition, when the relevant Oblivious HTTP (OHTTP) Merino prefs are set,
-  online suggestions will be fetched over OHTTP.
-
-browser.urlbar.richSuggestions.tail (boolean, default: true)
-  If true, we show tail search suggestions when available.
-
 browser.urlbar.searchTips.test.ignoreShowLimits (boolean, default: false)
   Disables checks that prevent search tips being shown, thus showing them every
   time the newtab page or the default search engine homepage is opened.
@@ -196,14 +137,6 @@ browser.urlbar.speculativeConnect.enabled (boolean, default: true)
 
 browser.urlbar.sponsoredTopSites (boolean, default: false)
   Whether top sites may include sponsored ones.
-
-browser.urlbar.suggest.addons (boolean, default: true)
-  If ``browser.urlbar.addons.featureGate`` is true, this controls whether add-on
-  suggestions are turned on. Otherwise they won't be shown.
-
-browser.urlbar.suggest.yelp (boolean, default: true)
-  If ``browser.urlbar.yelp.featureGate`` is true, this controls whether Yelp
-  suggestions are turned on. Otherwise they won't be shown.
 
 browser.urlbar.switchTabs.adoptIntoActiveWindow (boolean, default: false)
   When using switch to tabs, if set to true this will move the tab into the

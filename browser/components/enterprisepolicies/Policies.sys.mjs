@@ -34,7 +34,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   HomePage: "resource:///modules/HomePage.sys.mjs",
   ProxyPolicies: "resource:///modules/policies/ProxyPolicies.sys.mjs",
   SearchService: "moz-src:///toolkit/components/search/SearchService.sys.mjs",
-  QuickSuggest: "moz-src:///browser/components/urlbar/QuickSuggest.sys.mjs",
   WebsiteFilter: "resource:///modules/policies/WebsiteFilter.sys.mjs",
   addPolicyPermission: "resource://gre/modules/PoliciesHelpers.sys.mjs",
   describePreferenceFailure: "resource://gre/modules/PoliciesHelpers.sys.mjs",
@@ -1862,35 +1861,6 @@ export var Policies = {
     },
   },
 
-  FirefoxSuggest: {
-    onBeforeAddons(manager, param) {
-      (async () => {
-        await lazy.QuickSuggest.initPromise;
-        if ("WebSuggestions" in param) {
-          PoliciesUtils.setDefaultPref(
-            "browser.urlbar.suggest.quicksuggest.all",
-            param.WebSuggestions,
-            param.Locked
-          );
-        }
-        if ("SponsoredSuggestions" in param) {
-          PoliciesUtils.setDefaultPref(
-            "browser.urlbar.suggest.quicksuggest.sponsored",
-            param.SponsoredSuggestions,
-            param.Locked
-          );
-        }
-        // `ImproveSuggest` is deprecated and replaced with `OnlineEnabled`.
-        if ("OnlineEnabled" in param || "ImproveSuggest" in param) {
-          PoliciesUtils.setDefaultPref(
-            "browser.urlbar.quicksuggest.online.enabled",
-            param.OnlineEnabled ?? param.ImproveSuggest,
-            param.Locked
-          );
-        }
-      })();
-    },
-  },
 
   GoToIntranetSiteForSingleWordEntryInAddressBar: {
     onBeforeAddons(manager, param) {

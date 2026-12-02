@@ -785,7 +785,6 @@ class TelemetryEvent {
     this._controller = controller;
     lazy.UrlbarPrefs.addObserver(this);
     this.#readPingPrefs();
-    this._lastSearchDetailsForDisableSuggestTracking = null;
   }
 
   /**
@@ -1037,15 +1036,6 @@ class TelemetryEvent {
 
     const visibleResults = this._controller.view?.visibleResults ?? [];
 
-    // Start tracking for a disable event if there was a Suggest result
-    // during an engagement or abandonment event.
-    if (
-      (method == "engagement" || method == "abandonment") &&
-      visibleResults.some(r => r.providerName == "UrlbarProviderQuickSuggest")
-    ) {
-      this.startTrackingDisableSuggest(event, internalDetails);
-    }
-
     try {
       this._controller.manager.notifyEngagementChange(
         method,
@@ -1251,35 +1241,6 @@ class TelemetryEvent {
         };
         lazy.logger.info(`abandonment event:`, eventInfo);
         Glean.urlbar.abandonment.record(eventInfo);
-        break;
-      }
-      case "disable": {
-        const previousEvent =
-          action == "blur" || action == "tab_switch"
-            ? "abandonment"
-            : "engagement";
-        let selected_result = "none";
-        if (previousEvent == "engagement") {
-          selected_result = lazy.UrlbarUtils.searchEngagementTelemetryType(
-            currentResults[selIndex],
-            selType
-          );
-        }
-        let eventInfo = {
-          sap,
-          interaction,
-          search_mode,
-          search_engine_default_id,
-          n_chars: numChars.toString(),
-          n_words: numWords.toString(),
-          n_results: numResults.toString(),
-          selected_result,
-          results,
-          feature: "suggest",
-          window_mode: windowMode,
-        };
-        lazy.logger.info(`disable event:`, eventInfo);
-        Glean.urlbar.disable.record(eventInfo);
         break;
       }
       case "bounce": {
@@ -1679,10 +1640,6 @@ class TelemetryEvent {
    */
   #PING_PREFS = {
     maxRichResults: Glean.urlbar.prefMaxResults,
-    quickSuggestOnlineAvailable: Glean.urlbar.prefSuggestOnlineAvailable,
-    "quicksuggest.online.enabled": Glean.urlbar.prefSuggestOnlineEnabled,
-    "suggest.quicksuggest.all": Glean.urlbar.prefSuggestAll,
-    "suggest.quicksuggest.sponsored": Glean.urlbar.prefSuggestSponsored,
     "suggest.topsites": Glean.urlbar.prefSuggestTopsites,
   };
 
@@ -1698,15 +1655,6 @@ class TelemetryEvent {
       metric.set(lazy.UrlbarPrefs.get(pref));
     }
 
-    switch (pref) {
-      case "suggest.quicksuggest.all":
-      case "suggest.quicksuggest.sponsored":
-      case "quicksuggest.enabled":
-        if (!lazy.UrlbarPrefs.get(pref)) {
-          this.handleDisableSuggest();
-        }
-        break;
-    }
   }
 
   onPrefChanged(pref) {
@@ -1760,88 +1708,7 @@ class TelemetryEvent {
   #tentativeExposures = [];
   #exposureResults = new WeakSet();
 
-  /**
-   * Start tracking a potential disable suggest event after user has seen a
-   * suggest result.
-   *
-   * @param {event} event
-   *   A DOM event.
-   * @param {InternalActionDetails} details
-   *   An object describing interaction details.
-   */
-  startTrackingDisableSuggest(event, details) {
-    this._lastSearchDetailsForDisableSuggestTracking = {
-      // The time when a user interacts a suggest result, either through
-      // an engagement or an abandonment.
-      interactionTime: this.getCurrentTime(),
-      event,
-      details,
-    };
-  }
 
-  handleDisableSuggest() {
-    let state = this._lastSearchDetailsForDisableSuggestTracking;
-    if (
-      !state ||
-      this.getCurrentTime() - state.interactionTime >
-        lazy.UrlbarPrefs.get("events.disableSuggest.maxSecondsFromLastSearch") *
-          1000
-    ) {
-      this._lastSearchDetailsForDisableSuggestTracking = null;
-      return;
-    }
-
-    let event = state.event;
-    let details = state.details;
-
-    let startEventInfo = {
-      interactionType: this._getStartInteractionType(
-        event,
-        details.searchString
-      ),
-      searchString: details.searchString,
-    };
-
-    if (
-      !event &&
-      startEventInfo.interactionType != "pasted" &&
-      startEventInfo.interactionType != "dropped"
-    ) {
-      // If no event is passed, we must be executing either paste&go or drop&go.
-      throw new Error("Event must be defined, unless input was pasted/dropped");
-    }
-    if (!details) {
-      throw new Error("Invalid event details: " + details);
-    }
-
-    let action = this.#getActionFromEvent(
-      event,
-      details,
-      startEventInfo.interactionType
-    );
-
-    let { numChars, numWords, searchWords } = this._parseSearchString(
-      details.searchString
-    );
-
-    details.provider = details.result?.providerName;
-    details.selIndex = details.result?.rowIndex ?? -1;
-
-    this.#recordSearchEngagementTelemetry("disable", startEventInfo, {
-      action,
-      numChars,
-      numWords,
-      searchWords,
-      provider: details.provider,
-      searchSource: details.searchSource,
-      searchMode: details.searchMode,
-      selIndex: details.selIndex,
-      selType: details.selType,
-      windowMode: details.windowMode,
-    });
-
-    this._lastSearchDetailsForDisableSuggestTracking = null;
-  }
 
   getCurrentTime() {
     return ChromeUtils.now();

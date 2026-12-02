@@ -19,8 +19,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   UrlbarProviderOpenTabs:
     "moz-src:///browser/components/urlbar/UrlbarProviderOpenTabs.sys.mjs",
   UrlbarPrefs: "moz-src:///browser/components/urlbar/UrlbarPrefs.sys.mjs",
-  UrlbarProviderQuickSuggest:
-    "moz-src:///browser/components/urlbar/UrlbarProviderQuickSuggest.sys.mjs",
   UrlbarProviderTopSites:
     "moz-src:///browser/components/urlbar/UrlbarProviderTopSites.sys.mjs",
   UrlbarResult: "chrome://browser/content/urlbar/UrlbarResult.mjs",
@@ -2006,16 +2004,6 @@ export class UrlbarView {
       return true;
     }
 
-    if (
-      newResult.providerName == lazy.UrlbarProviderQuickSuggest.name &&
-      // Check if the `RESULT_TYPE` is `DYNAMIC` because otherwise the
-      // `suggestionType` and `items` checks aren't relevant.
-      newResult.type == lazy.UrlbarUtils.RESULT_TYPE.DYNAMIC &&
-      (oldResult.payload.suggestionType != newResult.payload.suggestionType ||
-        oldResult.payload.items?.length != newResult.payload.items?.length)
-    ) {
-      return true;
-    }
 
     if (newResult.type == lazy.UrlbarUtils.RESULT_TYPE.DYNAMIC) {
       if (oldResult.providerName != newResult.providerName) {
@@ -2125,8 +2113,7 @@ export class UrlbarView {
     if (
       result.type == lazy.UrlbarUtils.RESULT_TYPE.SEARCH &&
       !result.payload.providesSearchMode &&
-      !result.payload.inPrivateWindow &&
-      result.providerName != lazy.UrlbarProviderQuickSuggest.name
+      !result.payload.inPrivateWindow
     ) {
       item.setAttribute(
         "type",
@@ -2333,11 +2320,7 @@ export class UrlbarView {
           !result.autofill?.noVisitAction
         ) {
           isVisitAction = true;
-        } else if (
-          (result.providerName != lazy.UrlbarProviderQuickSuggest.name ||
-            result.payload.shouldShowUrl) &&
-          !result.payload.providesSearchMode
-        ) {
+        } else if (!result.payload.providesSearchMode) {
           setURL = true;
         }
         break;
@@ -2354,8 +2337,7 @@ export class UrlbarView {
 
     let sponsored =
       result.payload.isSponsored &&
-      result.type != lazy.UrlbarUtils.RESULT_TYPE.TAB_SWITCH &&
-      result.providerName != lazy.UrlbarProviderQuickSuggest.name;
+      result.type != lazy.UrlbarUtils.RESULT_TYPE.TAB_SWITCH;
     item.toggleAttribute("sponsored", !!sponsored);
     if (sponsored) {
       actionSetter = () => {
@@ -2857,11 +2839,6 @@ export class UrlbarView {
     let engineName =
       row.result.payload.engine || lazy.SearchService.defaultEngine.name;
 
-    if (row.result.providerName == lazy.UrlbarProviderQuickSuggest.name) {
-      return row.result.isBestMatch
-        ? null
-        : { id: "urlbar-group-firefox-suggest" };
-    }
 
     if (row.result.isBestMatch) {
       return { id: "urlbar-group-best-match" };
@@ -3626,15 +3603,7 @@ export class UrlbarView {
     ];
 
     if (lazy.UrlbarPrefs.get("groupLabels.enabled")) {
-      idArgs.push({ id: "urlbar-group-firefox-suggest" });
       idArgs.push({ id: "urlbar-group-best-match" });
-    }
-
-    let suggestSponsoredEnabled =
-      lazy.UrlbarPrefs.get("quickSuggestEnabled") &&
-      lazy.UrlbarPrefs.get("suggest.quicksuggest.sponsored");
-    if (suggestSponsoredEnabled) {
-      idArgs.push({ id: "urlbar-result-action-sponsored" });
     }
 
     await this.#l10nCache.ensureAll(idArgs);
@@ -4268,9 +4237,6 @@ class QueryContextCache {
       if (
         queryContext.results?.some(
           r => r.providerName == "UrlbarProviderTopSites"
-        ) &&
-        !queryContext.results.some(
-          r => r.providerName == "UrlbarProviderQuickSuggestContextualOptIn"
         )
       ) {
         this.#topSitesContext = queryContext;

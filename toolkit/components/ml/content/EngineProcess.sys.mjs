@@ -138,14 +138,6 @@ export const DEFAULT_MODELS = Object.freeze({
  * The only exception is web extension, as the engine id is dynamically created with the extension id.
  */
 export const FEATURES = {
-  // see browser/components/urlbar/private/MLSuggest.sys.mjs
-  "suggest-intent-classification": {
-    engineId: "ml-suggest-intent",
-  },
-  // see browser/components/urlbar/private/MLSuggest.sys.mjs
-  "suggest-NER": {
-    engineId: "ml-suggest-ner",
-  },
   // see toolkit/components/aboutinference/content/aboutInference.js
   "about-inference": {
     engineId: "about-inference",

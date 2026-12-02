@@ -6,12 +6,11 @@
 
 "use strict";
 
-add_setup(async function init() {
-  // This test deals with `Intl` formating of dates and times, which depends on
-  // the system locale, and assumes it's en-US. Make sure it's actually en-US.
-  await QuickSuggestTestUtils.setRegionAndLocale({
-    locale: "en-US",
-    skipSuggestReset: true,
+add_setup(function () {
+  const previousLocales = Services.locale.requestedLocales;
+  Services.locale.requestedLocales = ["en-US"];
+  registerCleanupFunction(() => {
+    Services.locale.requestedLocales = previousLocales;
   });
 });
 

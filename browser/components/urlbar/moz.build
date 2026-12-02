@@ -14,9 +14,7 @@ MOZ_SRC_FILES += [
     "ActionsProviderContextualSearch.sys.mjs",
     "ActionsProviderQuickActions.sys.mjs",
     "ActionsProviderTabGroups.sys.mjs",
-    "MerinoClient.sys.mjs",
     "QuickActionsLoaderDefault.sys.mjs",
-    "QuickSuggest.sys.mjs",
     "UrlbarController.sys.mjs",
     "UrlbarMuxerStandard.sys.mjs",
     "UrlbarPrefs.sys.mjs",
@@ -36,8 +34,6 @@ MOZ_SRC_FILES += [
     "UrlbarProviderOpenTabs.sys.mjs",
     "UrlbarProviderPlaces.sys.mjs",
     "UrlbarProviderPrivateSearch.sys.mjs",
-    "UrlbarProviderQuickSuggest.sys.mjs",
-    "UrlbarProviderQuickSuggestContextualOptIn.sys.mjs",
     "UrlbarProviderRemoteTabs.sys.mjs",
     "UrlbarProviderRestrictKeywords.sys.mjs",
     "UrlbarProviderRestrictKeywordsAutofill.sys.mjs",
@@ -56,33 +52,12 @@ MOZ_SRC_FILES += [
 ]
 
 MOZ_SRC_FILES += [
-    "private/AddonSuggestions.sys.mjs",
-    "private/AmpSuggestions.sys.mjs",
-    "private/DynamicSuggestions.sys.mjs",
-    "private/FlightStatusSuggestions.sys.mjs",
     "private/GeolocationUtils.sys.mjs",
-    "private/ImportantDatesSuggestions.sys.mjs",
-    "private/ImpressionCaps.sys.mjs",
-    "private/MarketSuggestions.sys.mjs",
-    "private/MDNSuggestions.sys.mjs",
-    "private/MLSuggest.sys.mjs",
-    "private/RealtimeSuggestProvider.sys.mjs",
-    "private/SportsSuggestions.sys.mjs",
-    "private/SuggestBackendMerino.sys.mjs",
-    "private/SuggestBackendMl.sys.mjs",
-    "private/SuggestBackendRust.sys.mjs",
-    "private/SuggestFeature.sys.mjs",
-    "private/WeatherSuggestions.sys.mjs",
-    "private/WikipediaSuggestions.sys.mjs",
-    "private/YelpRealtimeSuggestions.sys.mjs",
-    "private/YelpSuggestions.sys.mjs",
 ]
 
 TESTING_JS_MODULES += [
     "tests/quicksuggest/GeolocationTestUtils.sys.mjs",
     "tests/quicksuggest/MerinoTestUtils.sys.mjs",
-    "tests/quicksuggest/QuickSuggestTestUtils.sys.mjs",
-    "tests/quicksuggest/RemoteSettingsServer.sys.mjs",
     "tests/UrlbarTestUtils.sys.mjs",
 ]
 BROWSER_CHROME_MANIFESTS += [
@@ -113,11 +88,8 @@ BROWSER_CHROME_MANIFESTS += [
     "tests/browser/browserSidebarRevamp.toml",
     "tests/browser/searchbar/browser.toml",
     "tests/browser/searchbar/browserNova.toml",
-    "tests/quicksuggest/browser/browser.toml",
-    "tests/quicksuggest/browser/browserNova.toml",
 ]
 XPCSHELL_TESTS_MANIFESTS += [
-    "tests/quicksuggest/unit/xpcshell.toml",
     "tests/unit/xpcshell.toml",
 ]
 

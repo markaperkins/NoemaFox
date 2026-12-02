@@ -11,6 +11,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   FormAutofillUtils: "resource://gre/modules/shared/FormAutofillUtils.sys.mjs",
   FirefoxBridgeExtensionUtils:
     "resource:///modules/FirefoxBridgeExtensionUtils.sys.mjs",
+  FormHistory: "resource://gre/modules/FormHistory.sys.mjs",
   LoginHelper: "resource://gre/modules/LoginHelper.sys.mjs",
   ModelHub: "chrome://global/content/ml/ModelHub.sys.mjs",
   Database: "resource://services-settings/Database.sys.mjs",
@@ -46,6 +47,8 @@ export let ProfileDataUpgrader = {
     for (const engineId of [
       "link-preview",
       "llm-telemetry-engine",
+      "ml-suggest-intent",
+      "ml-suggest-ner",
       "pdfjs",
       "simple-text-embedder-engine",
       "smart-intent",
@@ -108,6 +111,47 @@ export let ProfileDataUpgrader = {
         await database.clear();
         await database.pruneAttachments([]);
       }
+    }
+  },
+
+  async removeSearchSuggestionData() {
+    for (const branch of [
+      "browser.search.suggest.",
+      "browser.urlbar.quicksuggest.",
+      "browser.urlbar.recentsearches.",
+      "browser.urlbar.richSuggestions.",
+      "browser.urlbar.suggest.quicksuggest.",
+      "browser.urlbar.trending.",
+    ]) {
+      for (const pref of Services.prefs.getChildList(branch)) {
+        Services.prefs.clearUserPref(pref);
+      }
+    }
+    for (const pref of [
+      "browser.urlbar.maxHistoricalSearchSuggestions",
+      "browser.urlbar.showSearchSuggestionsFirst",
+      "browser.urlbar.suggest.recentsearches",
+      "browser.urlbar.suggest.searches",
+      "browser.urlbar.suggest.trending",
+    ]) {
+      Services.prefs.clearUserPref(pref);
+    }
+
+    await Promise.all(
+      ["", "-journal", "-wal", "-shm"].map(suffix =>
+        IOUtils.remove(
+          PathUtils.join(PathUtils.profileDir, "suggest.sqlite" + suffix),
+          { ignoreAbsent: true }
+        )
+      )
+    );
+    if (
+      await IOUtils.exists(PathUtils.join(PathUtils.profileDir, "formhistory.sqlite"))
+    ) {
+      await lazy.FormHistory.update({
+        op: "remove",
+        fieldname: "searchbar-history",
+      });
     }
   },
 

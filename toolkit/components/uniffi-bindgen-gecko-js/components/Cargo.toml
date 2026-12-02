@@ -21,7 +21,6 @@ context_id = "0.1"
 filter_adult = "0.1"
 tabs = "0.1"
 search = "0.1"
-suggest = "0.1"
 relevancy = "0.1"
 webext-storage = "0.1"
 error-support = { version = "0.1" }

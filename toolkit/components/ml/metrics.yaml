@@ -335,7 +335,7 @@ firefox.ai.runtime:
         type: quantity
       feature_id:
         description: >
-          A unique id to describe the feature, e.g. formfill-classification or suggest-NER.
+          A unique id to describe the feature, e.g. formfill-classification.
         type: string
       engine_id:
         type: string
