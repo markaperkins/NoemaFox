@@ -46,7 +46,7 @@ const LISTS_EMPTY_STATE_ILLUSTRATION =
 const LISTS_CELEBRATION = {
   headlineL10nId: "newtab-widget-lists-celebration-headline",
   illustrationSrc:
-    "chrome://newtab/content/data/content/assets/firefox-motion-head-pop-up-no-bg.svg",
+    "chrome://branding/content/about-logo.svg",
   subheadL10nId: "newtab-widget-lists-celebration-subhead",
 };
 const ENABLE_COMPACT_COMPLETED_PREVIEW = false;

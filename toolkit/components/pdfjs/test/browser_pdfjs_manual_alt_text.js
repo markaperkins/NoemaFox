@@ -59,10 +59,11 @@ add_task(async function test_manual_alt_text_survives_pdf_save() {
         async expected => {
           const { PDFViewerApplication, pdfjsLib } = content.wrappedJSObject;
           const data = await PDFViewerApplication.pdfDocument.saveDocument();
-          const reopened = pdfjsLib.getDocument(data);
+          const reopened = pdfjsLib.getDocument(Cu.cloneInto({ data }, content));
           try {
-            const page = await (await reopened.promise).getPage(1);
-            const tree = await page.getStructTree();
+            const document = Cu.waiveXrays(await reopened.promise);
+            const page = Cu.waiveXrays(await document.getPage(1));
+            const tree = Cu.waiveXrays(await page.getStructTree());
             function findAltText(node) {
               if (node?.alt === expected) {
                 return node.alt;

@@ -41,22 +41,14 @@ add_setup(async function () {
     set: [
       // Disable personalized recommendations, they will break the data URI.
       ["extensions.getAddons.discovery.api_url", `data:;base64,${results}`],
-      [
-        "extensions.recommendations.themeRecommendationUrl",
-        "https://example.com/theme",
-      ],
     ],
   });
 });
 
-function checkExtraContents(doc, type, opts = {}) {
-  let { showThemeRecommendationFooter = type === "theme" } = opts;
+function checkExtraContents(doc, type) {
   let footer = doc.querySelector("footer");
   let amoButton = footer.querySelector('[action="open-amo"]');
   let privacyPolicyLink = footer.querySelector(".privacy-policy-link");
-  let themeRecommendationFooter = footer.querySelector(".theme-recommendation");
-  let themeRecommendationLink =
-    themeRecommendationFooter && themeRecommendationFooter.querySelector("a");
   let taarNotice = doc.querySelector("taar-notice");
 
   is_element_visible(footer, "The footer is visible");
@@ -71,30 +63,6 @@ function checkExtraContents(doc, type, opts = {}) {
     ok(!privacyPolicyLink, "There is no privacy policy");
   } else {
     throw new Error(`Unknown type ${type}`);
-  }
-
-  if (showThemeRecommendationFooter) {
-    is_element_visible(
-      themeRecommendationFooter,
-      "There's a theme recommendation footer"
-    );
-    is_element_visible(themeRecommendationLink, "There's a link to the theme");
-    is(themeRecommendationLink.target, "_blank", "The link opens in a new tab");
-    is(
-      themeRecommendationLink.href,
-      "https://example.com/theme",
-      "The link goes to the pref's URL"
-    );
-    is(
-      doc.l10n.getAttributes(themeRecommendationFooter).id,
-      "recommended-theme-1",
-      "The recommendation has the right l10n-id"
-    );
-  } else {
-    ok(
-      !themeRecommendationFooter || themeRecommendationFooter.hidden,
-      "There's no theme recommendation"
-    );
   }
 }
 
@@ -253,23 +221,6 @@ add_task(async function testError() {
   await SpecialPowers.popPrefEnv();
 });
 
-add_task(async function testThemesNoRecommendationUrl() {
-  await SpecialPowers.pushPrefEnv({
-    set: [["extensions.recommendations.themeRecommendationUrl", ""]],
-  });
-
-  let win = await loadInitialView("theme");
-  let doc = win.document;
-
-  // Wait for the list to render, rendering is tested with the discovery pane.
-  let recommendedList = doc.querySelector("recommended-addon-list");
-  await recommendedList.cardsReady;
-
-  checkExtraContents(doc, "theme", { showThemeRecommendationFooter: false });
-
-  await closeView(win);
-  await SpecialPowers.popPrefEnv();
-});
 
 add_task(async function testRecommendationsDisabled() {
   await SpecialPowers.pushPrefEnv({
