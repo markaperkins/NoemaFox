@@ -19,7 +19,7 @@ import {
 } from "../test/tests-setup";
 import configureStore from "../actions/utils/create-store";
 import sourceQueue from "../utils/source-queue";
-import { setupCreate } from "../client/firefox/create";
+import { setupCreate } from "../client/gecko/create";
 import { createLocation } from "./location";
 
 // Import the internal module used by the source-map worker

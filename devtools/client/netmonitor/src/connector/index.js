@@ -9,7 +9,7 @@ const {
   EVENTS,
   TEST_EVENTS,
 } = require("resource://devtools/client/netmonitor/src/constants.js");
-const FirefoxDataProvider = require("resource://devtools/client/netmonitor/src/connector/firefox-data-provider.js");
+const NetworkDataProvider = require("resource://devtools/client/netmonitor/src/connector/network-data-provider.js");
 const {
   getDisplayedTimingMarker,
 } = require("resource://devtools/client/netmonitor/src/selectors/index.js");
@@ -104,7 +104,7 @@ class Connector {
     this.networkFront =
       await this.commands.watcherFront.getNetworkParentActor();
 
-    this.dataProvider = new FirefoxDataProvider({
+    this.dataProvider = new NetworkDataProvider({
       commands: this.commands,
       actions: this.actions,
       owner: this.owner,

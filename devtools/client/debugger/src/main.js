@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at <http://mozilla.org/MPL/2.0/>. */
 
-import * as firefox from "./client/firefox";
+import * as gecko from "./client/gecko";
 
 import { asyncStore, verifyPrefSchema, prefs } from "./utils/prefs";
 import { setupHelper } from "./utils/dbg";
@@ -43,7 +43,7 @@ async function syncBreakpoints() {
       }
       // Set the breakpoint on the server using the generated location as generated
       // sources are known on server, not original sources.
-      return firefox.clientCommands.setBreakpoint(generatedLocation, options);
+      return gecko.clientCommands.setBreakpoint(generatedLocation, options);
     })
   );
 }
@@ -53,7 +53,7 @@ async function syncXHRBreakpoints() {
   return Promise.all(
     breakpoints.map(({ path, method, disabled }) => {
       if (!disabled) {
-        firefox.clientCommands.setXHRBreakpoint(path, method);
+        gecko.clientCommands.setXHRBreakpoint(path, method);
       }
     })
   );
@@ -61,14 +61,14 @@ async function syncXHRBreakpoints() {
 
 function setPauseOnDebuggerStatement() {
   const { pauseOnDebuggerStatement } = prefs;
-  return firefox.clientCommands.pauseOnDebuggerStatement(
+  return gecko.clientCommands.pauseOnDebuggerStatement(
     pauseOnDebuggerStatement
   );
 }
 
 function setPauseOnExceptions() {
   const { pauseOnExceptions, pauseOnCaughtExceptions } = prefs;
-  return firefox.clientCommands.pauseOnExceptions(
+  return gecko.clientCommands.pauseOnExceptions(
     pauseOnExceptions,
     pauseOnCaughtExceptions
   );
@@ -128,19 +128,14 @@ export async function bootstrap({
   const workers = bootstrapWorkers(panelWorkers);
 
   const { store, actions, selectors } = bootstrapStore(
-    firefox.clientCommands,
+    gecko.clientCommands,
     workers,
     panel,
     initialState
   );
   gStore = store;
 
-  const connected = firefox.onConnect(
-    commands,
-    resourceCommand,
-    actions,
-    store
-  );
+  const connected = gecko.onConnect(commands, resourceCommand, actions, store);
 
   await syncBreakpoints();
   await syncXHRBreakpoints();
@@ -153,7 +148,7 @@ export async function bootstrap({
     selectors,
     workers,
     targetCommand: commands.targetCommand,
-    client: firefox.clientCommands,
+    client: gecko.clientCommands,
   });
 
   bootstrapApp(store, panel.getToolboxStore(), {
@@ -161,7 +156,7 @@ export async function bootstrap({
     toolboxDoc: panel.panelWin.parent.document,
   });
   await connected;
-  return { store, actions, selectors, client: firefox.clientCommands };
+  return { store, actions, selectors, client: gecko.clientCommands };
 }
 
 export async function destroy() {
@@ -172,7 +167,7 @@ export async function destroy() {
   }
 
   // Unregister all listeners set on DevTools RDP client
-  firefox.onDisconnect();
+  gecko.onDisconnect();
 
   // Unmount all React components
   unmountRoot();

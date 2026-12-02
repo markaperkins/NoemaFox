@@ -8,7 +8,7 @@
  * @module reducers/breakpoints
  */
 
-import { createBreakpoint } from "../client/firefox/create";
+import { createBreakpoint } from "../client/gecko/create";
 import { makeBreakpointId } from "../utils/breakpoint/index";
 
 export function initialBreakpointsState(xhrBreakpoints = []) {

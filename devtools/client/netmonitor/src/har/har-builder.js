@@ -250,7 +250,7 @@ class HarBuilder {
 
   async buildRequest(networkEvent) {
     // When using HarAutomation, HarCollector will automatically fetch requestHeaders
-    // and requestCookies, but when we use it from netmonitor, FirefoxDataProvider
+    // and requestCookies, but when we use it from netmonitor, NetworkDataProvider
     // should fetch it itself lazily, via requestData.
     let { id, requestHeaders } = networkEvent;
     if (!requestHeaders && this.#connector.requestData) {
@@ -343,7 +343,7 @@ class HarBuilder {
 
   async buildPostData(networkEvent) {
     // When using HarAutomation, HarCollector will automatically fetch requestPostData
-    // and requestHeaders, but when we use it from netmonitor, FirefoxDataProvider
+    // and requestHeaders, but when we use it from netmonitor, NetworkDataProvider
     // should fetch it itself lazily, via requestData.
     let { id, requestHeaders, requestPostData } = networkEvent;
     let requestHeadersFromUploadStream;
@@ -404,7 +404,7 @@ class HarBuilder {
 
   async buildResponse(networkEvent) {
     // When using HarAutomation, HarCollector will automatically fetch responseHeaders
-    // and responseCookies, but when we use it from netmonitor, FirefoxDataProvider
+    // and responseCookies, but when we use it from netmonitor, NetworkDataProvider
     // should fetch it itself lazily, via requestData.
 
     let { id, responseCookies, responseHeaders } = networkEvent;
@@ -462,7 +462,7 @@ class HarBuilder {
     };
 
     // When using HarAutomation, HarCollector will automatically fetch responseContent,
-    // but when we use it from netmonitor, FirefoxDataProvider should fetch it itself
+    // but when we use it from netmonitor, NetworkDataProvider should fetch it itself
     // lazily, via requestData.
     let { responseContent } = networkEvent;
     if (!responseContent && this.#connector.requestData) {

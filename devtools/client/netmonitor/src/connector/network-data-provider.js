@@ -26,7 +26,7 @@ const {
  * so it's possible to determine whether all has been fetched
  * or not.
  */
-class FirefoxDataProvider {
+class NetworkDataProvider {
   #lastRequestDataClearId;
   #requestDataEnabled;
 
@@ -115,7 +115,7 @@ class FirefoxDataProvider {
 
   destroy() {
     // TODO: clear() is called in the middle of the lifecycle of the
-    // FirefoxDataProvider, for clarity we are exposing it as a separate method.
+    // NetworkDataProvider, for clarity we are exposing it as a separate method.
     // `destroy` should be updated to nullify relevant instance properties.
     this.clear();
   }
@@ -697,7 +697,7 @@ class FirefoxDataProvider {
         response = await this.commands.client.request(packet);
       } catch (e) {
         if (this.#lastRequestDataClearId !== lastRequestDataClearId) {
-          // If lastRequestDataClearId was updated, FirefoxDataProvider:clear()
+          // If lastRequestDataClearId was updated, NetworkDataProvider:clear()
           // was called and all network event actors have been destroyed.
           // Swallow errors to avoid unhandled promise rejections in tests.
           console.warn(
@@ -919,4 +919,4 @@ class FirefoxDataProvider {
   }
 }
 
-module.exports = FirefoxDataProvider;
+module.exports = NetworkDataProvider;

@@ -15,7 +15,7 @@ import {
   createStyleSheet,
   createScriptSourceActor,
   createStyleSheetActor,
-} from "../../client/firefox/create";
+} from "../../client/gecko/create";
 import { toggleBlackBox } from "./blackbox";
 import { syncPendingBreakpoint } from "../breakpoints/index";
 import { loadSourceText } from "./loadSourceText";

@@ -31,7 +31,7 @@ import {
 import { removeSources } from "./removeSources";
 import { mapFrames } from "../pause/index";
 import { selectSpecificLocation } from "../sources/index";
-import { createPrettyPrintOriginalSource } from "../../client/firefox/create";
+import { createPrettyPrintOriginalSource } from "../../client/gecko/create";
 
 import {
   getFirstSourceActorForGeneratedSource,

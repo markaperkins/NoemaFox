@@ -2,8 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at <http://mozilla.org/MPL/2.0/>. */
 
-import { setupCommands, clientCommands } from "./firefox/commands";
-import { setupCreate, createPause } from "./firefox/create";
+import { setupCommands, clientCommands } from "./gecko/commands";
+import { setupCreate, createPause } from "./gecko/create";
 import { prefs, features } from "../utils/prefs";
 
 import { recordEvent } from "../utils/telemetry";

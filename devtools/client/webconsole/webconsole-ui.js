@@ -22,7 +22,7 @@ const {
   FILTERS,
 } = require("resource://devtools/client/webconsole/constants.js");
 
-const FirefoxDataProvider = require("resource://devtools/client/netmonitor/src/connector/firefox-data-provider.js");
+const NetworkDataProvider = require("resource://devtools/client/netmonitor/src/connector/network-data-provider.js");
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
@@ -311,7 +311,7 @@ class WebConsoleUI extends EventEmitter {
    */
   async _attachTargets() {
     const { commands, resourceCommand } = this.hud;
-    this.networkDataProvider = new FirefoxDataProvider({
+    this.networkDataProvider = new NetworkDataProvider({
       commands,
       actions: {
         updateRequest: (id, data) =>

@@ -17,7 +17,7 @@ import {
   sourceMapToDebuggerLocation,
 } from "../../utils/location";
 import { annotateFramesWithLibrary } from "../../utils/pause/frames/annotateFrames";
-import { createWasmOriginalFrame } from "../../client/firefox/create";
+import { createWasmOriginalFrame } from "../../client/gecko/create";
 
 import { getOriginalFunctionDisplayName } from "../sources/index";
 

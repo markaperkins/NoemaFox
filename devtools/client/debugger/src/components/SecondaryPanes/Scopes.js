@@ -28,7 +28,7 @@ import {
   getScopesItemsForSelectedFrame,
   getScopeItemPath,
 } from "../../utils/pause/scopes";
-import { clientCommands } from "../../client/firefox";
+import { clientCommands } from "../../client/gecko";
 
 import * as objectInspector from "resource://devtools/client/shared/components/object-inspector/index.js";
 const { ObjectInspector } = objectInspector;

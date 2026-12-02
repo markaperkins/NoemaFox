@@ -33,7 +33,7 @@ const {
 loader.lazyRequireGetter(
   this,
   "openRequestInTab",
-  "resource://devtools/client/netmonitor/src/utils/firefox/open-request-in-tab.js",
+  "resource://devtools/client/netmonitor/src/utils/open-request-in-tab.js",
   true
 );
 loader.lazyGetter(this, "setImageTooltip", function () {

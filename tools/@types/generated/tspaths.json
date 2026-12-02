@@ -3340,11 +3340,11 @@
       "resource://devtools/client/netmonitor/src/components/search/search-provider.js": [
         "../../../devtools/client/netmonitor/src/components/search/search-provider.js"
       ],
-      "resource://devtools/client/netmonitor/src/connector/firefox-data-provider.js": [
-        "../../../devtools/client/netmonitor/src/connector/firefox-data-provider.js"
-      ],
       "resource://devtools/client/netmonitor/src/connector/index.js": [
         "../../../devtools/client/netmonitor/src/connector/index.js"
+      ],
+      "resource://devtools/client/netmonitor/src/connector/network-data-provider.js": [
+        "../../../devtools/client/netmonitor/src/connector/network-data-provider.js"
       ],
       "resource://devtools/client/netmonitor/src/constants.js": [
         "../../../devtools/client/netmonitor/src/constants.js"

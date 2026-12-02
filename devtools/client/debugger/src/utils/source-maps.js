@@ -6,7 +6,7 @@ import {
   debuggerToSourceMapLocation,
   sourceMapToDebuggerLocation,
 } from "./location";
-import { waitForSourceToBeRegisteredInStore } from "../client/firefox/create";
+import { waitForSourceToBeRegisteredInStore } from "../client/gecko/create";
 
 /**
  * For any location, return the matching generated location.

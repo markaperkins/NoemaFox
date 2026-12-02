@@ -744,9 +744,7 @@ class MigrationUtils {
     }
 
     let isRefresh =
-      migrator &&
-      skipSourceSelection &&
-      REFRESH_MIGRATOR_KEYS.has(migratorKey);
+      migrator && skipSourceSelection && REFRESH_MIGRATOR_KEYS.has(migratorKey);
 
     let entrypoint = this.MIGRATION_ENTRYPOINTS.FIRSTRUN;
     if (isRefresh) {
