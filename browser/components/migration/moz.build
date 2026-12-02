@@ -24,12 +24,12 @@ EXTRA_JS_MODULES += [
     "ChromeMigrationUtils.sys.mjs",
     "ChromeProfileMigrator.sys.mjs",
     "FileMigrators.sys.mjs",
-    "FirefoxProfileMigrator.sys.mjs",
-    "FirefoxSelectableProfileMigrator.sys.mjs",
     "InternalTestingProfileMigrator.sys.mjs",
     "MigrationUtils.sys.mjs",
     "MigratorBase.sys.mjs",
     "ProfileMigrator.sys.mjs",
+    "ProfileRefreshMigrator.sys.mjs",
+    "SelectableProfileRefreshMigrator.sys.mjs",
 ]
 
 FINAL_TARGET_FILES.actors = [

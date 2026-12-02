@@ -5,4 +5,4 @@ run-if = [
 subsuite = "integration"
 tags = "os_integration"
 
-["test_refresh_firefox.py"]
+["test_profile_refresh.py"]

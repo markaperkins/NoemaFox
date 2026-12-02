@@ -23,14 +23,14 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 /**
- * Firefox profile migrator. Currently, this class only does "pave over"
+ * Migrator for the current browser's profiles. This class only does "pave over"
  * migrations, where various parts of an old profile overwrite a new
  * profile. This is distinct from other migrators which attempt to import
  * old profile data into the existing profile.
  *
  * This migrator is what powers the "Profile Refresh" mechanism.
  */
-export class FirefoxProfileMigrator extends MigratorBase {
+export class ProfileRefreshMigrator extends MigratorBase {
   static get key() {
     return AppConstants.MOZ_APP_NAME;
   }
@@ -152,9 +152,8 @@ export class FirefoxProfileMigrator extends MigratorBase {
   }
 
   /**
-   * An internal function specific to FirefoxProfileMigrator that gets the
-   * resources from the sourceProfileDir and copies the resources into
-   * currentProfileDir when the migration resources are invoked.
+   * Gets resources from the source profile and copies them into the current
+   * profile when the migration resources are invoked.
    *
    * @param {nsIFile} sourceProfileDir The profile we are migrating from
    * @param {nsIFile} currentProfileDir The profile we are migrating into
@@ -249,7 +248,7 @@ export class FirefoxProfileMigrator extends MigratorBase {
 
     let session;
     if (resetSession === RESTORE_SESSION) {
-      // We only want to restore the previous firefox session if the profile
+      // Restore the previous browser session only if the profile
       // refresh was triggered by the user, such as through about:support. In
       // these cases, MOZ_RESET_PROFILE_SESSION is set to restore, signaling
       // that session data migration is required.

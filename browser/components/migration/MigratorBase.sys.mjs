@@ -13,7 +13,7 @@ const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   BookmarkHTMLUtils: "resource://gre/modules/BookmarkHTMLUtils.sys.mjs",
   BrowserUtils: "resource://gre/modules/BrowserUtils.sys.mjs",
-  FirefoxProfileMigrator: "resource:///modules/FirefoxProfileMigrator.sys.mjs",
+  ProfileRefreshMigrator: "resource:///modules/ProfileRefreshMigrator.sys.mjs",
   MigrationUtils: "resource:///modules/MigrationUtils.sys.mjs",
   PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
 });
@@ -49,7 +49,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 export class MigratorBase {
   /**
    * This must be overridden to return a simple string identifier for the
-   * migrator, for example "firefox", "chrome", "opera-gx". This key is what
+   * migrator, for example "chrome" or "opera-gx". This key is what
    * is used as an identifier when calling MigrationUtils.getMigrator.
    *
    * @type {string}
@@ -173,7 +173,7 @@ export class MigratorBase {
 
   /**
    * OVERRIDE IF AND ONLY IF the migrator is a startup-only migrator (For now,
-   * that is just the Firefox migrator, see bug 737381).  Default: false.
+   * that is just the profile refresh migrator, see bug 737381). Default: false.
    *
    * Startup-only migrators are different in two ways:
    *
@@ -329,7 +329,7 @@ export class MigratorBase {
     let collectMigrationTelemetry = resourceType => {
       // We don't want to collect this if the migration is occurring due to a
       // profile refresh.
-      if (this.constructor.key == lazy.FirefoxProfileMigrator.key) {
+      if (this.constructor.key == lazy.ProfileRefreshMigrator.key) {
         return;
       }
 
@@ -434,7 +434,7 @@ export class MigratorBase {
     ) {
       lazy.MigrationUtils.profileStartup.doStartup();
       // First import the default bookmarks.
-      // Note: We do not need to do so for the Firefox migrator
+      // The profile refresh migrator does not need to do this
       // (=startupOnlyMigrator), as it just copies over the places database
       // from another profile.
       await (async function () {

@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /*
- * Migrates from a Firefox SelectableProfile in a lossy manner in order to
+ * Migrates from a SelectableProfile in a lossy manner in order to
  * clean up a user's profile. Data is only migrated where the benefits outweigh
  * the potential problems caused by importing undesired/invalid configurations
  * from the source profile.
@@ -11,10 +11,10 @@
 
 import { MigrationUtils } from "resource:///modules/MigrationUtils.sys.mjs";
 import { SelectableProfileService } from "resource:///modules/profiles/SelectableProfileService.sys.mjs";
-import { FirefoxProfileMigrator } from "resource:///modules/FirefoxProfileMigrator.sys.mjs";
+import { ProfileRefreshMigrator } from "resource:///modules/ProfileRefreshMigrator.sys.mjs";
 
 /**
- * Firefox SelectableProfile migrator. Currently, this class only does
+ * Selectable profile migrator. This class only does
  * "pave over" migrations, where various parts of an old profile overwrite a
  * new profile. This is distinct from other migrators which attempt to import
  * old profile data into the existing profile.
@@ -22,7 +22,7 @@ import { FirefoxProfileMigrator } from "resource:///modules/FirefoxProfileMigrat
  * This migrator is what powers the "Profile Refresh" mechanism for
  * selectable profiles.
  */
-export class FirefoxSelectableProfileMigrator extends FirefoxProfileMigrator {
+export class SelectableProfileRefreshMigrator extends ProfileRefreshMigrator {
   static get key() {
     return `${super.key}-selectable-profile`;
   }

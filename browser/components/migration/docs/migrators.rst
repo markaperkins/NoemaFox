@@ -82,9 +82,9 @@ EdgeProfileMigrator class
 .. js:autoclass:: EdgeProfileMigrator
   :members:
 
-FirefoxProfileMigrator class
+ProfileRefreshMigrator class
 ----------------------------
-.. js:autoclass:: FirefoxProfileMigrator
+.. js:autoclass:: ProfileRefreshMigrator
   :members:
 
 File migrators

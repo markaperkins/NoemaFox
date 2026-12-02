@@ -53,12 +53,12 @@ const MIGRATOR_MODULES = Object.freeze({
     moduleURI: "resource:///modules/EdgeProfileMigrator.sys.mjs",
     platforms: ["win"],
   },
-  FirefoxProfileMigrator: {
-    moduleURI: "resource:///modules/FirefoxProfileMigrator.sys.mjs",
+  ProfileRefreshMigrator: {
+    moduleURI: "resource:///modules/ProfileRefreshMigrator.sys.mjs",
     platforms: ["linux", "macosx", "win"],
   },
-  FirefoxSelectableProfileMigrator: {
-    moduleURI: "resource:///modules/FirefoxSelectableProfileMigrator.sys.mjs",
+  SelectableProfileRefreshMigrator: {
+    moduleURI: "resource:///modules/SelectableProfileRefreshMigrator.sys.mjs",
     platforms: ["linux", "macosx", "win"],
   },
   SafariProfileMigrator: {
@@ -509,8 +509,6 @@ class MigrationUtils {
       "Internet Explorer": "ie",
       "Microsoft Edge": "edge",
       Safari: "safari",
-      Firefox: "firefox",
-      Nightly: "firefox",
       Opera: "opera",
       Vivaldi: "vivaldi",
       "Opera GX": "opera-gx",
@@ -529,10 +527,6 @@ class MigrationUtils {
         .getService(Ci.nsIExternalProtocolService)
         .getApplicationDescription("http");
       key = APP_DESC_TO_KEY[browserDesc] || "";
-      // Handle devedition, as well as "FirefoxNightly" on OS X.
-      if (!key && browserDesc.startsWith("Firefox")) {
-        key = "firefox";
-      }
     } catch (ex) {
       console.error("Could not detect default browser: ", ex);
     }
@@ -1138,8 +1132,6 @@ class MigrationUtils {
     /** Migration is being started from about:preferences */
     PREFERENCES: "preferences",
 
-    /** Migration is being started from about:taboverview */
-    FIREFOX_VIEW: "firefox_view",
   });
 
   /**
@@ -1162,7 +1154,6 @@ class MigrationUtils {
    */
   #SOURCE_NAME_TO_ID_MAPPING_ENUM = Object.freeze({
     nothing: 1,
-    firefox: 2,
     edge: 3,
     ie: 4,
     chrome: 5,

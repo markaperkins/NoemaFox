@@ -111,4 +111,4 @@ run-if = [
   "os == 'mac'",
 ]
 
-["test_fx_telemetry.js"]
+["test_migration_profile_data.js"]
