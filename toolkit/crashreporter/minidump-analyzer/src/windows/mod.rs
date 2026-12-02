@@ -17,7 +17,9 @@ use windows_sys::Win32::{
     UI::WindowsAndMessaging::CharUpperBuffW,
 };
 
-// Our windows-targets doesn't link wintrust correctly.
+// The standalone analyzer links these Windows imports explicitly.
+#[link(name = "crypt32")]
+#[link(name = "user32")]
 #[link(name = "wintrust")]
 extern "C" {}
 
