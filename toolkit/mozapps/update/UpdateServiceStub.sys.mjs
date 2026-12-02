@@ -40,7 +40,7 @@ const KEY_OLD_UPDROOT = "OldUpdRootD";
 // The pref prefix below should have the hash of the install path appended to
 // ensure that this is a per-installation pref (i.e. to ensure that migration
 // happens for every install rather than once per profile)
-const PREF_PREFIX_UPDATE_DIR_MIGRATED = "app.update.migrated.updateDir3.";
+const PREF_PREFIX_UPDATE_DIR_MIGRATED = "app.update.migrated.updateDir4.";
 const PREF_APP_UPDATE_ALTUPDATEDIRPATH = "app.update.altUpdateDirPath";
 const PREF_APP_UPDATE_DISABLEDFORTESTING = "app.update.disabledForTesting";
 
@@ -264,7 +264,6 @@ function migrateUpdateDirectory() {
     ["updates", "0", "update.mar"],
     ["updates", "0", "update.version"],
     ["updates", "0", "update.log"],
-    ["backgroundupdate", "datareporting", "glean", "db", "data.safe.bin"],
   ];
 
   // Before we copy anything, double check that a different profile hasn't
@@ -296,26 +295,6 @@ function migrateUpdateDirectory() {
   profileCountFile.append(`profile_count_${hash}.json`);
   migrateFile(profileCountFile, destRootParent);
 
-  const updatePingPrefix = `uninstall_ping_${hash}_`;
-  const updatePingSuffix = ".json";
-  try {
-    for (let file of sourceRootParent.directoryEntries) {
-      if (
-        file.leafName.startsWith(updatePingPrefix) &&
-        file.leafName.endsWith(updatePingSuffix)
-      ) {
-        migrateFile(file, destRootParent);
-      }
-    }
-  } catch (ex) {
-    // migrateFile should catch its own errors, but it is possible that
-    // sourceRootParent.directoryEntries could throw.
-    LOG(
-      `UpdateServiceStub:migrateUpdateDirectory Failed to migrate uninstall ` +
-        `ping. Exception: ${ex}`
-    );
-  }
-
   // Migrate "backgroundupdate.moz_log" and child process logs like
   // "backgroundupdate.child-1.moz_log".
   const backgroundLogPrefix = `backgroundupdate`;
@@ -334,32 +313,6 @@ function migrateUpdateDirectory() {
       `UpdateServiceStub:migrateUpdateDirectory Failed to migrate background ` +
         `log file. Exception: ${ex}`
     );
-  }
-
-  const pendingPingRelDir =
-    "backgroundupdate\\datareporting\\glean\\pending_pings";
-  let pendingPingSourceDir = sourceRootDir.clone();
-  pendingPingSourceDir.appendRelativePath(pendingPingRelDir);
-  let pendingPingDestDir = destRootDir.clone();
-  pendingPingDestDir.appendRelativePath(pendingPingRelDir);
-  // Pending ping filenames are UUIDs.
-  const pendingPingFilenameRegex =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-  if (pendingPingSourceDir.exists()) {
-    try {
-      for (let file of pendingPingSourceDir.directoryEntries) {
-        if (pendingPingFilenameRegex.test(file.leafName)) {
-          migrateFile(file, pendingPingDestDir);
-        }
-      }
-    } catch (ex) {
-      // migrateFile should catch its own errors, but it is possible that
-      // pendingPingSourceDir.directoryEntries could throw.
-      LOG(
-        `UpdateServiceStub:migrateUpdateDirectory Failed to migrate ` +
-          `pending pings. Exception: ${ex}`
-      );
-    }
   }
 
   // Migrate everything in toMigrate.
@@ -386,18 +339,7 @@ function migrateUpdateDirectory() {
     updateLockFile.remove(false);
   } catch (ex) {}
 
-  // We want to recursively remove empty directories out of the sourceRootDir.
-  // And if that was the only remaining update directory in sourceRootParent,
-  // we want to remove that too. But we don't want to recurse into other update
-  // directories in sourceRootParent.
-  //
-  // Potentially removes "C:\ProgramData\Mozilla\updates\<hash>" and
-  // subdirectories.
   cleanupDir(sourceRootDir, true);
-  // Potentially removes "C:\ProgramData\Mozilla\updates"
-  cleanupDir(sourceRootDir.parent, false);
-  // Potentially removes "C:\ProgramData\Mozilla"
-  cleanupDir(sourceRootParent, false);
 }
 
 /**

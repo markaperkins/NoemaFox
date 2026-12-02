@@ -1889,10 +1889,13 @@ function getMockUpdRootDWin(aGetOldLocation) {
 
   let relPathUpdates = "";
   let dataDirectory = gCommonAppDataDir.clone();
-  if (aGetOldLocation) {
-    relPathUpdates += "Mozilla";
+  const previousRoot = "Mozilla-1de4eec8-1241-4177-a864-e594e8d1fb38";
+  if (AppConstants.MOZ_APP_BASENAME == "NoemaFox") {
+    relPathUpdates += aGetOldLocation
+      ? previousRoot
+      : "NoemaFox-a7f9bd99-2e6f-4ef0-bfd7-5f997e7ba73b";
   } else {
-    relPathUpdates += "Mozilla-1de4eec8-1241-4177-a864-e594e8d1fb38";
+    relPathUpdates += aGetOldLocation ? "Mozilla" : previousRoot;
   }
 
   relPathUpdates += "\\" + DIR_UPDATES + "\\" + gInstallDirPathHash;

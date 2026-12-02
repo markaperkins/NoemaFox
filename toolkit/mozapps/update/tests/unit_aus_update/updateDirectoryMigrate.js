@@ -127,11 +127,11 @@ async function run_test() {
 
   let oldUninstallPingFile = getOldUpdatesRootDir();
   const hash = oldUninstallPingFile.leafName;
+  Services.prefs.setBoolPref(`app.update.migrated.updateDir3.${hash}`, true);
   const uninstallPingFilename = `uninstall_ping_${hash}_98537294-d37b-4b8b-a4e9-ab417a5d7a87.json`;
   oldUninstallPingFile = oldUninstallPingFile.parent.parent;
   oldUninstallPingFile.append(uninstallPingFilename);
-  const uninstallPingContents = "arbitrary uninstall ping file contents";
-  writeFile(oldUninstallPingFile, uninstallPingContents);
+  writeFile(oldUninstallPingFile, "retired uninstall ping");
 
   let oldBackgroundUpdateLog1File = getOldUpdatesRootDir();
   const oldBackgroundUpdateLog1Filename = "backgroundupdate.moz_log";
@@ -150,8 +150,7 @@ async function run_test() {
     "01234567-89ab-cdef-fedc-0123456789ab";
   let oldPendingPingFile = getOldUpdatesRootDir();
   oldPendingPingFile.appendRelativePath(pendingPingRelativePath);
-  const pendingPingContents = "arbitrary pending ping file contents";
-  writeFile(oldPendingPingFile, pendingPingContents);
+  writeFile(oldPendingPingFile, "retired update ping");
 
   await standardInit();
 
@@ -178,12 +177,16 @@ async function run_test() {
     "the " + PREF_APP_UPDATE_CANCELATIONS + " preference " + MSG_SHOULD_EQUAL
   );
 
-  let oldDir = getOldUpdatesRootDir();
-  let newDir = getUpdateDirFile();
+  const oldDir = getOldUpdatesRootDir();
+  const newDir = getUpdateDirFile();
   if (oldDir.path != newDir.path) {
     Assert.ok(
-      !oldDir.exists(),
-      "Old update directory should have been deleted after migration"
+      oldPendingPingFile.exists(),
+      "Retired update ping stays in the legacy directory."
+    );
+    Assert.ok(
+      oldUninstallPingFile.exists(),
+      "Retired uninstall ping stays in the legacy directory."
     );
   }
 
@@ -212,11 +215,9 @@ async function run_test() {
 
   let newUninstallPing = newDir.parent.parent;
   newUninstallPing.append(uninstallPingFilename);
-  Assert.ok(newUninstallPing.exists(), MSG_SHOULD_EXIST);
-  Assert.equal(
-    readFile(newUninstallPing),
-    uninstallPingContents,
-    "the uninstall ping contents" + MSG_SHOULD_EQUAL
+  Assert.ok(
+    !newUninstallPing.exists(),
+    "Do not migrate retired uninstall pings."
   );
 
   let newBackgroundUpdateLog1File = newDir.clone();
@@ -239,12 +240,9 @@ async function run_test() {
 
   let newPendingPing = newDir.clone();
   newPendingPing.appendRelativePath(pendingPingRelativePath);
-  Assert.ok(newPendingPing.exists(), MSG_SHOULD_EXIST);
-  Assert.equal(
-    readFile(newPendingPing),
-    pendingPingContents,
-    "the pending ping contents" + MSG_SHOULD_EQUAL
-  );
+  Assert.ok(!newPendingPing.exists(), "Do not migrate retired update pings.");
 
+  oldUninstallPingFile.remove(false);
+  oldPendingPingFile.remove(false);
   await doTestFinish();
 }

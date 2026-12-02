@@ -536,9 +536,8 @@
       ; This gets C:\ProgramData or the equivalent.
       ${GetCommonAppDataFolder} $0
 
-      ; Add our subdirectory, this is hardcoded as grandparent of the update directory in
-      ; several other places.
-      StrCpy $0 "$0\Mozilla-1de4eec8-1241-4177-a864-e594e8d1fb38"
+      ; Match the directory used by the updater.
+      StrCpy $0 "$0\${MOZ_WINDOWS_UPDATE_ROOT_NAME}"
 
       Exch $0   ; Restore original $0 and put our $0 on the stack.
     FunctionEnd
@@ -3787,6 +3786,21 @@
   !endif
 !macroend
 
+!macro DeleteProductShortcutsFromLogs _LOG_PATTERN
+  ClearErrors
+  FindFirst $R6 $R8 "$R9\${_LOG_PATTERN}"
+  ${IfNot} ${Errors}
+    ${DoUntil} ${Errors}
+      ${If} ${FileExists} "$R9\$R8"
+        ${${_MOZFUNC_UN}DeleteShortcutsFromLog} "$R9\$R8"
+      ${EndIf}
+      ClearErrors
+      FindNext $R6 $R8
+    ${Loop}
+    FindClose $R6
+  ${EndIf}
+!macroend
+
 /**
  * Deletes shortcuts and Start Menu directories under Programs as specified by
  * the shortcuts log ini files and on Windows 7 unpins TaskBar and Start Menu
@@ -3839,7 +3853,7 @@
  * $R8 = return filename from FindFirst / FindNext
  * $R9 = long path to the shortcut log ini file and path to the ProgramData
  *       directory that the application stores additional shortcut logs in
- *       (Typically c:\ProgramData\Mozilla-1de4eec8-1241-4177-a864-e594e8d1fb38)
+ *       (under the product's update root in ProgramData)
  */
 !macro DeleteShortcuts
 
@@ -3926,17 +3940,12 @@
       ${${_MOZFUNC_UN}DeleteShortcutsFromLog} $R9
 
       ${${_MOZFUNC_UN}GetCommonDirectory} $R9
-      ; Shortcut logs created by an application are in a different directory,
-      ; and named after both the application and the user SID, eg:
-      ; Firefox_S-1-5-21-1004336348-1177238915-682003330-512_shortcuts.ini
-      FindFirst $R6 $R8 "$R9\*_shortcuts.ini"
-      ${DoUntil} ${Errors}
-        ${If} ${FileExists} "$R9\$R8"
-          ${${_MOZFUNC_UN}DeleteShortcutsFromLog} "$R9\$R8"
-        ${EndIf}
-        ClearErrors
-        FindNext $R6 $R8
-      ${Loop}
+      !insertmacro DeleteProductShortcutsFromLogs "*_shortcuts.ini"
+      !if "${AppName}" == "NoemaFox"
+        ${GetCommonAppDataFolder} $R9
+        StrCpy $R9 "$R9\${MOZ_WINDOWS_LEGACY_UPDATE_ROOT_NAME}"
+        !insertmacro DeleteProductShortcutsFromLogs "${AppName}_S-1-*_shortcuts.ini"
+      !endif
 
       ClearErrors
 

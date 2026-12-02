@@ -106,6 +106,22 @@ def check_moz_app_vendor(moz_app_vendor, build_project):
         die(f"No value for MOZ_APP_VENDOR in project '{build_project}'")
 
 
+@depends(target, moz_app_basename)
+def windows_update_directory(target, app_basename):
+    if target.os == "WINNT":
+        mozilla_root = "Mozilla-1de4eec8-1241-4177-a864-e594e8d1fb38"
+        if app_basename == "NoemaFox":
+            return namespace(
+                current="NoemaFox-a7f9bd99-2e6f-4ef0-bfd7-5f997e7ba73b",
+                legacy=mozilla_root,
+            )
+        return namespace(current=mozilla_root, legacy="Mozilla")
+
+
+set_config("MOZ_WINDOWS_UPDATE_ROOT_NAME", windows_update_directory.current)
+set_config("MOZ_WINDOWS_LEGACY_UPDATE_ROOT_NAME", windows_update_directory.legacy)
+
+
 # Set the MOZ_CONFIGURE_OPTIONS variable with all the options that
 # were passed somehow (environment, command line, mozconfig)
 @dependable

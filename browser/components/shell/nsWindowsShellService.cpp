@@ -828,14 +828,12 @@ enum class ShortcutsLogChange {
 
 /*
  * Updates information about a shortcut to a shortcuts log in
- * %PROGRAMDATA%\Mozilla-1de4eec8-1241-4177-a864-e594e8d1fb38.
- * (This is the same directory used for update staging.)
+ * the product's update root within %PROGRAMDATA%.
  * For more on the shortcuts log format and purpose, consult
  * /toolkit/mozapps/installer/windows/nsis/common.nsh.
  *
  * The shortcuts log modified here is named after the currently
- * running application and current user SID. For example:
- * Firefox_$SID_shortcuts.ini.
+ * running application and current user SID, such as NoemaFox_$SID_shortcuts.ini.
  *
  * A new file will be created when the first shortcut is added.
  * If a matching shortcut already exists, a new one will not

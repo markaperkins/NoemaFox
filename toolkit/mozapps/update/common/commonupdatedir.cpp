@@ -31,21 +31,8 @@
 #endif
 
 #ifdef XP_WIN
-// This is the name of the old update directory
-// (i.e. C:\ProgramData\<OLD_ROOT_UPDATE_DIR_NAME>)
-#  define OLD_ROOT_UPDATE_DIR_NAME "Mozilla"
-// This is the name of the current update directory
-// (i.e. C:\ProgramData\<ROOT_UPDATE_DIR_NAME>)
-// It is really important that we properly set the permissions on this
-// directory at creation time. Thus, it is really important that this code be
-// the creator of this directory. We had many problems with the old update
-// directory having been previously created by old versions of Firefox. To avoid
-// this problem in the future, we are including a UUID in the root update
-// directory name to attempt to ensure that it will be created by this code and
-// won't already exist with the wrong permissions.
-#  define ROOT_UPDATE_DIR_NAME "Mozilla-1de4eec8-1241-4177-a864-e594e8d1fb38"
-// This describes the directory between the "Mozilla" directory and the install
-// path hash (i.e. C:\ProgramData\Mozilla\<UPDATE_PATH_MID_DIR_NAME>\<hash>)
+// The configured current root includes a UUID so that this code can create it
+// with the intended permissions. The install hash isolates each installation.
 #  define UPDATE_PATH_MID_DIR_NAME "updates"
 
 enum class WhichUpdateDir {
@@ -531,18 +518,17 @@ static HRESULT GetUpdateDirectory(const wchar_t* installPath,
 
   SimpleAutoString baseDir;
   if (whichDir == WhichUpdateDir::UnmigratedUpdateDir) {
-    const wchar_t baseDirLiteral[] = NS_T(OLD_ROOT_UPDATE_DIR_NAME);
+    const wchar_t baseDirLiteral[] = NS_T(MOZ_WINDOWS_LEGACY_UPDATE_ROOT_NAME);
     hrv = baseDir.CopyFrom(baseDirLiteral);
   } else {
-    const wchar_t baseDirLiteral[] = NS_T(ROOT_UPDATE_DIR_NAME);
+    const wchar_t baseDirLiteral[] = NS_T(MOZ_WINDOWS_UPDATE_ROOT_NAME);
     hrv = baseDir.CopyFrom(baseDirLiteral);
   }
   if (FAILED(hrv)) {
     return hrv;
   }
 
-  // Generate the base path
-  // (C:\ProgramData\Mozilla-1de4eec8-1241-4177-a864-e594e8d1fb38)
+  // Generate the configured root inside ProgramData.
   SimpleAutoString basePath;
   size_t basePathLen =
       wcslen(baseDirParentPath) + 1 /* path separator */ + baseDir.Length();
@@ -559,8 +545,7 @@ static HRESULT GetUpdateDirectory(const wchar_t* installPath,
     }
   }
 
-  // Generate what we are going to call the mid-path
-  // (C:\ProgramData\Mozilla-1de4eec8-1241-4177-a864-e594e8d1fb38\updates)
+  // The shared updates directory contains one subdirectory per install hash.
   const wchar_t midPathDirName[] = NS_T(UPDATE_PATH_MID_DIR_NAME);
   size_t midPathLen =
       basePath.Length() + 1 /* path separator */ + wcslen(midPathDirName);

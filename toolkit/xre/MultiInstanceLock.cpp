@@ -38,10 +38,10 @@ bool GetMultiInstanceLockFileName(const char* nameToken,
   // update directory path and then append the file name.
 
   // Note: This will return something like
-  //   C:\ProgramData\Mozilla-1de4eec8-1241-4177-a864-e594e8d1fb38\updates\<hash>
+  //   C:\ProgramData\<product update root>\updates\<hash>
   // But we actually are going to want to return the root update directory,
   // the grandparent of this directory, which will look something like this:
-  //   C:\ProgramData\Mozilla-1de4eec8-1241-4177-a864-e594e8d1fb38
+  //   C:\ProgramData\<product update root>
   mozilla::UniquePtr<wchar_t[]> updateDir;
   HRESULT hr = GetCommonUpdateDirectory(
       reinterpret_cast<const wchar_t*>(installPath), updateDir);
