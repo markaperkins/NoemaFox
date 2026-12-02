@@ -8,12 +8,6 @@ const NEWTAB_ENABLED_PREF = "browser.newtabpage.enabled";
 const DEFAULT_HOMEPAGE_URL = "about:home";
 const BLANK_HOMEPAGE_URL = "chrome://browser/content/blanktab.html";
 
-add_setup(async function () {
-  await SpecialPowers.pushPrefEnv({
-    set: [["identity.fxaccounts.account.device.name", ""]],
-  });
-});
-
 add_task(async function test_homepage_section_visible() {
   let { win, doc, tab } = await openHomePreferences();
 
@@ -26,9 +20,7 @@ add_task(async function test_homepage_section_visible() {
 
   await fieldset.updateComplete;
 
-  let icon = fieldset.shadowRoot.querySelector(
-    'img[src*="window.svg"]'
-  );
+  let icon = fieldset.shadowRoot.querySelector('img[src*="window.svg"]');
   ok(icon, "Homepage icon is present in shadow DOM");
 
   let homepageNewWindowsControl = await settingControlRenders(

@@ -42,10 +42,8 @@ add_setup(() => {
 });
 
 add_task(async function test_check_uncheck_checkbox() {
-  await ExperimentAPI.ready();
-  let doCleanup = await NimbusTestUtils.enrollWithFeatureConfig({
-    featureId: "windowsLaunchOnLogin",
-    value: { enabled: true },
+  await SpecialPowers.pushPrefEnv({
+    set: [["browser.startup.windowsLaunchOnLogin.enabled", true]],
   });
   await WindowsLaunchOnLogin.withLaunchOnLoginRegistryKey(async wrk => {
     Services.fog.testResetFOG();
@@ -107,17 +105,15 @@ add_task(async function test_check_uncheck_checkbox() {
 
     gBrowser.removeCurrentTab();
   });
-  await doCleanup();
+  await SpecialPowers.popPrefEnv();
 });
 
 add_task(async function create_external_regkey() {
   if (Services.sysinfo.getProperty("hasWinPackageId")) {
     return;
   }
-  await ExperimentAPI.ready();
-  let doCleanup = await NimbusTestUtils.enrollWithFeatureConfig({
-    featureId: "windowsLaunchOnLogin",
-    value: { enabled: true },
+  await SpecialPowers.pushPrefEnv({
+    set: [["browser.startup.windowsLaunchOnLogin.enabled", true]],
   });
   await WindowsLaunchOnLogin.withLaunchOnLoginRegistryKey(async wrk => {
     // Delete any existing entries before testing
@@ -154,7 +150,7 @@ add_task(async function create_external_regkey() {
 
     gBrowser.removeCurrentTab();
   });
-  await doCleanup();
+  await SpecialPowers.popPrefEnv();
 });
 
 add_task(async function testRemoveLaunchOnLoginGuard() {
@@ -178,10 +174,8 @@ add_task(async function delete_external_regkey() {
   if (Services.sysinfo.getProperty("hasWinPackageId")) {
     return;
   }
-  await ExperimentAPI.ready();
-  let doCleanup = await NimbusTestUtils.enrollWithFeatureConfig({
-    featureId: "windowsLaunchOnLogin",
-    value: { enabled: true },
+  await SpecialPowers.pushPrefEnv({
+    set: [["browser.startup.windowsLaunchOnLogin.enabled", true]],
   });
   await WindowsLaunchOnLogin.withLaunchOnLoginRegistryKey(async wrk => {
     // Delete registry key without using settings pane to check if
@@ -206,7 +200,7 @@ add_task(async function delete_external_regkey() {
 
     gBrowser.removeCurrentTab();
   });
-  await doCleanup();
+  await SpecialPowers.popPrefEnv();
 });
 
 add_task(async function testDisablingLaunchOnLogin() {

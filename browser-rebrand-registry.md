@@ -75,6 +75,10 @@ The Arabic repack used a local NoemaFox package. It launched with the Arabic loc
 
 Windows installed r4 through the public GitHub update endpoint and rejected an older signed build. The APT archive selected r4 as an upgrade and returned the same Debian file as the GitHub release. An installed Noema VM also applied the hosted update, kept NoemaFox as its default HTTPS handler, and launched the new build. [APT deployment](https://github.com/markaperkins/NoemaFox/actions/runs/46889739234)
 
+The r5 review found upstream New Tab animations available through an old preference and an upstream fox icon in Home settings. Both were removed. The New Tab lockup now renders the NoemaFox mark even with the former animation preference set. The English archive scan also checked visible copy in the migration and Android debugging screens. The scan of localized copy and markup found the upstream name only in the license notices.
+
+Packaged Windows and Linux builds passed dark, light, and forced-colors checks with disposable profiles at 100% and 150% scaling. The checks exercised the branded toolbar and selected tab, address-bar focus, and the Welcome and New Tab wallpapers. The Windows browser chrome reported the operating system's forced-colors request and deferred to system colors. The Windows executable contains all six original NoemaFox icon groups, and both Start tile manifests point to the matching 300 × 300 and 142 × 142 assets.
+
 The remaining upstream references in product packages identify external tools such as Firefox for Android, an import source, components used for website and extension compatibility, or upstream licensing. Those references have to remain accurate when the ESR source is refreshed.
 
 The Noema 26.10 installer image includes the browser provisioning script, APT source, and signing key. An installed VM target downloaded the original package and then applied the revised package from the public signed feed. Its desktop configuration selects NoemaFox for HTTP, HTTPS, and HTML and includes `noemafox.desktop` in GNOME favorites. [Signed APT index](https://markaperkins.github.io/NoemaFox/dists/noema/InRelease)

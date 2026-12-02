@@ -14,10 +14,8 @@ ChromeUtils.defineESModuleGetters(this, {
 const STARTUP_PANE = SRD_PREF_VALUE ? "paneHome" : "paneGeneral";
 
 add_task(async function test_check_uncheck_checkbox() {
-  await ExperimentAPI.ready();
-  let doCleanup = await NimbusTestUtils.enrollWithFeatureConfig({
-    featureId: "windowsLaunchOnLogin",
-    value: { enabled: true },
+  await SpecialPowers.pushPrefEnv({
+    set: [["browser.startup.windowsLaunchOnLogin.enabled", true]],
   });
   // Start from a known-disabled state so the test does not depend on whether
   // first-run default enablement ran during startup. This must happen before
@@ -61,14 +59,12 @@ add_task(async function test_check_uncheck_checkbox() {
   }, "Launch on login is disabled after unchecking");
 
   gBrowser.removeCurrentTab();
-  await doCleanup();
+  await SpecialPowers.popPrefEnv();
 });
 
 add_task(async function enable_external_startuptask() {
-  await ExperimentAPI.ready();
-  let doCleanup = await NimbusTestUtils.enrollWithFeatureConfig({
-    featureId: "windowsLaunchOnLogin",
-    value: { enabled: true },
+  await SpecialPowers.pushPrefEnv({
+    set: [["browser.startup.windowsLaunchOnLogin.enabled", true]],
   });
   // Ensure the task is disabled before enabling it
   await WindowsLaunchOnLogin._disableLaunchOnLoginMSIX();
@@ -89,14 +85,12 @@ add_task(async function enable_external_startuptask() {
   ok(launchOnLoginCheckbox.checked, "Autostart checkbox automatically checked");
 
   gBrowser.removeCurrentTab();
-  await doCleanup();
+  await SpecialPowers.popPrefEnv();
 });
 
 add_task(async function disable_external_startuptask() {
-  await ExperimentAPI.ready();
-  let doCleanup = await NimbusTestUtils.enrollWithFeatureConfig({
-    featureId: "windowsLaunchOnLogin",
-    value: { enabled: true },
+  await SpecialPowers.pushPrefEnv({
+    set: [["browser.startup.windowsLaunchOnLogin.enabled", true]],
   });
   // Disable the startup task to ensure it's reflected in the settings
   await WindowsLaunchOnLogin._disableLaunchOnLoginMSIX();
@@ -118,5 +112,5 @@ add_task(async function disable_external_startuptask() {
   );
 
   gBrowser.removeCurrentTab();
-  await doCleanup();
+  await SpecialPowers.popPrefEnv();
 });
