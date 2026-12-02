@@ -28,6 +28,11 @@ def main():
         parser.error("application.ini must belong to a NoemaFox release")
     if not re.fullmatch(r"[0-9]{14}", app["BuildID"]):
         parser.error("invalid application build ID")
+    build_id = app["BuildID"].encode("ascii") + b"\0"
+    for filename in ("noemafox.exe", "xul.dll"):
+        binary = args.application_ini.with_name(filename)
+        if not binary.is_file() or build_id not in binary.read_bytes():
+            parser.error(f"{filename} does not contain the application build ID")
     if not args.mar.is_file() or not args.mar.stat().st_size:
         parser.error("signed MAR is missing or empty")
     if not re.fullmatch(r"v[0-9]+(?:\.[0-9]+)+(?:-r[0-9]+)?", args.tag):

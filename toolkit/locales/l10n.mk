@@ -70,7 +70,11 @@ include $(MOZILLA_DIR)/toolkit/mozapps/installer/packager.mk
 
 unpack:
 	$(RM) -r -f '$(ABS_DIST)/l10n-stage'
+ifeq ($(MOZ_APP_NAME),noemafox)
+	$(PYTHON3) -c 'import shutil, sys; shutil.unpack_archive(sys.argv[1], sys.argv[2])' '$(ZIP_IN)' '$(ABS_DIST)/l10n-stage'
+else
 	$(PYTHON3) $(topsrcdir)/mach --log-no-times artifact install --unfiltered-project-package --distdir '$(ABS_DIST)/l10n-stage/$(MOZ_PKG_DIR)' --verbose
+endif
 
 # The path to the object dir for the mozilla-central build system,
 # may be overridden if necessary.
