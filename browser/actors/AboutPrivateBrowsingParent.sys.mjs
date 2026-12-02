@@ -135,11 +135,9 @@ export class AboutPrivateBrowsingParent extends JSWindowActorParent {
           return null;
         }
         Services.prefs.setIntPref(SHOWN_PREF, shownTimes + 1);
-        return new Promise(resolve => {
-          lazy.SearchService.getDefaultPrivate().then(engine => {
-            resolve(engine.name);
-          });
-        });
+        return lazy.SearchService.getDefaultPrivate().then(
+          engine => engine?.name
+        );
       }
       case "SearchBannerDismissed": {
         Services.prefs.setIntPref(

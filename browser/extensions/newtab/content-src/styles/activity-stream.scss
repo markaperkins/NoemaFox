@@ -248,7 +248,7 @@ panel-item::part(button) {
   }
 }
 
-@media (prefers-color-scheme: dark) and (not (forced-colors: active)) {
+@media (prefers-color-scheme: dark) and (forced-colors: none) {
   :root {
     --noema-default-wallpaper: url("chrome://branding/content/noema-wallpaper.webp");
   }

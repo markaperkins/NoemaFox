@@ -76,6 +76,7 @@ add_task(async function explicitSearchWithoutSuggestions() {
         await TestUtils.waitForCondition(() => gURLBar.focused);
         EventUtils.sendString("home query", window);
         await TestUtils.waitForCondition(() => gURLBar.value === "home query");
+        await UrlbarTestUtils.promiseSearchComplete(window);
         await submit(browser, window, "home query");
       });
     }

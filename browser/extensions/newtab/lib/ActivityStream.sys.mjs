@@ -34,7 +34,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   FaviconFeed: "resource://newtab/lib/FaviconFeed.sys.mjs",
   HighlightsFeed: "resource://newtab/lib/HighlightsFeed.sys.mjs",
   ListsFeed: "resource://newtab/lib/Widgets/ListsFeed.sys.mjs",
-  NewTabActorRegistry: "resource://newtab/lib/NewTabActorRegistry.sys.mjs",
   NewTabInit: "resource://newtab/lib/NewTabInit.sys.mjs",
   NewTabMessaging: "resource://newtab/lib/NewTabMessaging.sys.mjs",
   NimbusFeatures: "resource://nimbus/ExperimentAPI.sys.mjs",
@@ -1760,7 +1759,6 @@ export class ActivityStream {
     this._defaultPrefs.init();
     Services.obs.addObserver(this, "intl:app-locales-changed");
     Services.prefs.addObserver(PREF_IMAGE_PROXY_ENABLED, this);
-    lazy.NewTabActorRegistry.init();
 
     // Hook up the store and let all feeds and pages initialize
     this.store.init(
@@ -1940,7 +1938,6 @@ export class ActivityStream {
 
     this.store.uninit();
     this.unregisterNetworkProxy();
-    lazy.NewTabActorRegistry.uninit();
     this.initialized = false;
   }
 

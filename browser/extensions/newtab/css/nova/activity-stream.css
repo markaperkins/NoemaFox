@@ -15765,7 +15765,7 @@ hr {
     --newtab-wordmark-color: light-dark(#10171d, #f8f7f2);
   }
 }
-@media (prefers-color-scheme: dark) and (false) {
+@media (prefers-color-scheme: dark) and (forced-colors: none) {
   :root {
     --noema-default-wallpaper: url("chrome://branding/content/noema-wallpaper.webp");
   }

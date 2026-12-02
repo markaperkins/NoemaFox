@@ -17,6 +17,7 @@ import {
   isAllowedInPrivateBrowsing,
   isInState,
   openOptionsInTab,
+  PRIVATE_BROWSING_PERM_NAME,
   shouldShowPermissionsPrompt,
   showPermissionsPrompt,
 } from "../aboutaddons-utils.mjs";
@@ -39,7 +40,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
 const PLUGIN_ICON_URL = "chrome://global/skin/icons/plugin.svg";
 const EXTENSION_ICON_URL =
   "chrome://mozapps/skin/extensions/extensionGeneric.svg";
-const PRIVATE_BROWSING_PERM_NAME = "internal:privateBrowsingAllowed";
 const PRIVATE_BROWSING_PERMS = {
   permissions: [PRIVATE_BROWSING_PERM_NAME],
   origins: [],

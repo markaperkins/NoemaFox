@@ -5,14 +5,18 @@ add_task(async function test_manual_alt_text_survives_pdf_save() {
   await SpecialPowers.pushPrefEnv({
     set: [
       ["pdfjs.annotationEditorMode", 0],
-      ["pdfjs.enableUpdatedAddImage", true],
+      ["pdfjs.enableUpdatedAddImage", false],
       ["pdfjs.enableNewAltTextWhenAddingImage", true],
       ["pdfjs.enableGuessAltText", true],
       ["pdfjs.enableAltTextModelDownload", true],
     ],
   });
 
-  const image = await IOUtils.read(getTestFilePath("moz.png"));
+  const picker = SpecialPowers.MockFilePicker;
+  picker.init();
+  picker.setFiles([new FileUtils.File(getTestFilePath("moz.png"))]);
+  picker.returnValue = picker.returnOK;
+  registerCleanupFunction(() => picker.cleanup());
 
   const url =
     "https://example.com/browser/toolkit/components/pdfjs/test/file_pdfjs_test.pdf";
@@ -24,22 +28,8 @@ add_task(async function test_manual_alt_text_survives_pdf_save() {
         ["annotationEditorLayer", "textLayer", "canvasWrapper"],
       ]);
 
-      await click(browser, "#editorStampButton");
-      await waitForSelector(browser, ".annotationEditorLayer.stampEditing");
-      await SpecialPowers.spawn(browser, [image], bytes => {
-        const imageFile = new content.File([bytes], "moz.png", {
-          type: "image/png",
-        });
-        const clipboardData = new content.DataTransfer();
-        clipboardData.items.add(imageFile);
-        content.document.dispatchEvent(
-          new content.ClipboardEvent("paste", {
-            bubbles: true,
-            cancelable: true,
-            clipboardData,
-          })
-        );
-      });
+      await enableEditor(browser, "Stamp", 1);
+      await clickOn(browser, "#editorStampAddImage");
       await waitForSelector(browser, "#newAltTextDialog[open]");
       const description = "A manually described test image.";
       await SpecialPowers.spawn(browser, [description], text => {
@@ -77,7 +67,11 @@ add_task(async function test_manual_alt_text_survives_pdf_save() {
           }
         }
       );
-      Assert.equal(savedDescription, description, "Saved alt text survives reopening");
+      Assert.equal(
+        savedDescription,
+        description,
+        "Saved alt text survives reopening"
+      );
       await waitForPdfJSClose(browser);
     }
   );

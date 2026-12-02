@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-document.addEventListener("DOMContentLoaded", function () {
+document.addEventListener("DOMContentLoaded", async function () {
   if (!RPMIsWindowPrivate()) {
     document.documentElement.classList.remove("private");
     document.documentElement.classList.add("normal");
@@ -34,7 +34,8 @@ document.addEventListener("DOMContentLoaded", function () {
   // Set up the private search banner.
   const privateSearchBanner = document.getElementById("search-banner");
 
-  RPMSendQuery("ShouldShowSearchBanner", {}).then(engineName => {
+  try {
+    const engineName = await RPMSendQuery("ShouldShowSearchBanner", {});
     if (engineName) {
       document.l10n.setAttributes(
         document.getElementById("about-private-browsing-search-banner-title"),
@@ -44,10 +45,14 @@ document.addEventListener("DOMContentLoaded", function () {
       privateSearchBanner.removeAttribute("hidden");
       document.body.classList.add("showBanner");
     }
+  } catch (error) {
+    if (error?.name !== "AbortError") {
+      console.error(error);
+    }
+  }
 
-    // We set this attribute so that tests know when we are done.
-    document.documentElement.setAttribute("SearchBannerInitialized", true);
-  });
+  // We set this attribute so that tests know when we are done.
+  document.documentElement.setAttribute("SearchBannerInitialized", true);
 
   function hideSearchBanner() {
     privateSearchBanner.hidden = true;

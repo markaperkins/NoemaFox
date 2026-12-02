@@ -64,7 +64,7 @@ export const PERMISSION_MASKS = {
 export const PREF_DISCOVER_ENABLED = "extensions.getAddons.showPane";
 export const PREF_UI_LASTCATEGORY = "extensions.ui.lastCategory";
 export const PREF_DISCOVERY_API_URL = "extensions.getAddons.discovery.api_url";
-
+export const PRIVATE_BROWSING_PERM_NAME = "internal:privateBrowsingAllowed";
 
 export const INLINE_OPTIONS_ENABLED = Services.prefs.getBoolPref(
   "extensions.htmlaboutaddons.inline-options.enabled"

@@ -5,7 +5,6 @@
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
   BrowserSearchTelemetry:
     "moz-src:///browser/components/search/BrowserSearchTelemetry.sys.mjs",
   BrowserUtils: "resource://gre/modules/BrowserUtils.sys.mjs",
@@ -276,29 +275,11 @@ export let ContentSearch = {
       : lazy.SearchService.defaultEngine;
     let isFirstChange = true;
 
-    // It's possible that this is a handoff from about:home / about:newtab,
-    // in which case we want to include the newtab_session_id in our call to
-    // urlBar.handoff. We have to jump through some unfortunate hoops to get
-    // that.
-    let newtabSessionId = null;
-    let newtabActor =
-      browser.browsingContext?.currentWindowGlobal?.getExistingActor(
-        "AboutNewTab"
-      );
-    if (newtabActor) {
-      const portID = newtabActor.getTabDetails()?.portID;
-      if (portID) {
-        newtabSessionId = lazy.AboutNewTab.activityStream.store.feeds
-          .get("feeds.telemetry")
-          ?.sessions.get(portID)?.session_id;
-      }
-    }
-
     if (!text) {
       urlBar.setHiddenFocus();
     } else {
       // Pass the provided text to the awesomebar
-      urlBar.handoff(text, searchEngine, newtabSessionId);
+      urlBar.handoff(text, searchEngine);
       isFirstChange = false;
     }
 
@@ -309,7 +290,7 @@ export let ContentSearch = {
       if (isFirstChange) {
         isFirstChange = false;
         urlBar.removeHiddenFocus(true);
-        urlBar.handoff("", searchEngine, newtabSessionId);
+        urlBar.handoff("", searchEngine);
         actor.sendAsyncMessage("DisableSearch");
         urlBar.removeEventListener("compositionstart", checkFirstChange);
         urlBar.removeEventListener("paste", checkFirstChange);

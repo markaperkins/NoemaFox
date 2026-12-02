@@ -12,7 +12,6 @@ EXTRA_JS_MODULES += [
 
 MOZ_SRC_FILES += [
     "AboutNewTabComponents.sys.mjs",
-    "MozNewTabRemoteRendererProtocolHandler.sys.mjs",
 ]
 
 XPCOM_MANIFESTS += [

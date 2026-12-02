@@ -1448,15 +1448,6 @@ EnvironmentCache.prototype = {
     );
     partnerData.partnerNames = partnerBranch.getChildList("");
 
-    Services.fog.updateDistribution(partnerData.distributionId);
-    Glean.gleanDistribution.ext.set({
-      distributionVersion: partnerData.distributionVersion,
-      partnerId: partnerData.partnerId,
-      distributor: partnerData.distributor,
-      distributorChannel: partnerData.distributorChannel,
-      partnerNames: partnerData.partnerNames,
-    });
-
     return partnerData;
   },
 
