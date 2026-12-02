@@ -469,7 +469,7 @@ export var AboutHomeStartupCache = {
 
     this.log.info("Version retrieved is", version);
 
-    if (version != Services.appinfo.appBuildID) {
+    if (version != "noemafox-" + Services.appinfo.appBuildID) {
       this.log.info("Version does not match! Dooming and closing streams.\n");
       // This cache is no good - doom it, and prepare for a new one.
       this.clearCache();
@@ -607,7 +607,7 @@ export var AboutHomeStartupCache = {
             try {
               this._cacheEntry.setMetaDataElement(
                 "version",
-                Services.appinfo.appBuildID
+                "noemafox-" + Services.appinfo.appBuildID
               );
             } catch (e) {
               this.log.error("Failed to write version.");

@@ -50,8 +50,6 @@ const { FirefoxRelay, RELAY_PROFILE_CACHE_INTERVAL } =
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
-  AboutNewTabResourceMapping:
-    "resource:///modules/AboutNewTabResourceMapping.sys.mjs",
   AddonManager: "resource://gre/modules/AddonManager.sys.mjs",
   AboutNewTab: "resource:///modules/AboutNewTab.sys.mjs",
   AppProvidedConfigEngine:
@@ -1282,16 +1280,6 @@ const TargetingGetters = {
    */
   get useEmbeddedMigrationWizard() {
     return lazy.useEmbeddedMigrationWizard;
-  },
-
-  /**
-   * Returns the version number of the New Tab built-in addon being used
-   * by the build.
-   *
-   * @return {string}
-   */
-  get newtabAddonVersion() {
-    return lazy.AboutNewTabResourceMapping.addonVersion;
   },
 
   /**

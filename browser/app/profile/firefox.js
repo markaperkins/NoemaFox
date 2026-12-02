@@ -1864,12 +1864,6 @@ pref("browser.newtabpage.activity-stream.selfLoading.enabled", true);
 // Enables the Nova UI refresh for the new tab page.
 pref("browser.newtabpage.activity-stream.nova.enabled", true);
 
-// Set to true to enable debug logging for AboutNewTabResourceMapping.
-pref("browser.newtabpage.resource-mapping.log", false);
-
-// Base URL for the newtab trainhop add-on version xpi downloads.
-pref("browser.newtabpage.trainhopAddon.xpiBaseURL", "https://archive.mozilla.org/pub/system-addons/newtab/");
-
 pref("browser.newtabpage.sponsor-protection.enabled", true);
 
 // Separate about welcome

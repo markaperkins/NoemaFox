@@ -114,6 +114,19 @@ export let ProfileDataUpgrader = {
     }
   },
 
+  async removeNewTabAddon() {
+    const addon = await lazy.AddonManager.getAddonByID("newtab@mozilla.org");
+    if (addon?.scope === lazy.AddonManager.SCOPE_PROFILE) {
+      await addon.uninstall();
+    }
+    for (const pref of Services.prefs.getChildList(
+      "browser.newtabpage.trainhopAddon."
+    )) {
+      Services.prefs.clearUserPref(pref);
+    }
+    Services.prefs.clearUserPref("browser.newtabpage.disableNewTabAsAddon");
+  },
+
   async removeSearchSuggestionData() {
     for (const branch of [
       "browser.search.suggest.",

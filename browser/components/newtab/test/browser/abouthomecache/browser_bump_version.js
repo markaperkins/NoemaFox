@@ -16,10 +16,10 @@ add_task(async function test_bump_version() {
     let cacheEntry = await AboutHomeStartupCache.ensureCacheEntry();
     Assert.equal(
       cacheEntry.getMetaDataElement("version"),
-      Services.appinfo.appBuildID,
+      "noemafox-" + Services.appinfo.appBuildID,
       "Cache entry should be versioned on the build ID"
     );
-    cacheEntry.setMetaDataElement("version", "somethingnew");
+    cacheEntry.setMetaDataElement("version", Services.appinfo.appBuildID);
     // We don't need to shutdown write or ensure the cache wins the race,
     // since we expect the cache to be blown away because the version number
     // has been bumped.

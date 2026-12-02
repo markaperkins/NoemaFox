@@ -1197,45 +1197,6 @@ newtabTrainhop:
       type: json
       description: The experiment configuration.
 
-newtabTrainhopAddon:
-  description: Enable download updated newtab resources packaged as an xpi
-  owner: mconley@mozilla.com
-  hasExposure: true
-  exposureDescription: |
-    Exposure is sent when the trainhop addon version is in use (starting from the browser startup
-    right after it has been downloaded and installed).
-  variables:
-    xpi_download_path:
-      type: string
-      description: |
-        Provide the path (relative to the base URL set in the `browser.newtabpage.trainhopAddon.xpiBaseURL`
-        about:config pref) from which the xpi should be downloaded.
-    addon_version:
-      type: string
-      description: |
-        Expected addon version (installing the xpi is cancelled if it mismatches the one set here).
-        The trainhop add-on version is also stored in an about:config pref, to be used on early
-        application startup to determine if the trainhop add-on version should be uninstalled
-        (and not be used for the newtab resources mapping to safely uninstall it later in the
-        same application session).
-      setPref:
-        branch: user
-        pref: browser.newtabpage.trainhopAddon.version
-
-newtabTrainhopFirstStartup:
-  description: |
-    Controls startup behaviours if and when a train-hop is available for a
-    fresh install.
-  owner: mconley@mozilla.com
-  hasExposure: false
-  variables:
-    enabled:
-      type: boolean
-      description: |
-        True if New Tab should attempt to download, install and enable
-        train-hopped newtab XPIs for the first profile of new installs on
-        Windows. This is true by default, but can be set to false to disable.
-
 newtabTopicSelection:
   description: the about:newtab topic selection experience.
   owner: nbarrett@mozilla.com

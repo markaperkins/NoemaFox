@@ -28,6 +28,30 @@ const PARENT_INSTANCE = Cc[
 ].getService(Ci.nsIAboutModule).wrappedJSObject;
 const CHILD_INSTANCE = new AboutNewTabRedirectorChild();
 
+add_task(async function test_newtab_uses_bundled_resources() {
+  const pref = "browser.newtabpage.trainhopAddon.version";
+  Services.prefs.setStringPref(pref, "999.0");
+  try {
+    const uri = Services.io.newURI("resource://newtab/prerendered/activity-stream.html");
+    const resourceProtocol = Services.io
+      .getProtocolHandler("resource")
+      .QueryInterface(Ci.nsIResProtocolHandler);
+    Assert.ok(
+      resourceProtocol.resolveURI(uri).includes("/builtin-addons/newtab/"),
+      "The old update preference cannot change the packaged resource mapping"
+    );
+    const addons = await fetch("chrome://browser/content/built_in_addons.json").then(
+      response => response.json()
+    );
+    Assert.ok(
+      !addons.builtins.some(addon => addon.addon_id === "newtab@mozilla.org"),
+      "New Tab is not installed as an updateable add-on"
+    );
+  } finally {
+    Services.prefs.clearUserPref(pref);
+  }
+});
+
 /**
  * Tests that both the parent and child implementations return the blank tab
  * document at chrome://browser/content/blanktab.html via getChromeURI.

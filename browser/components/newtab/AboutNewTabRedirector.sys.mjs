@@ -472,17 +472,8 @@ class BaseAboutNewTabRedirector {
  * before the AboutNewTabRedirectorChild has a chance to handle the request).
  */
 export class AboutNewTabRedirectorParent extends BaseAboutNewTabRedirector {
-  #addonInitialized = false;
-  #suspendedChannels = [];
-  #addonInitializedPromise = null;
-  #addonInitializedResolver = null;
-
   constructor() {
     super();
-
-    let { promise, resolve } = Promise.withResolvers();
-    this.#addonInitializedPromise = promise;
-    this.#addonInitializedResolver = resolve;
 
     ChromeUtils.registerWindowActor("AboutNewTab", {
       parent: {
@@ -512,31 +503,6 @@ export class AboutNewTabRedirectorParent extends BaseAboutNewTabRedirector {
     this.wrappedJSObject = this;
   }
 
-  /**
-   * Waits for the AddonManager to be fully initialized, and for the built-in
-   * addon to be ready. Once that's done, it tterates any suspended channels and
-   * resumes them, now that the built-in addon has been set up.
-   */
-  notifyBuiltInAddonInitialized() {
-    this.#addonInitialized = true;
-
-    for (let suspendedChannel of this.#suspendedChannels) {
-      suspendedChannel.resume();
-    }
-    this.#suspendedChannels = [];
-    this.#addonInitializedResolver();
-  }
-
-  /**
-   * Returns a Promise that resolves when the newtab built-in addon has notified
-   * that it has finished initializing.
-   *
-   * @type {Promise<undefined>}
-   */
-  get promiseBuiltInAddonInitialized() {
-    return this.#addonInitializedPromise;
-  }
-
   newChannel(uri, loadInfo) {
     let chromeURI = this.getChromeURI(uri);
 
@@ -553,30 +519,9 @@ export class AboutNewTabRedirectorParent extends BaseAboutNewTabRedirector {
     );
     resultChannel.originalURI = uri;
 
-    if (!this.#addonInitialized) {
-      return this.#getSuspendedChannel(resultChannel);
-    }
-
     return resultChannel;
   }
 
-  /**
-   * Wraps an nsIChannel with an nsISuspendableChannelWrapper, suspends that
-   * wrapper, and then stores the wrapper in #suspendedChannels so that it can
-   * be resumed with a call to #notifyBuildInAddonInitialized.
-   *
-   * @param {nsIChannel} innerChannel
-   *   The channel to wrap and suspend.
-   * @returns {nsISuspendableChannelWrapper}
-   */
-  #getSuspendedChannel(innerChannel) {
-    let suspendedChannel =
-      Services.io.newSuspendableChannelWrapper(innerChannel);
-    suspendedChannel.suspend();
-
-    this.#suspendedChannels.push(suspendedChannel);
-    return suspendedChannel;
-  }
 }
 
 /**

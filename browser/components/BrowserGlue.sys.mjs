@@ -1641,7 +1641,15 @@ BrowserGlue.prototype = {
           .catch(console.error);
       }
 
-      const removedSearchSuggestions = "browser.migration.removedSearchSuggestions";
+      const removedNewTabAddon = "browser.migration.removedNewTabAddon";
+      if (!Services.prefs.getBoolPref(removedNewTabAddon, false)) {
+        lazy.ProfileDataUpgrader.removeNewTabAddon()
+          .then(() => Services.prefs.setBoolPref(removedNewTabAddon, true))
+          .catch(console.error);
+      }
+
+      const removedSearchSuggestions =
+        "browser.migration.removedSearchSuggestions";
       if (!Services.prefs.getBoolPref(removedSearchSuggestions, false)) {
         lazy.ProfileDataUpgrader.removeSearchSuggestionData()
           .then(() => Services.prefs.setBoolPref(removedSearchSuggestions, true))
